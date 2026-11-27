@@ -267,6 +267,28 @@ test("the matrix links legend tiers and cell groups with one outer outline on ho
     (el) => getComputedStyle(el).outlineColor,
   );
   expect(focusedTier3Outline).not.toBe("rgba(0, 0, 0, 0)");
+
+  await page.keyboard.press("Tab");
+  const tier1Corner = figure.locator('.pm-cell[data-r="0"][data-c="0"]');
+  await tier1Corner.focus();
+  await expect(tier1Corner).toBeFocused();
+  const focusedCornerStyles = await tier1Corner.evaluate((el) => {
+    const cell = getComputedStyle(el);
+    const code = getComputedStyle(el.querySelector(".pm-code")!);
+    return {
+      outlineStyle: cell.outlineStyle,
+      boxShadow: cell.boxShadow,
+      fontWeight: code.fontWeight,
+      textDecorationLine: code.textDecorationLine,
+    };
+  });
+  expect(focusedCornerStyles.outlineStyle).toBe("none");
+  expect(focusedCornerStyles.boxShadow).toContain("0px -2px 0px 0px inset");
+  expect(focusedCornerStyles.boxShadow).toContain("2px 0px 0px 0px inset");
+  expect(focusedCornerStyles.boxShadow).toContain("0px 2px 0px 0px inset");
+  expect(focusedCornerStyles.boxShadow).not.toContain("-2px 0px 0px 0px inset");
+  expect(focusedCornerStyles.fontWeight).toBe("700");
+  expect(focusedCornerStyles.textDecorationLine).toContain("underline");
 });
 
 test("rendered flagship copy keeps supported numbers and clean punctuation", async ({
