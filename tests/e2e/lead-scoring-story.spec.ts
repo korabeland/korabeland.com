@@ -285,7 +285,7 @@ test("the matrix links legend tiers and cell groups with one outer outline on ho
   expect(focusedCornerStyles.outlineStyle).toBe("none");
   expect(focusedCornerStyles.boxShadow).toContain("0px -2px 0px 0px inset");
   expect(focusedCornerStyles.boxShadow).toContain("2px 0px 0px 0px inset");
-  expect(focusedCornerStyles.boxShadow).toContain("0px 2px 0px 0px inset");
+  expect(focusedCornerStyles.boxShadow).not.toContain("0px 2px 0px 0px inset");
   expect(focusedCornerStyles.boxShadow).not.toContain("-2px 0px 0px 0px inset");
   expect(focusedCornerStyles.fontWeight).toBe("700");
   expect(focusedCornerStyles.textDecorationLine).toContain("underline");
