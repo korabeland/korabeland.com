@@ -274,7 +274,9 @@ test("the matrix links legend tiers and cell groups with one outer outline on ho
   await expect(tier1Corner).toBeFocused();
   const focusedCornerStyles = await tier1Corner.evaluate((el) => {
     const cell = getComputedStyle(el);
-    const code = getComputedStyle(el.querySelector(".pm-code")!);
+    const codeEl = el.querySelector(".pm-code");
+    if (!codeEl) throw new Error("Expected .pm-code inside matrix cell");
+    const code = getComputedStyle(codeEl);
     return {
       outlineStyle: cell.outlineStyle,
       boxShadow: cell.boxShadow,
@@ -283,8 +285,8 @@ test("the matrix links legend tiers and cell groups with one outer outline on ho
     };
   });
   expect(focusedCornerStyles.outlineStyle).toBe("none");
-  expect(focusedCornerStyles.boxShadow).toContain("0px 2px 0px 0px inset");
-  expect(focusedCornerStyles.boxShadow).toContain("2px 0px 0px 0px inset");
+  expect(focusedCornerStyles.boxShadow).toMatch(/(?<!-)0px 2px 0px 0px inset/);
+  expect(focusedCornerStyles.boxShadow).toMatch(/(?<!-)2px 0px 0px 0px inset/);
   expect(focusedCornerStyles.boxShadow).not.toContain("0px -2px 0px 0px inset");
   expect(focusedCornerStyles.boxShadow).not.toContain("-2px 0px 0px 0px inset");
   expect(focusedCornerStyles.fontWeight).toBe("700");
