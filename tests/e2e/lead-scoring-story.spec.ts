@@ -12,6 +12,7 @@ const SOURCE_NUMBER_TOKENS = new Set([
   "0.8",
   "1",
   "2",
+  "2.5",
   "3",
   "6",
   "6.7",
@@ -220,9 +221,9 @@ test("rendered flagship copy keeps supported numbers and clean punctuation", asy
   );
   const callCopy = page.locator(".prose");
   for (const fact of [
-    "up to four calls over 14 days",
-    "two calls over 7 days",
-    "one call on day 1",
+    "Keypath's calling operation was built for coverage",
+    "I used SQL to pull 3 years of lead data",
+    "sorted leads by tier, age and call attempt count",
     "Tier 1 leads applied at eight times Tier 3's rate",
     "Tier 1 converted at 6.7%, compared with 0.8% for Tier 3",
     "with no revenue lost",
@@ -232,6 +233,10 @@ test("rendered flagship copy keeps supported numbers and clean punctuation", asy
   ]) {
     await expect(callCopy).toContainText(fact);
   }
+  await expect(page.locator("#figure-tier-matrix .xf-foot")).toHaveCount(0);
+  await expect(
+    page.locator("#figure-tier-matrix .pm-result .t-label"),
+  ).toHaveText("intent tiers");
   for (const metric of await page.locator(".outcome .metric-details").all()) {
     await metric.locator("summary").click();
     await expect(metric.locator(".metric-provenance")).toBeVisible();
@@ -259,17 +264,16 @@ test("rendered flagship copy keeps supported numbers and clean punctuation", asy
   }
 });
 
-test("the chapter rail links to each Call Tiering chapter", async ({
+test("the chapter rail links to the Call Tiering call-effort chapter", async ({
   page,
 }) => {
   await page.goto(CALL);
   const rail = page.getByRole("navigation", { name: "Chapters" });
   const links = rail.getByRole("link");
-  await expect(links).toHaveCount(2);
-  await expect(links.nth(0)).toHaveAttribute("href", "#chapter-1");
-  await expect(links.nth(1)).toHaveAttribute("href", "#chapter-2");
+  await expect(links).toHaveCount(1);
+  await expect(links.nth(0)).toHaveAttribute("href", "#chapter-2");
 
-  await links.nth(1).click();
+  await links.nth(0).click();
   await expect(page).toHaveURL(/#chapter-2$/);
   await expect(page.locator("#chapter-2")).toBeInViewport();
 });
@@ -290,7 +294,9 @@ test("the effort switch keeps the rounded result and conversion context", async 
   await expect(figure.locator(".ss-verdict:visible")).toContainText(
     "conversion held",
   );
-  await expect(figure.locator(".rp")).toContainText("8x");
+  await expect(figure.locator(".rp")).toContainText("6.7%");
+  await expect(figure.locator(".rp")).toContainText("2.5%");
+  await expect(figure.locator(".rp")).toContainText("0.8%");
 });
 
 test("the decile cutoff explores a method without implying a result", async ({

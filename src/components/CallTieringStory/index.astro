@@ -17,6 +17,7 @@ import {
   MATRIX_CELLS,
   MATRIX_COLS,
   MATRIX_ROWS,
+  TIER_RATES,
 } from "./data";
 
 interface Props {
@@ -24,17 +25,13 @@ interface Props {
 }
 
 const { document } = Astro.props;
-const parts = buildStoryParts(document, [3, 2]);
-const rail = CHAPTERS.map((chapter, index) => ({
-  ...chapter,
-  href: `#chapter-${index + 1}`,
-}));
+const parts = buildStoryParts(document, [4, 3]);
 ---
 
 <PostContent document={parts.intro} />
 
 <nav class="story-rail" aria-label="Chapters">
-  <ChapterRail chapters={rail} label="Chapters" />
+  <ChapterRail chapters={CHAPTERS} label="Chapters" />
 </nav>
 
 <section class="story-chapter" id="chapter-1">
@@ -43,8 +40,7 @@ const rail = CHAPTERS.map((chapter, index) => ({
     id="figure-tier-matrix"
     label="figure 01 · intent tiers"
     title="Pair both answers to see the call priority."
-    measured="I paired two lead-form questions, study timeframe and reason for enquiring, and used each pair's historical lead-to-application rate to set three intent tiers."
-    illustrative="The rates here are illustrative. They use the published Tier 1 and Tier 3 figures, with Tier 2 shown as the range between them, because the original pairing rates are not published."
+    illustrative
   >
     <PairingMatrix
       id="tier-matrix"
@@ -54,10 +50,12 @@ const rail = CHAPTERS.map((chapter, index) => ({
       cells={MATRIX_CELLS}
       initial={[0, 0]}
       caption="Illustrative tier assignments pairing study timeframe with readiness to enroll (reason for enquiring)."
-      legendLabel="illustrative intent tier"
+      legendLabel="intent tiers"
     />
   </Figure>
-  <PostContent document={parts.chapters[0].after} />
+  {parts.chapters[0].after.children.length > 0 && (
+    <PostContent document={parts.chapters[0].after} />
+  )}
 </section>
 
 <section class="story-chapter" id="chapter-2">
@@ -65,7 +63,7 @@ const rail = CHAPTERS.map((chapter, index) => ({
   <Figure
     id="figure-call-effort"
     label="figure 02 · call effort"
-    title="Compare call effort before and after stopping Tier 3 calls."
+    title="Comparing call effort before and after stopping Tier 3 calls."
     measured="Tier 3's share of call effort fell from about 30% to less than 1%. Conversion held, and Tier 1 applied at eight times Tier 3's rate."
     illustrative="The bar lengths use rounded proportions, while the labels show the measured shares."
   >
@@ -78,12 +76,12 @@ const rail = CHAPTERS.map((chapter, index) => ({
     />
     <RatioPair
       measure="30-day application rate by tier"
-      high={{ label: "Tier 1", value: "8x" }}
-      low={{ label: "Tier 3", value: "1x" }}
-      multiple={8}
+      rows={TIER_RATES}
     />
   </Figure>
-  <PostContent document={parts.chapters[1].after} />
+  {parts.chapters[1].after.children.length > 0 && (
+    <PostContent document={parts.chapters[1].after} />
+  )}
 </section>
 
 <section class="story-closing">

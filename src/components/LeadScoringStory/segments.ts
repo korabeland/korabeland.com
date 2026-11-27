@@ -71,9 +71,9 @@ export function buildStoryParts(
   );
   const chapters = figureAfter.map((count, i) => {
     const blocks = sections[i];
-    if (count < 2 || count >= blocks.length) {
+    if (count < 2 || count > blocks.length) {
       throw new Error(
-        `case-study story: figure chapter ${i + 1} has ${blocks.length} blocks, so its figure cannot sit after block ${count} with prose on both sides.`,
+        `case-study story: figure chapter ${i + 1} has ${blocks.length} blocks, so its figure cannot sit after block ${count}.`,
       );
     }
     return {

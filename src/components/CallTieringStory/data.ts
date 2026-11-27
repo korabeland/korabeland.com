@@ -8,8 +8,17 @@ import type {
 export const CALL_TIERING_SLUG = "call-tiering";
 
 export const CHAPTERS = [
-  { datum: "2 → 3", caption: "form questions into intent tiers" },
-  { datum: "about 30% → <1%", caption: "call effort on Tier 3" },
+  {
+    datum: "about 30% → <1%",
+    caption: "call effort on Tier 3",
+    href: "#chapter-2",
+  },
+] as const;
+
+export const TIER_RATES = [
+  { label: "Tier 1", value: "6.7%", amount: 6.7 },
+  { label: "Tier 2", value: "2.5%", amount: 2.5 },
+  { label: "Tier 3", value: "0.8%", amount: 0.8, focus: true },
 ] as const;
 
 export const MATRIX_ROWS: MatrixQuestion = {

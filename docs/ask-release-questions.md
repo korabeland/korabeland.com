@@ -252,10 +252,10 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Question:** How did the first intent tiers work?
 - **Expected answer:** supported answer
 - **Expected facts:**
-  - Two lead-form questions, study timeframe and reason for enquiring, were combined and scored on historical conversion to define three tiers. evidence: "The lead form asked when someone hoped to study and their reason for enquiring."
-  - It was a coarse first cut. evidence: "The tiers were a coarse first cut."
+  - Answers from two intent-based questions were paired and classified on historical conversion to define three tiers. evidence: "I paired the answers from two intent-based questions and classified each combination on its historical lead-to-application conversion rate. Those rates split leads into three tiers"
+  - The analysis used 3 years of SQL lead data to give the team a call order. evidence: "I used SQL to pull 3 years of lead data"
 - **Forbidden claims:** more than three tiers; the specific tier conversion rates.
-- **Sources:** `project:call-tiering#outcome:00`, `project:call-tiering#body1:00`
+- **Sources:** `project:call-tiering#outcome:00`, `project:call-tiering#body1:00`, `project:call-tiering#body1:01`
 - **Critical failure:** states a tier count other than three.
 - [ ] Reviewed by Korab
 

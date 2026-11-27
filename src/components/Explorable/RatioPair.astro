@@ -1,45 +1,54 @@
 ---
-// Explorable/RatioPair.astro: two bars whose lengths are in a measured
-// ratio, for when the ratio is published but the underlying rates are not.
-// The shorter bar is one unit; the longer is `multiple` units. Static: no
-// client JS, no motion.
+// Explorable/RatioPair.astro: horizontal bars scaled proportionally to the
+// largest row, for comparing published rates or ratios across tiers. Static:
+// no client JS, no motion.
+
+interface RatioRow {
+  label: string;
+  value: string;
+  /** Numeric value driving relative bar width (largest row = 100%). */
+  amount: number;
+  /** Highlights the bar in --signal (the focus row). */
+  focus?: boolean;
+}
 
 interface Props {
-  /** What is being compared, e.g. "30-day application rate". */
+  /** What is being compared, e.g. "30-day application rate by tier". */
   measure: string;
-  /** The larger side. */
-  high: { label: string; value: string };
-  /** The smaller side, drawn as one unit. */
-  low: { label: string; value: string };
-  /** How many times larger the high side is. */
-  multiple: number;
+  /** Ordered comparison rows, scaled to the maximum amount. */
+  rows: readonly RatioRow[];
 }
 
-const { measure, high, low, multiple } = Astro.props;
+const { measure, rows } = Astro.props;
 
-if (!(multiple >= 1)) {
-  throw new Error("RatioPair: multiple must be 1 or more.");
+if (rows.length < 2) {
+  throw new Error("RatioPair: pass at least two rows.");
 }
-const lowWidth = `${(100 / multiple).toFixed(3)}%`;
+if (rows.some((row) => !Number.isFinite(row.amount) || row.amount <= 0)) {
+  throw new Error("RatioPair: every row amount must be a positive number.");
+}
+const max = Math.max(...rows.map((row) => row.amount));
+const widthFor = (amount: number) => `${((amount / max) * 100).toFixed(3)}%`;
 ---
 
 <div class="rp">
   <span class="t-label">{measure}</span>
   <dl class="rp-rows">
-    <div class="rp-row">
-      <dt>{high.label}</dt>
-      <dd>
-        <span class="rp-bar" style="--w: 100%" aria-hidden="true"></span>
-        <span class="rp-value">{high.value}</span>
-      </dd>
-    </div>
-    <div class="rp-row" data-low>
-      <dt>{low.label}</dt>
-      <dd>
-        <span class="rp-bar" style={`--w: ${lowWidth}`} aria-hidden="true"></span>
-        <span class="rp-value">{low.value}</span>
-      </dd>
-    </div>
+    {
+      rows.map((row) => (
+        <div class="rp-row" data-low={row.focus ? "" : undefined}>
+          <dt>{row.label}</dt>
+          <dd>
+            <span
+              class="rp-bar"
+              style={`--w: ${widthFor(row.amount)}`}
+              aria-hidden="true"
+            />
+            <span class="rp-value">{row.value}</span>
+          </dd>
+        </div>
+      ))
+    }
   </dl>
 </div>
 

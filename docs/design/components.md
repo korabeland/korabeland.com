@@ -552,14 +552,16 @@ reduced-motion guard. No charting library: the figures are HTML and CSS.
 | `Figure` | Nothing: the frame (eyebrow, question, body slot, measured / illustrative foot) | none |
 | `PairingMatrix` | Answers two questions; the matrix marks the pairing and names its bucket | reveals the radios, marks the cell |
 | `ShareShift` | Switches a whole between before and after; the bar redistributes | none (radios + CSS `:has()`) |
-| `RatioPair` | Nothing: two bars in a published ratio, when the rates themselves are not published | none |
+| `RatioPair` | Nothing: horizontal bars scaled to the largest row for comparing published rates or ratios | none |
 | `CutoffDial` | Drags a cutoff along a ranked population; sees the band only the fine scale can cut | reveals the range input, moves the cutoff |
 | `ChapterRail` | Jumps to a chapter | none |
 
 **Figure** — props `id`, `label` (mono eyebrow; keep it short enough to share a
 phone-width line with the chip), `title` (the question the figure answers),
-`measured?`, `illustrative?` (presence adds the chip). A `<figure>` with a
-`<figcaption>`; the foot is a `<dl>`.
+`measured?`, `illustrative?` (`string | boolean`; presence adds the chip, and a
+string also renders the Illustrative foot row). A `<figure>` with a
+`<figcaption>`; the foot is a `<dl>` rendered only when `measured` or a string
+`illustrative` note is passed.
 
 **PairingMatrix** — props `id`, `rows` / `cols` (`{ question, axis, options[] }`),
 `buckets` (`{ label, short, action }[]`, strongest first; shading steps down in
@@ -578,8 +580,9 @@ segment per state may be
 invented. Works with scripts off. Browsers without `:has()` get every state's
 verdict listed in place of the switch.
 
-**RatioPair** — props `measure`, `high` / `low` (`{ label, value }`), `multiple`.
-The low bar is one unit, the high bar `multiple` units.
+**RatioPair** — props `measure`, `rows` (`{ label, value, amount, focus? }[]`).
+Each bar scales proportionally to the largest `amount`; rows with `focus: true`
+use `--signal`.
 
 **CutoffDial** — props `id`, `heights` (relative bar height per step, best
 first), `illustrative?` (hatches the bars), `coarseCutPercent`, `coarse`

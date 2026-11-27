@@ -75,6 +75,13 @@ describe("the linked case studies use the approved figures", () => {
     ]);
     expect(callTiering.EFFORT_STATES[0].values.bottom).toBe("about 30%");
     expect(callTiering.EFFORT_STATES[1].values.bottom).toBe("less than 1%");
+    expect(callTiering.TIER_RATES.map((row) => [row.label, row.value])).toEqual(
+      [
+        ["Tier 1", "6.7%"],
+        ["Tier 2", "2.5%"],
+        ["Tier 3", "0.8%"],
+      ],
+    );
   });
 
   it("keeps the decile figure illustrative and the real dataset size", async () => {
@@ -113,15 +120,16 @@ describe("the linked case studies use the approved figures", () => {
 
 describe("buildStoryParts: figure placements remain attached to the copy", () => {
   it("splits Call Tiering into two figure chapters and a close", () => {
-    const parts = buildStoryParts(Markdoc.parse(callBody), [3, 2]);
+    const parts = buildStoryParts(Markdoc.parse(callBody), [4, 3]);
     expect(parts.chapters).toHaveLength(2);
     expect(parts.intro.children.length).toBeGreaterThan(0);
-    for (const chapter of parts.chapters) {
-      expect(chapter.before.children.length).toBeGreaterThanOrEqual(2);
-      expect(chapter.after.children.length).toBeGreaterThan(0);
-    }
+    expect(parts.chapters[0].before.children).toHaveLength(4);
+    expect(parts.chapters[0].after.children).toHaveLength(0);
+    expect(parts.chapters[1].before.children).toHaveLength(3);
+    expect(parts.chapters[1].after.children).toHaveLength(0);
     expect(parts.closing.children[0].type).toBe("heading");
-    expect(callTiering.CHAPTERS).toHaveLength(2);
+    expect(callTiering.CHAPTERS).toHaveLength(1);
+    expect(callTiering.CHAPTERS[0].href).toBe("#chapter-2");
   });
 
   it("splits Lead Scoring into one figure chapter and a close", () => {
@@ -140,7 +148,7 @@ describe("buildStoryParts: figure placements remain attached to the copy", () =>
     const noFigureBody =
       "Intro.\n\n## A\n\nOnly paragraph.\n\n## Closing\n\nEnd.\n";
     expect(() => buildStoryParts(Markdoc.parse(noFigureBody), [3])).toThrow(
-      /prose on both sides/,
+      /cannot sit after block 3/,
     );
   });
 });

@@ -37,21 +37,21 @@ fieldLog: []
 reflection: ''
 nextProject: lead-scoring
 ---
-The calling operation was built for coverage. Once lead volume outgrew what the team could handle, calling everyone stopped working, and the question became who to call first.
+Keypath's calling operation was built for coverage, but once lead volume outgrew what the team could handle, calling everyone stopped working. The strategic question became who to call first.
 
 ## Two questions, three intent tiers
 
-The lead form asked when someone hoped to study and their reason for enquiring. The second question showed how ready they were to enroll, from options like ready to enroll, gathering information, and just browsing.
+In order to design a solution to help us identify and prioritise our highest intent leads, I needed to find a data set that was available after we received a new lead's contact details and before the sales team made their first call attempt. The team was already following best practice and focusing on speed to lead, so the process needed to be built into our automated dialing system.
 
-I paired the two answers and scored each combination on its historical lead-to-application conversion rate. Those rates split leads into three tiers and gave the team a call order. The matrix below shows how the pairing works, not the original rate table.
+Each website and landing page was designed for lead generation by encouraging users to download an informational brochure via a webform. The form asked users for their contact details, along with a set of questions about their eligibility and intent, but this information was not yet being used for any strategic purpose.
 
-The tiers were a coarse first cut. They let the team call by intent rather than recency, though they did not yet show which calls to drop.
+I used SQL to pull 3 years of lead data and ran an exploratory analysis to uncover a correlation between specific combinations of responses and downstream conversion rates. Ultimately, I paired the answers from two intent-based questions and classified each combination on its historical lead-to-application conversion rate. Those rates split leads into three tiers and gave the team a call order. The matrix below is an illustrative example of how the pairing worked, not the original rate table.
 
 ## One call order for every lead
 
-Every lead went into one queue, sorted by tier, then age, then prior call attempts. Tier 1 sat at the top, newest leads first, with up to four calls over 14 days. Tier 2 got two calls over 7 days. Tier 3, about 30% of all leads, got one call on day 1.
+Tiering became the anchor for the sales team's automated dialing queue, which was fed by a backend system that sorted leads by tier, age and call attempt count. That order put the strongest leads first, yet the team still spent calls on the bottom tier even though those leads were much less likely to apply.
 
-That order put the strongest leads first, yet the team still spent calls on the bottom tier even though those leads were much less likely to apply.
+The first challenge I faced was selling the value and potential applications of this tiering approach to the sales team. I needed to demonstrate that we could reduce our effort on low conversion Tier 3 leads with confidence, and most importantly that we could do so without compromising their ability to meet sales targets.
 
 ## Stop calling the bottom tier
 

@@ -21,11 +21,14 @@ interface Props {
   title: string;
   /** What in this figure is measured, with the numbers named. */
   measured?: string;
-  /** What in this figure is illustrative. Presence adds the visible chip. */
-  illustrative?: string;
+  /** What in this figure is illustrative. Presence adds the visible chip;
+   *  passing a string also renders the Illustrative foot row. */
+  illustrative?: string | boolean;
 }
 
 const { id, label, title, measured, illustrative } = Astro.props;
+const illustrativeNote =
+  typeof illustrative === "string" ? illustrative : undefined;
 ---
 
 <figure class="xf" id={id} data-explorable>
@@ -42,7 +45,7 @@ const { id, label, title, measured, illustrative } = Astro.props;
   </div>
 
   {
-    (measured || illustrative) && (
+    (measured || illustrativeNote) && (
       <dl class="xf-foot">
         {measured && (
           <div class="xf-foot-row">
@@ -50,10 +53,10 @@ const { id, label, title, measured, illustrative } = Astro.props;
             <dd>{measured}</dd>
           </div>
         )}
-        {illustrative && (
+        {illustrativeNote && (
           <div class="xf-foot-row">
             <dt class="xf-key xf-key-illustrative">Illustrative</dt>
-            <dd>{illustrative}</dd>
+            <dd>{illustrativeNote}</dd>
           </div>
         )}
       </dl>
