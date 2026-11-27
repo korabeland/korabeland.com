@@ -4,7 +4,11 @@ import Markdoc from "@markdoc/markdoc";
 import { describe, expect, it } from "vitest";
 import * as callTiering from "@/components/CallTieringStory/data";
 import * as leadScoring from "@/components/LeadScoringStory/data";
-import { buildStoryParts } from "@/components/LeadScoringStory/segments";
+import {
+  buildStoryParts,
+  splitSectionAt,
+} from "@/components/LeadScoringStory/segments";
+import { resolveCallVolumeStates } from "@/lib/explorable";
 import { mapMetrics, readProject } from "@/lib/projects";
 
 const ROOT = process.cwd();
@@ -119,15 +123,25 @@ describe("the linked case studies use the approved figures", () => {
 });
 
 describe("buildStoryParts: figure placements remain attached to the copy", () => {
-  it("splits Call Tiering into two figure chapters and a close", () => {
+  it("splits Call Tiering into two figure chapters and a split closing section", () => {
     const parts = buildStoryParts(Markdoc.parse(callBody), [4, 2]);
     expect(parts.chapters).toHaveLength(2);
     expect(parts.intro.children.length).toBeGreaterThan(0);
     expect(parts.chapters[0].before.children).toHaveLength(4);
     expect(parts.chapters[0].after.children).toHaveLength(0);
     expect(parts.chapters[1].before.children).toHaveLength(2);
-    expect(parts.chapters[1].after.children).toHaveLength(1);
+    expect(parts.chapters[1].after.children).toHaveLength(4);
+    const chapter2After = splitSectionAt(
+      parts.chapters[1].after,
+      3,
+      "chapter 2 after sort-order",
+    );
+    expect(chapter2After.before.children).toHaveLength(3);
+    expect(chapter2After.after.children).toHaveLength(1);
     expect(parts.closing.children[0].type).toBe("heading");
+    const closing = splitSectionAt(parts.closing, 2, "closing section");
+    expect(closing.before.children).toHaveLength(2);
+    expect(closing.after.children).toHaveLength(2);
     expect(callTiering.HEADLINE_TIERS.map((t) => t.label)).toEqual([
       "Tier 1",
       "Tier 2",
@@ -162,6 +176,15 @@ describe("buildStoryParts: figure placements remain attached to the copy", () =>
       "fewest prior call attempts first",
     );
     expect(callTiering.QUEUE_EXAMPLES).toHaveLength(6);
+    const volumeStates = resolveCallVolumeStates(
+      callTiering.VOLUME_TIERS,
+      callTiering.VOLUME_STRATEGIES,
+    );
+    expect(volumeStates.map((s) => [s.label, s.totalAttempts])).toEqual([
+      ["6 calls for every tier", 6000],
+      ["Staggered by tier (6, 4, 2)", 4500],
+      ["Reduced further (4, 2, 1)", 2800],
+    ]);
   });
 
   it("splits Lead Scoring into one figure chapter and a close", () => {

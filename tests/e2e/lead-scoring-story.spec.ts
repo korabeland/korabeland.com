@@ -14,6 +14,7 @@ const SOURCE_NUMBER_TOKENS = new Set([
   "2",
   "2.5",
   "3",
+  "4",
   "6",
   "6.7",
   "7",
@@ -63,7 +64,11 @@ async function expectRenderedCopy(page: Page, expectedKept?: number) {
         clone.querySelector(".sr-only")?.remove();
       }
       const numberCopy = clone.cloneNode(true) as HTMLElement;
-      numberCopy.querySelector(".cd-read-main")?.remove();
+      numberCopy
+        .querySelectorAll(".cd-read-main, #figure-call-volume")
+        .forEach((el) => {
+          el.remove();
+        });
       return {
         text: clone.textContent ?? "",
         numbers: numberCopy.textContent ?? "",
@@ -118,7 +123,7 @@ for (const shift of SHIFTS) {
           );
           expect(overflow, route).toBeLessThanOrEqual(0);
           const illustrative = page.locator(".xf-chip");
-          const expectedChips = route === CALL ? 3 : 1;
+          const expectedChips = route === CALL ? 4 : 1;
           await expect(illustrative).toHaveCount(expectedChips);
           await expect(illustrative).toHaveText(
             Array.from({ length: expectedChips }, () => "Illustrative"),
@@ -170,7 +175,7 @@ test("the matrix sorts a lead by both answers with keyboard controls", async ({
   const result = figure.locator("[data-pm-say]");
   await expect(figure.locator(".pm-bucket-rate")).toHaveCount(3);
   await expect(result).toContainText(
-    "Tier 1. Call first. Tier average 6.7% (illustrative cell pairing).",
+    "Tier 1. Call first. Average conversion rate 6.7% (illustrative cell pairing).",
   );
 
   const timeframe = figure.getByRole("radio", { name: "As soon as possible" });
@@ -186,7 +191,7 @@ test("the matrix sorts a lead by both answers with keyboard controls", async ({
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
   await expect(result).toContainText(
-    "Not sure yet + Just browsing: Tier 3. Call last. Tier average 0.8% (illustrative cell pairing).",
+    "Not sure yet + Just browsing: Tier 3. Call last. Average conversion rate 0.8% (illustrative cell pairing).",
   );
 
   await expect(
@@ -210,6 +215,60 @@ test("the matrix sorts a lead by both answers with keyboard controls", async ({
   }
 });
 
+test("the matrix links legend tiers and cell groups with one outer outline on hover and keyboard focus", async ({
+  page,
+}) => {
+  await page.goto(CALL);
+  const figure = page.locator("#figure-tier-matrix");
+  const tier2Legend = figure.locator('.pm-bucket[data-pm-bucket="1"]');
+  const tier2CellA = figure.locator('.pm-cell[data-r="1"][data-c="1"]');
+  const tier2CellB = figure.locator('.pm-cell[data-r="1"][data-c="2"]');
+  const tier3Cell = figure.locator('.pm-cell[data-r="2"][data-c="2"]');
+  const tier3Legend = figure.locator('.pm-bucket[data-pm-bucket="2"]');
+
+  // Hovering Tier 2 in the legend outlines only the outer edges of Tier 2 cells.
+  await tier2Legend.hover();
+  const shadowA = await tier2CellA.evaluate(
+    (el) => getComputedStyle(el).boxShadow,
+  );
+  const shadowB = await tier2CellB.evaluate(
+    (el) => getComputedStyle(el).boxShadow,
+  );
+  expect(shadowA).toMatch(/(?<!-)0px 2px 0px 0px inset/);
+  expect(shadowA).toMatch(/(?<!-)2px 0px 0px 0px inset/);
+  expect(shadowA).not.toContain("-2px 0px 0px 0px inset");
+  expect(shadowB).toContain("0px -2px 0px 0px inset");
+  expect(shadowB).toContain("-2px 0px 0px 0px inset");
+  expect(shadowB).not.toMatch(/(?<!-)2px 0px 0px 0px inset/);
+
+  // Hovering a Tier 3 cell outlines Tier 3 in the legend and the Tier 3 group.
+  await tier3Cell.hover();
+  const tier3Outline = await tier3Legend.evaluate(
+    (el) => getComputedStyle(el).outlineColor,
+  );
+  expect(tier3Outline).not.toBe("rgba(0, 0, 0, 0)");
+  const tier3CornerShadow = await figure
+    .locator('.pm-cell[data-r="3"][data-c="2"]')
+    .evaluate((el) => getComputedStyle(el).boxShadow);
+  expect(tier3CornerShadow).toContain("0px -2px 0px 0px inset");
+  expect(tier3CornerShadow).toContain("-2px 0px 0px 0px inset");
+
+  // Keyboard focus works both ways: legend -> cell group and cell -> legend.
+  await page.keyboard.press("Tab");
+  await tier2Legend.focus();
+  const focusedShadowA = await tier2CellA.evaluate(
+    (el) => getComputedStyle(el).boxShadow,
+  );
+  expect(focusedShadowA).toMatch(/(?<!-)0px 2px 0px 0px inset/);
+  expect(focusedShadowA).toMatch(/(?<!-)2px 0px 0px 0px inset/);
+
+  await tier3Cell.focus();
+  const focusedTier3Outline = await tier3Legend.evaluate(
+    (el) => getComputedStyle(el).outlineColor,
+  );
+  expect(focusedTier3Outline).not.toBe("rgba(0, 0, 0, 0)");
+});
+
 test("rendered flagship copy keeps supported numbers and clean punctuation", async ({
   page,
 }) => {
@@ -222,20 +281,27 @@ test("rendered flagship copy keeps supported numbers and clean punctuation", asy
   await expect(page.locator(".head-title")).toHaveText(
     "From Coverage to Intent-based Dialling",
   );
+  await expect(page.locator(".head-subtitle")).toHaveText(
+    "When lead volume outgrew what the team could call, I used the answers leads were already giving us to rank them by intent. That ranking showed the team where to focus first, and where it could stop calling without losing applications.",
+  );
   const callCopy = page.locator(".prose");
   for (const fact of [
     "Keypath's calling operation was built for coverage",
     "I used SQL to pull 3 years of lead data",
     "sorted leads by tier, age and call attempt count",
-    "Tier 1 leads applied at eight times Tier 3's rate",
-    "Tier 1 converted at 6.7%, compared with 0.8% for Tier 3",
-    "with no revenue lost",
-    "8.2%",
-    "and the team added no headcount",
-    "Weekly call output later fell 16% while lead volume grew 8%",
+    "The second challenge was getting leadership to prioritise the work in the IT team's backlog.",
+    "staggering the total number of call attempts made to each lead based on its tier, with Tier 1 leads receiving the maximum (6), and dropping calls for Tier 2 (4) and Tier 3 (2).",
+    "Testing was completed on a single university partner, before eventually being scaled across all teams.",
+    "My analysis showed it took 290 call attempts to produce a single Tier 3 application.",
+    "Our tiering approach was effective, in part, because it was simple.",
+    "That is where my work on lead scoring began, with a score for each lead that leveraged machine learning across multiple data points.",
   ]) {
     await expect(callCopy).toContainText(fact);
   }
+  await expect(page.locator(".story-closing article strong")).toHaveCount(0);
+  await expect(
+    page.locator(".story-closing #figure-call-effort .xf-meta .t-label"),
+  ).toHaveText("figure 03 · call effort");
   await expect(page.locator("#figure-tier-matrix .xf-chip")).toHaveText(
     "Illustrative",
   );
@@ -299,6 +365,85 @@ test("the headline stacked chart shows measured before and after shares across a
   }
 });
 
+test("the illustrative call-volume chart toggles all three strategies and totals", async ({
+  page,
+}) => {
+  await page.goto(CALL);
+  const figure = page.locator("#figure-call-volume");
+  await expect(figure.locator(".xf-meta .t-label")).toHaveCount(0);
+  await expect(figure.locator(".xf-chip")).toHaveText("Illustrative");
+  await expect(figure.locator(".xf-title")).toHaveText(
+    "Total call attempts for 1,000 new leads under each call strategy.",
+  );
+  await expect(figure.locator(".xf-foot")).toContainText(
+    "The lead mix (55% Tier 1, 15% Tier 2, 30% Tier 3) is assumed for illustration and is not a measured figure.",
+  );
+
+  const flat = figure.getByRole("radio", { name: "6 calls for every tier" });
+  const staggered = figure.getByRole("radio", {
+    name: "Staggered by tier (6, 4, 2)",
+  });
+  const reduced = figure.getByRole("radio", {
+    name: "Reduced further (4, 2, 1)",
+  });
+  const total = figure.locator(".cv-num:visible");
+  const delta = figure.locator(".cv-delta:visible");
+
+  await expect(flat).toBeChecked();
+  await expect(total).toHaveText("6,000");
+  await expect(delta).toHaveCount(0);
+  await expect(figure.locator(".cv-table tbody tr").nth(0)).toContainText(
+    "3,300",
+  );
+  await expect(figure.locator(".cv-table tbody tr").nth(1)).toContainText(
+    "900",
+  );
+  await expect(figure.locator(".cv-table tbody tr").nth(2)).toContainText(
+    "1,800",
+  );
+
+  await flat.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(staggered).toBeChecked();
+  await expect(total).toHaveText("4,500");
+  await expect(delta).toHaveText("1,500 fewer (25% less)");
+  await expect(
+    figure
+      .locator(".cv-table tbody tr")
+      .nth(1)
+      .locator("td:last-child span:visible"),
+  ).toHaveText("600");
+  await expect(
+    figure
+      .locator(".cv-table tbody tr")
+      .nth(2)
+      .locator("td:last-child span:visible"),
+  ).toHaveText("600");
+
+  await reduced.check();
+  await expect(reduced).toBeChecked();
+  await expect(total).toHaveText("2,800");
+  await expect(delta).toHaveText("3,200 fewer (53% less)");
+  await expect(
+    figure
+      .locator(".cv-table tbody tr")
+      .nth(0)
+      .locator("td:last-child span:visible"),
+  ).toHaveText("2,200");
+  await expect(
+    figure
+      .locator(".cv-table tbody tr")
+      .nth(1)
+      .locator("td:last-child span:visible"),
+  ).toHaveText("300");
+  await expect(
+    figure
+      .locator(".cv-table tbody tr")
+      .nth(2)
+      .locator("td:last-child span:visible"),
+  ).toHaveText("300");
+});
+
 test("the effort switch keeps the rounded result and conversion context", async ({
   page,
 }) => {
@@ -320,7 +465,7 @@ test("the effort switch keeps the rounded result and conversion context", async 
   await expect(figure.locator(".rp")).toContainText("0.8%");
 });
 
-test("under reduced motion, scrolling Figure 02 past mid-viewport does not auto-flip", async ({
+test("under reduced motion, scrolling Figure 03 past mid-viewport does not auto-flip", async ({
   page,
 }) => {
   await page.goto(CALL);
@@ -337,7 +482,7 @@ test("under reduced motion, scrolling Figure 02 past mid-viewport does not auto-
 test.describe("with motion allowed", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
 
-  test("scrolling Figure 02 past mid-viewport flips once to After and manual click locks the choice", async ({
+  test("scrolling Figure 03 past mid-viewport flips once to After and manual click locks the choice", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -448,7 +593,7 @@ test("the two case studies link in both directions and the work listing includes
   page,
 }) => {
   await page.goto(CALL);
-  await page.getByRole("link", { name: "lead scoring begins" }).click();
+  await page.getByRole("link", { name: "lead scoring began" }).click();
   await expect(page).toHaveURL(LEAD);
   await page.getByRole("link", { name: "Call Tiering" }).first().click();
   await expect(page).toHaveURL(CALL);
@@ -467,7 +612,14 @@ test("the two case studies link in both directions and the work listing includes
 
 test("keyboard controls meet the touch target size", async ({ page }) => {
   for (const [route, selectors] of [
-    [CALL, ["#figure-tier-matrix .pm-opt", "#figure-call-effort .ss-state"]],
+    [
+      CALL,
+      [
+        "#figure-tier-matrix .pm-opt",
+        "#figure-call-volume .cv-option",
+        "#figure-call-effort .ss-state",
+      ],
+    ],
     [LEAD, ["#figure-cutoff .cd-control input"]],
   ] as const) {
     await page.goto(route);
@@ -493,12 +645,12 @@ test.describe("with scripts off", () => {
     await expect(matrix.locator("[data-pm-controls]")).toBeHidden();
     await expect(matrix.locator(".pm-legend")).toContainText("Call first");
     await expect(matrix.locator(".pm-bucket-rate")).toHaveText([
-      "Tier average 6.7%",
-      "Tier average 2.5%",
-      "Tier average 0.8%",
+      "Average conversion rate 6.7%",
+      "Average conversion rate 2.5%",
+      "Average conversion rate 0.8%",
     ]);
     await expect(matrix.locator("table .pm-cell").first()).toContainText(
-      "tier average 6.7% (illustrative cell pairing)",
+      "average conversion rate 6.7% (illustrative cell pairing)",
     );
 
     const headline = page.locator("#figure-headline-effort");
@@ -508,6 +660,14 @@ test.describe("with scripts off", () => {
     const sortOrder = page.locator("#figure-sort-order");
     await expect(sortOrder.locator(".si-key-row")).toHaveCount(3);
     await expect(sortOrder.locator(".si-table tbody tr")).toHaveCount(6);
+
+    const volume = page.locator("#figure-call-volume");
+    await expect(volume.locator(".cv-num:visible")).toHaveText("6,000");
+    await expect(volume.locator(".cv-table tbody tr")).toHaveCount(3);
+    await volume
+      .getByRole("radio", { name: "Staggered by tier (6, 4, 2)" })
+      .check();
+    await expect(volume.locator(".cv-num:visible")).toHaveText("4,500");
 
     const effort = page.locator("#figure-call-effort");
     await effort.getByRole("radio", { name: /After/ }).check();

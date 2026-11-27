@@ -89,3 +89,34 @@ export function buildStoryParts(
     closing: slice(sections[sections.length - 1]),
   };
 }
+
+/**
+ * Splits a section's Markdoc node after `count` top-level blocks so a figure
+ * can sit inside a multi-figure chapter or closing section. Throws when the
+ * section does not have enough blocks, preserving the build-time placement
+ * invariant.
+ */
+export function splitSectionAt(
+  section: Node,
+  count: number,
+  label: string,
+): { before: Node; after: Node } {
+  const blocks = section.children ?? [];
+  if (count < 1 || count > blocks.length) {
+    throw new Error(
+      `case-study story: ${label} has ${blocks.length} blocks, so a figure cannot sit after block ${count}.`,
+    );
+  }
+  return {
+    before: new Markdoc.Ast.Node(
+      "document",
+      section.attributes,
+      blocks.slice(0, count),
+    ),
+    after: new Markdoc.Ast.Node(
+      "document",
+      section.attributes,
+      blocks.slice(count),
+    ),
+  };
+}

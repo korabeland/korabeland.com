@@ -1,14 +1,16 @@
 ---
-// Call Tiering case study, with the two shared Explorable figures placed
-// between the setup and finding in each chapter.
+// Call Tiering case study, placing its five Explorable figures inside the
+// narrative arc (headline shift, Figure 01 intent matrix, Figure 02 sort order,
+// illustrative call-volume strategy chart, and Figure 03 call effort).
 
+import CallVolume from "../Explorable/CallVolume.astro";
 import Figure from "../Explorable/Figure.astro";
 import PairingMatrix from "../Explorable/PairingMatrix.astro";
 import RatioPair from "../Explorable/RatioPair.astro";
 import ShareShift from "../Explorable/ShareShift.astro";
 import SortIndex from "../Explorable/SortIndex.astro";
 import StackedShift from "../Explorable/StackedShift.astro";
-import { buildStoryParts } from "../LeadScoringStory/segments";
+import { buildStoryParts, splitSectionAt } from "../LeadScoringStory/segments";
 import { PostContent } from "../PostContent";
 import {
   EFFORT_SEGMENTS,
@@ -22,6 +24,8 @@ import {
   QUEUE_EXAMPLES,
   SORT_INDEX_LEVELS,
   TIER_RATES,
+  VOLUME_STRATEGIES,
+  VOLUME_TIERS,
 } from "./data";
 
 interface Props {
@@ -30,6 +34,12 @@ interface Props {
 
 const { document } = Astro.props;
 const parts = buildStoryParts(document, [4, 2]);
+const chapter2After = splitSectionAt(
+  parts.chapters[1].after,
+  3,
+  "chapter 2 after sort-order",
+);
+const closing = splitSectionAt(parts.closing, 2, "closing section");
 ---
 
 <PostContent document={parts.intro} />
@@ -64,7 +74,7 @@ const parts = buildStoryParts(document, [4, 2]);
       initial={[0, 0]}
       caption="Illustrative tier assignments pairing study timeframe with readiness to enroll (reason for enquiring)."
       legendLabel="intent tiers"
-      ratePrefix="Tier average"
+      ratePrefix="Average conversion rate"
       rateContext="illustrative cell pairing"
     />
   </Figure>
@@ -89,9 +99,27 @@ const parts = buildStoryParts(document, [4, 2]);
       rows={QUEUE_EXAMPLES}
     />
   </Figure>
-  {parts.chapters[1].after.children.length > 0 && (
-    <PostContent document={parts.chapters[1].after} />
+  <PostContent document={chapter2After.before} />
+  <Figure
+    id="figure-call-volume"
+    title="Total call attempts for 1,000 new leads under each call strategy."
+    illustrative="The lead mix (55% Tier 1, 15% Tier 2, 30% Tier 3) is assumed for illustration and is not a measured figure."
+  >
+    <CallVolume
+      id="call-volume"
+      switchLabel="select call strategy"
+      tiers={VOLUME_TIERS}
+      strategies={VOLUME_STRATEGIES}
+      caption="Illustrative call attempts for 1,000 new leads under each call strategy."
+    />
+  </Figure>
+  {chapter2After.after.children.length > 0 && (
+    <PostContent document={chapter2After.after} />
   )}
+</section>
+
+<section class="story-closing">
+  <PostContent document={closing.before} />
   <Figure
     id="figure-call-effort"
     label="figure 03 · call effort"
@@ -112,10 +140,9 @@ const parts = buildStoryParts(document, [4, 2]);
       rows={TIER_RATES}
     />
   </Figure>
-</section>
-
-<section class="story-closing">
-  <PostContent document={parts.closing} />
+  {closing.after.children.length > 0 && (
+    <PostContent document={closing.after} />
+  )}
 </section>
 
 <style>

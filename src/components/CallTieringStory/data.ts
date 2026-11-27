@@ -1,5 +1,7 @@
 import {
   buildSortIndexLevels,
+  type CallVolumeStrategy,
+  type CallVolumeTier,
   type MatrixBucket,
   type MatrixQuestion,
   orderSortQueue,
@@ -169,5 +171,31 @@ export const EFFORT_STATES: ShareState[] = [
     shares: { rest: "rest", bottom: 0.8 },
     values: { rest: "the rest", bottom: "less than 1%" },
     verdict: "less than 1% of call effort went to Tier 3, and conversion held.",
+  },
+];
+
+// Illustrative 1,000-lead mix for the call-volume strategy comparison chart.
+// Explicitly labelled illustrative (not measured).
+export const VOLUME_TIERS: readonly CallVolumeTier[] = [
+  { key: "t1", label: "Tier 1", leads: 550, tone: "high" },
+  { key: "t2", label: "Tier 2", leads: 150, tone: "mid" },
+  { key: "t3", label: "Tier 3", leads: 300, tone: "focus" },
+];
+
+export const VOLUME_STRATEGIES: readonly CallVolumeStrategy[] = [
+  {
+    key: "flat",
+    label: "6 calls for every tier",
+    callsEach: { t1: 6, t2: 6, t3: 6 },
+  },
+  {
+    key: "staggered",
+    label: "Staggered by tier (6, 4, 2)",
+    callsEach: { t1: 6, t2: 4, t3: 2 },
+  },
+  {
+    key: "reduced",
+    label: "Reduced further (4, 2, 1)",
+    callsEach: { t1: 4, t2: 2, t3: 1 },
   },
 ];

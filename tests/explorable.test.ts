@@ -4,9 +4,12 @@ import {
   bucketFor,
   buildSortIndexLevels,
   cutoffGeometry,
+  groupOuterEdges,
+  groupOutlineShadow,
   normalizeProportionalWidths,
   noteFor,
   orderSortQueue,
+  resolveCallVolumeStates,
   resolveShares,
   type SortQueueEntry,
 } from "@/lib/explorable";
@@ -182,5 +185,103 @@ describe("normalizeProportionalWidths: StackedShift bar geometry", () => {
     expect(() => normalizeProportionalWidths([100])).toThrow(/at least two/);
     expect(() => normalizeProportionalWidths([50, 0])).toThrow(/positive/);
     expect(() => normalizeProportionalWidths([50, -1])).toThrow(/positive/);
+  });
+});
+
+describe("groupOuterEdges and groupOutlineShadow: one outer outline per tier group", () => {
+  const matrix = [
+    [0, 0, 1],
+    [0, 1, 1],
+    [1, 1, 2],
+    [1, 2, 2],
+  ];
+
+  it("marks only outer edges where neighbours belong to another tier or outside the grid", () => {
+    // Tier 1 top-left shares right (0,1) and bottom (1,0) with Tier 1.
+    expect(groupOuterEdges(matrix, 0, 0)).toEqual({
+      top: true,
+      right: false,
+      bottom: false,
+      left: true,
+    });
+    // Tier 2 interior corner (1,1) borders Tier 2 on right and bottom.
+    expect(groupOuterEdges(matrix, 1, 1)).toEqual({
+      top: true,
+      right: false,
+      bottom: false,
+      left: true,
+    });
+    // Tier 3 bottom-right (3,2) borders Tier 3 on top and left.
+    expect(groupOuterEdges(matrix, 3, 2)).toEqual({
+      top: false,
+      right: true,
+      bottom: true,
+      left: false,
+    });
+  });
+
+  it("formats only active edges into CSS inset box-shadows", () => {
+    expect(groupOutlineShadow(matrix, 0, 0)).toBe(
+      "inset 0 2px 0 0 var(--ink), inset 2px 0 0 0 var(--ink)",
+    );
+    expect(groupOutlineShadow(matrix, 3, 2, "var(--signal)")).toBe(
+      "inset 0 -2px 0 0 var(--signal), inset -2px 0 0 0 var(--signal)",
+    );
+  });
+});
+
+describe("resolveCallVolumeStates: illustrative call-attempt totals and savings", () => {
+  const tiers = [
+    { key: "t1", label: "Tier 1", leads: 550, tone: "high" as const },
+    { key: "t2", label: "Tier 2", leads: 150, tone: "mid" as const },
+    { key: "t3", label: "Tier 3", leads: 300, tone: "focus" as const },
+  ];
+  const strategies = [
+    {
+      key: "flat",
+      label: "6 calls for every tier",
+      callsEach: { t1: 6, t2: 6, t3: 6 },
+    },
+    {
+      key: "staggered",
+      label: "Staggered by tier (6, 4, 2)",
+      callsEach: { t1: 6, t2: 4, t3: 2 },
+    },
+    {
+      key: "reduced",
+      label: "Reduced further (4, 2, 1)",
+      callsEach: { t1: 4, t2: 2, t3: 1 },
+    },
+  ];
+
+  it("computes totals, savings, and bar widths against the baseline maximum", () => {
+    const resolved = resolveCallVolumeStates(tiers, strategies);
+    expect(resolved.map((s) => s.totalAttempts)).toEqual([6000, 4500, 2800]);
+    expect(resolved.map((s) => s.deltaText)).toEqual([
+      "",
+      "1,500 fewer (25% less)",
+      "3,200 fewer (53% less)",
+    ]);
+    expect(resolved[0].rows.map((r) => r.attempts)).toEqual([3300, 900, 1800]);
+    expect(resolved[1].rows.map((r) => r.attempts)).toEqual([3300, 600, 600]);
+    expect(resolved[2].rows.map((r) => r.attempts)).toEqual([2200, 300, 300]);
+    expect(
+      resolved[0].rows.reduce((sum, r) => sum + r.widthPercent, 0),
+    ).toBeCloseTo(100, 2);
+    expect(
+      resolved[1].rows.reduce((sum, r) => sum + r.widthPercent, 0),
+    ).toBeCloseTo(75, 2);
+  });
+
+  it("rejects broken strategy fixtures", () => {
+    expect(() => resolveCallVolumeStates([], strategies)).toThrow(
+      /at least one tier/,
+    );
+    expect(() => resolveCallVolumeStates(tiers, [strategies[0]])).toThrow(
+      /at least two strategies/,
+    );
+    expect(() =>
+      resolveCallVolumeStates(tiers, [strategies[1], strategies[0]]),
+    ).toThrow(/exceeds baseline/);
   });
 });

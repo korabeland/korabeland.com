@@ -14,9 +14,9 @@
 interface Props {
   /** Unique id; also the anchor target. */
   id: string;
-  /** Mono eyebrow, e.g. "figure 01 · tiers". Keep it short enough to share
-   *  a phone-width line with the Illustrative chip. */
-  label: string;
+  /** Optional mono eyebrow, e.g. "figure 01 · tiers". Keep it short enough to
+   *  share a phone-width line with the Illustrative chip. */
+  label?: string;
   /** The question or instruction the figure answers, in sentence case. */
   title: string;
   /** What in this figure is measured, with the numbers named. */
@@ -34,7 +34,7 @@ const illustrativeNote =
 <figure class="xf" id={id} data-explorable>
   <figcaption class="xf-head">
     <span class="xf-meta">
-      <span class="t-label">{label}</span>
+      {label && <span class="t-label">{label}</span>}
       {illustrative && <span class="xf-chip">Illustrative</span>}
     </span>
     <span class="xf-title">{title}</span>

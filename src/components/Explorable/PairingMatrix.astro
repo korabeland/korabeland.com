@@ -14,6 +14,7 @@
 import {
   assertMatrix,
   bucketFor,
+  groupOutlineShadow,
   type MatrixBucket,
   type MatrixQuestion,
 } from "../../lib/explorable";
@@ -124,10 +125,11 @@ const level = (index: number) =>
                 return (
                   <td
                     class="pm-cell"
+                    tabindex="0"
                     data-r={r}
                     data-c={c}
                     data-bucket={b}
-                    style={`--lvl: ${level(b)}`}
+                    style={`--grp-edge: ${groupOutlineShadow(cells, r, c)}; --lvl: ${level(b)}`}
                   >
                     <span class="pm-code" aria-hidden="true">
                       {buckets[b].short}
@@ -151,7 +153,12 @@ const level = (index: number) =>
       <ol class="pm-legend">
         {
           buckets.map((bucket, i) => (
-            <li class="pm-bucket" data-pm-bucket={i} style={`--lvl: ${level(i)}`}>
+            <li
+              class="pm-bucket"
+              tabindex="0"
+              data-pm-bucket={i}
+              style={`--lvl: ${level(i)}`}
+            >
               <span class="pm-swatch" aria-hidden="true">
                 {bucket.short}
               </span>
@@ -239,19 +246,33 @@ const level = (index: number) =>
 
     controls.addEventListener("change", update);
 
-    // Pointer shortcut: clicking a cell answers both questions at once. The
-    // radio groups remain the keyboard path, so the cells take no tab stop.
-    root.querySelector(".pm-table")?.addEventListener("click", (event) => {
-      const cell = (event.target as HTMLElement).closest<HTMLElement>(
-        ".pm-cell",
-      );
-      if (!cell) return;
+    // Pointer and keyboard shortcut: clicking or pressing Enter/Space on a
+    // cell answers both questions at once.
+    const selectCell = (cell: HTMLElement) => {
       const rowInput = rowAxis.inputs[Number(cell.dataset.r)];
       const colInput = colAxis.inputs[Number(cell.dataset.c)];
       if (!rowInput || !colInput) return;
       rowInput.checked = true;
       colInput.checked = true;
       update();
+    };
+
+    const table = root.querySelector(".pm-table");
+    table?.addEventListener("click", (event) => {
+      const cell = (event.target as HTMLElement).closest<HTMLElement>(
+        ".pm-cell",
+      );
+      if (cell) selectCell(cell);
+    });
+    table?.addEventListener("keydown", (event) => {
+      const keyEvent = event as KeyboardEvent;
+      if (keyEvent.key !== "Enter" && keyEvent.key !== " ") return;
+      const cell = (event.target as HTMLElement).closest<HTMLElement>(
+        ".pm-cell",
+      );
+      if (!cell) return;
+      keyEvent.preventDefault();
+      selectCell(cell);
     });
 
     controls.hidden = false;
@@ -413,13 +434,22 @@ const level = (index: number) =>
       var(--signal) calc(var(--lvl) * 34%),
       var(--paper-2)
     );
-    transition: box-shadow 150ms ease;
+    transition:
+      box-shadow 150ms ease,
+      outline-color 150ms ease;
   }
   .pm[data-enhanced] .pm-cell {
     cursor: pointer;
   }
   .pm-cell[data-on] {
     box-shadow: inset 0 0 0 2px var(--ink);
+  }
+  .pm-cell:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: -2px;
+    box-shadow: var(--grp-edge);
+    position: relative;
+    z-index: 1;
   }
 
   .pm-code {
@@ -450,12 +480,61 @@ const level = (index: number) =>
     grid-template-columns: 32px minmax(0, auto) minmax(0, 1fr);
     align-items: center;
     gap: var(--s-3);
-    padding: var(--s-2) 0;
+    padding: var(--s-2);
     border-bottom: 1px solid var(--rule);
     font-size: 14px;
     line-height: 1.35;
     color: var(--ink-soft);
-    transition: color 150ms ease;
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    transition:
+      color 150ms ease,
+      outline-color 150ms ease;
+  }
+  .pm-bucket:focus-visible {
+    box-shadow: none;
+    outline-color: var(--signal);
+    color: var(--ink);
+  }
+
+  /* ─── Bidirectional tier group outline on hover and keyboard focus ──── */
+  .pm:has(.pm-bucket[data-pm-bucket="0"]:is(:hover, :focus-visible))
+    .pm-cell[data-bucket="0"],
+  .pm:has(.pm-cell[data-bucket="0"]:is(:hover, :focus-visible))
+    .pm-cell[data-bucket="0"] {
+    box-shadow: var(--grp-edge);
+  }
+  .pm:has(.pm-cell[data-bucket="0"]:is(:hover, :focus-visible))
+    .pm-bucket[data-pm-bucket="0"],
+  .pm-bucket[data-pm-bucket="0"]:hover {
+    outline-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .pm:has(.pm-bucket[data-pm-bucket="1"]:is(:hover, :focus-visible))
+    .pm-cell[data-bucket="1"],
+  .pm:has(.pm-cell[data-bucket="1"]:is(:hover, :focus-visible))
+    .pm-cell[data-bucket="1"] {
+    box-shadow: var(--grp-edge);
+  }
+  .pm:has(.pm-cell[data-bucket="1"]:is(:hover, :focus-visible))
+    .pm-bucket[data-pm-bucket="1"],
+  .pm-bucket[data-pm-bucket="1"]:hover {
+    outline-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .pm:has(.pm-bucket[data-pm-bucket="2"]:is(:hover, :focus-visible))
+    .pm-cell[data-bucket="2"],
+  .pm:has(.pm-cell[data-bucket="2"]:is(:hover, :focus-visible))
+    .pm-cell[data-bucket="2"] {
+    box-shadow: var(--grp-edge);
+  }
+  .pm:has(.pm-cell[data-bucket="2"]:is(:hover, :focus-visible))
+    .pm-bucket[data-pm-bucket="2"],
+  .pm-bucket[data-pm-bucket="2"]:hover {
+    outline-color: var(--ink);
+    color: var(--ink);
   }
 
   .pm-swatch {

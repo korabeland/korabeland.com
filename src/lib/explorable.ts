@@ -117,6 +117,48 @@ export function assertMatrix(
   }
 }
 
+export interface GroupEdges {
+  top: boolean;
+  right: boolean;
+  bottom: boolean;
+  left: boolean;
+}
+
+/**
+ * Identifies which edges of cell (row, col) border a different bucket (or the
+ * matrix boundary) so hovering or focusing a tier draws one outer outline
+ * around the entire tier group rather than a box per cell.
+ */
+export function groupOuterEdges(
+  cells: readonly (readonly number[])[],
+  row: number,
+  col: number,
+): GroupEdges {
+  const bucket = bucketFor(cells, row, col);
+  return {
+    top: cells[row - 1]?.[col] !== bucket,
+    right: cells[row]?.[col + 1] !== bucket,
+    bottom: cells[row + 1]?.[col] !== bucket,
+    left: cells[row]?.[col - 1] !== bucket,
+  };
+}
+
+/** Builds the CSS inset box-shadow string for a cell's outer group edges. */
+export function groupOutlineShadow(
+  cells: readonly (readonly number[])[],
+  row: number,
+  col: number,
+  color = "var(--ink)",
+): string {
+  const edges = groupOuterEdges(cells, row, col);
+  const shadows: string[] = [];
+  if (edges.top) shadows.push(`inset 0 2px 0 0 ${color}`);
+  if (edges.bottom) shadows.push(`inset 0 -2px 0 0 ${color}`);
+  if (edges.left) shadows.push(`inset 2px 0 0 0 ${color}`);
+  if (edges.right) shadows.push(`inset -2px 0 0 0 ${color}`);
+  return shadows.join(", ") || "none";
+}
+
 export interface CutoffGeometry {
   /** How many steps are cut (not kept). */
   cut: number;
@@ -240,5 +282,116 @@ export function orderSortQueue<T extends SortQueueEntry>(
     if (a.tierRank !== b.tierRank) return a.tierRank - b.tierRank;
     if (a.ageRank !== b.ageRank) return a.ageRank - b.ageRank;
     return a.attemptRank - b.attemptRank;
+  });
+}
+
+export interface CallVolumeTier {
+  key: string;
+  label: string;
+  leads: number;
+  tone: "high" | "mid" | "focus";
+}
+
+export interface CallVolumeStrategy {
+  key: string;
+  label: string;
+  /** Call attempts per lead for each tier key. */
+  callsEach: Record<string, number>;
+}
+
+export interface CallVolumeResolvedRow {
+  key: string;
+  label: string;
+  leads: number;
+  tone: "high" | "mid" | "focus";
+  callsEach: number;
+  attempts: number;
+  widthPercent: number;
+}
+
+export interface CallVolumeResolvedState {
+  key: string;
+  label: string;
+  totalAttempts: number;
+  savedAttempts: number;
+  savedPercent: number;
+  deltaText: string;
+  rows: CallVolumeResolvedRow[];
+}
+
+/**
+ * Resolves illustrative call-volume strategies against the first strategy's
+ * total attempts (the baseline maximum). Throws on invalid counts so a broken
+ * fixture fails the build rather than printing bad arithmetic.
+ */
+export function resolveCallVolumeStates(
+  tiers: readonly CallVolumeTier[],
+  strategies: readonly CallVolumeStrategy[],
+): CallVolumeResolvedState[] {
+  if (tiers.length < 1) {
+    throw new Error("CallVolume: pass at least one tier.");
+  }
+  if (strategies.length < 2) {
+    throw new Error("CallVolume: pass at least two strategies.");
+  }
+  if (tiers.some((t) => !Number.isFinite(t.leads) || t.leads < 0)) {
+    throw new Error("CallVolume: tier leads must be finite and non-negative.");
+  }
+
+  const rawTotals = strategies.map((strategy) =>
+    tiers.reduce((sum, tier) => {
+      const each = strategy.callsEach[tier.key];
+      if (each === undefined || !Number.isFinite(each) || each < 0) {
+        throw new Error(
+          `CallVolume: strategy "${strategy.key}" has invalid callsEach for "${tier.key}".`,
+        );
+      }
+      return sum + tier.leads * each;
+    }, 0),
+  );
+
+  const baseline = rawTotals[0];
+  if (baseline <= 0) {
+    throw new Error("CallVolume: baseline total attempts must be positive.");
+  }
+
+  return strategies.map((strategy, idx) => {
+    const totalAttempts = rawTotals[idx];
+    if (totalAttempts > baseline) {
+      throw new Error(
+        `CallVolume: strategy "${strategy.key}" (${totalAttempts}) exceeds baseline (${baseline}).`,
+      );
+    }
+    const savedAttempts = baseline - totalAttempts;
+    const savedPercent = Math.round((savedAttempts / baseline) * 100);
+    const deltaText =
+      savedAttempts > 0
+        ? `${savedAttempts.toLocaleString("en-US")} fewer (${savedPercent}% less)`
+        : "";
+
+    const rows: CallVolumeResolvedRow[] = tiers.map((tier) => {
+      const callsEach = strategy.callsEach[tier.key];
+      const attempts = tier.leads * callsEach;
+      const widthPercent = Math.round((attempts / baseline) * 100000) / 1000;
+      return {
+        key: tier.key,
+        label: tier.label,
+        leads: tier.leads,
+        tone: tier.tone,
+        callsEach,
+        attempts,
+        widthPercent,
+      };
+    });
+
+    return {
+      key: strategy.key,
+      label: strategy.label,
+      totalAttempts,
+      savedAttempts,
+      savedPercent,
+      deltaText,
+      rows,
+    };
   });
 }

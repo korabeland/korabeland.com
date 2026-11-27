@@ -549,29 +549,30 @@ reduced-motion guard. No charting library: the figures are HTML and CSS.
 
 | Component | What the reader does | Client JS |
 |---|---|---|
-| `Figure` | Nothing: the frame (eyebrow, question, body slot, measured / illustrative foot) | none |
-| `PairingMatrix` | Answers two questions; the matrix marks the pairing and names its bucket | reveals the radios, marks the cell |
+| `Figure` | Nothing: the frame (optional eyebrow, question, body slot, measured / illustrative foot) | none |
+| `PairingMatrix` | Answers two questions; the matrix marks the pairing, outlines each tier group on hover/focus, and names its bucket | reveals the radios, marks the cell |
 | `ShareShift` | Switches a whole between before and after; the bar redistributes (optional one-way `scrollFlip` at mid-viewport) | none for core toggle (radios + CSS `:has()`); optional `IntersectionObserver` when `scrollFlip` is set |
+| `CallVolume` | Switches between three illustrative call strategies; the total, savings delta, stacked bar, and breakdown table update | none (radios + CSS `:has()`) |
 | `StackedShift` | Nothing: paired Before/After 100% stacked horizontal bars across tiers with companion comparison table | none |
 | `SortIndex` | Nothing: nested multi-level sort hierarchy plus a worked illustrative queue table | none |
 | `RatioPair` | Nothing: horizontal bars scaled to the largest row for comparing published rates or ratios | none |
 | `CutoffDial` | Drags a cutoff along a ranked population; sees the band only the fine scale can cut | reveals the range input, moves the cutoff |
 
-**Figure** — props `id`, `label` (mono eyebrow; keep it short enough to share a
-phone-width line with the chip), `title` (the question the figure answers),
+**Figure** — props `id`, optional `label` (mono eyebrow; omit when the header carries only the `Illustrative` chip), `title` (the question the figure answers),
 `measured?`, `illustrative?` (`string | boolean`; presence adds the chip, and a
 string also renders the Illustrative foot row). A `<figure>` with a
 `<figcaption>`; the foot is a `<dl>` rendered only when `measured` or a string
 `illustrative` note is passed.
 
 **PairingMatrix** — props `id`, `rows` / `cols` (`{ question, axis, options[] }`),
-`buckets` (`{ label, short, action }[]`, strongest first; shading steps down in
+`buckets` (`{ label, short, action, illustrativeRate? }[]`, strongest first; shading steps down in
 that order), `cells` (bucket index per `[row][column]`), `initial?`, `caption`,
-`legendLabel?`. No-script: the full matrix as a real `<table>` with row and
-column headers plus the bucket legend. Enhanced: two radio groups appear and a
-polite live region names the result. Clicking a cell is a pointer shortcut; the
-radios stay the keyboard path, so cells take no tab stop. A ragged or
+`legendLabel?`, `ratePrefix?`, `rateContext?`. No-script: the full matrix as a real `<table>` with row and
+column headers plus the bucket legend, with CSS `:has()` bidirectional outer-edge group outlining on hover and keyboard focus. Enhanced: two radio groups appear and a
+polite live region names the result. Clicking or pressing Enter/Space on a cell answers both questions at once. A ragged or
 out-of-range matrix throws at build time.
+
+**CallVolume** — props `id`, `switchLabel`, `tiers` (`{ key, label, leads, tone }[]`), `strategies` (three `{ key, label, callsEach }` entries; first is the baseline maximum), `caption`. Radio cards switch the total call attempts, savings delta, stacked bar with hatched saved remainder, and companion table via CSS `:has()`, with zero client JS and 44px+ touch targets. Browsers without `:has()` show the baseline total and static table.
 
 **ShareShift** — props `id`, `measure`, `switchLabel`, `segments`
 (`{ key, label, focus? }[]`), `states` (the before and after
@@ -628,9 +629,10 @@ Consumer: `work/[slug].astro`, for the `call-tiering` and `lead-scoring` entries
 **Props** — `document` (the entry's Markdoc body).
 
 **Structure** — both stories use `segments.ts` to place their figures inside
-their own arcs. Call Tiering has four figures: a measured headline effort
-shift, the illustrative intent matrix, the sort order, and the Before/After
-effort comparison with tier application rates. Lead Scoring has one
+their own arcs. Call Tiering has five figures: a measured headline effort
+shift, the illustrative intent matrix, the sort order, an illustrative total
+call-volume strategy comparison, and the Before/After effort comparison with
+tier application rates in the closing section. Lead Scoring has one
 illustrative cutoff dial. Both render their full copy and a useful static
 figure before scripts enhance the controls. The test suite checks
 source-backed figures, keyboard use, phone and desktop width, both shifts, and
@@ -714,7 +716,7 @@ the source, not the call site.
 ## Coverage & gaps
 
 17 component files (12 top-level + 5 sub-components) + shell documented, plus
-the `Explorable` set (six files), `LeadScoringStory` (added 2026-11-18), and
+the `Explorable` set (eight files), `LeadScoringStory` (added 2026-11-18), and
 `CallTieringStory`.
 
 **Resolved:** the duplicate status chip in `CaseStudy/index.astro` was folded

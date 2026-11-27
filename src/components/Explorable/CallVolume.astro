@@ -1,0 +1,451 @@
+---
+// Explorable/CallVolume.astro: illustrative total call attempts across three
+// call strategies for a fixed hypothetical lead mix.
+//
+// Zero client JS is required: the strategies are native radio inputs inside
+// styled button-like cards, and the stacked bar, total readout, savings delta,
+// and table cells switch via CSS :has(). Works with scripts off, by keyboard
+// (arrow keys move between strategies), and with 44px+ touch targets. Browsers
+// without :has() show the default strategy's total and static table.
+//
+// Motion: 150ms hover/focus transitions and 200ms bar segment flex-basis
+// transition, all zeroed by the global reduced-motion guard (DESIGN.md §9).
+
+import {
+  type CallVolumeStrategy,
+  type CallVolumeTier,
+  resolveCallVolumeStates,
+} from "../../lib/explorable";
+
+interface Props {
+  /** Unique id prefix for inputs. */
+  id: string;
+  /** Accessible legend for the strategy switcher. */
+  switchLabel: string;
+  /** Ordered tiers with illustrative lead counts. */
+  tiers: readonly CallVolumeTier[];
+  /** Three call strategies; the first is the default baseline. */
+  strategies: readonly CallVolumeStrategy[];
+  /** Accessible table caption. */
+  caption: string;
+}
+
+const { id, switchLabel, tiers, strategies, caption } = Astro.props;
+
+if (strategies.length !== 3) {
+  throw new Error("CallVolume: pass three call strategies.");
+}
+
+const states = resolveCallVolumeStates(tiers, strategies);
+
+const segmentStyle = (tierIndex: number) =>
+  states
+    .map((state, i) => `--w${i}: ${state.rows[tierIndex].widthPercent}%`)
+    .join("; ");
+---
+
+<div class="cv" data-call-volume>
+  <fieldset class="cv-switch">
+    <legend class="t-label">{switchLabel}</legend>
+    <div class="cv-options">
+      {
+        states.map((state, i) => (
+          <label class="cv-option">
+            <input
+              type="radio"
+              name={`${id}-strategy`}
+              value={state.key}
+              data-i={i}
+              checked={i === 0}
+            />
+            <span class="cv-option-head">
+              <span class="cv-radio-dot" aria-hidden="true" />
+              <span class="cv-option-label">{state.label}</span>
+            </span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <div class="cv-summary">
+    <span class="cv-total">
+      {
+        states.map((state, i) => (
+          <span class="cv-num" data-show={i} data-cv-total={state.key}>
+            {state.totalAttempts.toLocaleString("en-US")}
+          </span>
+        ))
+      }
+      <span class="cv-unit">call attempts</span>
+    </span>
+    {
+      states.map(
+        (state, i) =>
+          state.deltaText && (
+            <span class="cv-delta" data-show={i} data-cv-delta={state.key}>
+              {state.deltaText}
+            </span>
+          ),
+      )
+    }
+  </div>
+
+  <div class="cv-bar" aria-hidden="true">
+    {
+      tiers.map((tier, tierIndex) => (
+        <span
+          class="cv-seg"
+          data-tone={tier.tone}
+          style={segmentStyle(tierIndex)}
+        />
+      ))
+    }
+    <span class="cv-saved" />
+  </div>
+
+  <table class="cv-table">
+    <caption class="sr-only">{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Tier</th>
+        <th scope="col" class="cv-num-col">Leads</th>
+        <th scope="col" class="cv-num-col">Calls each</th>
+        <th scope="col" class="cv-num-col">Call attempts</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        tiers.map((tier, tierIndex) => (
+          <tr data-tone={tier.tone}>
+            <th scope="row" class="cv-tier">
+              <span
+                class="cv-swatch"
+                data-tone={tier.tone}
+                aria-hidden="true"
+              />
+              <span>{tier.label}</span>
+            </th>
+            <td class="cv-num-col">{tier.leads.toLocaleString("en-US")}</td>
+            <td class="cv-num-col">
+              {states.map((state, i) => (
+                <span data-show={i}>{state.rows[tierIndex].callsEach}</span>
+              ))}
+            </td>
+            <td class="cv-num-col">
+              {states.map((state, i) => (
+                <span data-show={i}>
+                  {state.rows[tierIndex].attempts.toLocaleString("en-US")}
+                </span>
+              ))}
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .cv {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-5);
+  }
+
+  /* ─── Strategy switch ───────────────────────────────────────────────── */
+  .cv-switch {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+
+  .cv-switch legend {
+    padding: 0;
+    margin-bottom: var(--s-3);
+  }
+
+  .cv-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-2);
+  }
+
+  .cv-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: var(--s-2) var(--s-3);
+    border: 1px solid var(--rule);
+    border-left: 2px solid var(--rule);
+    background: var(--paper);
+    cursor: pointer;
+    transition:
+      background 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .cv-option input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .cv-option-head {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-width: 0;
+  }
+
+  .cv-radio-dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid var(--ink-mute);
+    border-radius: var(--r-pill);
+    background: transparent;
+    transition:
+      background 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .cv-option-label {
+    font-size: 13.5px;
+    line-height: 1.3;
+    color: var(--ink-soft);
+  }
+
+  @media (hover: hover) {
+    .cv-option:hover {
+      background: var(--paper-2);
+      border-color: var(--ink-mute);
+    }
+    .cv-option:hover .cv-option-label {
+      color: var(--ink);
+    }
+    .cv-option:hover .cv-radio-dot {
+      border-color: var(--ink);
+    }
+  }
+
+  .cv-option:has(input:checked) {
+    background: var(--paper-2);
+    border-color: var(--ink-mute);
+    border-left-color: var(--signal);
+  }
+
+  .cv-option:has(input:checked) .cv-radio-dot {
+    background: var(--signal);
+    border-color: var(--signal);
+  }
+
+  .cv-option:has(input:checked) .cv-option-label {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .cv-option:has(input:focus-visible) {
+    box-shadow: var(--focus-ring);
+    z-index: 1;
+  }
+
+  /* ─── Total and saving readout ──────────────────────────────────────── */
+  .cv-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-2) var(--s-4);
+  }
+
+  .cv-total {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--s-2);
+  }
+
+  .cv-num {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .cv-unit {
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+
+  .cv-delta {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: var(--signal);
+  }
+
+  /* ─── Stacked bar against 6,000 maximum ─────────────────────────────── */
+  .cv-bar {
+    display: flex;
+    height: 36px;
+    border: 1px solid var(--rule);
+    background: var(--paper-2);
+    overflow: hidden;
+  }
+
+  .cv-seg {
+    flex: 0 0 var(--w0);
+    min-width: 2px;
+    box-shadow: inset -2px 0 0 var(--paper);
+    transition: flex-basis 200ms ease;
+  }
+
+  .cv-seg[data-tone="high"],
+  .cv-swatch[data-tone="high"] {
+    background: color-mix(in oklab, var(--ink) 74%, var(--paper));
+  }
+
+  .cv-seg[data-tone="mid"],
+  .cv-swatch[data-tone="mid"] {
+    background: var(--ink-mute);
+  }
+
+  .cv-seg[data-tone="focus"],
+  .cv-swatch[data-tone="focus"] {
+    background: var(--signal);
+  }
+
+  .cv:has([data-i="1"]:checked) .cv-seg {
+    flex-basis: var(--w1);
+  }
+
+  .cv:has([data-i="2"]:checked) .cv-seg {
+    flex-basis: var(--w2);
+  }
+
+  .cv-saved {
+    flex: 1 1 0;
+    background: repeating-linear-gradient(
+      135deg,
+      transparent 0 5px,
+      color-mix(in oklab, var(--ink) 14%, transparent) 5px 7px
+    );
+  }
+
+  /* ─── Breakdown table ───────────────────────────────────────────────── */
+  .cv-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 1px solid var(--rule);
+  }
+
+  .cv-table th,
+  .cv-table td {
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+
+  .cv-table thead th {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-align: left;
+  }
+
+  .cv-table th.cv-tier {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--ink-soft);
+    text-align: left;
+  }
+
+  .cv-table tr[data-tone="focus"] th.cv-tier {
+    color: var(--ink);
+  }
+
+  .cv-swatch {
+    flex: none;
+    width: 12px;
+    height: 12px;
+  }
+
+  .cv-table th.cv-num-col,
+  .cv-table td.cv-num-col {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    text-align: right;
+    color: var(--ink-soft);
+    padding-left: var(--s-3);
+    white-space: nowrap;
+  }
+
+  .cv-table thead th.cv-num-col {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-align: right;
+  }
+
+  .cv-table tr[data-tone="focus"] td.cv-num-col {
+    color: var(--signal);
+    font-weight: 500;
+  }
+
+  /* ─── State-dependent text ──────────────────────────────────────────── */
+  .cv [data-show] {
+    display: none;
+  }
+
+  .cv:has([data-i="0"]:checked) [data-show="0"],
+  .cv:has([data-i="1"]:checked) [data-show="1"],
+  .cv:has([data-i="2"]:checked) [data-show="2"] {
+    display: revert;
+  }
+
+  /* No :has(): drop the switcher and show the default baseline state. */
+  @supports not selector(:has(*)) {
+    .cv-switch {
+      display: none;
+    }
+    .cv [data-show="0"] {
+      display: revert;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .cv-options {
+      grid-template-columns: 1fr;
+    }
+    .cv-bar {
+      height: 32px;
+    }
+    .cv-num {
+      font-size: 24px;
+    }
+    .cv-table th.cv-num-col,
+    .cv-table td.cv-num-col {
+      font-size: 12px;
+      padding-left: var(--s-2);
+    }
+    .cv-table thead th.cv-num-col {
+      font-size: 10px;
+    }
+  }
+</style>
