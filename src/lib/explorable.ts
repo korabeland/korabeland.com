@@ -160,7 +160,7 @@ export function noteFor(notes: readonly CutoffNote[], cutPercent: number) {
 
 /** One row of a ChapterRail. */
 export interface RailChapter {
-  /** The chapter's one figure, exactly as published, e.g. "27.8% → 0.7%". */
+  /** The chapter's one figure, exactly as published, e.g. "about 30% → <1%". */
   datum: string;
   /** What the datum measures, lower case, no full stop. */
   caption: string;

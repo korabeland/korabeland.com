@@ -113,12 +113,9 @@ for (const shift of SHIFTS) {
           );
           expect(overflow, route).toBeLessThanOrEqual(0);
           const illustrative = page.locator(".xf-chip");
-          await expect(illustrative).toHaveCount(route === CALL ? 2 : 1);
+          await expect(illustrative).toHaveCount(1);
           await expect(illustrative).toHaveText(
-            Array.from(
-              { length: route === CALL ? 2 : 1 },
-              () => "Illustrative",
-            ),
+            ["Illustrative"],
           );
           for (const metric of await page
             .locator(".outcome .metric-details")
