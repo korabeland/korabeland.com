@@ -518,8 +518,8 @@ subline, and a `.btn` back to `/`. `<section aria-labelledby="off-trail-title">`
 
 `components/PostContent.tsx` — the one React island. Renders Keystatic's
 `fields.markdoc()` AST through Markdoc's React renderer. Consumers:
-`work/[slug].astro`, `lab/[slug].astro`, `notes/[slug].astro`, and
-`LeadScoringStory` (one call per body segment).
+`work/[slug].astro`, `lab/[slug].astro`, `notes/[slug].astro`, and both
+flagship story components (one call per body segment).
 
 **Props** — `document: { node } | Node` (Keystatic reader output). Not a visual
 component; it emits plain `<p>/<h2>/<ul>` that the parent layout (`CaseStudy` /
@@ -602,9 +602,10 @@ Three columns on desktop, stacked rows at 680px and below.
 
 ---
 
-### LeadScoringStory
+### Flagship case study stories
 
-`components/LeadScoringStory/index.astro` — assembles the flagship case study.
+`components/CallTieringStory/index.astro` and
+`components/LeadScoringStory/index.astro` assemble the flagship case studies.
 Consumer: `work/[slug].astro`, for the `call-tiering` and `lead-scoring` entries.
 
 **Props** — `document` (the entry's Markdoc body).
