@@ -628,11 +628,13 @@ Consumer: `work/[slug].astro`, for the `call-tiering` and `lead-scoring` entries
 **Props** — `document` (the entry's Markdoc body).
 
 **Structure** — both stories use `segments.ts` to place their figures inside
-their own arcs. Call Tiering has two figures for the answer matrix and effort
-shift. Lead Scoring has one illustrative cutoff dial. Both render their full
-copy and a useful static figure before scripts enhance the controls. The test
-suite checks source-backed figures, keyboard use, phone and desktop width,
-both shifts, and scripts off.
+their own arcs. Call Tiering has four figures: a measured headline effort
+shift, the illustrative intent matrix, the sort order, and the Before/After
+effort comparison with tier application rates. Lead Scoring has one
+illustrative cutoff dial. Both render their full copy and a useful static
+figure before scripts enhance the controls. The test suite checks
+source-backed figures, keyboard use, phone and desktop width, both shifts, and
+scripts off.
 
 ---
 
