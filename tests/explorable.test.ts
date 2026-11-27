@@ -103,25 +103,16 @@ describe("noteFor: the plain-language note for a cut share", () => {
   });
 });
 
-describe("buildSortIndexLevels and orderSortQueue: nested key order and single-line direction flips", () => {
-  it("states key order only when age and attempt directions are null", () => {
-    const levels = buildSortIndexLevels({ age: null, attempts: null });
+describe("buildSortIndexLevels and orderSortQueue: fixed nested key order", () => {
+  it("describes the required tier, age, and attempt sort keys", () => {
+    const levels = buildSortIndexLevels();
     expect(levels.map((l) => l.key)).toEqual(["Tier", "Age", "Call attempts"]);
-    expect(levels[1].rule).not.toMatch(/newest|oldest/i);
-    expect(levels[2].rule).not.toMatch(/fewest|most/i);
+    expect(levels[0].rule).toContain("Tier 1, Tier 2, then Tier 3");
+    expect(levels[1].rule).toContain("newest enquiry first");
+    expect(levels[2].rule).toContain("fewest prior call attempts first");
   });
 
-  it("includes explicit direction wording when age or attempt direction is set", () => {
-    const asc = buildSortIndexLevels({ age: "newest", attempts: "fewest" });
-    expect(asc[1].rule).toContain("newest enquiry first");
-    expect(asc[2].rule).toContain("fewest prior call attempts first");
-
-    const desc = buildSortIndexLevels({ age: "oldest", attempts: "most" });
-    expect(desc[1].rule).toContain("oldest enquiry first");
-    expect(desc[2].rule).toContain("most prior call attempts first");
-  });
-
-  it("orders queue rows by tier, then age, then call attempts and flips in one line", () => {
+  it("orders queue rows by tier, then newest age, then fewest attempts", () => {
     const rows: SortQueueEntry[] = [
       {
         lead: "T2 recent",
@@ -166,22 +157,11 @@ describe("buildSortIndexLevels and orderSortQueue: nested key order and single-l
     ];
 
     expect(
-      orderSortQueue(rows, { age: null, attempts: null }).map((r) => r.lead),
+      orderSortQueue(rows).map((r) => r.lead),
     ).toEqual([
       "T1 recent none",
       "T1 recent prior",
       "T1 earlier none",
-      "T2 recent",
-    ]);
-
-    expect(
-      orderSortQueue(rows, { age: "oldest", attempts: "most" }).map(
-        (r) => r.lead,
-      ),
-    ).toEqual([
-      "T1 earlier none",
-      "T1 recent prior",
-      "T1 recent none",
       "T2 recent",
     ]);
   });

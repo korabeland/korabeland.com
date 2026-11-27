@@ -150,8 +150,6 @@ describe("buildStoryParts: figure placements remain attached to the copy", () =>
       ["Tier 2", "2.5%"],
       ["Tier 3", "0.8%"],
     ]);
-    expect(callTiering.QUEUE_AGE_DIRECTION).toBe("newest");
-    expect(callTiering.QUEUE_ATTEMPTS_DIRECTION).toBe("fewest");
     expect(callTiering.SORT_INDEX_LEVELS.map((l) => l.key)).toEqual([
       "Tier",
       "Age",

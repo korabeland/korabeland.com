@@ -193,15 +193,6 @@ export function normalizeProportionalWidths(
   return weights.map((w) => Math.round((w / total) * 100000) / 1000);
 }
 
-/** Optional sort direction for a nested sort key. Null keeps copy order-only. */
-export type AgeSortDirection = "newest" | "oldest" | null;
-export type AttemptSortDirection = "fewest" | "most" | null;
-
-export interface SortIndexDirections {
-  age: AgeSortDirection;
-  attempts: AttemptSortDirection;
-}
-
 export interface SortKeyLevel {
   level: number;
   key: string;
@@ -220,53 +211,34 @@ export interface SortQueueEntry {
   focus?: boolean;
 }
 
-/**
- * Builds the three-level nested sort index copy. Tier order is fixed; age and
- * call-attempt directions stay order-only while null and surface a direction
- * as soon as the corresponding single data value is set.
- */
-export function buildSortIndexLevels(
-  directions: SortIndexDirections,
-): SortKeyLevel[] {
-  const ageRule =
-    directions.age === "newest"
-      ? "Second sort key within each tier: newest enquiry first."
-      : directions.age === "oldest"
-        ? "Second sort key within each tier: oldest enquiry first."
-        : "Second sort key within each tier.";
-
-  const attemptsRule =
-    directions.attempts === "fewest"
-      ? "Third sort key when tier and age match: fewest prior call attempts first."
-      : directions.attempts === "most"
-        ? "Third sort key when tier and age match: most prior call attempts first."
-        : "Third sort key when tier and age match.";
-
+/** Builds the fixed three-level nested sort index copy. */
+export function buildSortIndexLevels(): SortKeyLevel[] {
   return [
     {
       level: 1,
       key: "Tier",
       rule: "Primary sort key: Tier 1, Tier 2, then Tier 3.",
     },
-    { level: 2, key: "Age", rule: ageRule },
-    { level: 3, key: "Call attempts", rule: attemptsRule },
+    {
+      level: 2,
+      key: "Age",
+      rule: "Second sort key within each tier: newest enquiry first.",
+    },
+    {
+      level: 3,
+      key: "Call attempts",
+      rule: "Third sort key when tier and age match: fewest prior call attempts first.",
+    },
   ];
 }
 
-/**
- * Orders illustrative queue examples by tier, then age, then call attempts.
- * Unconfirmed directions default to ascending rank so the worked table still
- * demonstrates every tie-breaker cleanly and flips in one line once confirmed.
- */
+/** Orders illustrative queue examples by tier, then age, then call attempts. */
 export function orderSortQueue<T extends SortQueueEntry>(
   entries: readonly T[],
-  directions: SortIndexDirections,
 ): T[] {
-  const ageSign = directions.age === "oldest" ? -1 : 1;
-  const attemptSign = directions.attempts === "most" ? -1 : 1;
   return [...entries].sort((a, b) => {
     if (a.tierRank !== b.tierRank) return a.tierRank - b.tierRank;
-    if (a.ageRank !== b.ageRank) return (a.ageRank - b.ageRank) * ageSign;
-    return (a.attemptRank - b.attemptRank) * attemptSign;
+    if (a.ageRank !== b.ageRank) return a.ageRank - b.ageRank;
+    return a.attemptRank - b.attemptRank;
   });
 }

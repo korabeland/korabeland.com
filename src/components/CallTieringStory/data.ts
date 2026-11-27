@@ -1,6 +1,4 @@
 import {
-  type AgeSortDirection,
-  type AttemptSortDirection,
   buildSortIndexLevels,
   type MatrixBucket,
   type MatrixQuestion,
@@ -37,15 +35,7 @@ export const HEADLINE_SHIFT_ROWS: readonly StackedRow[] = [
   },
 ];
 
-// Single-line direction config for the nested sort index: newest enquiry first
-// within a tier, then fewest prior call attempts first among the same age.
-export const QUEUE_AGE_DIRECTION: AgeSortDirection = "newest";
-export const QUEUE_ATTEMPTS_DIRECTION: AttemptSortDirection = "fewest";
-
-export const SORT_INDEX_LEVELS = buildSortIndexLevels({
-  age: QUEUE_AGE_DIRECTION,
-  attempts: QUEUE_ATTEMPTS_DIRECTION,
-});
+export const SORT_INDEX_LEVELS = buildSortIndexLevels();
 
 const RAW_QUEUE_EXAMPLES: readonly SortQueueEntry[] = [
   {
@@ -111,10 +101,7 @@ const RAW_QUEUE_EXAMPLES: readonly SortQueueEntry[] = [
   },
 ];
 
-export const QUEUE_EXAMPLES = orderSortQueue(RAW_QUEUE_EXAMPLES, {
-  age: QUEUE_AGE_DIRECTION,
-  attempts: QUEUE_ATTEMPTS_DIRECTION,
-});
+export const QUEUE_EXAMPLES = orderSortQueue(RAW_QUEUE_EXAMPLES);
 
 export const TIER_RATES = [
   { label: "Tier 1", value: "6.7%", amount: 6.7 },
