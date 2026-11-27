@@ -165,8 +165,12 @@ const segmentStyle = (segmentIndex: number) =>
             break;
           }
         },
-        // Trigger once the figure crosses into the upper half of the viewport.
-        { rootMargin: "0px 0px -50% 0px", threshold: 0 },
+        // IntersectionObserver percentage margins use viewport width, so use
+        // half the viewport height to define the midpoint boundary.
+        {
+          rootMargin: `0px 0px -${Math.floor(window.innerHeight / 2)}px 0px`,
+          threshold: 0,
+        },
       );
 
       const lockChoice = () => {
