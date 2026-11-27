@@ -146,36 +146,44 @@ const segmentStyle = (segmentIndex: number) =>
       const inputs = root.querySelectorAll<HTMLInputElement>(
         'input[type="radio"]',
       );
-      if (!targetRadio || inputs.length < 2) continue;
+      const figure = root.closest<HTMLElement>("figure");
+      if (!targetRadio || inputs.length < 2 || !figure) continue;
 
       let locked = false;
       let flipped = false;
+      let observer: IntersectionObserver | undefined;
 
-      const observer = new IntersectionObserver(
-        (entries) => {
-          if (locked || flipped || reduce.matches) {
-            observer.disconnect();
-            return;
-          }
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            flipped = true;
-            targetRadio.checked = true;
-            observer.disconnect();
-            break;
-          }
-        },
-        // IntersectionObserver percentage margins use viewport width, so use
-        // half the viewport height to define the midpoint boundary.
-        {
-          rootMargin: `0px 0px -${Math.floor(window.innerHeight / 2)}px 0px`,
-          threshold: 0,
-        },
-      );
+      const observeFigure = () => {
+        observer?.disconnect();
+        observer = new IntersectionObserver(
+          (entries) => {
+            if (locked || flipped || reduce.matches) {
+              observer?.disconnect();
+              return;
+            }
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              flipped = true;
+              targetRadio.checked = true;
+              observer?.disconnect();
+              break;
+            }
+          },
+          {
+            rootMargin: `0px 0px -${Math.floor(window.innerHeight / 2)}px 0px`,
+            threshold: 0,
+          },
+        );
+        observer.observe(figure);
+      };
+
+      const refreshObserver = () => {
+        if (!locked && !flipped && !reduce.matches) observeFigure();
+      };
 
       const lockChoice = () => {
         locked = true;
-        observer.disconnect();
+        observer?.disconnect();
       };
 
       for (const input of inputs) {
@@ -185,10 +193,11 @@ const segmentStyle = (segmentIndex: number) =>
       }
 
       reduce.addEventListener("change", () => {
-        if (reduce.matches) observer.disconnect();
+        if (reduce.matches) observer?.disconnect();
       });
 
-      observer.observe(root);
+      window.addEventListener("resize", refreshObserver);
+      observeFigure();
     }
   }
 </script>

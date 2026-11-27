@@ -352,11 +352,9 @@ test.describe("with motion allowed", () => {
     await expect(beforeRadio).toBeChecked();
     await expect(share).toHaveText("about 30%");
 
-    // At 800px tall, 300px is inside the midpoint region but outside the
-    // incorrect 160px region produced by a width-based percentage margin.
     const box = await figure.boundingBox();
     expect(box).not.toBeNull();
-    await page.evaluate((top) => window.scrollTo(0, top - 300), box?.y ?? 0);
+    await page.evaluate((top) => window.scrollTo(0, top - 399), box?.y ?? 0);
 
     await expect(afterRadio).toBeChecked();
     await expect(share).toHaveText("less than 1%");
@@ -368,7 +366,7 @@ test.describe("with motion allowed", () => {
 
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(100);
-    await page.evaluate((top) => window.scrollTo(0, top - 300), box?.y ?? 0);
+    await page.evaluate((top) => window.scrollTo(0, top - 399), box?.y ?? 0);
     await page.waitForTimeout(150);
     await expect(beforeRadio).toBeChecked();
     await expect(share).toHaveText("about 30%");
@@ -387,11 +385,27 @@ test.describe("with motion allowed", () => {
     await beforeRadio.dispatchEvent("pointerdown");
     const box = await figure.boundingBox();
     expect(box).not.toBeNull();
-    await page.evaluate((top) => window.scrollTo(0, top - 300), box?.y ?? 0);
+    await page.evaluate((top) => window.scrollTo(0, top - 399), box?.y ?? 0);
     await page.waitForTimeout(150);
 
     await expect(beforeRadio).toBeChecked();
     await expect(afterRadio).not.toBeChecked();
+  });
+
+  test("resizing refreshes the figure midpoint boundary", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(CALL);
+    const figure = page.locator("#figure-call-effort");
+    const beforeRadio = figure.getByRole("radio", { name: /Before/ });
+    const afterRadio = figure.getByRole("radio", { name: /After/ });
+    const box = await figure.boundingBox();
+    expect(box).not.toBeNull();
+
+    await page.evaluate((top) => window.scrollTo(0, top - 450), box?.y ?? 0);
+    await expect(beforeRadio).toBeChecked();
+
+    await page.setViewportSize({ width: 1280, height: 1000 });
+    await expect(afterRadio).toBeChecked();
   });
 });
 
