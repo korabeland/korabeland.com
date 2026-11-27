@@ -234,6 +234,7 @@ test("rendered flagship copy keeps supported numbers and clean punctuation", asy
     await expect(callCopy).toContainText(fact);
   }
   await expect(page.locator("#figure-tier-matrix .xf-foot")).toHaveCount(0);
+  await expect(page.locator("#figure-tier-matrix .xf-chip")).toHaveCount(0);
   await expect(
     page.locator("#figure-tier-matrix .pm-result .t-label"),
   ).toHaveText("intent tiers");
