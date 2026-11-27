@@ -156,9 +156,7 @@ describe("buildSortIndexLevels and orderSortQueue: fixed nested key order", () =
       },
     ];
 
-    expect(
-      orderSortQueue(rows).map((r) => r.lead),
-    ).toEqual([
+    expect(orderSortQueue(rows).map((r) => r.lead)).toEqual([
       "T1 recent none",
       "T1 recent prior",
       "T1 earlier none",
