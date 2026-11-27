@@ -120,16 +120,50 @@ describe("the linked case studies use the approved figures", () => {
 
 describe("buildStoryParts: figure placements remain attached to the copy", () => {
   it("splits Call Tiering into two figure chapters and a close", () => {
-    const parts = buildStoryParts(Markdoc.parse(callBody), [4, 3]);
+    const parts = buildStoryParts(Markdoc.parse(callBody), [4, 2]);
     expect(parts.chapters).toHaveLength(2);
     expect(parts.intro.children.length).toBeGreaterThan(0);
     expect(parts.chapters[0].before.children).toHaveLength(4);
     expect(parts.chapters[0].after.children).toHaveLength(0);
-    expect(parts.chapters[1].before.children).toHaveLength(3);
-    expect(parts.chapters[1].after.children).toHaveLength(0);
+    expect(parts.chapters[1].before.children).toHaveLength(2);
+    expect(parts.chapters[1].after.children).toHaveLength(1);
     expect(parts.closing.children[0].type).toBe("heading");
-    expect(callTiering.CHAPTERS).toHaveLength(1);
-    expect(callTiering.CHAPTERS[0].href).toBe("#chapter-2");
+    expect(callTiering.HEADLINE_TIERS.map((t) => t.label)).toEqual([
+      "Tier 1",
+      "Tier 2",
+      "Tier 3",
+    ]);
+    expect(callTiering.HEADLINE_SHIFT_ROWS[0].values).toEqual({
+      t1: "57.5%",
+      t2: "14.8%",
+      t3: "about 30%",
+    });
+    expect(callTiering.HEADLINE_SHIFT_ROWS[1].values).toEqual({
+      t1: "85.9%",
+      t2: "14.1%",
+      t3: "less than 1%",
+    });
+    expect(
+      callTiering.MATRIX_BUCKETS.map((b) => [b.label, b.illustrativeRate]),
+    ).toEqual([
+      ["Tier 1", "6.7%"],
+      ["Tier 2", "2.5%"],
+      ["Tier 3", "0.8%"],
+    ]);
+    expect(callTiering.QUEUE_AGE_DIRECTION).toBe("newest");
+    expect(callTiering.QUEUE_ATTEMPTS_DIRECTION).toBe("fewest");
+    expect(callTiering.SORT_INDEX_LEVELS.map((l) => l.key)).toEqual([
+      "Tier",
+      "Age",
+      "Call attempts",
+    ]);
+    expect(callTiering.SORT_INDEX_LEVELS[1].rule).toContain(
+      "newest enquiry first",
+    );
+    expect(callTiering.SORT_INDEX_LEVELS[2].rule).toContain(
+      "fewest prior call attempts first",
+    );
+    expect(callTiering.QUEUE_EXAMPLES).toHaveLength(6);
   });
 
   it("splits Lead Scoring into one figure chapter and a close", () => {

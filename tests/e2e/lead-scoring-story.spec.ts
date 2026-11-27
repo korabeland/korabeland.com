@@ -20,10 +20,15 @@ const SOURCE_NUMBER_TOKENS = new Set([
   "8",
   "8.2",
   "10",
+  "12",
   "13",
   "14",
+  "14.1",
+  "14.8",
   "16",
   "30",
+  "57.5",
+  "85.9",
   "290",
   "600",
   "2025",
@@ -113,8 +118,11 @@ for (const shift of SHIFTS) {
           );
           expect(overflow, route).toBeLessThanOrEqual(0);
           const illustrative = page.locator(".xf-chip");
-          await expect(illustrative).toHaveCount(1);
-          await expect(illustrative).toHaveText(["Illustrative"]);
+          const expectedChips = route === CALL ? 3 : 1;
+          await expect(illustrative).toHaveCount(expectedChips);
+          await expect(illustrative).toHaveText(
+            Array.from({ length: expectedChips }, () => "Illustrative"),
+          );
           for (const metric of await page
             .locator(".outcome .metric-details")
             .all()) {
@@ -162,7 +170,7 @@ test("the matrix sorts a lead by both answers with keyboard controls", async ({
   const result = figure.locator("[data-pm-say]");
   await expect(figure.locator(".pm-bucket-rate")).toHaveCount(3);
   await expect(result).toContainText(
-    "Tier 1. Call first. Illustrative rate 6.7%.",
+    "Tier 1. Call first. Tier average 6.7% (illustrative cell pairing).",
   );
 
   const timeframe = figure.getByRole("radio", { name: "As soon as possible" });
@@ -178,7 +186,7 @@ test("the matrix sorts a lead by both answers with keyboard controls", async ({
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
   await expect(result).toContainText(
-    "Not sure yet + Just browsing: Tier 3. Call last. Illustrative rate 0.8%.",
+    "Not sure yet + Just browsing: Tier 3. Call last. Tier average 0.8% (illustrative cell pairing).",
   );
 
   await expect(
@@ -228,11 +236,21 @@ test("rendered flagship copy keeps supported numbers and clean punctuation", asy
   ]) {
     await expect(callCopy).toContainText(fact);
   }
-  await expect(page.locator("#figure-tier-matrix .xf-foot")).toHaveCount(0);
-  await expect(page.locator("#figure-tier-matrix .xf-chip")).toHaveCount(0);
+  await expect(page.locator("#figure-tier-matrix .xf-chip")).toHaveText(
+    "Illustrative",
+  );
+  await expect(page.locator("#figure-tier-matrix .xf-foot")).toContainText(
+    "tier averages (6.7%, 2.5%, 0.8%)",
+  );
   await expect(
     page.locator("#figure-tier-matrix .pm-result .t-label"),
   ).toHaveText("intent tiers");
+  const sortOrder = page.locator("#figure-sort-order");
+  await expect(sortOrder.locator(".xf-chip")).toHaveText("Illustrative");
+  await expect(sortOrder.locator(".si-key-row")).toHaveCount(3);
+  await expect(sortOrder).toContainText("newest enquiry first");
+  await expect(sortOrder).toContainText("fewest prior call attempts first");
+  await expect(sortOrder.locator(".si-table tbody tr")).toHaveCount(6);
   for (const metric of await page.locator(".outcome .metric-details").all()) {
     await metric.locator("summary").click();
     await expect(metric.locator(".metric-provenance")).toBeVisible();
@@ -260,18 +278,25 @@ test("rendered flagship copy keeps supported numbers and clean punctuation", asy
   }
 });
 
-test("the chapter rail links to the Call Tiering call-effort chapter", async ({
+test("the headline stacked chart shows measured before and after shares across all three tiers", async ({
   page,
 }) => {
   await page.goto(CALL);
-  const rail = page.getByRole("navigation", { name: "Chapters" });
-  const links = rail.getByRole("link");
-  await expect(links).toHaveCount(1);
-  await expect(links.nth(0)).toHaveAttribute("href", "#chapter-2");
-
-  await links.nth(0).click();
-  await expect(page).toHaveURL(/#chapter-2$/);
-  await expect(page.locator("#chapter-2")).toBeInViewport();
+  const headline = page.locator("#figure-headline-effort");
+  await expect(headline.locator(".xf-chip")).toHaveCount(0);
+  await expect(headline.locator(".sk-bar-row")).toHaveCount(2);
+  await expect(headline.locator(".sk-table tbody tr")).toHaveCount(3);
+  for (const label of [
+    "57.5%",
+    "14.8%",
+    "about 30%",
+    "85.9%",
+    "14.1%",
+    "less than 1%",
+    "Weekly call attempts by tier, before (13 Aug to 12 Nov 2025) and after the 13 November 2025 change.",
+  ]) {
+    await expect(headline).toContainText(label);
+  }
 });
 
 test("the effort switch keeps the rounded result and conversion context", async ({
@@ -293,6 +318,80 @@ test("the effort switch keeps the rounded result and conversion context", async 
   await expect(figure.locator(".rp")).toContainText("6.7%");
   await expect(figure.locator(".rp")).toContainText("2.5%");
   await expect(figure.locator(".rp")).toContainText("0.8%");
+});
+
+test("under reduced motion, scrolling Figure 02 past mid-viewport does not auto-flip", async ({
+  page,
+}) => {
+  await page.goto(CALL);
+  const figure = page.locator("#figure-call-effort");
+  const share = figure.locator(
+    ".ss-legend-row[data-focus] .ss-legend-value span:visible",
+  );
+  await figure.scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 260));
+  await page.waitForTimeout(150);
+  await expect(share).toHaveText("about 30%");
+});
+
+test.describe("with motion allowed", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+  test("scrolling Figure 02 past mid-viewport flips once to After and manual click locks the choice", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(CALL);
+    const figure = page.locator("#figure-call-effort");
+    const beforeRadio = figure.getByRole("radio", { name: /Before/ });
+    const afterRadio = figure.getByRole("radio", { name: /After/ });
+    const share = figure.locator(
+      ".ss-legend-row[data-focus] .ss-legend-value span:visible",
+    );
+
+    await expect(beforeRadio).toBeChecked();
+    await expect(share).toHaveText("about 30%");
+
+    // Scroll so the figure's top crosses well above the viewport midpoint.
+    const box = await figure.boundingBox();
+    expect(box).not.toBeNull();
+    await page.evaluate((top) => window.scrollTo(0, top - 160), box?.y ?? 0);
+
+    await expect(afterRadio).toBeChecked();
+    await expect(share).toHaveText("less than 1%");
+
+    // Manual click switches back to Before and stays locked on further scrolling.
+    await beforeRadio.check();
+    await expect(beforeRadio).toBeChecked();
+    await expect(share).toHaveText("about 30%");
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(100);
+    await page.evaluate((top) => window.scrollTo(0, top - 160), box?.y ?? 0);
+    await page.waitForTimeout(150);
+    await expect(beforeRadio).toBeChecked();
+    await expect(share).toHaveText("about 30%");
+  });
+
+  test("a manual choice before crossing mid-viewport prevents the scroll flip", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(CALL);
+    const figure = page.locator("#figure-call-effort");
+    const beforeRadio = figure.getByRole("radio", { name: /Before/ });
+    const afterRadio = figure.getByRole("radio", { name: /After/ });
+
+    // Interact with Before before scrolling the figure across mid-viewport.
+    await beforeRadio.dispatchEvent("pointerdown");
+    const box = await figure.boundingBox();
+    expect(box).not.toBeNull();
+    await page.evaluate((top) => window.scrollTo(0, top - 160), box?.y ?? 0);
+    await page.waitForTimeout(150);
+
+    await expect(beforeRadio).toBeChecked();
+    await expect(afterRadio).not.toBeChecked();
+  });
 });
 
 test("the decile cutoff explores a method without implying a result", async ({
@@ -379,13 +478,21 @@ test.describe("with scripts off", () => {
     await expect(matrix.locator("[data-pm-controls]")).toBeHidden();
     await expect(matrix.locator(".pm-legend")).toContainText("Call first");
     await expect(matrix.locator(".pm-bucket-rate")).toHaveText([
-      "6.7%",
-      "0.8% to 6.7%",
-      "0.8%",
+      "Tier average 6.7%",
+      "Tier average 2.5%",
+      "Tier average 0.8%",
     ]);
     await expect(matrix.locator("table .pm-cell").first()).toContainText(
-      "illustrative rate 6.7%",
+      "tier average 6.7% (illustrative cell pairing)",
     );
+
+    const headline = page.locator("#figure-headline-effort");
+    await expect(headline.locator(".sk-table tbody tr")).toHaveCount(3);
+    await expect(headline).toContainText("85.9%");
+
+    const sortOrder = page.locator("#figure-sort-order");
+    await expect(sortOrder.locator(".si-key-row")).toHaveCount(3);
+    await expect(sortOrder.locator(".si-table tbody tr")).toHaveCount(6);
 
     const effort = page.locator("#figure-call-effort");
     await effort.getByRole("radio", { name: /After/ }).check();

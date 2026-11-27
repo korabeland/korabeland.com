@@ -3,11 +3,16 @@
 // named states (before and after a decision, say). The reader
 // switches state and the bar redistributes.
 //
-// Zero client JS. The states are native radio inputs and the bar reads the
-// checked one through CSS :has(), so it works with scripts off, by keyboard
-// (arrow keys move between states) and for screen readers (each radio is
-// described by its state's verdict). Browsers without :has() get every
-// state's verdict listed instead of the switch.
+// Zero client JS is required for the core interaction: the states are native
+// radio inputs and the bar reads the checked one through CSS :has(), so it
+// works with scripts off, by keyboard (arrow keys move between states) and for
+// screen readers (each radio is described by its state's verdict). Browsers
+// without :has() get every state's verdict listed instead of the switch.
+//
+// Optional enhancement (`scrollFlip`): flips once from the initial state to
+// the second state when the figure passes mid-viewport. Any manual click or
+// keyboard change locks the reader's choice; self-disables under
+// prefers-reduced-motion (DESIGN.md §9, motion moment 8).
 //
 // Motion: one 200ms width transition, removed by the global reduced-motion
 // guard (DESIGN.md §9).
@@ -28,9 +33,20 @@ interface Props {
   segments: ShareSegment[];
   /** The before and after states. The first is checked by default. */
   states: ShareState[];
+  /** When true, flips once to the second state as the figure passes
+   *  mid-viewport unless the visitor interacted first or prefers reduced
+   *  motion. */
+  scrollFlip?: boolean;
 }
 
-const { id, measure, switchLabel, segments, states } = Astro.props;
+const {
+  id,
+  measure,
+  switchLabel,
+  segments,
+  states,
+  scrollFlip = false,
+} = Astro.props;
 
 if (states.length !== 2) {
   throw new Error("ShareShift: pass before and after states.");
@@ -43,7 +59,11 @@ const segmentStyle = (segmentIndex: number) =>
   layout.map((shares, i) => `--s${i}: ${shares[segmentIndex]}%`).join("; ");
 ---
 
-<div class="ss">
+<div
+  class="ss"
+  data-share-shift
+  data-scroll-flip={scrollFlip ? "" : undefined}
+>
   <fieldset class="ss-switch">
     <legend class="t-label">{switchLabel}</legend>
     <div class="ss-states">
@@ -58,7 +78,10 @@ const segmentStyle = (segmentIndex: number) =>
               checked={i === 0}
               aria-describedby={`${id}-verdict-${i}`}
             />
-            <span class="ss-state-label">{state.label}</span>
+            <span class="ss-state-head">
+              <span class="ss-radio-dot" aria-hidden="true" />
+              <span class="ss-state-label">{state.label}</span>
+            </span>
             {state.detail && <span class="ss-state-detail">{state.detail}</span>}
           </label>
         ))
@@ -108,6 +131,64 @@ const segmentStyle = (segmentIndex: number) =>
   </div>
 </div>
 
+<script>
+  // Optional one-way scroll flip (DESIGN.md §9, motion moment 8). Runs only
+  // when motion is allowed; any manual pointer or keyboard choice locks the
+  // switch permanently so scroll never overrides the reader.
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (!reduce.matches && "IntersectionObserver" in window) {
+    for (const root of document.querySelectorAll<HTMLElement>(
+      "[data-share-shift][data-scroll-flip]",
+    )) {
+      const targetRadio = root.querySelector<HTMLInputElement>(
+        'input[type="radio"][data-i="1"]',
+      );
+      const inputs = root.querySelectorAll<HTMLInputElement>(
+        'input[type="radio"]',
+      );
+      if (!targetRadio || inputs.length < 2) continue;
+
+      let locked = false;
+      let flipped = false;
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (locked || flipped || reduce.matches) {
+            observer.disconnect();
+            return;
+          }
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            flipped = true;
+            targetRadio.checked = true;
+            observer.disconnect();
+            break;
+          }
+        },
+        // Trigger once the figure crosses into the upper half of the viewport.
+        { rootMargin: "0px 0px -50% 0px", threshold: 0 },
+      );
+
+      const lockChoice = () => {
+        locked = true;
+        observer.disconnect();
+      };
+
+      for (const input of inputs) {
+        input.addEventListener("change", lockChoice);
+        input.addEventListener("pointerdown", lockChoice);
+        input.addEventListener("keydown", lockChoice);
+      }
+
+      reduce.addEventListener("change", () => {
+        if (reduce.matches) observer.disconnect();
+      });
+
+      observer.observe(root);
+    }
+  }
+</script>
+
 <style>
   .ss {
     display: flex;
@@ -131,7 +212,7 @@ const segmentStyle = (segmentIndex: number) =>
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
-    border: 1px solid var(--rule);
+    gap: var(--s-2);
   }
 
   .ss-state {
@@ -139,18 +220,17 @@ const segmentStyle = (segmentIndex: number) =>
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 2px;
+    gap: 4px;
     min-height: 56px;
     padding: var(--s-2) var(--s-3) var(--s-2) var(--s-4);
-    border-right: 1px solid var(--rule);
-    border-left: 2px solid transparent;
+    border: 1px solid var(--rule);
+    border-left: 2px solid var(--rule);
+    background: var(--paper);
     cursor: pointer;
     transition:
       background 150ms ease,
-      border-color 150ms ease;
-  }
-  .ss-state:last-child {
-    border-right: 0;
+      border-color 150ms ease,
+      color 150ms ease;
   }
 
   .ss-state input {
@@ -161,6 +241,24 @@ const segmentStyle = (segmentIndex: number) =>
     height: 100%;
     margin: 0;
     cursor: pointer;
+  }
+
+  .ss-state-head {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+
+  .ss-radio-dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid var(--ink-mute);
+    border-radius: var(--r-pill);
+    background: transparent;
+    transition:
+      background 150ms ease,
+      border-color 150ms ease;
   }
 
   .ss-state-label {
@@ -174,12 +272,32 @@ const segmentStyle = (segmentIndex: number) =>
   .ss-state-detail {
     font-size: 14px;
     line-height: 1.35;
+    padding-left: calc(10px + var(--s-2));
     color: var(--ink-soft);
+  }
+
+  @media (hover: hover) {
+    .ss-state:hover {
+      background: var(--paper-2);
+      border-color: var(--ink-mute);
+    }
+    .ss-state:hover .ss-state-label,
+    .ss-state:hover .ss-state-detail {
+      color: var(--ink);
+    }
+    .ss-state:hover .ss-radio-dot {
+      border-color: var(--ink);
+    }
   }
 
   .ss-state:has(input:checked) {
     background: var(--paper-2);
+    border-color: var(--ink-mute);
     border-left-color: var(--signal);
+  }
+  .ss-state:has(input:checked) .ss-radio-dot {
+    background: var(--signal);
+    border-color: var(--signal);
   }
   .ss-state:has(input:checked) .ss-state-label,
   .ss-state:has(input:checked) .ss-state-detail {

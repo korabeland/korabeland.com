@@ -35,6 +35,10 @@ interface Props {
   caption: string;
   /** Heading over the bucket legend. */
   legendLabel?: string;
+  /** Label prepended before each bucket rate (default "Illustrative rate"). */
+  ratePrefix?: string;
+  /** Optional suffix appended after the rate in the live readout and cell SR text. */
+  rateContext?: string;
 }
 
 const {
@@ -46,6 +50,8 @@ const {
   initial = [0, 0],
   caption,
   legendLabel = "result",
+  ratePrefix = "Illustrative rate",
+  rateContext = "",
 } = Astro.props;
 
 assertMatrix(cells, rows.options.length, cols.options.length, buckets.length);
@@ -62,6 +68,8 @@ const level = (index: number) =>
   data-pairing-matrix
   data-cells={JSON.stringify(cells)}
   data-initial-bucket={initialBucket}
+  data-rate-prefix={ratePrefix}
+  data-rate-context={rateContext}
 >
   <div class="pm-questions" data-pm-controls hidden>
     {
@@ -127,7 +135,7 @@ const level = (index: number) =>
                     <span class="sr-only">
                       {buckets[b].label}: {buckets[b].action}
                       {buckets[b].illustrativeRate &&
-                        `, illustrative rate ${buckets[b].illustrativeRate}`}
+                        `, ${ratePrefix.toLowerCase()} ${buckets[b].illustrativeRate}${rateContext ? ` (${rateContext})` : ""}`}
                     </span>
                   </td>
                 );
@@ -150,7 +158,9 @@ const level = (index: number) =>
               <span class="pm-bucket-label">{bucket.label}</span>
               <span class="pm-bucket-action">{bucket.action}</span>
               {bucket.illustrativeRate && (
-                <span class="pm-bucket-rate">{bucket.illustrativeRate}</span>
+                <span class="pm-bucket-rate" data-pm-rate={bucket.illustrativeRate}>
+                  {ratePrefix ? `${ratePrefix} ${bucket.illustrativeRate}` : bucket.illustrativeRate}
+                </span>
               )}
             </li>
           ))
@@ -216,11 +226,15 @@ const level = (index: number) =>
       const label = legend?.querySelector(".pm-bucket-label")?.textContent ?? "";
       const action =
         legend?.querySelector(".pm-bucket-action")?.textContent ?? "";
-      const rate = legend?.querySelector(".pm-bucket-rate")?.textContent;
+      const rate =
+        legend?.querySelector<HTMLElement>(".pm-bucket-rate")?.dataset.pmRate ??
+        legend?.querySelector(".pm-bucket-rate")?.textContent;
+      const ratePrefix = root.dataset.ratePrefix ?? "Illustrative rate";
+      const rateContext = root.dataset.rateContext ?? "";
       const rowText = rowInput.nextElementSibling?.textContent ?? "";
       const colText = colInput.nextElementSibling?.textContent ?? "";
       sayPair.textContent = `${rowText} + ${colText}: `;
-      sayBucket.textContent = `${label}. ${action}.${rate ? ` Illustrative rate ${rate}.` : ""}`;
+      sayBucket.textContent = `${label}. ${action}.${rate ? ` ${ratePrefix} ${rate}${rateContext ? ` (${rateContext})` : ""}.` : ""}`;
     };
 
     controls.addEventListener("change", update);

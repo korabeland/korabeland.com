@@ -1,19 +1,120 @@
-import type {
-  MatrixBucket,
-  MatrixQuestion,
-  ShareSegment,
-  ShareState,
+import {
+  type AgeSortDirection,
+  type AttemptSortDirection,
+  buildSortIndexLevels,
+  type MatrixBucket,
+  type MatrixQuestion,
+  orderSortQueue,
+  type ShareSegment,
+  type ShareState,
+  type SortQueueEntry,
+  type StackedRow,
+  type StackedTier,
 } from "../../lib/explorable";
 
 export const CALL_TIERING_SLUG = "call-tiering";
 
-export const CHAPTERS = [
+export const HEADLINE_TIERS: readonly StackedTier[] = [
+  { key: "t1", label: "Tier 1", tone: "high" },
+  { key: "t2", label: "Tier 2", tone: "mid" },
+  { key: "t3", label: "Tier 3", tone: "focus" },
+];
+
+// Measured call-effort shares from the locked Feb 2026 Tier 3 executive
+// summary. Printed labels match the page text for Tier 3; segment widths
+// normalize proportionally from the underlying shares because Before (100.1)
+// and After (100.7 with 0.7% Tier 3) slightly exceed 100.
+export const HEADLINE_SHIFT_ROWS: readonly StackedRow[] = [
   {
-    datum: "about 30% → <1%",
-    caption: "call effort on Tier 3",
-    href: "#chapter-2",
+    label: "Before",
+    values: { t1: "57.5%", t2: "14.8%", t3: "about 30%" },
+    weights: { t1: 57.5, t2: 14.8, t3: 27.8 },
   },
-] as const;
+  {
+    label: "After",
+    values: { t1: "85.9%", t2: "14.1%", t3: "less than 1%" },
+    weights: { t1: 85.9, t2: 14.1, t3: 0.7 },
+  },
+];
+
+// Single-line direction config for the nested sort index: newest enquiry first
+// within a tier, then fewest prior call attempts first among the same age.
+export const QUEUE_AGE_DIRECTION: AgeSortDirection = "newest";
+export const QUEUE_ATTEMPTS_DIRECTION: AttemptSortDirection = "fewest";
+
+export const SORT_INDEX_LEVELS = buildSortIndexLevels({
+  age: QUEUE_AGE_DIRECTION,
+  attempts: QUEUE_ATTEMPTS_DIRECTION,
+});
+
+const RAW_QUEUE_EXAMPLES: readonly SortQueueEntry[] = [
+  {
+    lead: "Lead A",
+    tier: "Tier 1",
+    tierRank: 1,
+    age: "Recent",
+    ageRank: 0,
+    attempts: "None",
+    attemptRank: 0,
+    reason: "Top tier, newest enquiry, no prior calls",
+  },
+  {
+    lead: "Lead B",
+    tier: "Tier 1",
+    tierRank: 1,
+    age: "Recent",
+    ageRank: 0,
+    attempts: "Prior call",
+    attemptRank: 1,
+    reason: "Same tier and age, behind fewer prior calls",
+  },
+  {
+    lead: "Lead C",
+    tier: "Tier 1",
+    tierRank: 1,
+    age: "Earlier",
+    ageRank: 1,
+    attempts: "None",
+    attemptRank: 0,
+    reason: "Older Tier 1 lead, still ahead of Tier 2",
+  },
+  {
+    lead: "Lead D",
+    tier: "Tier 2",
+    tierRank: 2,
+    age: "Recent",
+    ageRank: 0,
+    attempts: "None",
+    attemptRank: 0,
+    reason: "Newest Tier 2 lead, waits behind Tier 1",
+  },
+  {
+    lead: "Lead E",
+    tier: "Tier 2",
+    tierRank: 2,
+    age: "Earlier",
+    ageRank: 1,
+    attempts: "Prior call",
+    attemptRank: 1,
+    reason: "Older Tier 2 lead with a prior call",
+  },
+  {
+    lead: "Lead F",
+    tier: "Tier 3",
+    tierRank: 3,
+    age: "Recent",
+    ageRank: 0,
+    attempts: "None",
+    attemptRank: 0,
+    reason: "Bottom tier (later removed from queue)",
+    focus: true,
+  },
+];
+
+export const QUEUE_EXAMPLES = orderSortQueue(RAW_QUEUE_EXAMPLES, {
+  age: QUEUE_AGE_DIRECTION,
+  attempts: QUEUE_ATTEMPTS_DIRECTION,
+});
 
 export const TIER_RATES = [
   { label: "Tier 1", value: "6.7%", amount: 6.7 },
@@ -44,7 +145,7 @@ export const MATRIX_BUCKETS: MatrixBucket[] = [
     label: "Tier 2",
     short: "T2",
     action: "Call next",
-    illustrativeRate: "0.8% to 6.7%",
+    illustrativeRate: "2.5%",
   },
   {
     label: "Tier 3",

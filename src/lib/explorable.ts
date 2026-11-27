@@ -158,12 +158,115 @@ export function noteFor(notes: readonly CutoffNote[], cutPercent: number) {
   return (hit ?? sorted[sorted.length - 1])?.text ?? "";
 }
 
-/** One row of a ChapterRail. */
-export interface RailChapter {
-  /** The chapter's one figure, exactly as published, e.g. "about 30% → <1%". */
-  datum: string;
-  /** What the datum measures, lower case, no full stop. */
-  caption: string;
-  /** In-page anchor. */
-  href: string;
+/** One tier in a StackedShift paired 100% stacked bar. */
+export interface StackedTier {
+  key: string;
+  label: string;
+  tone: "high" | "mid" | "focus";
+}
+
+/** One state row (e.g. Before or After) in a StackedShift bar. */
+export interface StackedRow {
+  label: string;
+  /** Exact printed label per tier key. */
+  values: Record<string, string>;
+  /** Underlying positive numeric shares used to compute proportional bar widths. */
+  weights: Record<string, number>;
+}
+
+/**
+ * Normalizes positive numeric weights into proportional percentages summing to
+ * 100. Used when published rounded shares slightly exceed 100 (e.g. 85.9 +
+ * 14.1 + 0.7 = 100.7) so bar geometry fills 100% while printed labels stay
+ * exact.
+ */
+export function normalizeProportionalWidths(
+  weights: readonly number[],
+): number[] {
+  if (weights.length < 2) {
+    throw new Error("StackedShift: pass at least two tier weights.");
+  }
+  if (weights.some((w) => !Number.isFinite(w) || w <= 0)) {
+    throw new Error("StackedShift: weights must be positive finite numbers.");
+  }
+  const total = weights.reduce((sum, w) => sum + w, 0);
+  return weights.map((w) => Math.round((w / total) * 100000) / 1000);
+}
+
+/** Optional sort direction for a nested sort key. Null keeps copy order-only. */
+export type AgeSortDirection = "newest" | "oldest" | null;
+export type AttemptSortDirection = "fewest" | "most" | null;
+
+export interface SortIndexDirections {
+  age: AgeSortDirection;
+  attempts: AttemptSortDirection;
+}
+
+export interface SortKeyLevel {
+  level: number;
+  key: string;
+  rule: string;
+}
+
+export interface SortQueueEntry {
+  lead: string;
+  tier: string;
+  tierRank: number;
+  age: string;
+  ageRank: number;
+  attempts: string;
+  attemptRank: number;
+  reason: string;
+  focus?: boolean;
+}
+
+/**
+ * Builds the three-level nested sort index copy. Tier order is fixed; age and
+ * call-attempt directions stay order-only while null and surface a direction
+ * as soon as the corresponding single data value is set.
+ */
+export function buildSortIndexLevels(
+  directions: SortIndexDirections,
+): SortKeyLevel[] {
+  const ageRule =
+    directions.age === "newest"
+      ? "Second sort key within each tier: newest enquiry first."
+      : directions.age === "oldest"
+        ? "Second sort key within each tier: oldest enquiry first."
+        : "Second sort key within each tier.";
+
+  const attemptsRule =
+    directions.attempts === "fewest"
+      ? "Third sort key when tier and age match: fewest prior call attempts first."
+      : directions.attempts === "most"
+        ? "Third sort key when tier and age match: most prior call attempts first."
+        : "Third sort key when tier and age match.";
+
+  return [
+    {
+      level: 1,
+      key: "Tier",
+      rule: "Primary sort key: Tier 1, Tier 2, then Tier 3.",
+    },
+    { level: 2, key: "Age", rule: ageRule },
+    { level: 3, key: "Call attempts", rule: attemptsRule },
+  ];
+}
+
+/**
+ * Orders illustrative queue examples by tier, then age, then call attempts.
+ * Unconfirmed directions default to ascending rank so the worked table still
+ * demonstrates every tie-breaker cleanly and flips in one line once confirmed.
+ */
+export function orderSortQueue<T extends SortQueueEntry>(
+  entries: readonly T[],
+  directions: SortIndexDirections,
+): T[] {
+  const ageSign = directions.age === "oldest" ? -1 : 1;
+  const attemptSign = directions.attempts === "most" ? -1 : 1;
+  return [...entries].sort((a, b) => {
+    if (a.tierRank !== b.tierRank) return a.tierRank - b.tierRank;
+    if (a.ageRank !== b.ageRank) return (a.ageRank - b.ageRank) * ageSign;
+    return (a.attemptRank - b.attemptRank) * attemptSign;
+  });
 }

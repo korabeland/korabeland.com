@@ -2,9 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   assertMatrix,
   bucketFor,
+  buildSortIndexLevels,
   cutoffGeometry,
+  normalizeProportionalWidths,
   noteFor,
+  orderSortQueue,
   resolveShares,
+  type SortQueueEntry,
 } from "@/lib/explorable";
 
 // The pure logic behind the Explorable figures. Each case states a reader-
@@ -96,5 +100,109 @@ describe("noteFor: the plain-language note for a cut share", () => {
 
   it("falls back to the last note past every ceiling", () => {
     expect(noteFor(notes, 90)).toBe("half");
+  });
+});
+
+describe("buildSortIndexLevels and orderSortQueue: nested key order and single-line direction flips", () => {
+  it("states key order only when age and attempt directions are null", () => {
+    const levels = buildSortIndexLevels({ age: null, attempts: null });
+    expect(levels.map((l) => l.key)).toEqual(["Tier", "Age", "Call attempts"]);
+    expect(levels[1].rule).not.toMatch(/newest|oldest/i);
+    expect(levels[2].rule).not.toMatch(/fewest|most/i);
+  });
+
+  it("includes explicit direction wording when age or attempt direction is set", () => {
+    const asc = buildSortIndexLevels({ age: "newest", attempts: "fewest" });
+    expect(asc[1].rule).toContain("newest enquiry first");
+    expect(asc[2].rule).toContain("fewest prior call attempts first");
+
+    const desc = buildSortIndexLevels({ age: "oldest", attempts: "most" });
+    expect(desc[1].rule).toContain("oldest enquiry first");
+    expect(desc[2].rule).toContain("most prior call attempts first");
+  });
+
+  it("orders queue rows by tier, then age, then call attempts and flips in one line", () => {
+    const rows: SortQueueEntry[] = [
+      {
+        lead: "T2 recent",
+        tier: "Tier 2",
+        tierRank: 2,
+        age: "Recent",
+        ageRank: 0,
+        attempts: "None",
+        attemptRank: 0,
+        reason: "tier 2",
+      },
+      {
+        lead: "T1 earlier none",
+        tier: "Tier 1",
+        tierRank: 1,
+        age: "Earlier",
+        ageRank: 1,
+        attempts: "None",
+        attemptRank: 0,
+        reason: "older tier 1",
+      },
+      {
+        lead: "T1 recent prior",
+        tier: "Tier 1",
+        tierRank: 1,
+        age: "Recent",
+        ageRank: 0,
+        attempts: "Prior call",
+        attemptRank: 1,
+        reason: "tied tier and age",
+      },
+      {
+        lead: "T1 recent none",
+        tier: "Tier 1",
+        tierRank: 1,
+        age: "Recent",
+        ageRank: 0,
+        attempts: "None",
+        attemptRank: 0,
+        reason: "top",
+      },
+    ];
+
+    expect(
+      orderSortQueue(rows, { age: null, attempts: null }).map((r) => r.lead),
+    ).toEqual([
+      "T1 recent none",
+      "T1 recent prior",
+      "T1 earlier none",
+      "T2 recent",
+    ]);
+
+    expect(
+      orderSortQueue(rows, { age: "oldest", attempts: "most" }).map(
+        (r) => r.lead,
+      ),
+    ).toEqual([
+      "T1 earlier none",
+      "T1 recent prior",
+      "T1 recent none",
+      "T2 recent",
+    ]);
+  });
+});
+
+describe("normalizeProportionalWidths: StackedShift bar geometry", () => {
+  it("normalizes rounded shares that slightly exceed 100 into proportional percentages summing to 100", () => {
+    const before = normalizeProportionalWidths([57.5, 14.8, 27.8]);
+    expect(before.reduce((a, b) => a + b, 0)).toBeCloseTo(100, 2);
+    expect(before[0]).toBeGreaterThan(57);
+    expect(before[2]).toBeGreaterThan(27);
+
+    const after = normalizeProportionalWidths([85.9, 14.1, 0.7]);
+    expect(after.reduce((a, b) => a + b, 0)).toBeCloseTo(100, 2);
+    expect(after[0]).toBeGreaterThan(85);
+    expect(after[2]).toBeLessThan(1);
+  });
+
+  it("refuses fewer than two weights or non-positive values", () => {
+    expect(() => normalizeProportionalWidths([100])).toThrow(/at least two/);
+    expect(() => normalizeProportionalWidths([50, 0])).toThrow(/positive/);
+    expect(() => normalizeProportionalWidths([50, -1])).toThrow(/positive/);
   });
 });

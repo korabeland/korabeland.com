@@ -2,21 +2,25 @@
 // Call Tiering case study, with the two shared Explorable figures placed
 // between the setup and finding in each chapter.
 
-import ChapterRail from "../Explorable/ChapterRail.astro";
 import Figure from "../Explorable/Figure.astro";
 import PairingMatrix from "../Explorable/PairingMatrix.astro";
 import RatioPair from "../Explorable/RatioPair.astro";
 import ShareShift from "../Explorable/ShareShift.astro";
+import SortIndex from "../Explorable/SortIndex.astro";
+import StackedShift from "../Explorable/StackedShift.astro";
 import { buildStoryParts } from "../LeadScoringStory/segments";
 import { PostContent } from "../PostContent";
 import {
-  CHAPTERS,
   EFFORT_SEGMENTS,
   EFFORT_STATES,
+  HEADLINE_SHIFT_ROWS,
+  HEADLINE_TIERS,
   MATRIX_BUCKETS,
   MATRIX_CELLS,
   MATRIX_COLS,
   MATRIX_ROWS,
+  QUEUE_EXAMPLES,
+  SORT_INDEX_LEVELS,
   TIER_RATES,
 } from "./data";
 
@@ -25,14 +29,23 @@ interface Props {
 }
 
 const { document } = Astro.props;
-const parts = buildStoryParts(document, [4, 3]);
+const parts = buildStoryParts(document, [4, 2]);
 ---
 
 <PostContent document={parts.intro} />
 
-<nav class="story-rail" aria-label="Chapters">
-  <ChapterRail chapters={CHAPTERS} label="Chapters" />
-</nav>
+<Figure
+  id="figure-headline-effort"
+  label="call effort by tier"
+  title="Share of call effort across all three tiers, before and after."
+  measured="Weekly call attempts by tier, before (13 Aug to 12 Nov 2025) and after the 13 November 2025 change."
+>
+  <StackedShift
+    tiers={HEADLINE_TIERS}
+    rows={HEADLINE_SHIFT_ROWS}
+    caption="Measured share of weekly call attempts by tier before and after stopping Tier 3 calls."
+  />
+</Figure>
 
 <section class="story-chapter" id="chapter-1">
   <PostContent document={parts.chapters[0].before} />
@@ -40,6 +53,7 @@ const parts = buildStoryParts(document, [4, 3]);
     id="figure-tier-matrix"
     label="figure 01 · intent tiers"
     title="Pair both answers to see the call priority."
+    illustrative="Per-cell rates are illustrative because the original pairing table is not published. Individual matrix cells each had their own rate within their tier's range, which is how cells were classified into tiers; the figures shown are the tier averages (6.7%, 2.5%, 0.8%)."
   >
     <PairingMatrix
       id="tier-matrix"
@@ -50,6 +64,8 @@ const parts = buildStoryParts(document, [4, 3]);
       initial={[0, 0]}
       caption="Illustrative tier assignments pairing study timeframe with readiness to enroll (reason for enquiring)."
       legendLabel="intent tiers"
+      ratePrefix="Tier average"
+      rateContext="illustrative cell pairing"
     />
   </Figure>
   {parts.chapters[0].after.children.length > 0 && (
@@ -60,8 +76,25 @@ const parts = buildStoryParts(document, [4, 3]);
 <section class="story-chapter" id="chapter-2">
   <PostContent document={parts.chapters[1].before} />
   <Figure
+    id="figure-sort-order"
+    label="figure 02 · sort order"
+    title="Nested queue order: tier, then age, then call attempts."
+    illustrative="Example queue order only. The rows show how the three sort keys rank leads, not live CRM records."
+  >
+    <SortIndex
+      indexLabel="sort hierarchy"
+      levels={SORT_INDEX_LEVELS}
+      queueLabel="example queue (illustrative)"
+      caption="Illustrative six-row call queue ordered by tier, age, and call attempt count."
+      rows={QUEUE_EXAMPLES}
+    />
+  </Figure>
+  {parts.chapters[1].after.children.length > 0 && (
+    <PostContent document={parts.chapters[1].after} />
+  )}
+  <Figure
     id="figure-call-effort"
-    label="figure 02 · call effort"
+    label="figure 03 · call effort"
     title="Comparing call effort before and after stopping Tier 3 calls."
     measured="Tier 3's share of call effort fell from about 30% to less than 1%. Conversion held, and Tier 1 applied at eight times Tier 3's rate."
     illustrative="The bar lengths use rounded proportions, while the labels show the measured shares."
@@ -69,18 +102,16 @@ const parts = buildStoryParts(document, [4, 3]);
     <ShareShift
       id="call-effort"
       measure="share of call effort"
-      switchLabel="call policy"
+      switchLabel="select call policy"
       segments={EFFORT_SEGMENTS}
       states={EFFORT_STATES}
+      scrollFlip
     />
     <RatioPair
       measure="30-day application rate by tier"
       rows={TIER_RATES}
     />
   </Figure>
-  {parts.chapters[1].after.children.length > 0 && (
-    <PostContent document={parts.chapters[1].after} />
-  )}
 </section>
 
 <section class="story-closing">
@@ -88,6 +119,5 @@ const parts = buildStoryParts(document, [4, 3]);
 </section>
 
 <style>
-  .story-rail { margin: var(--s-6) 0 0; }
   .story-chapter { scroll-margin-top: var(--s-8); }
 </style>

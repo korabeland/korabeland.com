@@ -551,10 +551,11 @@ reduced-motion guard. No charting library: the figures are HTML and CSS.
 |---|---|---|
 | `Figure` | Nothing: the frame (eyebrow, question, body slot, measured / illustrative foot) | none |
 | `PairingMatrix` | Answers two questions; the matrix marks the pairing and names its bucket | reveals the radios, marks the cell |
-| `ShareShift` | Switches a whole between before and after; the bar redistributes | none (radios + CSS `:has()`) |
+| `ShareShift` | Switches a whole between before and after; the bar redistributes (optional one-way `scrollFlip` at mid-viewport) | none for core toggle (radios + CSS `:has()`); optional `IntersectionObserver` when `scrollFlip` is set |
+| `StackedShift` | Nothing: paired Before/After 100% stacked horizontal bars across tiers with companion comparison table | none |
+| `SortIndex` | Nothing: nested multi-level sort hierarchy plus a worked illustrative queue table | none |
 | `RatioPair` | Nothing: horizontal bars scaled to the largest row for comparing published rates or ratios | none |
 | `CutoffDial` | Drags a cutoff along a ranked population; sees the band only the fine scale can cut | reveals the range input, moves the cutoff |
-| `ChapterRail` | Jumps to a chapter | none |
 
 **Figure** — props `id`, `label` (mono eyebrow; keep it short enough to share a
 phone-width line with the chip), `title` (the question the figure answers),
@@ -574,15 +575,31 @@ out-of-range matrix throws at build time.
 
 **ShareShift** — props `id`, `measure`, `switchLabel`, `segments`
 (`{ key, label, focus? }[]`), `states` (the before and after
-entries, each shaped like `{ label, detail, shares, values, verdict }`). One
-segment per state may be
-`"rest"`, which takes the remainder, so a derived figure is never printed or
-invented. Works with scripts off. Browsers without `:has()` get every state's
-verdict listed in place of the switch.
+entries, each shaped like `{ label, detail, shares, values, verdict }`), and
+optional `scrollFlip?` (`boolean`, default `false`). One segment per state may
+be `"rest"`, which takes the remainder, so a derived figure is never printed or
+invented. Radio cards carry visible radio indicators, hover states, and 44px+
+touch targets; works with scripts off. When `scrollFlip` is set, an
+`IntersectionObserver` flips once to the second state as the figure crosses
+mid-viewport (motion budget moment #8); any manual click or keyboard change
+locks the reader's choice, and the enhancement self-disables under
+`prefers-reduced-motion`. Browsers without `:has()` get every state's verdict
+listed in place of the switch.
+
+**SortIndex** — props `indexLabel`, `levels` (`{ level, key, rule }[]`),
+`queueLabel`, `caption`, `rows` (`{ lead, tier, age, attempts, reason, focus? }[]`).
+Pure HTML/CSS nested sort-key hierarchy paired with a semantic worked queue
+table; stacks each row into a 4-column header plus full-width reason note at
+680px and below. Zero client JS.
 
 **RatioPair** — props `measure`, `rows` (`{ label, value, amount, focus? }[]`).
 Each bar scales proportionally to the largest `amount`; rows with `focus: true`
 use `--signal`.
+
+**StackedShift** — props `tiers` (`{ key, label, tone }[]`), `rows`
+(`{ label, values, weights }[]`), `caption`. Paired Before/After 100% solid
+measured stacked bars with a semantic comparison table below; proportional
+widths normalize from `weights` while printing `values` verbatim. Zero client JS.
 
 **CutoffDial** — props `id`, `heights` (relative bar height per step, best
 first), `illustrative?` (hatches the bars), `coarseCutPercent`, `coarse`
@@ -591,9 +608,6 @@ first), `illustrative?` (hatches the bars), `coarseCutPercent`, `coarse`
 `legend`. Every state's text is rendered at build time; the script only indexes
 it. No-script: the figure at `initialKept` with its readout, and no dead
 control.
-
-**ChapterRail** — props `chapters` (`{ datum, caption, href }[]`), `label`.
-Three columns on desktop, stacked rows at 680px and below.
 
 **Do / Don't**
 
