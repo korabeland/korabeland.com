@@ -33,7 +33,7 @@ const curatedRoutes: SeoRouteCase[] = [
   {
     path: "/work/call-tiering",
     title: "From Coverage to Intent-based Dialling · case study · korab eland",
-    descriptionFragment: "lead volume outgrew the team's capacity",
+    descriptionFragment: "lead volume outgrew what the team could call",
     ogType: "article",
     noindex: false,
     hasJsonLd: true,
@@ -42,7 +42,8 @@ const curatedRoutes: SeoRouteCase[] = [
     path: "/work/lead-scoring",
     title:
       "Precision Dialling via Predictive Modelling · case study · korab eland",
-    descriptionFragment: "designed and documented a lead-scoring model",
+    descriptionFragment:
+      "designed and documented an interpretable lead-scoring model",
     ogType: "article",
     noindex: false,
     hasJsonLd: true,

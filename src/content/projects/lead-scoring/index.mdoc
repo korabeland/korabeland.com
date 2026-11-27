@@ -2,9 +2,9 @@
 slug: lead-scoring
 title: 'Precision Dialling via Predictive Modelling'
 description: >-
-  I designed and documented a lead-scoring model that replaces three intent
-  tiers with individual probability scores and an interpretable, cost-based
-  call stopping rule. It was handed to IT unlaunched in August 2026.
+  I designed and documented an interpretable lead-scoring model that replaces
+  three intent tiers with individual probability scores and a cost-based rule
+  for stopping calls. I handed it to IT unlaunched in August 2026.
 category: work
 role: Led strategy and evidence
 team: Admissions, marketing, paid media, data engineering
@@ -20,8 +20,8 @@ outcomeMetrics:
   - value: about 600k leads
     label: Dataset assembled for model build
     provenance: >-
-      Approximate row count of the lead dataset with point-in-time features,
-      assembled from the analysis query written to scope the model build.
+      Approximate row count of leads with point-in-time features, pulled by the
+      analysis query I wrote to scope the model build.
   - value: 6 stakeholders
     label: Alignment sessions across four functions
     provenance: >-
@@ -31,28 +31,28 @@ fieldLog: []
 reflection: ''
 nextProject: ai-sms-pilot
 ---
-In [Call Tiering](/work/call-tiering), I designed a way to prioritise outbound sales capacity with intent signals and historical conversion data. Call effort on low-intent leads fell from about 30% to less than 1%. Those leads kept applying on their own, Tier 1 reached its highest application rate on record, and the team did it without adding headcount.
+In [Call Tiering](/work/call-tiering), I used intent signals and past conversion rates to set a call order. Call effort on low-intent leads fell from **about 30%** to **less than 1%**, and those leads kept applying on their own. Tier 1 hit its highest application rate on record without adding headcount.
 
-Then the capacity problem came back. A staffing shortfall absorbed the effort we had freed. I asked what would happen when capacity tightened again and three tiers were no longer precise enough.
+Then the capacity problem came back. A staffing shortfall absorbed the effort we had freed, so I looked at what would happen the next time capacity tightened and three tiers were no longer precise enough.
 
-The Lead Scoring project was designed to answer that question. A decile model scores each lead on its own expected conversion. It was designed and documented, but not launched, so I had no model results to report.
+I designed and documented a decile model that gave each lead its own expected conversion score. It did not launch, so I had no model results to report.
 
 ## A cutoff the evidence can support
 
-I ran alignment sessions with six stakeholders across admissions, marketing, paid media and data engineering. I brought their shared requirements to senior leaders, who endorsed the model.
+I ran alignment sessions with six stakeholders across admissions, marketing, paid media and data engineering, then brought their shared requirements to senior leaders, who endorsed the model.
 
-I audited the signals that were actually available and wrote the analysis query myself. It assembled about 600k leads with point-in-time features, meaning each lead's details as they stood at enquiry.
+I audited what signals were available and wrote the analysis query myself. It assembled **about 600k leads** with point-in-time features, meaning each lead's details as they stood at enquiry.
 
-The model had to be interpretable. Each score would surface the context behind it, not just a decile number. Two stakeholders independently raised this need in April 2026.
+The model had to be interpretable, a requirement two stakeholders raised independently in April 2026. Each score needed to show the context behind it alongside the decile number.
 
-The dial below shows how a cutoff can move one decile at a time. Its bar heights and positions are illustrative. They do not predict conversion or show a safe amount of call effort to cut.
+The dial below shows how a cutoff moves one decile at a time. Its bar heights and positions are illustrative only: they do not predict conversion or show how much call effort is safe to cut.
 
-For each decile, the stopping rule counts only extra applications caused by calls. It uses the application-to-start rate to work out calls per additional student, then prices those calls. The calls stop at the first decile where cost per additional student exceeds the ceiling, lifetime value divided by the target value-to-cost ratio.
+For each decile, the stopping rule counts only extra applications caused by calls. It uses the application-to-start rate to work out calls per additional student, then prices those calls. Calling stops at the first decile where the cost per additional student exceeds the ceiling: lifetime value divided by the target value-to-cost ratio.
 
-Tier 3 gave the team a worked intuition: 290 call attempts per application, while leads applied anyway. That meant very few extra applications came from the calls. Ten deciles let the team draw the stopping line more precisely than three tiers.
+Tier 3 gave the team a concrete example: **290** call attempts per application while those leads applied anyway, which meant the calls added very few extra applications. Ten deciles let the team draw that stopping line more precisely than three tiers could.
 
 ## Designed, documented, and handed over
 
-I designed the model, documented it end to end, and handed it to IT unlaunched in August 2026. The work was built to run without me as the dependency.
+I designed the model, documented it end to end, and handed it to IT unlaunched in August 2026. I built the work to run without me.
 
-This builds on [Call Tiering](/work/call-tiering). The model was designed to make the next call decision more precise, but its safe cutoff still needs measured results after launch.
+The design builds on [Call Tiering](/work/call-tiering) to make the next call decision more precise, though setting a safe cutoff still needs measured results after launch.

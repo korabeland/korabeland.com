@@ -6,7 +6,10 @@ export const STORY_SLUG = "lead-scoring";
 export const DECILE_HEIGHTS = [100, 72, 58, 45, 35, 27, 20, 15, 10, 6];
 
 export const DECILE_NOTES: CutoffNote[] = [
-  { upTo: 0, text: "All ten deciles remain in the call queue." },
+  {
+    upTo: 0,
+    text: "Nothing is cut here: all ten deciles stay in the call queue.",
+  },
   {
     upTo: 90,
     text: "This illustrative position explains the method. It does not predict how many calls can safely stop.",

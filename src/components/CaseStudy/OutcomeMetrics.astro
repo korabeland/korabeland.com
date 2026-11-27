@@ -44,7 +44,7 @@ const rows = metrics.map((m) => ({ ...m, countUp: parseCountUp(m.value) }));
           {/* Visually-hidden, NOT a summary-level aria-label: an aria-label
               would replace the computed name and make every row announce
               identically, silencing the metric's own label/value. */}
-          <span class="sr-only">— how this was measured</span>
+          <span class="sr-only">: how this was measured</span>
         </span>
       </summary>
       <p class="metric-provenance t-mono">{m.provenance}</p>

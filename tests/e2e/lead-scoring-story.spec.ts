@@ -227,7 +227,7 @@ test("rendered flagship copy keeps supported numbers and clean punctuation", asy
     "Tier 1 converted at 6.7%, compared with 0.8% for Tier 3",
     "with no revenue lost",
     "8.2%",
-    "No headcount was added",
+    "and the team added no headcount",
     "Weekly call output later fell 16% while lead volume grew 8%",
   ]) {
     await expect(callCopy).toContainText(fact);
@@ -239,7 +239,7 @@ test("rendered flagship copy keeps supported numbers and clean punctuation", asy
   }
   await page.goto(LEAD);
   await expect(page.locator(".head-subtitle")).toContainText(
-    "handed to IT unlaunched in August 2026",
+    "handed it to IT unlaunched in August 2026",
   );
   const leadCopy = page.locator(".prose");
   await expect(leadCopy).toContainText("six stakeholders");
@@ -304,7 +304,7 @@ test("the decile cutoff explores a method without implying a result", async ({
     "All 10 deciles remain in the call queue.",
   );
   await expect(readout).toContainText(
-    "All ten deciles remain in the call queue.",
+    "Nothing is cut here: all ten deciles stay in the call queue.",
   );
   await expectRenderedCopy(page, 10);
 
