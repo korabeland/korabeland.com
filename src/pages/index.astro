@@ -33,41 +33,18 @@ const labProjects = projects.filter((p) => p.category === "side");
 const workBySlug = new Map(
   workProjects.map((project) => [project.slug, project]),
 );
-const homeShowcase = [
-  {
-    slug: "call-tiering",
-    fallbackSlug: "call-tier-discipline",
-    title: "Call Tiering: From Coverage to Intent-based Dialling",
-    outcome: "about 30% → less than 1% call effort on Tier 3",
-  },
-  {
-    slug: "lead-scoring",
-    title: "Lead Scoring: Precision Dialling via Predictive Modelling",
-  },
-  { slug: "ai-sms-pilot" },
-];
-const ledgerItems = homeShowcase.flatMap((showcase) => {
-  const project =
-    workBySlug.get(showcase.slug) ??
-    ("fallbackSlug" in showcase && showcase.fallbackSlug
-      ? workBySlug.get(showcase.fallbackSlug)
-      : undefined);
+const homeShowcase = ["call-tiering", "lead-scoring", "ai-sms-pilot"];
+const ledgerItems = homeShowcase.flatMap((slug) => {
+  const project = workBySlug.get(slug);
   if (!project) return [];
   return [
     {
-      slug: showcase.slug,
-      title: showcase.title ?? project.title,
-      outcome: showcase.outcome ?? project.outcome,
-      status: projectStatus({
-        slug: showcase.slug,
-        shippedAt: project.shippedAt,
-      }),
-      statusLabel: projectStatusLabel({
-        slug: showcase.slug,
-        shippedAt: project.shippedAt,
-        statusLabel: project.statusLabel,
-      }),
-      href: projectHref({ slug: showcase.slug, category: project.category }),
+      slug: project.slug,
+      title: project.title,
+      outcome: project.outcome,
+      status: projectStatus(project),
+      statusLabel: projectStatusLabel(project),
+      href: projectHref(project),
     },
   ];
 });

@@ -10,32 +10,34 @@ import {
   readProject,
 } from "@/lib/projects";
 
-describe("D4 professional project statuses", () => {
-  it("marks the shipped case studies as shipped", () => {
-    for (const slug of [
-      "intent-tiers",
-      "call-tier-discipline",
-      "call-tiering",
-      "ai-sms-pilot",
-    ]) {
-      const project = { slug, shippedAt: null };
-      expect(projectStatus(project)).toBe("shipped");
-      expect(projectStatusLabel(project)).toBe("Shipped");
-    }
+describe("collection-driven project statuses", () => {
+  it("marks a project shipped when its collection label says Shipped", () => {
+    const project = { shippedAt: null, statusLabel: "Shipped" };
+    expect(projectStatus(project)).toBe("shipped");
+    expect(projectStatusLabel(project)).toBe("Shipped");
   });
 
-  it("labels lead scoring with its handover date", () => {
-    const project = { slug: "lead-scoring", shippedAt: null };
+  it("preserves the collection's lead scoring handover label", () => {
+    const project = {
+      shippedAt: null,
+      statusLabel: "Designed and handed over, August 2026",
+    };
     expect(projectStatus(project)).toBe("in-flight");
     expect(projectStatusLabel(project)).toBe(
       "Designed and handed over, August 2026",
     );
   });
 
-  it("labels the chat capture gap as handed over", () => {
-    const project = { slug: "chat-capture-gap", shippedAt: null };
+  it("keeps a handed-over project in flight until it has shipped", () => {
+    const project = { shippedAt: null, statusLabel: "Handed over" };
     expect(projectStatus(project)).toBe("in-flight");
     expect(projectStatusLabel(project)).toBe("Handed over");
+  });
+
+  it("uses the ship date when a collection has no explicit status label", () => {
+    const project = { shippedAt: "2025-11-13", statusLabel: "" };
+    expect(projectStatus(project)).toBe("shipped");
+    expect(projectStatusLabel(project)).toBe("shipped");
   });
 });
 
