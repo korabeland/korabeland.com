@@ -53,7 +53,8 @@ export default config({
         }),
         listingTitle: fields.text({
           label: "Listing title",
-          description: "Optional shorter title for project listings.",
+          description:
+            "Optional title for the home and /work case-study listings. The /lab index and home Lab band ignore it and use Title.",
         }),
         description: fields.text({
           label: "Description",
