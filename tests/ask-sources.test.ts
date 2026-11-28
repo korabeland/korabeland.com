@@ -71,6 +71,7 @@ describe("sectionsFromBlocks", () => {
 const project = (overrides: Partial<ProjectSummary> = {}): ProjectSummary => ({
   slug: "demo",
   title: "Demo project",
+  listingTitle: "Demo project",
   description: "A demo.",
   category: "work",
   role: "Lead",
