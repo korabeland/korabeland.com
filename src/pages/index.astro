@@ -65,6 +65,7 @@ const ledgerItems = homeShowcase.flatMap((showcase) => {
       statusLabel: projectStatusLabel({
         slug: showcase.slug,
         shippedAt: project.shippedAt,
+        statusLabel: project.statusLabel,
       }),
       href: projectHref({ slug: showcase.slug, category: project.category }),
     },

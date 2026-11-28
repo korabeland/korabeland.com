@@ -44,7 +44,7 @@ const rows = metrics.map((m) => ({ ...m, countUp: parseCountUp(m.value) }));
           {/* Visually-hidden, NOT a summary-level aria-label: an aria-label
               would replace the computed name and make every row announce
               identically, silencing the metric's own label/value. */}
-          <span class="sr-only">— how this was measured</span>
+          <span class="sr-only">: how this was measured</span>
         </span>
       </summary>
       <p class="metric-provenance t-mono">{m.provenance}</p>
@@ -178,5 +178,22 @@ const rows = metrics.map((m) => ({ ...m, countUp: parseCountUp(m.value) }));
     color: var(--ink-soft);
     max-width: 100%;
     overflow-wrap: break-word;
+  }
+
+  @media (max-width: 680px) {
+    .metric {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--s-2);
+    }
+    .metric-value-group {
+      max-width: 100%;
+      white-space: normal;
+      flex-shrink: 1;
+    }
+    .metric-value {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
 </style>

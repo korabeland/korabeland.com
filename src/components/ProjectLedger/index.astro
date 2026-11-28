@@ -64,11 +64,7 @@ const {
             <a class="ledger-link" href={item.href}>
               <span class="ledger-name">{item.title}</span>
               <span class="t-mono ledger-datum">{item.outcome}</span>
-              <StatusChip
-                status={item.status}
-                variant="chip"
-                label={item.statusLabel}
-              />
+              <StatusChip status={item.status} variant="chip" label={item.statusLabel} wrapLabel />
             </a>
           </li>
         ))}
@@ -106,6 +102,10 @@ const {
     transition: background 150ms ease;
   }
 
+  .ledger-link > :last-child {
+    min-width: 0;
+  }
+
   @media (hover: hover) {
     .ledger-link:hover {
       background: var(--paper-2);
@@ -124,6 +124,10 @@ const {
     text-transform: none;
     letter-spacing: 0.02em;
     color: var(--ink-soft);
+  }
+
+  .ledger .statuschip--chip {
+    justify-self: end;
   }
 
   .ledger-empty {

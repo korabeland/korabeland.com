@@ -121,6 +121,26 @@ describe("projectHref — category routing", () => {
   });
 });
 
+describe("projectStatusLabel — specific completion copy", () => {
+  it("uses an explicit label when a project has a more precise state", () => {
+    expect(
+      projectStatusLabel({
+        shippedAt: null,
+        statusLabel: "Designed and handed over, August 2026",
+      }),
+    ).toBe("Designed and handed over, August 2026");
+  });
+
+  it("keeps the standard status labels as the fallback", () => {
+    expect(projectStatusLabel({ shippedAt: null, statusLabel: "" })).toBe(
+      "in flight",
+    );
+    expect(
+      projectStatusLabel({ shippedAt: "2025-11-13", statusLabel: "" }),
+    ).toBe("shipped");
+  });
+});
+
 describe("formatSpan — fact-strip duration", () => {
   it("returns empty when there is no start date", () => {
     expect(formatSpan(null, null)).toBe("");

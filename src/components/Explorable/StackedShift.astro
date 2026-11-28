@@ -1,0 +1,219 @@
+---
+// Explorable/StackedShift.astro: paired 100% horizontal stacked bars comparing
+// measured tier shares across two states (Before and After). Solid measured
+// fills only (no hatching), zero client JS, no motion.
+
+import {
+  normalizeProportionalWidths,
+  type StackedRow,
+  type StackedTier,
+} from "../../lib/explorable";
+
+interface Props {
+  /** Ordered tiers from left to right. */
+  tiers: readonly StackedTier[];
+  /** Paired state rows (Before, After). */
+  rows: readonly StackedRow[];
+  /** Accessible caption for the companion comparison table. */
+  caption: string;
+}
+
+const { tiers, rows, caption } = Astro.props;
+
+if (rows.length !== 2) {
+  throw new Error("StackedShift: pass Before and After rows.");
+}
+
+const bars = rows.map((row) => ({
+  label: row.label,
+  widths: normalizeProportionalWidths(
+    tiers.map((tier) => row.weights[tier.key] ?? 0),
+  ),
+}));
+---
+
+<div class="sk">
+  <div class="sk-bars" aria-hidden="true">
+    {
+      bars.map((bar) => (
+        <div class="sk-bar-row">
+          <span class="sk-row-label">{bar.label}</span>
+          <div class="sk-track">
+            {tiers.map((tier, i) => (
+              <span
+                class="sk-seg"
+                data-tone={tier.tone}
+                style={`--w: ${bar.widths[i]}%`}
+              />
+            ))}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <table class="sk-table">
+    <caption class="sr-only">{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Tier</th>
+        {rows.map((row) => <th scope="col" class="sk-num">{row.label}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {
+        tiers.map((tier) => (
+          <tr data-tone={tier.tone}>
+            <th scope="row" class="sk-tier">
+              <span class="sk-swatch" data-tone={tier.tone} aria-hidden="true" />
+              <span>{tier.label}</span>
+            </th>
+            {rows.map((row) => (
+              <td class="sk-num">{row.values[tier.key]}</td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .sk {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-5);
+  }
+
+  /* ─── Paired 100% stacked bars ──────────────────────────────────────── */
+  .sk-bars {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  .sk-bar-row {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .sk-row-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .sk-track {
+    display: flex;
+    height: 36px;
+    gap: 2px;
+  }
+
+  .sk-seg {
+    flex: 0 1 var(--w);
+    min-width: 4px;
+  }
+
+  .sk-seg[data-tone="high"],
+  .sk-swatch[data-tone="high"] {
+    background: color-mix(in oklab, var(--ink) 74%, var(--paper));
+  }
+
+  .sk-seg[data-tone="mid"],
+  .sk-swatch[data-tone="mid"] {
+    background: var(--ink-mute);
+  }
+
+  .sk-seg[data-tone="focus"],
+  .sk-swatch[data-tone="focus"] {
+    background: var(--signal);
+  }
+
+  /* ─── Companion comparison table ────────────────────────────────────── */
+  .sk-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 1px solid var(--rule);
+  }
+
+  .sk-table th,
+  .sk-table td {
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+
+  .sk-table thead th {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-align: left;
+  }
+
+  .sk-table th.sk-tier {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--ink-soft);
+    text-align: left;
+  }
+
+  .sk-table tr[data-tone="focus"] th.sk-tier {
+    color: var(--ink);
+  }
+
+  .sk-swatch {
+    flex: none;
+    width: 12px;
+    height: 12px;
+  }
+
+  .sk-table th.sk-num,
+  .sk-table td.sk-num {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    text-align: right;
+    color: var(--ink-soft);
+    padding-left: var(--s-4);
+    white-space: nowrap;
+  }
+
+  .sk-table thead th.sk-num {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-align: right;
+  }
+
+  .sk-table tr[data-tone="focus"] td.sk-num {
+    color: var(--signal);
+    font-weight: 500;
+  }
+
+  @media (max-width: 680px) {
+    .sk-bar-row {
+      grid-template-columns: 1fr;
+      gap: var(--s-1);
+    }
+
+    .sk-track {
+      height: 32px;
+    }
+
+    .sk-table td.sk-num {
+      font-size: 12px;
+      padding-left: var(--s-3);
+    }
+  }
+</style>

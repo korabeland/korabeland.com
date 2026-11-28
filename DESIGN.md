@@ -297,7 +297,7 @@ The token block pins eighteen component styles across both shifts. Most are colo
 - **Do** run `npx @google/design.md lint DESIGN.md` after editing tokens. Zero errors, zero warnings is the bar.
 - **Don't** hand-edit `src/styles/tokens.css` to introduce a value. Change it here first, then carry it across.
 
-## 9. Motion budget — seven moments
+## 9. Motion budget — eight moments
 
 1. Ledger rows stagger in once on page load (~40ms/row, opacity+4px rise).
 2. The availability status dot breathes (re-tuned `breathe` keyframe, slow) — now the `StatusChip` pulse variant, one component across the site.
@@ -311,8 +311,9 @@ The token block pins eighteen component styles across both shifts. Most are colo
    - **Occlusion.** The eye is a layer sandwich: a painted iris and pupil sprite is the only thing that moves, riding within a lid aperture punched into an occluder patch, over a sclera underlay with the iris retouched out, beneath a fixed catchlight layer.
    - **Gates.** The repo's double gate: `pointer: fine` **and** not `prefers-reduced-motion`. Touch, reduced-motion, and no-JS visitors get the static portrait, the designed state rather than a degradation. The rig mounts post-load, fetches its layers, and reveals only once every layer has decoded, always at rest. A reduced-motion switch mid-visit snaps the gaze to rest and hides the rig; a shift toggle snaps to rest in the same frame as the palette swap.
    - **Resolved-state guarantee.** The layers are additive: the shipped portrait assets are unchanged, and the resting layers reproduce the painted eye so the visible resolved state is the static portrait. Image delivery follows the [Portrait contract](docs/design/components.md#portrait). The rig adds nothing to the LCP path before load. Because the screenshotted path is reduced-motion, the rig never engages there, so it does not affect visual baselines or LCP.
+8. Call-effort comparison figure flips once from Before to After when it passes mid-viewport (Call Tiering case study; manual click locks the choice, self-disables under `prefers-reduced-motion`, zero-JS CSS toggle fallback).
 
-Nothing else animates beyond 150–200ms hover/focus transitions. Moments 1–3 respect the global CSS reduced-motion guard; 4–7 are JS enhancements that server-render their static end-state and self-disable under `matchMedia("(prefers-reduced-motion: reduce)")` (the CSS guard can't stop scripted mutation). Amended from three to five in the experience-ledger plan (2026-07-04), to six for the shift-log torch, and to seven for the portrait gaze rig (2026-07-11). Moment 7 was rebuilt to the layered fixation rig (v2) on 2026-07-12. (A plotted-portrait draw-in was explored alongside the gaze and parked — unbuilt, unretired — so this moment is worded for gaze only.)
+Nothing else animates beyond 150–200ms hover/focus transitions. Moments 1–3 respect the global CSS reduced-motion guard; 4–8 are JS enhancements that server-render their static end-state and self-disable under `matchMedia("(prefers-reduced-motion: reduce)")` (the CSS guard can't stop scripted mutation). Amended from three to five in the experience-ledger plan (2026-07-04), to six for the shift-log torch, to seven for the portrait gaze rig (2026-07-11), and to eight for the Call Tiering effort flip (2026-11). Moment 7 was rebuilt to the layered fixation rig (v2) on 2026-07-12. (A plotted-portrait draw-in was explored alongside the gaze and parked — unbuilt, unretired — so this moment is worded for gaze only.)
 
 ## 10. Voice
 

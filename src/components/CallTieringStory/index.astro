@@ -1,0 +1,150 @@
+---
+// Call Tiering case study, placing its five Explorable figures inside the
+// narrative arc (headline shift, Figure 01 intent matrix, Figure 02 sort order,
+// illustrative call-volume strategy chart, and Figure 03 call effort).
+
+import CallVolume from "../Explorable/CallVolume.astro";
+import Figure from "../Explorable/Figure.astro";
+import PairingMatrix from "../Explorable/PairingMatrix.astro";
+import RatioPair from "../Explorable/RatioPair.astro";
+import ShareShift from "../Explorable/ShareShift.astro";
+import SortIndex from "../Explorable/SortIndex.astro";
+import StackedShift from "../Explorable/StackedShift.astro";
+import { buildStoryParts, splitSectionAt } from "../LeadScoringStory/segments";
+import { PostContent } from "../PostContent";
+import {
+  EFFORT_SEGMENTS,
+  EFFORT_STATES,
+  HEADLINE_SHIFT_ROWS,
+  HEADLINE_TIERS,
+  MATRIX_BUCKETS,
+  MATRIX_CELLS,
+  MATRIX_COLS,
+  MATRIX_ROWS,
+  QUEUE_EXAMPLES,
+  SORT_INDEX_LEVELS,
+  TIER_RATES,
+  VOLUME_STRATEGIES,
+  VOLUME_TIERS,
+} from "./data";
+
+interface Props {
+  document: unknown;
+}
+
+const { document } = Astro.props;
+const parts = buildStoryParts(document, [4, 2]);
+const chapter2After = splitSectionAt(
+  parts.chapters[1].after,
+  3,
+  "chapter 2 after sort-order",
+);
+const closing = splitSectionAt(parts.closing, 2, "closing section");
+---
+
+<PostContent document={parts.intro} />
+
+<Figure
+  id="figure-headline-effort"
+  label="call effort by tier"
+  title="Share of call effort across all three tiers, before and after."
+  measured="Weekly call attempts by tier, before (13 Aug to 12 Nov 2025) and after the 13 November 2025 change."
+>
+  <StackedShift
+    tiers={HEADLINE_TIERS}
+    rows={HEADLINE_SHIFT_ROWS}
+    caption="Measured share of weekly call attempts by tier before and after stopping Tier 3 calls."
+  />
+</Figure>
+
+<section class="story-chapter" id="chapter-1">
+  <PostContent document={parts.chapters[0].before} />
+  <Figure
+    id="figure-tier-matrix"
+    label="figure 01 · intent tiers"
+    title="Pair both answers to see the call priority."
+    illustrative="Per-cell rates are illustrative because the original pairing table is not published. Individual matrix cells each had their own rate within their tier's range, which is how cells were classified into tiers; the figures shown are the tier averages (6.7%, 2.5%, 0.8%)."
+  >
+    <PairingMatrix
+      id="tier-matrix"
+      rows={MATRIX_ROWS}
+      cols={MATRIX_COLS}
+      buckets={MATRIX_BUCKETS}
+      cells={MATRIX_CELLS}
+      initial={[0, 0]}
+      caption="Illustrative tier assignments pairing study timeframe with readiness to enroll (reason for enquiring)."
+      legendLabel="intent tiers"
+      ratePrefix="Average conversion rate"
+      rateContext="illustrative cell pairing"
+    />
+  </Figure>
+  {parts.chapters[0].after.children.length > 0 && (
+    <PostContent document={parts.chapters[0].after} />
+  )}
+</section>
+
+<section class="story-chapter" id="chapter-2">
+  <PostContent document={parts.chapters[1].before} />
+  <Figure
+    id="figure-sort-order"
+    label="figure 02 · sort order"
+    title="Nested queue order: tier, then age, then call attempts."
+    illustrative="Example queue order only. The rows show how the three sort keys rank leads, not live CRM records."
+  >
+    <SortIndex
+      indexLabel="sort hierarchy"
+      levels={SORT_INDEX_LEVELS}
+      queueLabel="example queue (illustrative)"
+      caption="Illustrative six-row call queue ordered by tier, age, and call attempt count."
+      rows={QUEUE_EXAMPLES}
+    />
+  </Figure>
+  <PostContent document={chapter2After.before} />
+  <Figure
+    id="figure-call-volume"
+    title="Total call attempts for 1,000 new leads under each call strategy."
+    illustrative="The lead mix (55% Tier 1, 15% Tier 2, 30% Tier 3) is assumed for illustration and is not a measured figure."
+  >
+    <CallVolume
+      id="call-volume"
+      switchLabel="select call strategy"
+      tiers={VOLUME_TIERS}
+      strategies={VOLUME_STRATEGIES}
+      caption="Illustrative call attempts for 1,000 new leads under each call strategy."
+    />
+  </Figure>
+  {chapter2After.after.children.length > 0 && (
+    <PostContent document={chapter2After.after} />
+  )}
+</section>
+
+<section class="story-closing">
+  <PostContent document={closing.before} />
+  <Figure
+    id="figure-call-effort"
+    label="figure 03 · call effort"
+    title="Comparing call effort before and after stopping Tier 3 calls."
+    measured="Tier 3's share of call effort fell from about 30% to less than 1%. Conversion held, and Tier 1 applied at eight times Tier 3's rate."
+    illustrative="The bar lengths use rounded proportions, while the labels show the measured shares."
+  >
+    <ShareShift
+      id="call-effort"
+      measure="share of call effort"
+      switchLabel="select call policy"
+      segments={EFFORT_SEGMENTS}
+      states={EFFORT_STATES}
+      scrollFlip
+    />
+    <RatioPair
+      measure="30-day application rate by tier"
+      rows={TIER_RATES}
+    />
+  </Figure>
+  {closing.after.children.length > 0 && (
+    <PostContent document={closing.after} />
+  )}
+</section>
+
+<style>
+  .story-chapter { scroll-margin-top: var(--s-8); }
+</style>

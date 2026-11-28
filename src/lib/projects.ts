@@ -23,6 +23,7 @@ export interface ProjectSummary {
   team: string;
   stack: string;
   outcome: string;
+  statusLabel: string;
   startedAt: string | null;
   shippedAt: string | null;
   heroImage: string | null;
@@ -81,6 +82,7 @@ export async function listProjects(): Promise<ProjectSummary[]> {
       team: project.team ?? "",
       stack: project.stack ?? "",
       outcome: project.outcome ?? "",
+      statusLabel: project.statusLabel ?? "",
       startedAt: project.startedAt,
       shippedAt: project.shippedAt,
       heroImage: project.heroImage,
@@ -123,9 +125,10 @@ export function projectHref(
  * their ship date.
  */
 export function projectStatus(
-  project: Pick<ProjectSummary, "slug" | "shippedAt">,
+  project: Pick<ProjectSummary, "shippedAt"> & { slug?: string },
 ): "shipped" | "in-flight" {
   if (
+    project.slug &&
     [
       "intent-tiers",
       "call-tier-discipline",
@@ -135,23 +138,44 @@ export function projectStatus(
   ) {
     return "shipped";
   }
-  if (["lead-scoring", "chat-capture-gap"].includes(project.slug)) {
+  if (
+    project.slug &&
+    ["lead-scoring", "chat-capture-gap"].includes(project.slug)
+  ) {
     return "in-flight";
   }
   return project.shippedAt ? "shipped" : "in-flight";
 }
 
-/** D4's handover label is shared by the work ledger and case-study fact strip. */
+/** Visible status copy can be more specific while keeping its semantic tone. */
 export function projectStatusLabel(
-  project: Pick<ProjectSummary, "slug" | "shippedAt">,
+  project: Pick<ProjectSummary, "shippedAt"> & {
+    slug?: string;
+    statusLabel?: string;
+  },
 ): string {
+  const explicit = project.statusLabel?.trim();
+  if (explicit) {
+    return explicit;
+  }
   if (project.slug === "lead-scoring") {
     return "Designed and handed over, August 2026";
   }
   if (project.slug === "chat-capture-gap") {
     return "Handed over";
   }
-  return projectStatus(project) === "shipped" ? "Shipped" : "in flight";
+  if (
+    project.slug &&
+    [
+      "intent-tiers",
+      "call-tier-discipline",
+      "call-tiering",
+      "ai-sms-pilot",
+    ].includes(project.slug)
+  ) {
+    return "Shipped";
+  }
+  return project.shippedAt ? "shipped" : "in flight";
 }
 
 /**

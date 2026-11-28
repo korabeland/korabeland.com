@@ -20,11 +20,20 @@ const workProjects = (await listProjects()).filter(
 const hasCanonicalCallTiering = workProjects.some(
   (p) => p.slug === "call-tiering",
 );
-const projects = workProjects.filter(
+const filteredProjects = workProjects.filter(
   (p) =>
     p.slug !== "intent-tiers" &&
     !(hasCanonicalCallTiering && p.slug === "call-tier-discipline"),
 );
+const priority = ["call-tiering", "lead-scoring", "ai-sms-pilot"];
+const canonicalSlug = (slug: string) =>
+  slug === "call-tier-discipline" ? "call-tiering" : slug;
+const projects = [
+  ...priority.flatMap((slug) =>
+    filteredProjects.filter((p) => canonicalSlug(p.slug) === slug),
+  ),
+  ...filteredProjects.filter((p) => !priority.includes(canonicalSlug(p.slug))),
+];
 const ledgerItems = projects.map((p) => {
   const isCallTiering =
     p.slug === "call-tiering" || p.slug === "call-tier-discipline";
@@ -38,7 +47,11 @@ const ledgerItems = projects.map((p) => {
       ? "about 30% → less than 1% call effort on Tier 3"
       : p.outcome,
     status: projectStatus({ slug, shippedAt: p.shippedAt }),
-    statusLabel: projectStatusLabel({ slug, shippedAt: p.shippedAt }),
+    statusLabel: projectStatusLabel({
+      slug,
+      shippedAt: p.shippedAt,
+      statusLabel: p.statusLabel,
+    }),
     href: projectHref({ slug, category: p.category }),
   };
 });
