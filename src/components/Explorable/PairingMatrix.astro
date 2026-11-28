@@ -418,7 +418,6 @@ const level = (index: number) =>
       var(--paper-2)
     );
     cursor: default;
-    transition: box-shadow 150ms ease;
   }
   .pm-cell:focus-visible {
     box-shadow: none;
@@ -473,9 +472,7 @@ const level = (index: number) =>
     cursor: default;
     outline: 2px solid transparent;
     outline-offset: -2px;
-    transition:
-      color 150ms ease,
-      outline-color 150ms ease;
+    transition: color 150ms ease;
   }
   .pm-bucket:focus-visible {
     box-shadow: none;

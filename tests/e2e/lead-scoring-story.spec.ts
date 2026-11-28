@@ -323,8 +323,11 @@ test("the matrix is hover-only: clicking a cell leaves nothing stuck on hover or
 }) => {
   await page.goto(CALL);
   const figure = page.locator("#figure-tier-matrix");
-  const tier3Cell = figure.locator('.pm-cell[data-r="2"][data-c="2"]');
-  const tier2Cell = figure.locator('.pm-cell[data-r="1"][data-c="1"]');
+  const tierCells = [
+    figure.locator('.pm-cell[data-r="0"][data-c="0"]'),
+    figure.locator('.pm-cell[data-r="1"][data-c="1"]'),
+    figure.locator('.pm-cell[data-r="2"][data-c="2"]'),
+  ];
 
   const readMatrixOutlines = () =>
     figure.evaluate((root) => {
@@ -354,23 +357,22 @@ test("the matrix is hover-only: clicking a cell leaves nothing stuck on hover or
       };
     });
 
-  // Click a Tier 3 cell, then hover a Tier 2 cell: only Tier 2 is outlined.
-  await tier3Cell.click();
-  await tier2Cell.hover();
-  expect(await readMatrixOutlines()).toEqual({
-    outlinedCellBuckets: ["1"],
-    outlinedLegendBuckets: ["1"],
-    outlinedSwatches: [],
-  });
+  for (const [clickedTier, hoveredTier] of [[0, 1], [1, 2], [2, 0]]) {
+    await tierCells[clickedTier].click();
+    await tierCells[hoveredTier].hover();
+    expect(await readMatrixOutlines()).toEqual({
+      outlinedCellBuckets: [`${hoveredTier}`],
+      outlinedLegendBuckets: [`${hoveredTier}`],
+      outlinedSwatches: [],
+    });
 
-  // Click a Tier 3 cell, then move away: nothing remains outlined.
-  await tier3Cell.click();
-  await page.mouse.move(0, 0);
-  expect(await readMatrixOutlines()).toEqual({
-    outlinedCellBuckets: [],
-    outlinedLegendBuckets: [],
-    outlinedSwatches: [],
-  });
+    await page.mouse.move(0, 0);
+    expect(await readMatrixOutlines()).toEqual({
+      outlinedCellBuckets: [],
+      outlinedLegendBuckets: [],
+      outlinedSwatches: [],
+    });
+  }
 });
 
 test("rendered flagship copy keeps supported numbers and clean punctuation", async ({
@@ -585,6 +587,39 @@ test("under reduced motion, scrolling Figure 03 past mid-viewport does not auto-
 
 test.describe("with motion allowed", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+  test("hovering a new tier replaces the previous group outline immediately", async ({
+    page,
+  }) => {
+    await page.goto(CALL);
+    const figure = page.locator("#figure-tier-matrix");
+    const tier2Cell = figure.locator('.pm-cell[data-r="1"][data-c="1"]');
+    const tier3Cell = figure.locator('.pm-cell[data-r="2"][data-c="2"]');
+    const tier3Cells = figure.locator('.pm-cell[data-bucket="2"]');
+    const tier2Cells = figure.locator('.pm-cell[data-bucket="1"]');
+    const tier3Legend = figure.locator('.pm-bucket[data-pm-bucket="2"]');
+    const tier2Legend = figure.locator('.pm-bucket[data-pm-bucket="1"]');
+
+    await tier3Cell.hover();
+    await tier2Cell.hover();
+
+    for (const cell of await tier3Cells.all()) {
+      expect(await cell.evaluate((el) => getComputedStyle(el).boxShadow)).toBe(
+        "none",
+      );
+    }
+    expect(
+      await tier3Legend.evaluate((el) => getComputedStyle(el).outlineColor),
+    ).toBe("rgba(0, 0, 0, 0)");
+    for (const cell of await tier2Cells.all()) {
+      expect(await cell.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe(
+        "none",
+      );
+    }
+    expect(
+      await tier2Legend.evaluate((el) => getComputedStyle(el).outlineColor),
+    ).not.toBe("rgba(0, 0, 0, 0)");
+  });
 
   test("scrolling Figure 03 past mid-viewport flips once to After and manual click locks the choice", async ({
     page,
