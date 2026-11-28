@@ -17,6 +17,7 @@ export type ProjectCategory = "work" | "side";
 export interface ProjectSummary {
   slug: string;
   title: string;
+  listingTitle: string;
   description: string;
   category: ProjectCategory;
   role: string;
@@ -76,6 +77,7 @@ export async function listProjects(): Promise<ProjectSummary[]> {
     entries.push({
       slug,
       title: project.title,
+      listingTitle: project.listingTitle?.trim() || project.title,
       description: project.description ?? "",
       category: project.category,
       role: project.role ?? "",

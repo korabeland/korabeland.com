@@ -191,6 +191,28 @@ describe("nextProject chain integrity", () => {
   });
 });
 
+describe("project listing titles", () => {
+  it("keeps listing titles separate from case-study titles", async () => {
+    const projects = await listProjects();
+    const bySlug = new Map(projects.map((project) => [project.slug, project]));
+
+    expect(bySlug.get("call-tiering")).toMatchObject({
+      title: "From Coverage to Intent-based Dialling",
+      listingTitle: "Call Tiering: From Coverage to Intent-based Dialling",
+    });
+    expect(bySlug.get("lead-scoring")).toMatchObject({
+      title: "Precision Dialling via Predictive Modelling",
+      listingTitle: "Lead Scoring: Precision Dialling via Predictive Modelling",
+    });
+  });
+
+  it("uses the case-study title when no listing title is set", async () => {
+    const projects = await listProjects();
+    const project = projects.find((entry) => entry.slug === "ai-sms-pilot");
+    expect(project?.listingTitle).toBe(project?.title);
+  });
+});
+
 describe("relocation-playbook lab entry", () => {
   it("uses the lab route and carries the approved span and stack", async () => {
     const project = await readProject("relocation-playbook");

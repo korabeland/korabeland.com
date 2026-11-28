@@ -24,7 +24,7 @@ const projects = [
 ];
 const ledgerItems = projects.map((p) => ({
   slug: p.slug,
-  title: p.title,
+  title: p.listingTitle,
   outcome: p.outcome,
   status: projectStatus(p),
   statusLabel: projectStatusLabel(p),

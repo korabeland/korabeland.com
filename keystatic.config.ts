@@ -51,6 +51,10 @@ export default config({
           label: "Title",
           validation: { isRequired: true },
         }),
+        listingTitle: fields.text({
+          label: "Listing title",
+          description: "Optional shorter title for project listings.",
+        }),
         description: fields.text({
           label: "Description",
           multiline: true,
