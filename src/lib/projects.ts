@@ -120,23 +120,62 @@ export function projectHref(
 }
 
 /**
- * Console status vocabulary for a case study: amber "in-flight" until it has a
- * ship date, moss "shipped" after. The single derivation the ledgers and the
- * StatusChip display share — no second source of truth.
+ * Console status vocabulary for a case study. D4 fixes the five current
+ * professional case-study labels; other projects still derive status from
+ * their ship date.
  */
 export function projectStatus(
-  project: Pick<ProjectSummary, "shippedAt">,
+  project: Pick<ProjectSummary, "shippedAt"> & { slug?: string },
 ): "shipped" | "in-flight" {
+  if (
+    project.slug &&
+    [
+      "intent-tiers",
+      "call-tier-discipline",
+      "call-tiering",
+      "ai-sms-pilot",
+    ].includes(project.slug)
+  ) {
+    return "shipped";
+  }
+  if (
+    project.slug &&
+    ["lead-scoring", "chat-capture-gap"].includes(project.slug)
+  ) {
+    return "in-flight";
+  }
   return project.shippedAt ? "shipped" : "in-flight";
 }
 
 /** Visible status copy can be more specific while keeping its semantic tone. */
 export function projectStatusLabel(
-  project: Pick<ProjectSummary, "shippedAt" | "statusLabel">,
+  project: Pick<ProjectSummary, "shippedAt"> & {
+    slug?: string;
+    statusLabel?: string;
+  },
 ): string {
-  return (
-    project.statusLabel.trim() || (project.shippedAt ? "shipped" : "in flight")
-  );
+  const explicit = project.statusLabel?.trim();
+  if (explicit) {
+    return explicit;
+  }
+  if (project.slug === "lead-scoring") {
+    return "Designed and handed over, August 2026";
+  }
+  if (project.slug === "chat-capture-gap") {
+    return "Handed over";
+  }
+  if (
+    project.slug &&
+    [
+      "intent-tiers",
+      "call-tier-discipline",
+      "call-tiering",
+      "ai-sms-pilot",
+    ].includes(project.slug)
+  ) {
+    return "Shipped";
+  }
+  return project.shippedAt ? "shipped" : "in flight";
 }
 
 /**

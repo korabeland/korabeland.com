@@ -36,7 +36,11 @@ if (!project) throw new Error(`Project not found: ${slug}`);
 const content = await project.content();
 
 // The status label can be more specific than its semantic chip colour.
-const status = projectStatusLabel(project);
+const status = projectStatusLabel({
+  slug,
+  shippedAt: project.shippedAt,
+  statusLabel: project.statusLabel ?? "",
+});
 const seriesLabel =
   slug === CALL_TIERING_SLUG || slug === "lead-scoring"
     ? "Call Tiering and Lead Scoring"

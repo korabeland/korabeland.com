@@ -14,20 +14,47 @@ import {
   projectStatusLabel,
 } from "../../lib/projects";
 
-const allProjects = (await listProjects()).filter((p) => p.category === "work");
+const workProjects = (await listProjects()).filter(
+  (p) => p.category === "work",
+);
+const hasCanonicalCallTiering = workProjects.some(
+  (p) => p.slug === "call-tiering",
+);
+const filteredProjects = workProjects.filter(
+  (p) =>
+    p.slug !== "intent-tiers" &&
+    !(hasCanonicalCallTiering && p.slug === "call-tier-discipline"),
+);
 const priority = ["call-tiering", "lead-scoring", "ai-sms-pilot"];
+const canonicalSlug = (slug: string) =>
+  slug === "call-tier-discipline" ? "call-tiering" : slug;
 const projects = [
-  ...priority.flatMap((slug) => allProjects.filter((p) => p.slug === slug)),
-  ...allProjects.filter((p) => !priority.includes(p.slug)),
+  ...priority.flatMap((slug) =>
+    filteredProjects.filter((p) => canonicalSlug(p.slug) === slug),
+  ),
+  ...filteredProjects.filter((p) => !priority.includes(canonicalSlug(p.slug))),
 ];
-const ledgerItems = projects.map((p) => ({
-  slug: p.slug,
-  title: p.title,
-  outcome: p.outcome,
-  status: projectStatus(p),
-  statusLabel: projectStatusLabel(p),
-  href: projectHref(p),
-}));
+const ledgerItems = projects.map((p) => {
+  const isCallTiering =
+    p.slug === "call-tiering" || p.slug === "call-tier-discipline";
+  const slug = isCallTiering ? "call-tiering" : p.slug;
+  return {
+    slug,
+    title: isCallTiering
+      ? "Call Tiering: From Coverage to Intent-based Dialling"
+      : p.title,
+    outcome: isCallTiering
+      ? "about 30% → less than 1% call effort on Tier 3"
+      : p.outcome,
+    status: projectStatus({ slug, shippedAt: p.shippedAt }),
+    statusLabel: projectStatusLabel({
+      slug,
+      shippedAt: p.shippedAt,
+      statusLabel: p.statusLabel,
+    }),
+    href: projectHref({ slug, category: p.category }),
+  };
+});
 
 const jsonLd = {
   "@context": "https://schema.org",
