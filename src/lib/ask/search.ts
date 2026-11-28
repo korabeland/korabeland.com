@@ -348,8 +348,9 @@ export function search(index: SearchIndex, query: string): SearchOutcome {
       if (groupScore > 0) groupsMatched += 1;
       score += groupScore;
     }
-    if (score > 0 && groupsMatched / groups.length >= MIN_COVERAGE) {
-      scored.push({ doc, score, matched });
+    const coverage = groupsMatched / groups.length;
+    if (score > 0 && coverage >= MIN_COVERAGE) {
+      scored.push({ doc, score: score * coverage, matched });
     }
   }
   if (scored.length === 0) {

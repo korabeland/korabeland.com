@@ -1,0 +1,69 @@
+---
+slug: call-tiering
+title: 'From Coverage to Intent-based Dialling'
+description: >-
+  When lead volume outgrew what the team could call, I used the answers leads
+  were already giving us to rank them by intent. That ranking showed the team
+  where to focus first, and where it could stop calling without losing
+  applications.
+category: work
+role: Designed intent tiers, led the call analysis
+team: Marketing, admissions, operations
+stack: SQL · CRM
+outcome: Tier 3 call effort · about 30% to less than 1%
+shippedAt: 2025-11-13
+statusLabel: Shipped
+tags:
+  - evidence
+  - operations
+  - analysis
+outcomeMetrics:
+  - value: about 30% → less than 1%
+    label: Share of call effort spent on Tier 3
+    provenance: >-
+      Rounded from the published before and after call effort figures. Calls to
+      Tier 3 stopped on 13 November 2025, and conversion held.
+  - value: 8x
+    label: Tier 1 application rate versus Tier 3
+    provenance: >-
+      30-day application rates by tier on mature cohorts only, across tens of
+      thousands of leads and call attempts from CRM call and outcome data,
+      August 2025 to February 2026.
+  - value: 8% more leads, 16% fewer calls
+    label: Weekly volume after the change
+    provenance: >-
+      Weekly lead volume rose 8% while call output fell 16% after the change. A
+      separate staffing shortfall absorbed the freed effort.
+fieldLog: []
+reflection: ''
+nextProject: lead-scoring
+---
+Keypath's calling operation was built for coverage, but once lead volume outgrew what the team could handle, calling everyone stopped working. The strategic question became who to call first.
+
+## Two questions, three intent tiers
+
+In order to design a solution to help us identify and prioritise our highest intent leads, I needed to find a data set that was available after we received a new lead's contact details and before the sales team made their first call attempt. The team was already following best practice and focusing on speed to lead, so the process needed to be built into our automated dialing system.
+
+Each website and landing page was designed for lead generation by encouraging users to download an informational brochure via a webform. The form asked users for their contact details, along with a set of questions about their eligibility and intent, but this information was not yet being used for any strategic purpose.
+
+I used SQL to pull 3 years of lead data and ran an exploratory analysis to uncover a correlation between specific combinations of responses and downstream conversion rates. Ultimately, I paired the answers from two intent-based questions and classified each combination on its historical lead-to-application conversion rate. Those rates split leads into three tiers and gave the team a call order. The matrix below is an illustrative example of how the pairing worked, not the original rate table.
+
+## One call order for every lead
+
+Tiering became the anchor for the sales team's automated dialing queue, which was fed by a backend system that sorted leads by tier, age and call attempt count. That order put the strongest leads first, yet the team still spent calls on the bottom tier even though those leads were much less likely to apply.
+
+The first challenge I faced was selling the value and potential applications of this tiering approach to the sales team. I needed to demonstrate that we could reduce our effort on low conversion Tier 3 leads with confidence, and most importantly that we could do so without compromising their ability to meet sales targets.
+
+The second challenge was getting leadership to prioritise the work in the IT team's backlog. I wrote a business case, and marketing and sales both backed it because it solved a problem they kept running into. Marketing had to slow lead generation whenever the sales team fell behind, which meant sales missed out on more of the high intent Tier 1 leads that the bottleneck was holding back.
+
+Change was gradual, and needed to be backed by real data and real results. I started by staggering the total number of call attempts made to each lead based on its tier, with Tier 1 leads receiving the maximum (6), and dropping calls for Tier 2 (4) and Tier 3 (2).
+
+Testing was completed on a single university partner, before eventually being scaled across all teams. Once the results were proven, and as total lead volume continued to balloon, calls were reduced further and again shown to reduce total effort without compromising conversion rates.
+
+## Stop calling the bottom tier
+
+As the process continued to scale over time, we made the call to test removing calls to Tier 3 leads completely. My analysis showed it took 290 call attempts to produce a single Tier 3 application. That figure alone was enough to persuade leadership to run the test, and the results backed it up.
+
+Our tiering approach was effective, in part, because it was simple. We could explain it to less technical teams and apply it across each of our university partnerships. But it was blunt, and not as precise as I knew it could be.
+
+That is where my work on [lead scoring began](/work/lead-scoring), with a score for each lead that leveraged machine learning across multiple data points.
