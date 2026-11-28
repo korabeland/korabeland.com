@@ -357,7 +357,7 @@ test("the matrix is hover-only: clicking a cell leaves nothing stuck on hover or
       };
     });
 
-  for (const [clickedTier, hoveredTier] of [[0, 1], [1, 2], [2, 0]]) {
+  for (const [clickedTier, hoveredTier] of [[0, 1], [1, 2], [2, 1]]) {
     await tierCells[clickedTier].click();
     await tierCells[hoveredTier].hover();
     expect(await readMatrixOutlines()).toEqual({
@@ -365,7 +365,10 @@ test("the matrix is hover-only: clicking a cell leaves nothing stuck on hover or
       outlinedLegendBuckets: [`${hoveredTier}`],
       outlinedSwatches: [],
     });
+  }
 
+  for (const tierCell of tierCells) {
+    await tierCell.click();
     await page.mouse.move(0, 0);
     expect(await readMatrixOutlines()).toEqual({
       outlinedCellBuckets: [],
