@@ -568,8 +568,8 @@ string also renders the Illustrative foot row). A `<figure>` with a
 `buckets` (`{ label, short, action, illustrativeRate? }[]`, strongest first; shading steps down in
 that order), `cells` (bucket index per `[row][column]`), `initial?`, `caption`,
 `legendLabel?`, `ratePrefix?`, `rateContext?`. No-script: the full matrix as a real `<table>` with row and
-column headers plus the bucket legend, with CSS `:has()` bidirectional outer-edge group outlining on hover and keyboard focus. Enhanced: two radio groups appear and a
-polite live region names the result. Clicking or pressing Enter/Space on a cell answers both questions at once. A ragged or
+column headers plus the bucket legend, with CSS `:has()` bidirectional outer-edge group outlining on hover and real keyboard focus (`:focus-visible`, with hover always replacing focus so at most one group is outlined at a time). Enhanced: two radio groups appear and a
+polite live region names the result; clicking a matrix cell or legend row leaves nothing selected or stuck. A ragged or
 out-of-range matrix throws at build time.
 
 **CallVolume** — props `id`, `switchLabel`, `tiers` (`{ key, label, leads, tone }[]`), `strategies` (three `{ key, label, callsEach }` entries; first is the baseline maximum), `caption`. Radio cards switch the total call attempts, savings delta, stacked bar with hatched saved remainder, and companion table via CSS `:has()`, with zero client JS and 44px+ touch targets. Browsers without `:has()` show the baseline total and static table.

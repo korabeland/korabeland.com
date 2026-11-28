@@ -254,6 +254,7 @@ test("the matrix links legend tiers and cell groups with one outer outline on ho
   expect(tier3CornerShadow).toContain("-2px 0px 0px 0px inset");
 
   // Keyboard focus works both ways: legend -> cell group and cell -> legend.
+  await page.mouse.move(0, 0);
   await page.keyboard.press("Tab");
   await tier2Legend.focus();
   const focusedShadowA = await tier2CellA.evaluate(
@@ -291,6 +292,85 @@ test("the matrix links legend tiers and cell groups with one outer outline on ho
   expect(focusedCornerStyles.boxShadow).not.toContain("-2px 0px 0px 0px inset");
   expect(focusedCornerStyles.fontWeight).toBe("700");
   expect(focusedCornerStyles.textDecorationLine).toContain("underline");
+
+  // Hovering another tier replaces a keyboard-focused tier so only one group is outlined.
+  await tier2CellA.hover();
+  expect(
+    await tier1Corner.evaluate((el) => getComputedStyle(el).boxShadow),
+  ).toBe("none");
+  expect(
+    await tier2CellA.evaluate((el) => getComputedStyle(el).boxShadow),
+  ).toMatch(/(?<!-)0px 2px 0px 0px inset/);
+
+  // Tabbing away from the matrix clears all outlines.
+  await page.mouse.move(0, 0);
+  await figure.locator('.pm-bucket[data-pm-bucket="2"]').focus();
+  await page.keyboard.press("Tab");
+  for (const cell of await figure.locator(".pm-cell").all()) {
+    expect(await cell.evaluate((el) => getComputedStyle(el).boxShadow)).toBe(
+      "none",
+    );
+  }
+  for (const bucket of await figure.locator(".pm-bucket").all()) {
+    expect(
+      await bucket.evaluate((el) => getComputedStyle(el).outlineColor),
+    ).toBe("rgba(0, 0, 0, 0)");
+  }
+});
+
+test("the matrix is hover-only: clicking a cell leaves nothing stuck on hover or move-away", async ({
+  page,
+}) => {
+  await page.goto(CALL);
+  const figure = page.locator("#figure-tier-matrix");
+  const tier3Cell = figure.locator('.pm-cell[data-r="2"][data-c="2"]');
+  const tier2Cell = figure.locator('.pm-cell[data-r="1"][data-c="1"]');
+
+  const readMatrixOutlines = () =>
+    figure.evaluate((root) => {
+      const cells = Array.from(root.querySelectorAll<HTMLElement>(".pm-cell"));
+      const buckets = Array.from(
+        root.querySelectorAll<HTMLElement>(".pm-bucket"),
+      );
+      return {
+        outlinedCellBuckets: [
+          ...new Set(
+            cells
+              .filter((c) => getComputedStyle(c).boxShadow !== "none")
+              .map((c) => c.dataset.bucket),
+          ),
+        ],
+        outlinedLegendBuckets: buckets
+          .filter(
+            (b) => getComputedStyle(b).outlineColor !== "rgba(0, 0, 0, 0)",
+          )
+          .map((b) => b.dataset.pmBucket),
+        outlinedSwatches: buckets
+          .filter((b) => {
+            const s = b.querySelector<HTMLElement>(".pm-swatch");
+            return s ? getComputedStyle(s).boxShadow !== "none" : false;
+          })
+          .map((b) => b.dataset.pmBucket),
+      };
+    });
+
+  // Click a Tier 3 cell, then hover a Tier 2 cell: only Tier 2 is outlined.
+  await tier3Cell.click();
+  await tier2Cell.hover();
+  expect(await readMatrixOutlines()).toEqual({
+    outlinedCellBuckets: ["1"],
+    outlinedLegendBuckets: ["1"],
+    outlinedSwatches: [],
+  });
+
+  // Click a Tier 3 cell, then move away: nothing remains outlined.
+  await tier3Cell.click();
+  await page.mouse.move(0, 0);
+  expect(await readMatrixOutlines()).toEqual({
+    outlinedCellBuckets: [],
+    outlinedLegendBuckets: [],
+    outlinedSwatches: [],
+  });
 });
 
 test("rendered flagship copy keeps supported numbers and clean punctuation", async ({
