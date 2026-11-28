@@ -209,7 +209,11 @@ describe("project listing titles", () => {
   it("uses the case-study title when no listing title is set", async () => {
     const projects = await listProjects();
     const project = projects.find((entry) => entry.slug === "ai-sms-pilot");
-    expect(project?.listingTitle).toBe(project?.title);
+    expect(project).toBeDefined();
+    if (!project) {
+      throw new Error('Expected "ai-sms-pilot" project fixture to exist');
+    }
+    expect(project.listingTitle).toBe(project.title);
   });
 });
 
