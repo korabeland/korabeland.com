@@ -17,6 +17,7 @@ export type ProjectCategory = "work" | "side";
 export interface ProjectSummary {
   slug: string;
   title: string;
+  listingTitle: string;
   description: string;
   category: ProjectCategory;
   role: string;
@@ -76,6 +77,7 @@ export async function listProjects(): Promise<ProjectSummary[]> {
     entries.push({
       slug,
       title: project.title,
+      listingTitle: project.listingTitle?.trim() || project.title,
       description: project.description ?? "",
       category: project.category,
       role: project.role ?? "",
@@ -119,61 +121,21 @@ export function projectHref(
   return `/${p.category === "side" ? "lab" : "work"}/${p.slug}`;
 }
 
-/**
- * Console status vocabulary for a case study. D4 fixes the five current
- * professional case-study labels; other projects still derive status from
- * their ship date.
- */
+/** Console status tone from the collection's label or ship date. */
 export function projectStatus(
-  project: Pick<ProjectSummary, "shippedAt"> & { slug?: string },
+  project: Pick<ProjectSummary, "shippedAt" | "statusLabel">,
 ): "shipped" | "in-flight" {
-  if (
-    project.slug &&
-    [
-      "intent-tiers",
-      "call-tier-discipline",
-      "call-tiering",
-      "ai-sms-pilot",
-    ].includes(project.slug)
-  ) {
-    return "shipped";
-  }
-  if (
-    project.slug &&
-    ["lead-scoring", "chat-capture-gap"].includes(project.slug)
-  ) {
-    return "in-flight";
-  }
+  if (project.statusLabel?.trim().toLowerCase() === "shipped") return "shipped";
   return project.shippedAt ? "shipped" : "in-flight";
 }
 
-/** Visible status copy can be more specific while keeping its semantic tone. */
+/** Visible status copy comes from the collection, with date-based fallback. */
 export function projectStatusLabel(
-  project: Pick<ProjectSummary, "shippedAt"> & {
-    slug?: string;
-    statusLabel?: string;
-  },
+  project: Pick<ProjectSummary, "shippedAt" | "statusLabel">,
 ): string {
   const explicit = project.statusLabel?.trim();
   if (explicit) {
     return explicit;
-  }
-  if (project.slug === "lead-scoring") {
-    return "Designed and handed over, August 2026";
-  }
-  if (project.slug === "chat-capture-gap") {
-    return "Handed over";
-  }
-  if (
-    project.slug &&
-    [
-      "intent-tiers",
-      "call-tier-discipline",
-      "call-tiering",
-      "ai-sms-pilot",
-    ].includes(project.slug)
-  ) {
-    return "Shipped";
   }
   return project.shippedAt ? "shipped" : "in flight";
 }

@@ -37,7 +37,6 @@ const content = await project.content();
 
 // The status label can be more specific than its semantic chip colour.
 const status = projectStatusLabel({
-  slug,
   shippedAt: project.shippedAt,
   statusLabel: project.statusLabel ?? "",
 });
