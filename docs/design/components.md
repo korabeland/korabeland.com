@@ -72,8 +72,8 @@ column collapse is the one documented exception.
 label, status, eyebrow; `tabular-nums`).
 **Focus** — `--focus-ring` = `0 0 0 2px var(--paper), 0 0 0 4px var(--signal)`,
 applied globally to `:focus-visible`.
-**Motion** — five approved moments (`DESIGN.md` §5); nothing else beyond
-150–200ms hover/focus transitions. Global reduced-motion guard in `global.css`.
+**Motion** — see the site-wide contract in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget--seven-moments).
+The global reduced-motion guard lives in `global.css`.
 
 ---
 
