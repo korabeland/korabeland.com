@@ -44,7 +44,7 @@ test("/nonexistent route returns 404 with OffTrail component", async ({
 test("/ renders the operator's console home", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
-  await expect(page.locator("h1#hero-heading")).toContainText("ship");
+  await expect(page.locator("h1#hero-heading")).toContainText("scale");
   await expect(page.locator("#ledger-heading")).toContainText("outcome ledger");
   // U8 curation: home features exactly three case studies. Scoped to the work
   // ledger section — the separate lab band below renders its own .ledger-row
@@ -98,7 +98,7 @@ test("home headline stays static with default motion at 390px without shifting i
   const portrait = page.locator(".hero-portrait");
 
   await expect(heading).toHaveText(
-    "I turn ambiguous problems into systems that ship.",
+    "I turn ambiguous problems into systems that scale.",
   );
 
   const initialHeadingBox = await heading.boundingBox();
@@ -113,7 +113,7 @@ test("home headline stays static with default motion at 390px without shifting i
   for (let step = 0; step < 6; step++) {
     await page.waitForTimeout(2000);
     await expect(heading).toHaveText(
-      "I turn ambiguous problems into systems that ship.",
+      "I turn ambiguous problems into systems that scale.",
     );
     const headingBox = await heading.boundingBox();
     const introBox = await intro.boundingBox();
