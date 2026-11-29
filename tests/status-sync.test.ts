@@ -34,4 +34,10 @@ describe("llms.txt stays in sync with src/lib/status.ts", () => {
     expect(llms).toContain("CX, marketing, product, AI and operations");
     expect(llms).toContain("ended in August 2026");
   });
+
+  it("keeps the Person description aligned with the systems that scale copy", () => {
+    expect(STATUS.personDescription).toBe(
+      `Operator with 13 years across marketing, CX and operations. Turns ambiguous problems into systems that scale, now building with AI. Based in ${STATUS.base}; ${STATUS.citizenship}, ${STATUS.authorization}.`,
+    );
+  });
 });

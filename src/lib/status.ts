@@ -39,5 +39,5 @@ export const STATUS = {
   /** About page: current base + citizenship, console style. */
   aboutLine: `${baseConsole} · ${citizenship.toLowerCase()}`,
   /** JSON-LD Person description. */
-  personDescription: `Operator with 13 years across marketing, CX and operations. Turns ambiguous problems into systems that ship, now building with AI. Based in ${base}; ${citizenship}, ${authorization}.`,
+  personDescription: `Operator with 13 years across marketing, CX and operations. Turns ambiguous problems into systems that scale, now building with AI. Based in ${base}; ${citizenship}, ${authorization}.`,
 } as const;

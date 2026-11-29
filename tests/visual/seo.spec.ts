@@ -302,6 +302,7 @@ test("home JSON-LD graph includes a Person node", async ({ page }) => {
   expect(personNode).toBeTruthy();
   expect(personNode?.name).toBe("Korab Eland");
   expect(personNode?.["@id"]).toBe("https://korabeland.com/#person");
+  expect(personNode?.description).toBe(STATUS.personDescription);
 
   // Relocation readout: the address derives from src/lib/status.ts (the single
   // source for location facts), and nationality signals work-authorization
@@ -377,4 +378,23 @@ test("404 page sends noindex", async ({ page }) => {
     "content",
     /noindex/,
   );
+});
+
+test("BaseLayout default description uses systems that scale", async ({
+  page,
+}) => {
+  await page.goto("/dev/experience-preview");
+  const expected =
+    "Korab Eland, operator. I turn ambiguous problems into systems that scale.";
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    expected,
+  );
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+    "content",
+    expected,
+  );
+  await expect(
+    page.locator('meta[name="twitter:description"]'),
+  ).toHaveAttribute("content", expected);
 });

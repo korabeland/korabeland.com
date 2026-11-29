@@ -71,7 +71,7 @@ export const GET: APIRoute = async () => {
               color: "#a6a99c",
               lineHeight: 1.4,
             },
-            children: "I turn ambiguous problems into systems that ship.",
+            children: "I turn ambiguous problems into systems that scale.",
           },
         },
         // Collar rule + domain — absolute bottom, full width
