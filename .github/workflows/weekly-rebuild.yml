@@ -1,0 +1,45 @@
+name: Weekly rebuild
+# Triggers a weekly Vercel production rebuild of main so the build-time
+# shift-log chart (scripts/gen-shift-log.ts) stays current during weeks with no
+# repository changes.
+#
+# External setup required before this workflow succeeds:
+# 1. Vercel (korabeland.com -> Settings -> Git -> Deploy Hooks): create a
+#    deploy hook targeting branch `main`.
+# 2. GitHub (Settings -> Secrets and variables -> Actions): store the hook URL
+#    as repository secret `VERCEL_DEPLOY_HOOK_URL`.
+# 3. Vercel (Settings -> Environment Variables -> Production): ensure
+#    `GITHUB_CONTRIB_TOKEN` is set and unexpired so the rebuild fetches live
+#    GitHub contributions instead of falling back to the committed seed.
+on:
+  schedule:
+    # Weekly on Monday at 06:23 UTC (off-minute to avoid top-of-hour Actions
+    # queue spikes, matching dependency-audit.yml).
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: weekly-rebuild
+  cancel-in-progress: false
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger Vercel production rebuild
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$VERCEL_DEPLOY_HOOK_URL" ]; then
+            echo "::error title=Missing VERCEL_DEPLOY_HOOK_URL::Repository secret VERCEL_DEPLOY_HOOK_URL is unset. Create a Vercel Deploy Hook targeting main and store its URL in Actions secrets."
+            exit 1
+          fi
+          response_file="$(mktemp)"
+          trap 'rm -f "$response_file"' EXIT
+          http_code="$(curl --silent --show-error --max-time 30 -X POST -o "$response_file" -w '%{http_code}' "$VERCEL_DEPLOY_HOOK_URL")"
+          if [ "$http_code" -lt 200 ] || [ "$http_code" -ge 300 ]; then
+            echo "::error title=Vercel deploy hook failed::Deploy hook returned HTTP $http_code"
+            cat "$response_file"
+            exit 1
+          fi
+          echo "Triggered Vercel production rebuild (HTTP $http_code)."

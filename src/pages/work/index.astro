@@ -7,14 +7,27 @@
 import ProjectLedger from "../../components/ProjectLedger/index.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { serializeJsonLd } from "../../lib/json-ld";
-import { listProjects, projectHref, projectStatus } from "../../lib/projects";
+import {
+  listProjects,
+  projectHref,
+  projectStatus,
+  projectStatusLabel,
+} from "../../lib/projects";
 
-const projects = (await listProjects()).filter((p) => p.category === "work");
+const workProjects = (await listProjects()).filter(
+  (p) => p.category === "work",
+);
+const priority = ["call-tiering", "lead-scoring", "ai-sms-pilot"];
+const projects = [
+  ...priority.flatMap((slug) => workProjects.filter((p) => p.slug === slug)),
+  ...workProjects.filter((p) => !priority.includes(p.slug)),
+];
 const ledgerItems = projects.map((p) => ({
   slug: p.slug,
-  title: p.title,
+  title: p.listingTitle,
   outcome: p.outcome,
   status: projectStatus(p),
+  statusLabel: projectStatusLabel(p),
   href: projectHref(p),
 }));
 

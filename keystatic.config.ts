@@ -51,6 +51,11 @@ export default config({
           label: "Title",
           validation: { isRequired: true },
         }),
+        listingTitle: fields.text({
+          label: "Listing title",
+          description:
+            "Optional title for the home and /work case-study listings. The /lab index and home Lab band ignore it and use Title.",
+        }),
         description: fields.text({
           label: "Description",
           multiline: true,
@@ -69,6 +74,11 @@ export default config({
         team: fields.text({ label: "Team" }),
         stack: fields.text({ label: "Stack" }),
         outcome: fields.text({ label: "Outcome (short)" }),
+        statusLabel: fields.text({
+          label: "Status label override",
+          description:
+            "Optional display copy when the standard status is not precise enough.",
+        }),
         startedAt: fields.date({ label: "Started at" }),
         shippedAt: fields.date({ label: "Shipped at" }),
         heroImage: fields.image({

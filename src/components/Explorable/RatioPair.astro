@@ -1,0 +1,112 @@
+---
+// Explorable/RatioPair.astro: horizontal bars scaled proportionally to the
+// largest row, for comparing published rates or ratios across tiers. Static:
+// no client JS, no motion.
+
+interface RatioRow {
+  label: string;
+  value: string;
+  /** Numeric value driving relative bar width (largest row = 100%). */
+  amount: number;
+  /** Highlights the bar in --signal (the focus row). */
+  focus?: boolean;
+}
+
+interface Props {
+  /** What is being compared, e.g. "30-day application rate by tier". */
+  measure: string;
+  /** Ordered comparison rows, scaled to the maximum amount. */
+  rows: readonly RatioRow[];
+}
+
+const { measure, rows } = Astro.props;
+
+if (rows.length < 2) {
+  throw new Error("RatioPair: pass at least two rows.");
+}
+if (rows.some((row) => !Number.isFinite(row.amount) || row.amount <= 0)) {
+  throw new Error("RatioPair: every row amount must be a positive number.");
+}
+const max = Math.max(...rows.map((row) => row.amount));
+const widthFor = (amount: number) => `${((amount / max) * 100).toFixed(3)}%`;
+---
+
+<div class="rp">
+  <span class="t-label">{measure}</span>
+  <dl class="rp-rows">
+    {
+      rows.map((row) => (
+        <div class="rp-row" data-low={row.focus ? "" : undefined}>
+          <dt>{row.label}</dt>
+          <dd>
+            <span
+              class="rp-bar"
+              style={`--w: ${widthFor(row.amount)}`}
+              aria-hidden="true"
+            />
+            <span class="rp-value">{row.value}</span>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</div>
+
+<style>
+  .rp {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    padding-top: var(--s-5);
+    margin-top: var(--s-5);
+    border-top: 1px solid var(--rule);
+  }
+
+  .rp-rows {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+  }
+
+  .rp-row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .rp-row dt {
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--ink-soft);
+  }
+
+  .rp-row dd {
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .rp-bar {
+    display: block;
+    height: 12px;
+    width: var(--w);
+    min-width: 2px;
+    background: var(--ink-mute);
+  }
+  .rp-row[data-low] .rp-bar {
+    background: var(--signal);
+  }
+
+  .rp-value {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    text-align: right;
+  }
+</style>
