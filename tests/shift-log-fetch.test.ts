@@ -1,7 +1,15 @@
 // @vitest-environment node
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import seedJson from "@/content/shift-log/contributions.seed.json";
-import { FETCH_TIMEOUT_MS, fetchCalendar } from "../scripts/shift-log-fetch";
+import { generateShiftLog } from "../scripts/gen-shift-log";
+import {
+  FETCH_TIMEOUT_MS,
+  fetchCalendar,
+  formatCiFallbackAnnotation,
+} from "../scripts/shift-log-fetch";
 
 // Drives the build-time GitHub fetch with an injected fetch, so every failure
 // path is deterministic and offline. The script's contract: ANY failure yields
@@ -131,5 +139,150 @@ describe("fetchCalendar", () => {
 describe("seed fallback data", () => {
   it("has the 52+ weeks the live path demands", () => {
     expect(seedJson.weeks.length).toBeGreaterThanOrEqual(52);
+  });
+});
+
+describe("generateShiftLog fallback warnings", () => {
+  let scratchDir: string;
+  let seedFile: string;
+  let outFile: string;
+
+  beforeEach(() => {
+    scratchDir = mkdtempSync(join(tmpdir(), "shift-log-gen-"));
+    seedFile = join(scratchDir, "contributions.seed.json");
+    outFile = join(scratchDir, "contributions.json");
+    writeFileSync(seedFile, `${JSON.stringify(seedJson)}\n`, "utf8");
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    rmSync(scratchDir, { recursive: true, force: true });
+  });
+
+  it("warns loudly in build logs on missing token without CI annotation outside GitHub Actions", async () => {
+    const logs: string[] = [];
+    const warns: string[] = [];
+
+    const mode = await generateShiftLog({
+      repoRoot: scratchDir,
+      seedFile,
+      outFile,
+      env: {},
+      log: (msg) => logs.push(msg),
+      warn: (msg) => warns.push(msg),
+    });
+
+    expect(mode).toBe("seed");
+    expect(JSON.parse(readFileSync(outFile, "utf8"))).toEqual(seedJson);
+    expect(warns.join("\n")).toMatch(/SEED FALLBACK.*no token/i);
+    expect(logs.some((line) => line.startsWith("::warning::"))).toBe(false);
+  });
+
+  it("emits a GitHub Actions ::warning:: annotation naming no token in CI", async () => {
+    const logs: string[] = [];
+    const warns: string[] = [];
+
+    const mode = await generateShiftLog({
+      repoRoot: scratchDir,
+      seedFile,
+      outFile,
+      env: { GITHUB_ACTIONS: "true" },
+      log: (msg) => logs.push(msg),
+      warn: (msg) => warns.push(msg),
+    });
+
+    expect(mode).toBe("seed");
+    expect(JSON.parse(readFileSync(outFile, "utf8"))).toEqual(seedJson);
+    expect(warns.join("\n")).toMatch(/SEED FALLBACK.*no token/i);
+    expect(logs.find((line) => line.startsWith("::warning::"))).toMatch(
+      /no token/i,
+    );
+  });
+
+  it("emits build warning and CI ::warning:: annotation naming fetch failed on HTTP error", async () => {
+    const logs: string[] = [];
+    const warns: string[] = [];
+    const fetchImpl = (async () =>
+      new Response("bad gateway", { status: 502 })) as typeof fetch;
+
+    const mode = await generateShiftLog({
+      repoRoot: scratchDir,
+      seedFile,
+      outFile,
+      env: { GITHUB_ACTIONS: "true", GITHUB_CONTRIB_TOKEN: "test-token" },
+      fetchImpl,
+      log: (msg) => logs.push(msg),
+      warn: (msg) => warns.push(msg),
+    });
+
+    expect(mode).toBe("seed");
+    expect(JSON.parse(readFileSync(outFile, "utf8"))).toEqual(seedJson);
+    expect(warns.join("\n")).toMatch(/SEED FALLBACK.*fetch failed.*502/i);
+    expect(logs.find((line) => line.startsWith("::warning::"))).toMatch(
+      /fetch failed.*502/i,
+    );
+  });
+
+  it("writes live data with no fallback warning or CI annotation on success", async () => {
+    const logs: string[] = [];
+    const warns: string[] = [];
+    const fetchImpl = (async () =>
+      calendarResponse(53, [
+        {
+          date: "2026-01-01",
+          contributionCount: 4,
+          contributionLevel: "SECOND_QUARTILE",
+        },
+      ])) as typeof fetch;
+
+    const mode = await generateShiftLog({
+      repoRoot: scratchDir,
+      seedFile,
+      outFile,
+      env: { GITHUB_ACTIONS: "true", GITHUB_CONTRIB_TOKEN: "test-token" },
+      fetchImpl,
+      log: (msg) => logs.push(msg),
+      warn: (msg) => warns.push(msg),
+    });
+
+    expect(mode).toBe("live");
+    const written = JSON.parse(readFileSync(outFile, "utf8"));
+    expect(written.source).toBe("api");
+    expect(written.total).toBe(7);
+    expect(warns).toHaveLength(0);
+    expect(logs.some((line) => line.startsWith("::warning::"))).toBe(false);
+  });
+
+  it("escapes newlines and percent signs in GitHub Actions warning annotations", () => {
+    const line = formatCiFallbackAnnotation({
+      kind: "fetch-failed",
+      detail: "50% error\nline two\rline three",
+    });
+    expect(line.startsWith("::warning::")).toBe(true);
+    expect(line).not.toContain("\n");
+    expect(line).not.toContain("\r");
+    expect(line).toContain("50%25 error%0Aline two%0Dline three");
+  });
+
+  it("falls back to seed with a no-token warning when GITHUB_CONTRIB_TOKEN is whitespace-only", async () => {
+    const logs: string[] = [];
+    const warns: string[] = [];
+
+    const mode = await generateShiftLog({
+      repoRoot: scratchDir,
+      seedFile,
+      outFile,
+      env: { GITHUB_ACTIONS: "true", GITHUB_CONTRIB_TOKEN: "   " },
+      log: (msg) => logs.push(msg),
+      warn: (msg) => warns.push(msg),
+    });
+
+    expect(mode).toBe("seed");
+    expect(JSON.parse(readFileSync(outFile, "utf8"))).toEqual(seedJson);
+    expect(warns.join("\n")).toMatch(/SEED FALLBACK.*no token/i);
+    expect(logs.find((line) => line.startsWith("::warning::"))).toMatch(
+      /no token/i,
+    );
   });
 });
