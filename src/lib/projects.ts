@@ -17,12 +17,14 @@ export type ProjectCategory = "work" | "side";
 export interface ProjectSummary {
   slug: string;
   title: string;
+  listingTitle: string;
   description: string;
   category: ProjectCategory;
   role: string;
   team: string;
   stack: string;
   outcome: string;
+  statusLabel: string;
   startedAt: string | null;
   shippedAt: string | null;
   heroImage: string | null;
@@ -75,12 +77,14 @@ export async function listProjects(): Promise<ProjectSummary[]> {
     entries.push({
       slug,
       title: project.title,
+      listingTitle: project.listingTitle?.trim() || project.title,
       description: project.description ?? "",
       category: project.category,
       role: project.role ?? "",
       team: project.team ?? "",
       stack: project.stack ?? "",
       outcome: project.outcome ?? "",
+      statusLabel: project.statusLabel ?? "",
       startedAt: project.startedAt,
       shippedAt: project.shippedAt,
       heroImage: project.heroImage,
@@ -117,15 +121,23 @@ export function projectHref(
   return `/${p.category === "side" ? "lab" : "work"}/${p.slug}`;
 }
 
-/**
- * Console status vocabulary for a case study: amber "in-flight" until it has a
- * ship date, moss "shipped" after. The single derivation the ledgers and the
- * StatusChip display share — no second source of truth.
- */
+/** Console status tone from the collection's label or ship date. */
 export function projectStatus(
-  project: Pick<ProjectSummary, "shippedAt">,
+  project: Pick<ProjectSummary, "shippedAt" | "statusLabel">,
 ): "shipped" | "in-flight" {
+  if (project.statusLabel?.trim().toLowerCase() === "shipped") return "shipped";
   return project.shippedAt ? "shipped" : "in-flight";
+}
+
+/** Visible status copy comes from the collection, with date-based fallback. */
+export function projectStatusLabel(
+  project: Pick<ProjectSummary, "shippedAt" | "statusLabel">,
+): string {
+  const explicit = project.statusLabel?.trim();
+  if (explicit) {
+    return explicit;
+  }
+  return project.shippedAt ? "shipped" : "in flight";
 }
 
 /**

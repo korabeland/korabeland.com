@@ -67,14 +67,82 @@ export interface FetchCalendarOptions {
   timeoutMs?: number;
 }
 
-/** Returns the validated calendar, or null on ANY failure (caller falls back to the seed). */
-export async function fetchCalendar(
+export type FetchCalendarResult =
+  | { calendar: Calendar; reason: null }
+  | { calendar: null; reason: string };
+
+export type SeedFallbackReason =
+  | { kind: "no-token" }
+  | { kind: "fetch-failed"; detail?: string };
+
+/** Formats a human-readable fallback reason that always names no-token or fetch-failed. */
+export function formatFallbackReason(reason: SeedFallbackReason): string {
+  if (reason.kind === "no-token") {
+    return "no token (GITHUB_CONTRIB_TOKEN not set in env or .env.local)";
+  }
+  const detail = reason.detail?.trim();
+  if (!detail) return "fetch failed";
+  return /^fetch failed\b/i.test(detail) ? detail : `fetch failed (${detail})`;
+}
+
+/** Escapes special characters for GitHub Actions workflow command data. */
+function escapeGitHubAnnotationData(message: string): string {
+  return message
+    .replaceAll("%", "%25")
+    .replaceAll("\r", "%0D")
+    .replaceAll("\n", "%0A");
+}
+
+/** Formats the visible build-log warning emitted whenever shift-log falls back to the seed. */
+export function formatBuildFallbackWarning(
+  reason: SeedFallbackReason,
+  outFile: string,
+): string {
+  const summary = formatFallbackReason(reason);
+  return [
+    "========================================================================",
+    `[WARNING] gen-shift-log: SEED FALLBACK — ${summary}`,
+    `Copied committed seed → ${outFile}`,
+    "The home-page shift log will render seed data instead of live GitHub contributions.",
+    "========================================================================",
+  ].join("\n");
+}
+
+/** Formats the GitHub Actions ::warning:: annotation for CI visibility. */
+export function formatCiFallbackAnnotation(reason: SeedFallbackReason): string {
+  const summary = formatFallbackReason(reason);
+  const message = `gen-shift-log: SEED FALLBACK — ${summary}. Copied committed seed; home-page shift log will render seed data.`;
+  return `::warning::${escapeGitHubAnnotationData(message)}`;
+}
+
+/** Emits the build-log warning and, under GitHub Actions, a ::warning:: annotation on stdout. */
+export function emitSeedFallbackWarning(
+  reason: SeedFallbackReason,
+  outFile: string,
+  {
+    env = process.env,
+    warn = console.warn,
+    log = console.log,
+  }: {
+    env?: NodeJS.ProcessEnv;
+    warn?: (message: string) => void;
+    log?: (message: string) => void;
+  } = {},
+): void {
+  warn(formatBuildFallbackWarning(reason, outFile));
+  if (env.GITHUB_ACTIONS === "true") {
+    log(formatCiFallbackAnnotation(reason));
+  }
+}
+
+/** Returns the validated calendar plus a failure reason when unavailable. */
+export async function fetchCalendarWithReason(
   token: string,
   {
     fetchImpl = fetch,
     timeoutMs = FETCH_TIMEOUT_MS,
   }: FetchCalendarOptions = {},
-): Promise<Calendar | null> {
+): Promise<FetchCalendarResult> {
   let json: unknown;
   try {
     // The signal also covers reading the body, so a response that starts and
@@ -90,20 +158,22 @@ export async function fetchCalendar(
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!resp.ok) {
-      console.warn(
-        `gen-shift-log: GitHub GraphQL returned HTTP ${resp.status}`,
-      );
-      return null;
+      const detail = `GitHub GraphQL returned HTTP ${resp.status}`;
+      console.warn(`gen-shift-log: ${detail}`);
+      return { calendar: null, reason: detail };
     }
     json = await resp.json();
   } catch (err) {
     const timedOut = (err as Error).name === "TimeoutError";
+    const detail = timedOut
+      ? `timed out after ${timeoutMs}ms`
+      : (err as Error).message;
     console.warn(
       timedOut
         ? `gen-shift-log: fetch timed out after ${timeoutMs}ms`
-        : `gen-shift-log: fetch failed: ${(err as Error).message}`,
+        : `gen-shift-log: fetch failed: ${detail}`,
     );
-    return null;
+    return { calendar: null, reason: detail };
   }
 
   // Validate shape before accepting. contributionLevel returns enum STRINGS
@@ -113,21 +183,22 @@ export async function fetchCalendar(
     ?.contributionsCollection?.contributionCalendar;
 
   if (!calendar || !Array.isArray(calendar.weeks)) {
-    console.warn("gen-shift-log: response missing contributionCalendar/weeks");
-    return null;
+    const detail = "response missing contributionCalendar/weeks";
+    console.warn(`gen-shift-log: ${detail}`);
+    return { calendar: null, reason: detail };
   }
   if (calendar.weeks.length < 52) {
-    console.warn(
-      `gen-shift-log: only ${calendar.weeks.length} weeks (< 52); rejecting`,
-    );
-    return null;
+    const detail = `only ${calendar.weeks.length} weeks (< 52)`;
+    console.warn(`gen-shift-log: ${detail}; rejecting`);
+    return { calendar: null, reason: detail };
   }
 
   const weeks: Calendar["weeks"] = [];
   for (const week of calendar.weeks) {
     if (!Array.isArray(week.contributionDays)) {
-      console.warn("gen-shift-log: a week is missing contributionDays");
-      return null;
+      const detail = "a week is missing contributionDays";
+      console.warn(`gen-shift-log: ${detail}`);
+      return { calendar: null, reason: detail };
     }
     const days = [];
     for (const day of week.contributionDays) {
@@ -141,7 +212,7 @@ export async function fetchCalendar(
         console.warn(
           `gen-shift-log: malformed day ${JSON.stringify(day)}; rejecting`,
         );
-        return null;
+        return { calendar: null, reason: "malformed day in response" };
       }
       days.push({
         date: day.date,
@@ -152,5 +223,17 @@ export async function fetchCalendar(
     weeks.push({ days });
   }
 
-  return { total: calendar.totalContributions, weeks };
+  return {
+    calendar: { total: calendar.totalContributions, weeks },
+    reason: null,
+  };
+}
+
+/** Returns the validated calendar, or null on ANY failure (caller falls back to the seed). */
+export async function fetchCalendar(
+  token: string,
+  options: FetchCalendarOptions = {},
+): Promise<Calendar | null> {
+  const result = await fetchCalendarWithReason(token, options);
+  return result.calendar;
 }

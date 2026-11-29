@@ -4,9 +4,42 @@ import {
   listProjects,
   mapMetrics,
   projectHref,
+  projectStatus,
+  projectStatusLabel,
   type RawOutcomeMetric,
   readProject,
 } from "@/lib/projects";
+
+describe("collection-driven project statuses", () => {
+  it("marks a project shipped when its collection label says Shipped", () => {
+    const project = { shippedAt: null, statusLabel: "Shipped" };
+    expect(projectStatus(project)).toBe("shipped");
+    expect(projectStatusLabel(project)).toBe("Shipped");
+  });
+
+  it("preserves the collection's lead scoring handover label", () => {
+    const project = {
+      shippedAt: null,
+      statusLabel: "Designed and handed over, August 2026",
+    };
+    expect(projectStatus(project)).toBe("in-flight");
+    expect(projectStatusLabel(project)).toBe(
+      "Designed and handed over, August 2026",
+    );
+  });
+
+  it("keeps a handed-over project in flight until it has shipped", () => {
+    const project = { shippedAt: null, statusLabel: "Handed over" };
+    expect(projectStatus(project)).toBe("in-flight");
+    expect(projectStatusLabel(project)).toBe("Handed over");
+  });
+
+  it("uses the ship date when a collection has no explicit status label", () => {
+    const project = { shippedAt: "2025-11-13", statusLabel: "" };
+    expect(projectStatus(project)).toBe("shipped");
+    expect(projectStatusLabel(project)).toBe("shipped");
+  });
+});
 
 function metric(overrides: Partial<RawOutcomeMetric> = {}): RawOutcomeMetric {
   return {
@@ -90,6 +123,26 @@ describe("projectHref — category routing", () => {
   });
 });
 
+describe("projectStatusLabel — specific completion copy", () => {
+  it("uses an explicit label when a project has a more precise state", () => {
+    expect(
+      projectStatusLabel({
+        shippedAt: null,
+        statusLabel: "Designed and handed over, August 2026",
+      }),
+    ).toBe("Designed and handed over, August 2026");
+  });
+
+  it("keeps the standard status labels as the fallback", () => {
+    expect(projectStatusLabel({ shippedAt: null, statusLabel: "" })).toBe(
+      "in flight",
+    );
+    expect(
+      projectStatusLabel({ shippedAt: "2025-11-13", statusLabel: "" }),
+    ).toBe("shipped");
+  });
+});
+
 describe("formatSpan — fact-strip duration", () => {
   it("returns empty when there is no start date", () => {
     expect(formatSpan(null, null)).toBe("");
@@ -135,6 +188,32 @@ describe("nextProject chain integrity", () => {
       expect(nextProject?.category).toBe("side");
       expect(nextProject && projectHref(nextProject)).toBe(`/lab/${nextSlug}`);
     }
+  });
+});
+
+describe("project listing titles", () => {
+  it("keeps listing titles separate from case-study titles", async () => {
+    const projects = await listProjects();
+    const bySlug = new Map(projects.map((project) => [project.slug, project]));
+
+    expect(bySlug.get("call-tiering")).toMatchObject({
+      title: "From Coverage to Intent-based Dialling",
+      listingTitle: "Call Tiering: From Coverage to Intent-based Dialling",
+    });
+    expect(bySlug.get("lead-scoring")).toMatchObject({
+      title: "Precision Dialling via Predictive Modelling",
+      listingTitle: "Lead Scoring: Precision Dialling via Predictive Modelling",
+    });
+  });
+
+  it("uses the case-study title when no listing title is set", async () => {
+    const projects = await listProjects();
+    const project = projects.find((entry) => entry.slug === "ai-sms-pilot");
+    expect(project).toBeDefined();
+    if (!project) {
+      throw new Error('Expected "ai-sms-pilot" project fixture to exist');
+    }
+    expect(project.listingTitle).toBe(project.title);
   });
 });
 

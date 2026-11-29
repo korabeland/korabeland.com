@@ -12,14 +12,15 @@ interface SeoRouteCase {
 }
 
 // Curated: non-collection pages (no reader to derive from) plus two
-// collection-backed pages (lead-scoring, hello-world) kept here deliberately
+// collection-backed pages (call-tiering, lead-scoring, hello-world) kept here deliberately
 // so their real, hand-verified copy stays pinned. Every other published
 // project/post gets a generic case below instead.
 const curatedRoutes: SeoRouteCase[] = [
   {
     path: "/",
     title: "korab eland",
-    descriptionFragment: "ambiguous problems into systems",
+    descriptionFragment:
+      "Looking for roles in CX, marketing, product, AI and operations",
     ogType: "website",
     noindex: false,
   },
@@ -31,11 +32,19 @@ const curatedRoutes: SeoRouteCase[] = [
     noindex: false,
   },
   {
+    path: "/work/call-tiering",
+    title: "From Coverage to Intent-based Dialling · case study · korab eland",
+    descriptionFragment: "lead volume outgrew what the team could call",
+    ogType: "article",
+    noindex: false,
+    hasJsonLd: true,
+  },
+  {
     path: "/work/lead-scoring",
     title:
-      "Lead scoring: fixed tiers to a decile model · case study · korab eland",
+      "Precision Dialling via Predictive Modelling · case study · korab eland",
     descriptionFragment:
-      "decile model that scores each lead on its own probability",
+      "designed and documented an interpretable lead-scoring model",
     ogType: "article",
     noindex: false,
     hasJsonLd: true,
@@ -43,7 +52,8 @@ const curatedRoutes: SeoRouteCase[] = [
   {
     path: "/about",
     title: "about · korab eland",
-    descriptionFragment: "13 years across marketing, CX and operations",
+    descriptionFragment:
+      "Looking for roles in CX, marketing, product, AI and operations",
     ogType: "website",
     noindex: false,
   },
@@ -85,7 +95,7 @@ const curatedRoutes: SeoRouteCase[] = [
   },
 ];
 
-const CURATED_PROJECT_SLUGS = new Set(["lead-scoring"]);
+const CURATED_PROJECT_SLUGS = new Set(["call-tiering", "lead-scoring"]);
 const CURATED_POST_SLUGS = new Set(["hello-world"]);
 
 // Generic cases for every project/post not curated above — the title and
