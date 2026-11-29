@@ -72,8 +72,8 @@ column collapse is the one documented exception.
 label, status, eyebrow; `tabular-nums`).
 **Focus** — `--focus-ring` = `0 0 0 2px var(--paper), 0 0 0 4px var(--signal)`,
 applied globally to `:focus-visible`.
-**Motion** — five approved moments (`DESIGN.md` §5); nothing else beyond
-150–200ms hover/focus transitions. Global reduced-motion guard in `global.css`.
+**Motion** — see the site-wide contract in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget--seven-moments).
+The global reduced-motion guard lives in `global.css`.
 
 ---
 
@@ -695,13 +695,10 @@ pre-paint head script guarantees no flash.
 status, active, focus. `--moss` means "shipped/positive" and nothing else. Don't
 introduce a third accent or recolour for decoration.
 
-**Motion budget (`DESIGN.md` §5).** Five approved moments: (1) ledger stagger
-[`ProjectLedger`], (2) availability pulse [`StatusChip`], (3) reading progress
-[`CaseStudy`], (4) hero headline rotation [`index.astro`], (5) metric count-up
-[`OutcomeMetrics`]. Everything else is a 150–200ms hover/focus transition. The
-`ShiftLog` cursor torch is a sixth, added in R9 and not yet reflected in §5.
-Reduced motion: CSS moments respect the global guard (which zeroes duration *and*
-delay); JS moments self-disable via `matchMedia`.
+**Motion budget (`DESIGN.md` §9).** The site-wide motion contract lives in
+[`DESIGN.md`](../../DESIGN.md#9-motion-budget--seven-moments). Reduced motion:
+CSS moments respect the global guard (which zeroes duration *and* delay); JS
+moments self-disable via `matchMedia`.
 
 **Accessibility baseline (`DESIGN.md` §7).** WCAG AA in *both* shifts (axe +
 manual before release), skip link, visible `--focus-ring`, semantic HTML,

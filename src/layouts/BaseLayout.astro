@@ -279,6 +279,26 @@ const NAV_LINKS: readonly NavLink[] = [
       const enabled = !robots?.split(/\s*,\s*/).includes("noindex");
 
       startAnalytics(inject, { document, location, enabled });
+
+      // Keep root scroll-padding-top synced to the sticky header's rendered
+      // height across responsive wrapping, font loading, and text zoom so
+      // skip-link targets and Tab/Shift+Tab focus never land behind .chrome.
+      const chrome = document.querySelector<HTMLElement>("header.chrome");
+      if (chrome) {
+        const syncChromeHeight = () => {
+          const height = Math.ceil(chrome.getBoundingClientRect().height);
+          if (height > 0) {
+            document.documentElement.style.setProperty(
+              "--chrome-height",
+              `${height}px`,
+            );
+          }
+        };
+        syncChromeHeight();
+        if (typeof ResizeObserver !== "undefined") {
+          new ResizeObserver(syncChromeHeight).observe(chrome);
+        }
+      }
     </script>
   </body>
 </html>
