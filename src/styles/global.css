@@ -35,6 +35,17 @@ html {
   background: var(--paper);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  /* Keep skip-link targets and keyboard-focused elements clear of the sticky
+     header (plus room for the 4px --focus-ring). BaseLayout's ResizeObserver
+     updates --chrome-height to the live rendered height. */
+  --chrome-height: 72px;
+  scroll-padding-top: calc(var(--chrome-height) + var(--s-4));
+}
+
+@media (max-width: 680px) {
+  html {
+    --chrome-height: 148px;
+  }
 }
 
 body {

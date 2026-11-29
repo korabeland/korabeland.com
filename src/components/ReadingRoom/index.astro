@@ -28,6 +28,7 @@ interface Props {
   heroImage?: string;
   heroImageAlt?: string;
   heroVideo?: string;
+  heroVideoDescription?: string;
 }
 
 const {
@@ -47,6 +48,7 @@ const {
   heroImage,
   heroImageAlt = "",
   heroVideo,
+  heroVideoDescription,
 } = Astro.props;
 
 // heroImage is the bare Keystatic filename; variants live in public/notes/
@@ -72,6 +74,7 @@ const heroVideoSrc =
       ? heroVideo
       : `/notes/${heroVideo}`
     : null;
+const videoDescription = heroVideoDescription?.trim() || undefined;
 ---
 
 <div class="return">
@@ -110,9 +113,15 @@ const heroVideoSrc =
           width={hero.width}
           height={hero.height}
           aria-label={heroImageAlt}
+          aria-describedby={videoDescription ? "hero-video-description" : undefined}
         >
           <source src={heroVideoSrc} type="video/mp4" />
         </video>
+        {videoDescription && (
+          <figcaption id="hero-video-description" class="hero-video-description">
+            {videoDescription}
+          </figcaption>
+        )}
       </figure>
     )}
     {hero && !heroVideoSrc && (
@@ -207,6 +216,15 @@ const heroVideoSrc =
     height: auto;
     border-radius: 2px;
     background: var(--surface-sunk, #000);
+  }
+
+  .hero-video-description {
+    margin-top: var(--s-3);
+    padding-left: var(--s-4);
+    border-left: 1px solid var(--rule);
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-soft);
   }
 
   /* Body prose — console type scale. DocumentRenderer emits plain

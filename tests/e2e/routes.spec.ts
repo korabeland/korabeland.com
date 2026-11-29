@@ -84,18 +84,76 @@ test("/ renders the operator's console home", async ({ page }) => {
   );
 });
 
-// U4 — the hero headline rotates its subject only with motion. Playwright
-// emulates prefers-reduced-motion globally, so the default subject must stay
-// put (AE2: static default under reduced motion / no JS).
-test("hero headline stays on the default subject under reduced motion", async ({
+// The home headline is static for everyone (no rotation, no layout shift at
+// phone width under default motion settings).
+test("home headline stays static with default motion at 390px without shifting intro or portrait", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 390, height: 812 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  const word = page.locator(".hero-ship-word");
-  await expect(word).toHaveText("ship");
-  // Wait past one rotation interval; the script must have self-disabled.
-  await page.waitForTimeout(3200);
-  await expect(word).toHaveText("ship");
+
+  const heading = page.locator("h1#hero-heading");
+  const intro = page.locator(".hero-sub");
+  const portrait = page.locator(".hero-portrait");
+
+  await expect(heading).toHaveText(
+    "I turn ambiguous problems into systems that ship.",
+  );
+
+  const initialHeadingBox = await heading.boundingBox();
+  const initialIntroBox = await intro.boundingBox();
+  const initialPortraitBox = await portrait.boundingBox();
+  expect(initialHeadingBox).not.toBeNull();
+  expect(initialIntroBox).not.toBeNull();
+  expect(initialPortraitBox).not.toBeNull();
+
+  // Sample across a full 12-second window (longer than the retired 4 × 2.8s
+  // rotation cycle) to verify neither text nor layout shifts.
+  for (let step = 0; step < 6; step++) {
+    await page.waitForTimeout(2000);
+    await expect(heading).toHaveText(
+      "I turn ambiguous problems into systems that ship.",
+    );
+    const headingBox = await heading.boundingBox();
+    const introBox = await intro.boundingBox();
+    const portraitBox = await portrait.boundingBox();
+    expect(headingBox?.height).toBeCloseTo(initialHeadingBox?.height ?? 0, 1);
+    expect(introBox?.y).toBeCloseTo(initialIntroBox?.y ?? 0, 1);
+    expect(portraitBox?.y).toBeCloseTo(initialPortraitBox?.y ?? 0, 1);
+  }
+});
+
+// Pascal's Nebula video is silent; a visible text description sits beside the
+// player and links to it via aria-describedby for assistive technology.
+test("/notes/pascals-nebula pairs the silent video with a visible linked text description", async ({
+  page,
+}) => {
+  await page.goto("/notes/pascals-nebula");
+  const figure = page.locator("figure.hero--video");
+  const video = figure.locator("video.hero-video");
+  await expect(video).toBeVisible();
+
+  const describedBy = await video.getAttribute("aria-describedby");
+  expect(describedBy).toBeTruthy();
+
+  const caption = figure.locator(`figcaption#${describedBy}`);
+  await expect(caption).toBeVisible();
+  const text = (await caption.textContent()) ?? "";
+  expect(text).toContain("72 captures");
+  expect(text).toContain("80,767 words");
+  expect(text).toContain("31 sources");
+  expect(text).toContain("100 days");
+  expect(text).toContain("Agentic Engineering");
+  expect(text).toContain("AI Fluency");
+  expect(text).toContain("AI-Native Companies");
+  expect(text).toContain("Memory & Knowledge");
+  expect(text).toContain("Evals & Quality");
+  expect(text).toContain("Skills");
+  // Fixed voice rule: no em dashes, en dashes, or spaced hyphens as dashes.
+  expect(text).not.toContain("\u2014");
+  expect(text).not.toContain("\u2013");
+  expect(text).not.toContain(" - ");
 });
 
 // /work — case-study index renders the ledger with real project rows.
