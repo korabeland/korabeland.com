@@ -302,7 +302,7 @@ The token block pins eighteen component styles across both shifts. Most are colo
 1. Ledger rows stagger in once on page load (~40ms/row, opacity+4px rise).
 2. The availability status dot breathes (re-tuned `breathe` keyframe, slow) — now the `StatusChip` pulse variant, one component across the site.
 3. Reading-progress meter on case-study pages.
-4. The home hero headline rotates through four subjects every 2.8 seconds. It is temporarily restored, starts on "scale", and stays static when reduced motion is preferred or JavaScript is unavailable.
+4. The home hero headline rotates through "scale", "last", "compound", and "ship" every 2.8 seconds. This rotation is temporarily restored. It starts on "scale" and stays static when reduced motion is preferred or JavaScript is unavailable.
 5. Metric readouts count up from zero when scrolled into view (case studies).
 6. Shift-log cells brighten under the cursor — the instrument torch, busy cells only (shipped 2026-07, deliberate exception documented in `ShiftLog.astro`).
 7. The home hero portrait returns a glance: its painted eyes track the cursor as it moves near the image, and make direct eye contact when the cursor pauses or crosses into the face.
