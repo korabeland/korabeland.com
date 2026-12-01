@@ -93,18 +93,19 @@ const project = (overrides: Partial<ProjectSummary> = {}): ProjectSummary => ({
 });
 
 describe("projectDocument", () => {
-  it("states role, team, span and status as the page prints them, and skips empty ones", () => {
+  it("states work facts without adding a status label", () => {
     const doc = projectDocument({ project: project(), body: [] });
     const facts = doc.sections[0].paragraphs.at(-1) ?? "";
     expect(facts).toBe(
-      "Role: Lead. Team: Growth, IT. Span: 2026 · 4 months. Status: shipped.",
+      "Role: Lead. Team: Growth, IT. Span: 2026 · 4 months.",
     );
-    expect(facts).not.toMatch(/Stack|undefined|—/);
+    expect(facts).not.toMatch(/Stack|Status|undefined|—/);
   });
 
-  it("uses a precise handoff status when a launch has not happened", () => {
+  it("keeps the lab status label when a launch has not happened", () => {
     const doc = projectDocument({
       project: project({
+        category: "side",
         shippedAt: null,
         statusLabel: "Designed and handed over, August 2026",
       }),
@@ -138,9 +139,9 @@ describe("projectDocument", () => {
     ]);
   });
 
-  it("marks an unshipped project as in flight", () => {
+  it("marks an unshipped lab project as in flight", () => {
     const doc = projectDocument({
-      project: project({ shippedAt: null }),
+      project: project({ category: "side", shippedAt: null }),
       body: [],
     });
     expect(doc.sections[0].paragraphs.at(-1)).toContain("Status: in flight.");
