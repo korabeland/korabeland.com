@@ -23,7 +23,6 @@ import type { ContributionData } from "../lib/shift-log";
 import { STATUS } from "../lib/status";
 
 const PORTRAIT_SIZES = "(max-width: 680px) 240px, 340px";
-const HERO_DEFAULT_WORD = "scale";
 
 const projects = await listProjects();
 // Work case studies and personal AI systems render as separate bands and
@@ -158,7 +157,7 @@ const MAIL_ICON =
     <section class="hero" aria-labelledby="hero-heading">
       <div class="hero-text">
         <h1 id="hero-heading" class="t-display hero-title">
-          I turn ambiguous problems into systems that <span class="hero-ship"><span class="sr-only">{HERO_DEFAULT_WORD}.</span><span aria-hidden="true"><span class="hero-ship-word">{HERO_DEFAULT_WORD}</span>.</span></span>
+          I turn ambiguous problems into systems that <span class="hero-ship"><span class="hero-ship-word">scale</span>.</span>
         </h1>
         <p class="hero-sub">
           13 years across marketing, CX and operations. Based in {STATUS.base}.
@@ -298,7 +297,7 @@ const MAIL_ICON =
   <script>
     // Rotating hero subject. The server-rendered default is "scale" so it
     // remains the fallback without JavaScript. Reduced-motion visitors keep
-    // that word; the visible word is hidden from assistive technology.
+    // that word.
     const heroWord = document.querySelector<HTMLElement>(".hero-ship-word");
     const heroReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (heroWord) {
@@ -308,8 +307,7 @@ const MAIL_ICON =
       let heroInterval: number | undefined;
       let heroSwap: number | undefined;
 
-      const startRotation = () => {
-        heroIndex = 0;
+      if (!heroReduce.matches) {
         heroInterval = window.setInterval(() => {
           heroIndex = (heroIndex + 1) % heroPhrases.length;
           heroWord.style.opacity = "0";
@@ -318,18 +316,13 @@ const MAIL_ICON =
             heroWord.style.opacity = "1";
           }, 220);
         }, 2800);
-      };
-
-      if (!heroReduce.matches) startRotation();
+      }
       heroReduce.addEventListener("change", (event) => {
-        if (event.matches) {
-          window.clearInterval(heroInterval);
-          window.clearTimeout(heroSwap);
-          heroWord.textContent = heroDefaultWord;
-          heroWord.style.opacity = "1";
-        } else {
-          startRotation();
-        }
+        if (!event.matches) return;
+        window.clearInterval(heroInterval);
+        window.clearTimeout(heroSwap);
+        heroWord.textContent = heroDefaultWord;
+        heroWord.style.opacity = "1";
       });
     }
   </script>
@@ -365,8 +358,6 @@ const MAIL_ICON =
     color: var(--signal);
   }
 
-  /* The accessible name stays "…systems that scale." while the visible word
-     rotates, so assistive technology gets one stable headline. */
   .hero-ship-word {
     transition: opacity 220ms ease;
   }
@@ -527,7 +518,7 @@ const MAIL_ICON =
       gap: var(--s-6);
     }
     .hero-title {
-      min-height: 3.3em;
+      min-height: 4.4em;
     }
     .hero-aside {
       max-width: 240px;
