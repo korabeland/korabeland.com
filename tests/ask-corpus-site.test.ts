@@ -46,7 +46,9 @@ describe("live site corpus", () => {
           .map((p) => p.id.split("#")[1].split(":")[0]),
       ).size,
     ).toBe(5);
-    expect(text).toContain("lifted on-page conversion by 30%");
+    expect(text).toContain(
+      "visitors who used it converted 30% better than those who didn't, at 88% satisfaction",
+    );
     expect(text).toContain("30% · on-page conversion lift from the AI chatbot");
     expect(text).toContain("Bachelor of Science in Journalism");
     expect(text).toContain(`Based in ${STATUS.base}. ${STATUS.citizenship}.`);

@@ -10,7 +10,7 @@
       "text": "Launched a Voice of Customer program across 10+ university partners, with feedback loops that shaped product strategy and the student lifecycle."
     },
     {
-      "text": "Developed an AI chatbot for lead qualification that lifted on-page conversion by 30%.",
+      "text": "Built an AI chatbot for lead qualification; visitors who used it converted 30% better than those who didn't, at 88% satisfaction.",
       "metricValue": "30%",
       "metricLabel": "on-page conversion lift from the AI chatbot"
     },
@@ -18,7 +18,7 @@
       "text": "Proved the lowest call tier wasn't worth calling: the share of call effort spent on it fell from 27.8% to 0.7%, and conversion held."
     },
     {
-      "text": "Found that about 98% of leads captured through chat never reached the CRM, and designed the integration to route them in."
+      "text": "Found that about 98% of chat leads never reached the CRM; proved a Zapier and Salesforce route into automated nurture emails, building the case for direct CRM integration."
     },
     {
       "text": "Built a predictive lead-tiering model that cut admissions workload, then designed a decile scoring model to replace the fixed tiers."
