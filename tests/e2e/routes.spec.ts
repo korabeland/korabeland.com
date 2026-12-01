@@ -120,7 +120,6 @@ test("home headline rotates at 390px without shifting intro or portrait", async 
   }
 
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.reload();
   await expect(visibleWord).toHaveText("scale");
   await page.waitForTimeout(3200);
   await expect(visibleWord).toHaveText("scale");
