@@ -4,7 +4,7 @@ Korab Eland's personal site — a small, fast "console" that says who he is and 
 
 Requests to `www.korabeland.com` permanently redirect to `https://korabeland.com`, preserving the path and query string. The hosting rule lives in [`vercel.json`](vercel.json).
 
-The site's own thesis is its temporarily rotating headline: *turn ambiguous problems into systems that ship, scale, last or compound.* This repo is one of those systems, a static-by-default Astro site built and maintained by an AI team supervised through firstmate, which routes work across Claude, Codex, and Gemini agents. Korab reviews each change on a Vercel preview before it lands.
+The site's own thesis appears in a temporarily rotating home-page headline. This repo is one of those systems, a static-by-default Astro site built and maintained by an AI team supervised through firstmate, which routes work across Claude, Codex, and Gemini agents. Korab reviews each change on a Vercel preview before it lands.
 
 ---
 
