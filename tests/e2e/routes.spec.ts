@@ -67,17 +67,16 @@ test("/ renders the operator's console home", async ({ page }) => {
     "href",
     "/work/ai-sms-pilot",
   );
-  await expect(homeRows.nth(1).locator(".statuschip")).toHaveText(
-    "Designed and handed over, August 2026",
-  );
-  await expect(homeRows.nth(0).locator(".statuschip")).toHaveText("Shipped");
-  await expect(homeRows.nth(2).locator(".statuschip")).toHaveText("Shipped");
+  await expect(homeRows.locator(".statuschip")).toHaveCount(0);
   await expect(page.locator('a.section-more[href="/work"]')).toBeVisible();
   // Lab band: a separate section, one row per side project, its own more-link
   // to /lab — never interleaved with the work ledger.
   await expect(
     page.locator('section[aria-labelledby="lab-heading"] .ledger-row'),
   ).toHaveCount(labProjectRoutes.length);
+  await expect(
+    page.locator('section[aria-labelledby="lab-heading"] .statuschip').first(),
+  ).toBeVisible();
   await expect(page.locator('a.section-more[href="/lab"]')).toBeVisible();
   await expect(page.locator("#close-heading")).toContainText(
     "the short version",
@@ -172,9 +171,7 @@ test("/work renders the case-study index", async ({ page }) => {
     page.locator('.ledger a[href="/work/call-tiering"]'),
   ).toBeVisible();
   await expect(page.locator('a[href="/work/ai-sms-pilot"]')).toBeVisible();
-  await expect(
-    page.locator('.ledger a[href="/work/chat-capture-gap"] .statuschip'),
-  ).toHaveText("Handed over");
+  await expect(page.locator(".ledger .statuschip")).toHaveCount(0);
   // /work stays the FULL work index — every published case study gets a row
   // (home curates to three; this page must not). Work category only: side
   // projects live at /lab and never appear here.
@@ -259,7 +256,10 @@ test("/work/call-tiering renders the Call Tiering case study", async ({
   await expect(page.locator(".series-line")).toHaveText(
     "Call Tiering and Lead Scoring",
   );
-  await expect(page.locator(".head-meta .statuschip")).toHaveText("Shipped");
+  await expect(page.locator(".statuschip")).toHaveCount(0);
+  await expect(
+    page.locator(".fact-label", { hasText: /^status$/ }),
+  ).toHaveCount(0);
 });
 
 test("/work/lead-scoring renders the case study detail", async ({ page }) => {
@@ -271,8 +271,9 @@ test("/work/lead-scoring renders the case study detail", async ({ page }) => {
   await expect(page.locator(".series-line")).toHaveText(
     "Call Tiering and Lead Scoring",
   );
-  await expect(page.locator(".head-meta .statuschip")).toHaveText(
-    "Designed and handed over, August 2026",
+  await expect(page.locator(".statuschip")).toHaveCount(0);
+  await expect(page.locator(".prose")).toContainText(
+    "handed it to IT unlaunched in August 2026",
   );
 });
 
@@ -294,7 +295,11 @@ for (const route of allProjectRoutes) {
     const response = await page.goto(route);
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1.head-title")).toBeVisible();
-    await expect(page.locator(".statuschip")).toBeVisible();
+    if (route.startsWith("/lab/")) {
+      await expect(page.locator(".statuschip")).toBeVisible();
+    } else {
+      await expect(page.locator(".statuschip")).toHaveCount(0);
+    }
   });
 }
 
@@ -535,15 +540,7 @@ test("/for/demo renders the tailored page with its case-study exits", async ({
   await expect(page.locator(".tailored-eyebrow")).toContainText("Demo Company");
   await expect(page.locator('a[href="/work/lead-scoring"]')).toBeVisible();
   await expect(page.locator('a[href="/work/ai-sms-pilot"]')).toBeVisible();
-  await expect(
-    page.locator('a[href="/work/lead-scoring"] .statuschip'),
-  ).toHaveText("Designed and handed over, August 2026");
-  await expect(
-    page.locator('a[href="/work/ai-sms-pilot"] .statuschip'),
-  ).toHaveText("Shipped");
-  await expect(
-    page.locator('a[href="/work/lead-scoring"] .statuschip'),
-  ).toHaveClass(/statuschip--wrapped/);
+  await expect(page.locator(".tailored-ledger .statuschip")).toHaveCount(0);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
     /noindex/,
