@@ -111,6 +111,9 @@ test("home headline rotates at 390px without shifting intro or portrait", async 
 
   for (const phrase of phrases.slice(1)) {
     await expect(visibleWord).toHaveText(phrase, { timeout: 4000 });
+    await expect(heading).toHaveAccessibleName(
+      "I turn ambiguous problems into systems that scale.",
+    );
     const headingBox = await heading.boundingBox();
     const introBox = await intro.boundingBox();
     const portraitBox = await portrait.boundingBox();

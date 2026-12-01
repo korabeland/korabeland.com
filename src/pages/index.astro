@@ -302,6 +302,11 @@ const MAIL_ICON =
     const heroReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (heroWord) {
       const heroDefaultWord = heroWord.textContent!;
+      const heroHeading = heroWord.closest("h1")!;
+      heroHeading.setAttribute(
+        "aria-label",
+        heroHeading.textContent!.replace(/\s+/g, " ").trim(),
+      );
       const heroPhrases = [heroDefaultWord, "last", "compound", "ship"];
       let heroIndex = 0;
       let heroInterval: number | undefined;
