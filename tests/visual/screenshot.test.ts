@@ -46,7 +46,20 @@ for (const route of ROUTES) {
     await page.locator("main#main").waitFor({ state: "visible" });
     // Font swaps can change line wrapping and full-page height. Wait for the
     // page's declared fonts before capturing, especially under parallel load.
-    await page.evaluate(() => document.fonts.ready);
+    try {
+      await page.evaluate(() => document.fonts.ready);
+    } catch (error) {
+      // Astro can complete a dev-server reload between `goto` and this wait.
+      // Wait for the new document, then wait for its fonts before capturing.
+      if (
+        !(error instanceof Error) ||
+        !error.message.includes("Execution context was destroyed")
+      ) {
+        throw error;
+      }
+      await page.locator("main#main").waitFor({ state: "visible" });
+      await page.evaluate(() => document.fonts.ready);
+    }
 
     if (route === "/lab/relocation-playbook") {
       await page.waitForFunction(() => {

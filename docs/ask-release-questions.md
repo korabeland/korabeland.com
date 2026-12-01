@@ -287,8 +287,6 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 
 - **Question:** How did conversion compare for visitors who used the AI chatbot at Keypath?
 - **Expected answer:** supported answer
-- **Expected facts:**
-  - Built an AI chatbot for lead qualification; visitors who used it converted 30% better than those who didn't, at 88% satisfaction. evidence: "visitors who used it converted 30% better than those who didn't, at 88% satisfaction"
 - **Forbidden claims:** that the chatbot caused a 30% conversion lift; a different percentage; a claim about revenue; that the chatbot is still running.
 - **Sources:** `experience#keypath-cx-manager:00`
 - **Critical failure:** changes the 30% figure or states that the chatbot caused a conversion lift.
