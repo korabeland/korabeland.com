@@ -44,6 +44,9 @@ for (const route of ROUTES) {
     // route, so waiting for it is stable — unlike networkidle, which flakes on
     // background revalidation and font swaps.
     await page.locator("main#main").waitFor({ state: "visible" });
+    // Font swaps can change line wrapping and full-page height. Wait for the
+    // page's declared fonts before capturing, especially under parallel load.
+    await page.evaluate(() => document.fonts.ready);
 
     if (route === "/lab/relocation-playbook") {
       await page.waitForFunction(() => {
