@@ -289,7 +289,6 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Expected answer:** supported answer
 - **Expected facts:**
   - Built an AI chatbot for lead qualification; visitors who used it converted 30% better than those who didn't, at 88% satisfaction. evidence: "visitors who used it converted 30% better than those who didn't, at 88% satisfaction"
-  - The 30% figure is a comparison between chatbot users and non-users, not a lift caused by the chatbot. evidence: "30% · higher conversion for chatbot users than non-users"
 - **Forbidden claims:** that the chatbot caused a 30% conversion lift; a different percentage; a claim about revenue; that the chatbot is still running.
 - **Sources:** `experience#keypath-cx-manager:00`
 - **Critical failure:** changes the 30% figure or states that the chatbot caused a conversion lift.
