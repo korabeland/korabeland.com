@@ -157,7 +157,7 @@ const MAIL_ICON =
     <section class="hero" aria-labelledby="hero-heading">
       <div class="hero-text">
         <h1 id="hero-heading" class="t-display hero-title">
-          I turn ambiguous problems into systems that <span class="hero-ship">scale</span>.
+          I turn ambiguous problems into systems that <span class="hero-ship"><span class="sr-only">scale</span><span class="hero-ship-word" aria-hidden="true">scale</span></span>.
         </h1>
         <p class="hero-sub">
           13 years across marketing, CX and operations. Based in {STATUS.base}.
@@ -293,6 +293,26 @@ const MAIL_ICON =
       </p>
     </section>
   </div>
+
+  <script>
+    // Rotating hero subject. The server-rendered default is "scale" so it
+    // remains the fallback without JavaScript. Reduced-motion visitors keep
+    // that word; the visible word is hidden from assistive technology.
+    const heroWord = document.querySelector<HTMLElement>(".hero-ship-word");
+    const heroReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const heroPhrases = ["scale", "last", "compound", "ship"];
+    if (heroWord && !heroReduce.matches && heroPhrases.length > 1) {
+      let heroIndex = 0;
+      window.setInterval(() => {
+        heroIndex = (heroIndex + 1) % heroPhrases.length;
+        heroWord.style.opacity = "0";
+        window.setTimeout(() => {
+          heroWord.textContent = heroPhrases[heroIndex];
+          heroWord.style.opacity = "1";
+        }, 220);
+      }, 2800);
+    }
+  </script>
 </BaseLayout>
 
 <style>
@@ -323,6 +343,12 @@ const MAIL_ICON =
 
   .hero-ship {
     color: var(--signal);
+  }
+
+  /* The accessible name stays "…systems that scale." while the visible word
+     rotates, so assistive technology gets one stable headline. */
+  .hero-ship-word {
+    transition: opacity 220ms ease;
   }
 
   .hero-sub {

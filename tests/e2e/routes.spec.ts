@@ -84,9 +84,8 @@ test("/ renders the operator's console home", async ({ page }) => {
   );
 });
 
-// The home headline is static for everyone (no rotation, no layout shift at
-// phone width under default motion settings).
-test("home headline stays static with default motion at 390px without shifting intro or portrait", async ({
+// The visible headline rotates with motion enabled and keeps its layout stable.
+test("home headline rotates at 390px without shifting intro or portrait", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 812 });
@@ -97,7 +96,9 @@ test("home headline stays static with default motion at 390px without shifting i
   const intro = page.locator(".hero-sub");
   const portrait = page.locator(".hero-portrait");
 
-  await expect(heading).toHaveText(
+  const visibleWord = page.locator(".hero-ship-word");
+  const phrases = ["scale", "last", "compound", "ship"];
+  await expect(heading).toHaveAccessibleName(
     "I turn ambiguous problems into systems that scale.",
   );
 
@@ -108,13 +109,8 @@ test("home headline stays static with default motion at 390px without shifting i
   expect(initialIntroBox).not.toBeNull();
   expect(initialPortraitBox).not.toBeNull();
 
-  // Sample across a full 12-second window (longer than the retired 4 × 2.8s
-  // rotation cycle) to verify neither text nor layout shifts.
-  for (let step = 0; step < 6; step++) {
-    await page.waitForTimeout(2000);
-    await expect(heading).toHaveText(
-      "I turn ambiguous problems into systems that scale.",
-    );
+  for (const phrase of phrases.slice(1)) {
+    await expect(visibleWord).toHaveText(phrase, { timeout: 4000 });
     const headingBox = await heading.boundingBox();
     const introBox = await intro.boundingBox();
     const portraitBox = await portrait.boundingBox();
@@ -122,6 +118,12 @@ test("home headline stays static with default motion at 390px without shifting i
     expect(introBox?.y).toBeCloseTo(initialIntroBox?.y ?? 0, 1);
     expect(portraitBox?.y).toBeCloseTo(initialPortraitBox?.y ?? 0, 1);
   }
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(visibleWord).toHaveText("scale");
+  await page.waitForTimeout(3200);
+  await expect(visibleWord).toHaveText("scale");
 });
 
 // Pascal's Nebula video is silent; a visible text description sits beside the
