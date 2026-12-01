@@ -72,7 +72,7 @@ column collapse is the one documented exception.
 label, status, eyebrow; `tabular-nums`).
 **Focus** — `--focus-ring` = `0 0 0 2px var(--paper), 0 0 0 4px var(--signal)`,
 applied globally to `:focus-visible`.
-**Motion** — see the site-wide contract in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget--seven-moments).
+**Motion** — see the site-wide contract in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget--eight-moments).
 The global reduced-motion guard lives in `global.css`.
 
 ---
@@ -696,7 +696,7 @@ status, active, focus. `--moss` means "shipped/positive" and nothing else. Don't
 introduce a third accent or recolour for decoration.
 
 **Motion budget (`DESIGN.md` §9).** The site-wide motion contract lives in
-[`DESIGN.md`](../../DESIGN.md#9-motion-budget--seven-moments). Reduced motion:
+[`DESIGN.md`](../../DESIGN.md#9-motion-budget--eight-moments). Reduced motion:
 CSS moments respect the global guard (which zeroes duration *and* delay); JS
 moments self-disable via `matchMedia`.
 
