@@ -49,7 +49,9 @@ describe("live site corpus", () => {
     expect(text).toContain(
       "visitors who used it converted 30% better than those who didn't, at 88% satisfaction",
     );
-    expect(text).toContain("30% · on-page conversion lift from the AI chatbot");
+    expect(text).toContain(
+      "30% · higher conversion for chatbot users than non-users",
+    );
     expect(text).toContain("Bachelor of Science in Journalism");
     expect(text).toContain(`Based in ${STATUS.base}. ${STATUS.citizenship}.`);
     expect(text).toContain("Decision-Making with ChatGPT");
