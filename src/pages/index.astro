@@ -13,12 +13,7 @@ import ShiftLog from "../components/ShiftLog/ShiftLog.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { serializeJsonLd } from "../lib/json-ld";
 import { formatNoteMonth, listPosts } from "../lib/posts";
-import {
-  listProjects,
-  projectHref,
-  projectStatus,
-  projectStatusLabel,
-} from "../lib/projects";
+import { listProjects, projectHref, projectStatus } from "../lib/projects";
 import type { ContributionData } from "../lib/shift-log";
 import { STATUS } from "../lib/status";
 
@@ -42,8 +37,6 @@ const ledgerItems = homeShowcase.flatMap((slug) => {
       slug: project.slug,
       title: project.listingTitle,
       outcome: project.outcome,
-      status: projectStatus(project),
-      statusLabel: projectStatusLabel(project),
       href: projectHref(project),
     },
   ];
