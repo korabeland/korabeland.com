@@ -281,7 +281,11 @@ test("/work/ai-sms-pilot renders the case study detail", async ({ page }) => {
   const response = await page.goto("/work/ai-sms-pilot");
   expect(response?.status()).toBe(200);
   await expect(page.locator("h1.head-title")).toContainText(
-    "AI SMS engagement",
+    "AI SMS engagement: choosing a vendor more than 10× cheaper",
+  );
+  await expect(page.locator(".head-meta .statuschip")).toHaveCount(0);
+  await expect(page.locator(".fact-label", { hasText: "status" })).toHaveCount(
+    0,
   );
 });
 

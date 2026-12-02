@@ -11,6 +11,66 @@ export interface ShareSegment {
   label: string;
   /** The segment the figure is about. It takes the signal accent. */
   focus?: boolean;
+  /** Draw an unsupported share with a hatch instead of a measured solid. */
+  illustrative?: boolean;
+}
+
+export function shareSegmentStateFlags(
+  segment: ShareSegment,
+  layouts: readonly (readonly number[])[],
+  segmentIndex: number,
+): { illustrative: boolean; zeroStates: boolean[] } {
+  return {
+    illustrative: segment.illustrative === true,
+    zeroStates: layouts.map((layout) => layout[segmentIndex] === 0),
+  };
+}
+
+export type OptionRating = "stronger" | "weaker" | "covered";
+
+export interface CompareOption {
+  key: string;
+  label: string;
+  ratings: Record<string, OptionRating>;
+  verdict: string;
+}
+
+export interface CompareCriterion {
+  key: string;
+  label: string;
+}
+
+export function assertOptionCompare(
+  options: readonly CompareOption[],
+  criteria: readonly CompareCriterion[],
+): void {
+  if (options.length < 2) {
+    throw new Error("OptionCompare: pass at least two options.");
+  }
+  if (criteria.length === 0) {
+    throw new Error("OptionCompare: pass at least one criterion.");
+  }
+  const keys = new Set(criteria.map((criterion) => criterion.key));
+  for (const option of options) {
+    for (const criterion of criteria) {
+      const rating = option.ratings[criterion.key];
+      if (rating === undefined) {
+        throw new Error(
+          `OptionCompare: ${option.label} is missing a rating for ${criterion.label}.`,
+        );
+      }
+      if (!["stronger", "weaker", "covered"].includes(rating)) {
+        throw new Error(
+          `OptionCompare: ${option.label} has an unknown rating for ${criterion.label}.`,
+        );
+      }
+    }
+    if (Object.keys(option.ratings).some((key) => !keys.has(key))) {
+      throw new Error(
+        `OptionCompare: ${option.label} has a rating for an unknown criterion.`,
+      );
+    }
+  }
 }
 
 export interface ShareState {

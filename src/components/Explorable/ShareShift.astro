@@ -21,6 +21,7 @@ import {
   resolveShares,
   type ShareSegment,
   type ShareState,
+  shareSegmentStateFlags,
 } from "../../lib/explorable";
 
 interface Props {
@@ -30,9 +31,11 @@ interface Props {
   measure: string;
   /** Legend for the switch (read by screen readers, shown as a label). */
   switchLabel: string;
-  segments: ShareSegment[];
+  segments: readonly ShareSegment[];
   /** The before and after states. The first is checked by default. */
-  states: ShareState[];
+  states: readonly ShareState[];
+  /** State shown before interaction and when CSS :has() is unavailable. */
+  initialState?: number;
   /** When true, flips once to the second state as the figure passes
    *  mid-viewport unless the visitor interacted first or prefers reduced
    *  motion. */
@@ -45,23 +48,35 @@ const {
   switchLabel,
   segments,
   states,
+  initialState = 0,
   scrollFlip = false,
 } = Astro.props;
 
 if (states.length !== 2) {
   throw new Error("ShareShift: pass before and after states.");
 }
+if (
+  !Number.isInteger(initialState) ||
+  initialState < 0 ||
+  initialState >= states.length
+) {
+  throw new Error("ShareShift: initial state is out of range.");
+}
 
 const layout = states.map((state) =>
   resolveShares(segments.map((s) => state.shares[s.key] ?? 0)),
 );
 const segmentStyle = (segmentIndex: number) =>
-  layout.map((shares, i) => `--s${i}: ${shares[segmentIndex]}%`).join("; ");
+  `${layout.map((shares, i) => `--s${i}: ${shares[segmentIndex]}%`).join("; ")}; --sBase: ${layout[initialState][segmentIndex]}%`;
+const flags = segments.map((segment, index) =>
+  shareSegmentStateFlags(segment, layout, index),
+);
 ---
 
 <div
   class="ss"
   data-share-shift
+  data-initial={initialState}
   data-scroll-flip={scrollFlip ? "" : undefined}
 >
   <fieldset class="ss-switch">
@@ -75,7 +90,7 @@ const segmentStyle = (segmentIndex: number) =>
               name={`${id}-state`}
               value={i}
               data-i={i}
-              checked={i === 0}
+              checked={i === initialState}
               aria-describedby={`${id}-verdict-${i}`}
             />
             <span class="ss-state-head">
@@ -97,6 +112,9 @@ const segmentStyle = (segmentIndex: number) =>
           <span
             class="ss-seg"
             data-focus={segment.focus ? "" : undefined}
+            data-illustrative={flags[i].illustrative ? "" : undefined}
+            data-zero-0={flags[i].zeroStates[0] ? "" : undefined}
+            data-zero-1={flags[i].zeroStates[1] ? "" : undefined}
             style={segmentStyle(i)}
           />
         ))
@@ -331,19 +349,36 @@ const segmentStyle = (segmentIndex: number) =>
   .ss-bar {
     display: flex;
     height: 48px;
-    gap: 2px;
   }
 
   .ss-seg {
-    flex: 0 1 var(--s0);
-    min-width: 2px;
+    flex: 0 1 var(--sBase);
+    min-width: 0;
     background: var(--ink-mute);
     transition: flex-basis 200ms ease;
   }
   .ss-seg[data-focus] {
     background: var(--signal);
   }
+  .ss-seg[data-illustrative] {
+    background-color: var(--paper-2);
+    background-image: repeating-linear-gradient(
+      135deg,
+      var(--ink-mute) 0,
+      var(--ink-mute) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+  }
+  .ss:has([data-i="0"]:checked) .ss-seg[data-zero-0],
+  .ss:has([data-i="1"]:checked) .ss-seg[data-zero-1] {
+    flex-basis: 0 !important;
+    overflow: hidden;
+  }
 
+  .ss:has([data-i="0"]:checked) .ss-seg {
+    flex-basis: var(--s0);
+  }
   .ss:has([data-i="1"]:checked) .ss-seg {
     flex-basis: var(--s1);
   }
@@ -421,7 +456,8 @@ const segmentStyle = (segmentIndex: number) =>
     .ss .ss-verdict[data-show] {
       display: block;
     }
-    .ss .ss-legend-value [data-show="0"] {
+    .ss[data-initial="0"] .ss-legend-value [data-show="0"],
+    .ss[data-initial="1"] .ss-legend-value [data-show="1"] {
       display: inline;
     }
   }

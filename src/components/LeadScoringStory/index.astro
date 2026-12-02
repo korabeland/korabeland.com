@@ -2,11 +2,11 @@
 // Lead Scoring case study. Its single shared Explorable figure presents the
 // decile cutoff as a design method, not as a measured model result.
 
+import { buildStoryParts } from "../../lib/story-segments";
 import CutoffDial from "../Explorable/CutoffDial.astro";
 import Figure from "../Explorable/Figure.astro";
 import { PostContent } from "../PostContent";
 import { DECILE_HEIGHTS, DECILE_NOTES, decileReadout } from "./data";
-import { buildStoryParts } from "./segments";
 
 interface Props {
   document: unknown;

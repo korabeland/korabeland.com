@@ -1,0 +1,190 @@
+---
+import {
+  assertOptionCompare,
+  type CompareCriterion,
+  type CompareOption,
+} from "../../lib/explorable";
+
+interface Props {
+  id: string;
+  options: readonly CompareOption[];
+  criteria: readonly CompareCriterion[];
+  initial: number;
+}
+
+const { id, options, criteria, initial } = Astro.props;
+assertOptionCompare(options, criteria);
+if (!Number.isInteger(initial) || initial < 0 || initial >= options.length) {
+  throw new Error("OptionCompare: initial option is out of range.");
+}
+const ratingLabel = {
+  stronger: "Stronger",
+  weaker: "Weaker",
+  covered: "Covered by contract",
+} as const;
+---
+
+<div class="oc">
+  <fieldset class="oc-switch">
+    <legend class="sr-only">How did the shortlisted options compare at pilot scale?</legend>
+    <div class="oc-options">
+      {options.map((option, index) => (
+        <label class="oc-option">
+          <input
+            type="radio"
+            name={`${id}-option`}
+            value={index}
+            checked={index === initial}
+            aria-describedby={`${id}-verdict-${index}`}
+          />
+          <span>{option.label}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <div class="oc-results">
+    {options.map((option, index) => (
+      <section class="oc-result" data-option={index}>
+        <p class="oc-verdict" id={`${id}-verdict-${index}`}>
+          {option.verdict}
+        </p>
+        <dl class="oc-criteria">
+          {criteria.map((criterion) => (
+            <div class="oc-criterion">
+              <dt>{criterion.label}</dt>
+              <dd data-rating={option.ratings[criterion.key]}>
+                <span class="oc-mark" aria-hidden="true" />
+                {ratingLabel[option.ratings[criterion.key]]}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))}
+  </div>
+</div>
+
+<style>
+  .oc-switch {
+    margin: 0 0 var(--s-4);
+    padding: 0;
+    border: 0;
+  }
+  .oc-switch legend {
+    margin-bottom: var(--s-3);
+  }
+  .oc-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-2);
+  }
+  .oc-option {
+    position: relative;
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    padding: var(--s-3);
+    border: 1px solid var(--rule);
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.35;
+    cursor: pointer;
+  }
+  .oc-option input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .oc-option:has(input:checked) {
+    border-color: var(--signal);
+    background: var(--paper-2);
+    color: var(--ink);
+  }
+  .oc-option:has(input:focus-visible) {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+    z-index: 1;
+  }
+  .oc-result {
+    display: none;
+  }
+  .oc:has(input[value="0"]:checked) [data-option="0"],
+  .oc:has(input[value="1"]:checked) [data-option="1"],
+  .oc:has(input[value="2"]:checked) [data-option="2"] {
+    display: block;
+  }
+  .oc-verdict {
+    margin: 0 0 var(--s-4);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .oc-criteria {
+    margin: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .oc-criterion {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(150px, 0.8fr);
+    gap: var(--s-3);
+    align-items: center;
+    min-height: 44px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .oc-criterion dt {
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+  .oc-criterion dd {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .oc-mark {
+    width: 10px;
+    height: 10px;
+    flex: none;
+    border: 1px solid var(--ink-mute);
+  }
+  [data-rating="stronger"] .oc-mark {
+    background: var(--ink-mute);
+  }
+  [data-rating="weaker"] .oc-mark {
+    border-style: dashed;
+  }
+  [data-rating="covered"] .oc-mark {
+    border-color: var(--signal);
+    background: var(--signal);
+  }
+  @supports not selector(:has(*)) {
+    .oc-switch {
+      display: none;
+    }
+    .oc-result {
+      display: block;
+      padding: var(--s-4) 0;
+      border-top: 1px solid var(--rule);
+    }
+  }
+  @media (max-width: 680px) {
+    .oc-options {
+      grid-template-columns: 1fr;
+    }
+    .oc-criterion {
+      grid-template-columns: 1fr;
+      gap: var(--s-1);
+      padding: var(--s-3) 0;
+    }
+  }
+</style>

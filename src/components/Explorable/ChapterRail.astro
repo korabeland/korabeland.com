@@ -1,0 +1,73 @@
+---
+interface Entry {
+  href: string;
+  value: string;
+  label: string;
+}
+
+interface Props {
+  entries: readonly Entry[];
+}
+
+const { entries } = Astro.props;
+if (entries.length === 0)
+  throw new Error("ChapterRail: pass at least one entry.");
+---
+
+<nav class="chapter-rail" style={`--entry-count: ${entries.length}`}>
+  {entries.map((entry) => (
+    <a class="chapter-link" href={entry.href}>
+      <span class="chapter-value t-display">{entry.value}</span>
+      <span class="chapter-label">{entry.label}</span>
+    </a>
+  ))}
+</nav>
+
+<style>
+  .chapter-rail {
+    display: grid;
+    grid-template-columns: repeat(var(--entry-count), minmax(0, 1fr));
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    margin: var(--s-6) 0;
+  }
+  .chapter-link {
+    display: flex;
+    min-height: 44px;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--s-2);
+    padding: var(--s-4);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .chapter-link + .chapter-link {
+    border-left: 1px solid var(--rule);
+  }
+  .chapter-link:hover,
+  .chapter-link:focus-visible {
+    background: var(--paper-2);
+  }
+  .chapter-link:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: -2px;
+  }
+  .chapter-value {
+    font-size: 24px;
+    line-height: 1.1;
+  }
+  .chapter-label {
+    max-width: 36ch;
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  @media (max-width: 680px) {
+    .chapter-link {
+      padding: var(--s-3);
+    }
+    .chapter-value {
+      font-size: 20px;
+    }
+  }
+</style>

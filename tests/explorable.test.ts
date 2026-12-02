@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   assertMatrix,
+  assertOptionCompare,
   bucketFor,
   buildSortIndexLevels,
   cutoffGeometry,
@@ -12,6 +13,7 @@ import {
   resolveCallVolumeStates,
   resolveShares,
   type SortQueueEntry,
+  shareSegmentStateFlags,
 } from "@/lib/explorable";
 
 // The pure logic behind the Explorable figures. Each case states a reader-
@@ -26,6 +28,7 @@ describe("resolveShares: a ShareShift state becomes bar widths", () => {
 
   it("accepts shares that already total 100 with no rest segment", () => {
     expect(resolveShares([60, 40])).toEqual([60, 40]);
+    expect(resolveShares([100, 0])).toEqual([100, 0]);
   });
 
   it("refuses shares that cannot describe one whole", () => {
@@ -33,6 +36,59 @@ describe("resolveShares: a ShareShift state becomes bar widths", () => {
     expect(() => resolveShares([80, 30, "rest"])).toThrow(/more than 100/);
     expect(() => resolveShares(["rest", "rest"])).toThrow(/at most one/);
     expect(() => resolveShares([-5, "rest"])).toThrow(/non-negative/);
+  });
+});
+
+describe("ShareShift segment presentation: illustrative and zero-share marks", () => {
+  it("keeps the illustrative mark and records a zero-width held-out state", () => {
+    const flags = shareSegmentStateFlags(
+      { key: "held", label: "Held out", illustrative: true },
+      [
+        [100, 0],
+        [85, 15],
+      ],
+      1,
+    );
+    expect(flags).toEqual({ illustrative: true, zeroStates: [true, false] });
+  });
+});
+
+describe("OptionCompare validation: every option has a known rating per criterion", () => {
+  const criteria = [
+    { key: "cost", label: "Cost at pilot scale" },
+    { key: "security", label: "Security posture" },
+  ];
+  const option = {
+    key: "challenger",
+    label: "The challenger as offered",
+    ratings: { cost: "stronger", security: "weaker" } as const,
+    verdict:
+      "More than 10× cheaper, but weaker on security before the contract work.",
+  };
+
+  it("accepts complete ratings", () => {
+    expect(() => assertOptionCompare([option, option], criteria)).not.toThrow();
+  });
+
+  it("rejects missing and unknown ratings", () => {
+    expect(() =>
+      assertOptionCompare(
+        [{ ...option, ratings: { cost: "stronger" } as never }, option],
+        criteria,
+      ),
+    ).toThrow(/missing a rating/);
+    expect(() =>
+      assertOptionCompare(
+        [
+          {
+            ...option,
+            ratings: { cost: "neutral", security: "weaker" } as never,
+          },
+          option,
+        ],
+        criteria,
+      ),
+    ).toThrow(/unknown rating/);
   });
 });
 

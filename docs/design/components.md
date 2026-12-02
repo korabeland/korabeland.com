@@ -576,10 +576,13 @@ out-of-range matrix throws at build time.
 
 **CallVolume** — props `id`, `switchLabel`, `tiers` (`{ key, label, leads, tone }[]`), `strategies` (three `{ key, label, callsEach }` entries; first is the baseline maximum), `caption`. Radio cards switch the total call attempts, savings delta, stacked bar with hatched saved remainder, and companion table via CSS `:has()`, with zero client JS and 44px+ touch targets. Browsers without `:has()` show the baseline total and static table.
 
+**ChapterRail** — props `entries` (`{ href, value, label }[]`). Each entry is a native anchor with a value and short description. The grid uses the entry count for its columns, so two-entry stories stay balanced without adding an empty third entry.
+
 **ShareShift** — props `id`, `measure`, `switchLabel`, `segments`
-(`{ key, label, focus? }[]`), `states` (the before and after
-entries, each shaped like `{ label, detail, shares, values, verdict }`), and
-optional `scrollFlip?` (`boolean`, default `false`). One segment per state may
+(`{ key, label, focus?, illustrative? }[]`), `states` (the before and after
+entries, each shaped like `{ label, detail, shares, values, verdict }`),
+optional `initialState?` (0 or 1; default 0), and optional `scrollFlip?`
+(`boolean`, default `false`). One segment per state may
 be `"rest"`, which takes the remainder, so a derived figure is never printed or
 invented. Radio cards carry visible radio indicators, hover states, and 44px+
 touch targets; works with scripts off. When `scrollFlip` is set, an
@@ -587,7 +590,14 @@ touch targets; works with scripts off. When `scrollFlip` is set, an
 mid-viewport (motion budget moment #8); any manual click or keyboard change
 locks the reader's choice, and the enhancement self-disables under
 `prefers-reduced-motion`. Browsers without `:has()` get every state's verdict
-listed in place of the switch.
+listed in place of the switch. An `illustrative` segment is hatched. A zero
+share has zero width and adds no gap.
+
+**OptionCompare** — props `id`, `options` (`{ key, label, ratings, verdict }[]`),
+`criteria` (`{ key, label }[]`), and `initial` (selected option index). It
+validates that each option has one known rating per criterion. Native radio
+inputs and CSS `:has()` switch the marks and verdict; browsers without `:has()`
+show every option's verdict and comparison rows.
 
 **SortIndex** — props `indexLabel`, `levels` (`{ level, key, rule }[]`),
 `queueLabel`, `caption`, `rows` (`{ lead, tier, age, attempts, reason, focus? }[]`).
@@ -624,19 +634,22 @@ control.
 
 ### Flagship case study stories
 
-`components/CallTieringStory/index.astro` and
-`components/LeadScoringStory/index.astro` assemble the flagship case studies.
-Consumer: `work/[slug].astro`, for the `call-tiering` and `lead-scoring` entries.
+`components/CallTieringStory/index.astro`,
+`components/LeadScoringStory/index.astro`, and
+`components/SmsPilotStory/index.astro` assemble the flagship case studies.
+Consumer: `work/[slug].astro`, for the `call-tiering`, `lead-scoring`, and
+`ai-sms-pilot` entries.
 
 **Props** — `document` (the entry's Markdoc body).
 
-**Structure** — both stories use `segments.ts` to place their figures inside
-their own arcs. Call Tiering has five figures: a measured headline effort
+**Structure** — all three stories use the shared `lib/story-segments.ts` helper
+to place figures inside their own arcs. Call Tiering has five figures: a measured headline effort
 shift, the illustrative intent matrix, the sort order, an illustrative total
 call-volume strategy comparison, and the Before/After effort comparison with
 tier application rates in the closing section. Lead Scoring has one
-illustrative cutoff dial. Both render their full copy and a useful static
-figure before scripts enhance the controls. The test suite checks
+illustrative cutoff dial. AI SMS Pilot has a vendor comparison and randomised
+holdout. The pilot page omits its status field and chip. Each story renders its
+full copy and a useful static figure before scripts enhance the controls. The test suite checks
 source-backed figures, keyboard use, phone and desktop width, both shifts, and
 scripts off.
 
