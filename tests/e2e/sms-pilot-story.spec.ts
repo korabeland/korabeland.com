@@ -43,10 +43,22 @@ for (const shift of SHIFTS) {
         await expect(
           page.locator(".fact-label", { hasText: "status" }),
         ).toHaveCount(0);
+        const articleJsonLd = await page
+          .locator('script[type="application/ld+json"]')
+          .evaluateAll((scripts) =>
+            scripts
+              .map((script) => JSON.parse(script.textContent ?? "{}"))
+              .find((item) => item["@type"] === "Article"),
+          );
+        expect(articleJsonLd).toBeDefined();
+        expect(articleJsonLd.datePublished).toBeUndefined();
         await expect(page.locator("#figure-holdout .xf-chip")).toHaveText(
           "Illustrative",
         );
         const vendorFigure = page.locator("#figure-vendor-call");
+        await expect(vendorFigure.locator("fieldset")).toHaveAccessibleName(
+          "How did the shortlisted options compare at pilot scale?",
+        );
         await expect(vendorFigure.locator(".oc-option")).toHaveText([
           "The mature vendor",
           "The challenger as offered",
@@ -159,6 +171,8 @@ for (const shift of SHIFTS) {
           '[data-share-shift] input[type="radio"]',
         );
         const heldOut = holdout.locator(".ss-seg").nth(1);
+        const treatment = holdout.locator(".ss-seg").nth(0);
+        const bar = holdout.locator(".ss-bar");
         await states.nth(1).focus();
         const holdoutWidth = await heldOut.evaluate(
           (el) => el.getBoundingClientRect().width,
@@ -169,6 +183,13 @@ for (const shift of SHIFTS) {
           (el) => el.getBoundingClientRect().width,
         );
         expect(noHoldoutWidth).toBe(0);
+        const barWidth = await bar.evaluate(
+          (el) => el.getBoundingClientRect().width,
+        );
+        const treatmentWidth = await treatment.evaluate(
+          (el) => el.getBoundingClientRect().width,
+        );
+        expect(Math.abs(treatmentWidth - barWidth)).toBeLessThanOrEqual(1);
         await page.keyboard.press("ArrowDown");
         await expect(states.nth(1)).toBeChecked();
         const restoredWidth = await heldOut.evaluate(
@@ -176,6 +197,25 @@ for (const shift of SHIFTS) {
         );
         expect(restoredWidth).toBeGreaterThan(0);
         expect(restoredWidth).toBe(holdoutWidth);
+      });
+
+      test("chapter rail links reach their matching headings", async ({
+        page,
+      }) => {
+        await page.goto("/work/ai-sms-pilot");
+        const links = page.locator(".chapter-rail .chapter-link");
+        await expect(links).toHaveCount(2);
+
+        for (const [index, destination] of [
+          [0, "#vendor-call"],
+          [1, "#measurement"],
+        ] as const) {
+          const link = links.nth(index);
+          await expect(link).toHaveAttribute("href", destination);
+          await link.click();
+          await expect(page).toHaveURL(new RegExp(`${destination}$`));
+          await expect(page.locator(`${destination} h2`)).toBeInViewport();
+        }
       });
     });
   }

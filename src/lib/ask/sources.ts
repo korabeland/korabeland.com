@@ -11,7 +11,6 @@ import {
   formatSpan,
   projectHref,
   projectStatusLabel,
-  projectStatusVisible,
 } from "../projects";
 import type { SkillsData } from "../skills";
 import { normalizeInline } from "./corpus";
@@ -128,13 +127,14 @@ export function projectDocument({
   body,
 }: ProjectInput): CorpusDocument {
   const span = formatSpan(project.startedAt, project.shippedAt);
-  const status = projectStatusLabel(project);
   const facts = [
     present(project.role) ? `Role: ${clean(project.role)}.` : "",
     present(project.team) ? `Team: ${clean(project.team)}.` : "",
     present(project.stack) ? `Stack: ${clean(project.stack)}.` : "",
     span ? `Span: ${span}.` : "",
-    ...(projectStatusVisible(project) ? [`Status: ${status}.`] : []),
+    project.category === "side"
+      ? `Status: ${projectStatusLabel(project)}.`
+      : "",
   ].filter(Boolean);
   const kind = project.category === "side" ? "Lab project" : "Case study";
 

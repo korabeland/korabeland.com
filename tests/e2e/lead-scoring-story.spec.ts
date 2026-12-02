@@ -152,16 +152,12 @@ for (const shift of SHIFTS) {
         await expect(page.locator("h1.head-title")).toHaveText(
           "From Coverage to Intent-based Dialling",
         );
-        await expect(page.locator(".head-meta .statuschip")).toHaveText(
-          "Shipped",
-        );
+        await expect(page.locator(".statuschip")).toHaveCount(0);
         await page.goto(LEAD);
         await expect(page.locator("h1.head-title")).toHaveText(
           "Precision Dialling via Predictive Modelling",
         );
-        await expect(page.locator(".head-meta .statuschip")).toHaveText(
-          "Designed and handed over, August 2026",
-        );
+        await expect(page.locator(".statuschip")).toHaveCount(0);
       });
     });
   }

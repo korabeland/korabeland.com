@@ -7,11 +7,12 @@ import {
 
 interface Props {
   id: string;
+  labelId: string;
   options: readonly CompareOption[];
   criteria: readonly CompareCriterion[];
 }
 
-const { id, options, criteria } = Astro.props;
+const { id, labelId, options, criteria } = Astro.props;
 assertOptionCompare(options, criteria);
 const ratingLabel = {
   stronger: "Stronger",
@@ -21,8 +22,7 @@ const ratingLabel = {
 ---
 
 <div class="oc">
-  <fieldset class="oc-switch">
-    <legend class="sr-only">How did the shortlisted options compare at pilot scale?</legend>
+  <fieldset class="oc-switch" aria-labelledby={labelId}>
     <div class="oc-options">
       {options.map((option, index) => (
         <label class="oc-option">
@@ -67,9 +67,6 @@ const ratingLabel = {
     margin: 0 0 var(--s-4);
     padding: 0;
     border: 0;
-  }
-  .oc-switch legend {
-    margin-bottom: var(--s-3);
   }
   .oc-options {
     display: grid;

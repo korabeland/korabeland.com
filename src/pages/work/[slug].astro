@@ -18,8 +18,6 @@ import {
   listProjects,
   mapMetrics,
   projectHref,
-  projectStatusLabel,
-  projectStatusVisible,
   readProject,
 } from "../../lib/projects";
 
@@ -44,12 +42,6 @@ const STORY_COMPONENTS = {
 };
 const StoryComponent = STORY_COMPONENTS[slug as keyof typeof STORY_COMPONENTS];
 
-// The status label can be more specific than its semantic chip colour.
-const status = projectStatusLabel({
-  shippedAt: project.shippedAt,
-  statusLabel: project.statusLabel ?? "",
-});
-const showStatus = projectStatusVisible(project);
 const seriesLabel =
   slug === CALL_TIERING_SLUG || slug === "lead-scoring"
     ? "Call Tiering and Lead Scoring"
@@ -57,13 +49,12 @@ const seriesLabel =
 
 const span = formatSpan(project.startedAt, project.shippedAt);
 
-// Fact strip: Role / Team / Stack / Span / Status.
+// Fact strip: Role / Team / Stack / Span.
 const facts = [
   { label: "role", value: project.role || "—" },
   { label: "team", value: project.team || "—" },
   { label: "stack", value: project.stack || "—" },
   ...(span ? [{ label: "span", value: span }] : []),
-  ...(showStatus ? [{ label: "status", value: status }] : []),
 ];
 
 const outcomeMetrics = mapMetrics(slug, project.outcomeMetrics);
@@ -92,7 +83,7 @@ const jsonLd = {
   url: `https://korabeland.com/work/${slug}`,
   author: { "@id": "https://korabeland.com/#person" },
   ...(project.startedAt ? { dateCreated: project.startedAt } : {}),
-  ...(project.shippedAt && showStatus
+  ...(project.shippedAt && slug !== SMS_PILOT_SLUG
     ? { datePublished: project.shippedAt }
     : {}),
 };
@@ -108,7 +99,6 @@ const jsonLd = {
   <CaseStudy
     title={project.title}
     subtitle={project.description}
-    status={showStatus ? status : undefined}
     seriesLabel={seriesLabel}
     facts={facts}
     heroImage={project.heroImage ?? undefined}

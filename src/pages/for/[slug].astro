@@ -61,12 +61,14 @@ const intro = page.intro
                 <a class="tailored-link" href={projectHref(p)}>
                   <span class="tailored-name">{p.title}</span>
                   <span class="t-mono tailored-datum">{p.outcome}</span>
-                  <StatusChip
-                    status={projectStatus(p)}
-                    variant="chip"
-                    label={projectStatusLabel(p)}
-                    wrapLabel
-                  />
+                  {p.category === "side" && (
+                    <StatusChip
+                      status={projectStatus(p)}
+                      variant="chip"
+                      label={projectStatusLabel(p)}
+                      wrapLabel
+                    />
+                  )}
                 </a>
               </li>
             ))}

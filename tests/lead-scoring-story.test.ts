@@ -115,7 +115,7 @@ describe("the linked case studies use the approved figures", () => {
     const lead = await readProject("lead-scoring");
     expect(call?.nextProject).toBe("lead-scoring");
     expect(call?.shippedAt).toBe("2025-11-13");
-    expect(lead?.statusLabel).toBe("Designed and handed over, August 2026");
+    expect(lead?.statusLabel).toBe("");
   });
 });
 

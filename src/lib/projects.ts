@@ -121,12 +121,6 @@ export function projectHref(
   return `/${p.category === "side" ? "lab" : "work"}/${p.slug}`;
 }
 
-export function projectStatusVisible(
-  project: Pick<ProjectSummary, "slug">,
-): boolean {
-  return project.slug !== "ai-sms-pilot";
-}
-
 /** Console status tone from the collection's label or ship date. */
 export function projectStatus(
   project: Pick<ProjectSummary, "shippedAt" | "statusLabel">,
