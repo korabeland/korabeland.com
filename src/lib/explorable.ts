@@ -15,21 +15,9 @@ export interface ShareSegment {
   illustrative?: boolean;
 }
 
-export function shareSegmentStateFlags(
-  segment: ShareSegment,
-  layouts: readonly (readonly number[])[],
-  segmentIndex: number,
-): { illustrative: boolean; zeroStates: boolean[] } {
-  return {
-    illustrative: segment.illustrative === true,
-    zeroStates: layouts.map((layout) => layout[segmentIndex] === 0),
-  };
-}
-
 export type OptionRating = "stronger" | "weaker" | "covered";
 
 export interface CompareOption {
-  key: string;
   label: string;
   ratings: Record<string, OptionRating>;
   verdict: string;
@@ -44,8 +32,8 @@ export function assertOptionCompare(
   options: readonly CompareOption[],
   criteria: readonly CompareCriterion[],
 ): void {
-  if (options.length < 2) {
-    throw new Error("OptionCompare: pass at least two options.");
+  if (options.length !== 3) {
+    throw new Error("OptionCompare: pass exactly three options.");
   }
   if (criteria.length === 0) {
     throw new Error("OptionCompare: pass at least one criterion.");
@@ -83,7 +71,7 @@ export interface ShareState {
   /** Value text per segment key, as it should be printed. */
   values: Record<string, string>;
   /** The sentence this state proves. */
-  verdict: string;
+  verdict?: string;
 }
 
 /**

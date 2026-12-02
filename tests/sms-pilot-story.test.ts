@@ -50,11 +50,11 @@ describe("AI SMS pilot story: figures stay in the approved chapters", () => {
       ...RATIO.rows.flatMap(({ label, value }) => [label, value]),
       ...HOLDOUT_STATES.flatMap(({ label, verdict, values }) => [
         label,
-        verdict,
+        verdict ?? "",
         ...Object.values(values),
       ]),
       ...HOLDOUT_SEGMENTS.map(({ label }) => label),
-      ...HOLDOUT_LIST.flatMap(({ short, full }) => [short, full]),
+      ...HOLDOUT_LIST.map(({ full }) => full),
       HOLDOUT_ILLUSTRATIVE,
       "figure 01",
       "figure 02",

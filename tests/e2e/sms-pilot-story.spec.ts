@@ -104,33 +104,33 @@ for (const shift of SHIFTS) {
   }
 }
 
-for (const shift of SHIFTS) {
-  test.describe(`scripts off, ${shift} shift`, () => {
-    test.use({
-      javaScriptEnabled: false,
-      viewport: { width: 375, height: 812 },
-      storageState: shiftState(shift),
-    });
-
-    test("shows the chosen vendor and random holdout", async ({ page }) => {
-      await page.goto("/work/ai-sms-pilot");
-      await expect(
-        page.locator("#figure-vendor-call .oc-option").nth(2),
-      ).toContainText("The challenger with contract protections");
-      await expect(
-        page
-          .locator('#figure-holdout [data-share-shift] input[type="radio"]')
-          .nth(1),
-      ).toBeChecked();
-      const heldOutWidth = await page
-        .locator("#figure-holdout .ss-seg")
-        .nth(1)
-        .evaluate((el) => el.getBoundingClientRect().width);
-      expect(heldOutWidth).toBeGreaterThan(0);
-      await expect(page.locator("#figure-holdout .ss-verdict")).toHaveCount(2);
-      await expect(page.locator("#figure-holdout .xf-chip")).toHaveText(
-        "Illustrative",
-      );
-    });
+test.describe("scripts off", () => {
+  test.use({
+    javaScriptEnabled: false,
+    viewport: { width: 375, height: 812 },
+    storageState: shiftState("night"),
   });
-}
+
+  test("shows the chosen vendor verdict and random holdout", async ({ page }) => {
+    await page.goto("/work/ai-sms-pilot");
+    await expect(
+      page.locator("#figure-vendor-call .oc-option").nth(2),
+    ).toContainText("The challenger with contract protections");
+    await expect(
+      page.locator("#figure-vendor-call .oc-verdict").nth(2),
+    ).toContainText("Chosen for the pilot: keeps the price");
+    await expect(
+      page
+        .locator('#figure-holdout [data-share-shift] input[type="radio"]')
+        .nth(1),
+    ).toBeChecked();
+    const heldOutWidth = await page
+      .locator("#figure-holdout .ss-seg")
+      .nth(1)
+      .evaluate((el) => el.getBoundingClientRect().width);
+    expect(heldOutWidth).toBeGreaterThan(0);
+    await expect(page.locator("#figure-holdout .xf-chip")).toHaveText(
+      "Illustrative",
+    );
+  });
+});

@@ -61,17 +61,14 @@ const parts = buildStoryParts(document, [2, 2], "AI SMS pilot");
     <ShareShift
       id="sms-holdout"
       measure="Every new lead"
-      switchLabel="Every new lead"
+      switchLabel="Why hold back a random slice of leads instead of messaging everyone?"
       segments={HOLDOUT_SEGMENTS}
       states={HOLDOUT_STATES}
       initialState={1}
     />
     <ul class="holdout-list">
       {HOLDOUT_LIST.map((item) => (
-        <li>
-          <span class="holdout-short">{item.short}</span>
-          <span>{item.full}</span>
-        </li>
+        <li>{item.full}</li>
       ))}
     </ul>
   </Figure>
@@ -95,24 +92,10 @@ const parts = buildStoryParts(document, [2, 2], "AI SMS pilot");
     border-top: 1px solid var(--rule);
   }
   .holdout-list li {
-    display: grid;
-    grid-template-columns: minmax(120px, 0.7fr) minmax(0, 1.3fr);
-    gap: var(--s-3);
     padding: var(--s-3) 0;
     border-bottom: 1px solid var(--rule);
     color: var(--ink-soft);
     font-size: 13px;
     line-height: 1.45;
-  }
-  .holdout-short {
-    color: var(--ink);
-    font-family: var(--font-mono);
-    font-size: 11px;
-  }
-  @media (max-width: 680px) {
-    .holdout-list li {
-      grid-template-columns: 1fr;
-      gap: var(--s-1);
-    }
   }
 </style>

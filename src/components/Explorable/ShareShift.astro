@@ -6,8 +6,8 @@
 // Zero client JS is required for the core interaction: the states are native
 // radio inputs and the bar reads the checked one through CSS :has(), so it
 // works with scripts off, by keyboard (arrow keys move between states) and for
-// screen readers (each radio is described by its state's verdict). Browsers
-// without :has() get every state's verdict listed instead of the switch.
+// screen readers (a radio can reference its state's optional verdict).
+// Browsers without :has() get supplied state verdicts instead of the switch.
 //
 // Optional enhancement (`scrollFlip`): flips once from the initial state to
 // the second state when the figure passes mid-viewport. Any manual click or
@@ -21,7 +21,6 @@ import {
   resolveShares,
   type ShareSegment,
   type ShareState,
-  shareSegmentStateFlags,
 } from "../../lib/explorable";
 
 interface Props {
@@ -68,9 +67,6 @@ const layout = states.map((state) =>
 );
 const segmentStyle = (segmentIndex: number) =>
   `${layout.map((shares, i) => `--s${i}: ${shares[segmentIndex]}%`).join("; ")}; --sBase: ${layout[initialState][segmentIndex]}%`;
-const flags = segments.map((segment, index) =>
-  shareSegmentStateFlags(segment, layout, index),
-);
 ---
 
 <div
@@ -91,7 +87,7 @@ const flags = segments.map((segment, index) =>
               value={i}
               data-i={i}
               checked={i === initialState}
-              aria-describedby={`${id}-verdict-${i}`}
+              aria-describedby={state.verdict ? `${id}-verdict-${i}` : undefined}
             />
             <span class="ss-state-head">
               <span class="ss-radio-dot" aria-hidden="true" />
@@ -112,9 +108,7 @@ const flags = segments.map((segment, index) =>
           <span
             class="ss-seg"
             data-focus={segment.focus ? "" : undefined}
-            data-illustrative={flags[i].illustrative ? "" : undefined}
-            data-zero-0={flags[i].zeroStates[0] ? "" : undefined}
-            data-zero-1={flags[i].zeroStates[1] ? "" : undefined}
+            data-illustrative={segment.illustrative ? "" : undefined}
             style={segmentStyle(i)}
           />
         ))
@@ -139,12 +133,14 @@ const flags = segments.map((segment, index) =>
 
   <div class="ss-verdicts">
     {
-      states.map((state, i) => (
-        <div class="ss-verdict" id={`${id}-verdict-${i}`} data-show={i}>
-          <span class="ss-verdict-state">{state.label}: </span>
-          {state.verdict}
-        </div>
-      ))
+      states.map((state, i) =>
+        state.verdict && (
+          <div class="ss-verdict" id={`${id}-verdict-${i}`} data-show={i}>
+            <span class="ss-verdict-state">{state.label}: </span>
+            {state.verdict}
+          </div>
+        ),
+      )
     }
   </div>
 </div>
@@ -370,12 +366,6 @@ const flags = segments.map((segment, index) =>
       transparent 5px
     );
   }
-  .ss:has([data-i="0"]:checked) .ss-seg[data-zero-0],
-  .ss:has([data-i="1"]:checked) .ss-seg[data-zero-1] {
-    flex-basis: 0 !important;
-    overflow: hidden;
-  }
-
   .ss:has([data-i="0"]:checked) .ss-seg {
     flex-basis: var(--s0);
   }

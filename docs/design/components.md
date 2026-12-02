@@ -576,11 +576,11 @@ out-of-range matrix throws at build time.
 
 **CallVolume** — props `id`, `switchLabel`, `tiers` (`{ key, label, leads, tone }[]`), `strategies` (three `{ key, label, callsEach }` entries; first is the baseline maximum), `caption`. Radio cards switch the total call attempts, savings delta, stacked bar with hatched saved remainder, and companion table via CSS `:has()`, with zero client JS and 44px+ touch targets. Browsers without `:has()` show the baseline total and static table.
 
-**ChapterRail** — props `entries` (`{ href, value, label }[]`). Each entry is a native anchor with a value and short description. The grid uses the entry count for its columns, so two-entry stories stay balanced without adding an empty third entry.
+**ChapterRail** — props `entries` (exactly two `{ href, value, label }` entries). Each entry is a native anchor with a value and short description. The grid has two balanced columns.
 
 **ShareShift** — props `id`, `measure`, `switchLabel`, `segments`
 (`{ key, label, focus?, illustrative? }[]`), `states` (the before and after
-entries, each shaped like `{ label, detail, shares, values, verdict }`),
+entries, each shaped like `{ label, detail, shares, values, verdict? }`),
 optional `initialState?` (0 or 1; default 0), and optional `scrollFlip?`
 (`boolean`, default `false`). One segment per state may
 be `"rest"`, which takes the remainder, so a derived figure is never printed or
@@ -589,11 +589,11 @@ touch targets; works with scripts off. When `scrollFlip` is set, an
 `IntersectionObserver` flips once to the second state as the figure crosses
 mid-viewport (motion budget moment #8); any manual click or keyboard change
 locks the reader's choice, and the enhancement self-disables under
-`prefers-reduced-motion`. Browsers without `:has()` get every state's verdict
+`prefers-reduced-motion`. Browsers without `:has()` get supplied state verdicts
 listed in place of the switch. An `illustrative` segment is hatched. A zero
 share has zero width and adds no gap.
 
-**OptionCompare** — props `id`, `options` (`{ key, label, ratings, verdict }[]`),
+**OptionCompare** — props `id`, `options` (exactly three `{ label, ratings, verdict }` entries),
 `criteria` (`{ key, label }[]`), and `initial` (selected option index). It
 validates that each option has one known rating per criterion. Native radio
 inputs and CSS `:has()` switch the marks and verdict; browsers without `:has()`

@@ -13,7 +13,6 @@ import {
   resolveCallVolumeStates,
   resolveShares,
   type SortQueueEntry,
-  shareSegmentStateFlags,
 } from "@/lib/explorable";
 
 // The pure logic behind the Explorable figures. Each case states a reader-
@@ -39,41 +38,37 @@ describe("resolveShares: a ShareShift state becomes bar widths", () => {
   });
 });
 
-describe("ShareShift segment presentation: illustrative and zero-share marks", () => {
-  it("keeps the illustrative mark and records a zero-width held-out state", () => {
-    const flags = shareSegmentStateFlags(
-      { key: "held", label: "Held out", illustrative: true },
-      [
-        [100, 0],
-        [85, 15],
-      ],
-      1,
-    );
-    expect(flags).toEqual({ illustrative: true, zeroStates: [true, false] });
-  });
-});
-
 describe("OptionCompare validation: every option has a known rating per criterion", () => {
   const criteria = [
     { key: "cost", label: "Cost at pilot scale" },
     { key: "security", label: "Security posture" },
   ];
   const option = {
-    key: "challenger",
     label: "The challenger as offered",
     ratings: { cost: "stronger", security: "weaker" } as const,
     verdict:
       "More than 10× cheaper, but weaker on security before the contract work.",
   };
+  const options = [
+    option,
+    { ...option, label: "The mature vendor" },
+    { ...option, label: "The challenger with contract protections" },
+  ];
 
   it("accepts complete ratings", () => {
-    expect(() => assertOptionCompare([option, option], criteria)).not.toThrow();
+    expect(() => assertOptionCompare(options, criteria)).not.toThrow();
+    expect(() => assertOptionCompare(options.slice(0, 2), criteria)).toThrow(
+      /exactly three options/,
+    );
+    expect(() => assertOptionCompare([...options, option], criteria)).toThrow(
+      /exactly three options/,
+    );
   });
 
   it("rejects missing and unknown ratings", () => {
     expect(() =>
       assertOptionCompare(
-        [{ ...option, ratings: { cost: "stronger" } as never }, option],
+        [{ ...option, ratings: { cost: "stronger" } as never }, ...options.slice(1)],
         criteria,
       ),
     ).toThrow(/missing a rating/);
@@ -84,7 +79,7 @@ describe("OptionCompare validation: every option has a known rating per criterio
             ...option,
             ratings: { cost: "neutral", security: "weaker" } as never,
           },
-          option,
+          ...options.slice(1),
         ],
         criteria,
       ),

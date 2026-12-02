@@ -46,6 +46,7 @@ const ratingLabel = {
   <div class="oc-results">
     {options.map((option, index) => (
       <section class="oc-result" data-option={index}>
+        <h3 class="oc-result-label">{option.label}</h3>
         <p class="oc-verdict" id={`${id}-verdict-${index}`}>
           {option.verdict}
         </p>
@@ -113,6 +114,12 @@ const ratingLabel = {
   .oc-result {
     display: none;
   }
+  .oc-result-label {
+    display: none;
+    margin: 0 0 var(--s-2);
+    color: var(--ink);
+    font-size: 15px;
+  }
   .oc:has(input[value="0"]:checked) [data-option="0"],
   .oc:has(input[value="1"]:checked) [data-option="1"],
   .oc:has(input[value="2"]:checked) [data-option="2"] {
@@ -175,6 +182,9 @@ const ratingLabel = {
       display: block;
       padding: var(--s-4) 0;
       border-top: 1px solid var(--rule);
+    }
+    .oc-result-label {
+      display: block;
     }
   }
   @media (max-width: 680px) {

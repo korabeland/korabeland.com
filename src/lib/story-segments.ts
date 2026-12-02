@@ -76,12 +76,11 @@ export function splitSectionAt(
   section: Node,
   count: number,
   label: string,
-  pageName = "case-study",
 ): { before: Node; after: Node } {
   const blocks = section.children ?? [];
   if (count < 1 || count > blocks.length) {
     throw new Error(
-      `${pageName} story: ${label} has ${blocks.length} blocks, so a figure cannot sit after block ${count}.`,
+      `case-study story: ${label} has ${blocks.length} blocks, so a figure cannot sit after block ${count}.`,
     );
   }
   return {

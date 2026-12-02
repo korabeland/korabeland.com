@@ -6,15 +6,13 @@ interface Entry {
 }
 
 interface Props {
-  entries: readonly Entry[];
+  entries: readonly [Entry, Entry];
 }
 
 const { entries } = Astro.props;
-if (entries.length === 0)
-  throw new Error("ChapterRail: pass at least one entry.");
 ---
 
-<nav class="chapter-rail" style={`--entry-count: ${entries.length}`}>
+<nav class="chapter-rail">
   {entries.map((entry) => (
     <a class="chapter-link" href={entry.href}>
       <span class="chapter-value t-display">{entry.value}</span>
@@ -26,7 +24,7 @@ if (entries.length === 0)
 <style>
   .chapter-rail {
     display: grid;
-    grid-template-columns: repeat(var(--entry-count), minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     border-top: 1px solid var(--rule);
     border-bottom: 1px solid var(--rule);
     margin: var(--s-6) 0;
