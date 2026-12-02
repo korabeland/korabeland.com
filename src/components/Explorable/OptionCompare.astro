@@ -9,14 +9,10 @@ interface Props {
   id: string;
   options: readonly CompareOption[];
   criteria: readonly CompareCriterion[];
-  initial: number;
 }
 
-const { id, options, criteria, initial } = Astro.props;
+const { id, options, criteria } = Astro.props;
 assertOptionCompare(options, criteria);
-if (!Number.isInteger(initial) || initial < 0 || initial >= options.length) {
-  throw new Error("OptionCompare: initial option is out of range.");
-}
 const ratingLabel = {
   stronger: "Stronger",
   weaker: "Weaker",
@@ -34,7 +30,7 @@ const ratingLabel = {
             type="radio"
             name={`${id}-option`}
             value={index}
-            checked={index === initial}
+            checked={index === 2}
             aria-describedby={`${id}-verdict-${index}`}
           />
           <span>{option.label}</span>
@@ -107,15 +103,13 @@ const ratingLabel = {
     color: var(--ink);
   }
   .oc-option:has(input:focus-visible) {
-    outline: var(--focus-ring);
-    outline-offset: 2px;
+    box-shadow: var(--focus-ring);
     z-index: 1;
   }
   .oc-result {
     display: none;
   }
   .oc-result-label {
-    display: none;
     margin: 0 0 var(--s-2);
     color: var(--ink);
     font-size: 15px;
@@ -174,6 +168,11 @@ const ratingLabel = {
     border-color: var(--signal);
     background: var(--signal);
   }
+  @supports selector(:has(*)) {
+    .oc-result-label {
+      display: none;
+    }
+  }
   @supports not selector(:has(*)) {
     .oc-switch {
       display: none;
@@ -182,9 +181,6 @@ const ratingLabel = {
       display: block;
       padding: var(--s-4) 0;
       border-top: 1px solid var(--rule);
-    }
-    .oc-result-label {
-      display: block;
     }
   }
   @media (max-width: 680px) {

@@ -41,7 +41,6 @@ const parts = buildStoryParts(document, [2, 2], "AI SMS pilot");
       id="sms-vendor-options"
       options={VENDOR_OPTIONS}
       criteria={VENDOR_CRITERIA}
-      initial={2}
     />
     <RatioPair measure={RATIO.measure} rows={RATIO.rows} />
   </Figure>
@@ -60,8 +59,7 @@ const parts = buildStoryParts(document, [2, 2], "AI SMS pilot");
   >
     <ShareShift
       id="sms-holdout"
-      measure="Every new lead"
-      switchLabel="Why hold back a random slice of leads instead of messaging everyone?"
+      switchLabelId="figure-holdout-title"
       segments={HOLDOUT_SEGMENTS}
       states={HOLDOUT_STATES}
       initialState={1}

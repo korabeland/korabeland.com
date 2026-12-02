@@ -47,8 +47,9 @@ const { entries } = Astro.props;
     background: var(--paper-2);
   }
   .chapter-link:focus-visible {
-    outline: var(--focus-ring);
-    outline-offset: -2px;
+    box-shadow: var(--focus-ring);
+    position: relative;
+    z-index: 1;
   }
   .chapter-value {
     font-size: 24px;

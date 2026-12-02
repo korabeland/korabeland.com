@@ -578,7 +578,8 @@ out-of-range matrix throws at build time.
 
 **ChapterRail** — props `entries` (exactly two `{ href, value, label }` entries). Each entry is a native anchor with a value and short description. The grid has two balanced columns.
 
-**ShareShift** — props `id`, `measure`, `switchLabel`, `segments`
+**ShareShift** — props `id`, optional `measure`, optional `switchLabel` or
+`switchLabelId`, `segments`
 (`{ key, label, focus?, illustrative? }[]`), `states` (the before and after
 entries, each shaped like `{ label, detail, shares, values, verdict? }`),
 optional `initialState?` (0 or 1; default 0), and optional `scrollFlip?`
@@ -594,7 +595,7 @@ listed in place of the switch. An `illustrative` segment is hatched. A zero
 share has zero width and adds no gap.
 
 **OptionCompare** — props `id`, `options` (exactly three `{ label, ratings, verdict }` entries),
-`criteria` (`{ key, label }[]`), and `initial` (selected option index). It
+and `criteria` (`{ key, label }[]`). It starts with option three selected. It
 validates that each option has one known rating per criterion. Native radio
 inputs and CSS `:has()` switch the marks and verdict; browsers without `:has()`
 show every option's verdict and comparison rows.

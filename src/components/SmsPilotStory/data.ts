@@ -64,7 +64,6 @@ export const VENDOR_OPTIONS: readonly CompareOption[] = [
 ];
 
 export const RATIO = {
-  value: "More than 10×",
   measure: "Vendor-quoted cost at committed pilot message volume",
   rows: [
     { label: "The mature vendor", value: "More than 10×", amount: 10 },
@@ -110,42 +109,3 @@ export const HOLDOUT_LIST = [
 export const HOLDOUT_ILLUSTRATIVE =
   "The held-out share is drawn at an illustrative width. No split percentage or result is published here.";
 
-export const PUBLISHED_FIGURES = [
-  {
-    number: "More than 10×",
-    source:
-      "Existing AI SMS pilot page, vendor cost at pilot scale, before contract signature.",
-  },
-  {
-    number: "2 vendors",
-    source: "Existing AI SMS pilot page, shortlist size.",
-  },
-  {
-    number: "10 technical dimensions",
-    source: "Existing AI SMS pilot page, vendor comparison.",
-  },
-  {
-    number: "2 partner programs",
-    source: "Existing AI SMS pilot page, pilot coverage.",
-  },
-  {
-    number: "11pm",
-    source: "Existing AI SMS pilot page, narrative example only.",
-  },
-  {
-    number: "2026-01-12",
-    source: "Existing AI SMS pilot page, start date.",
-  },
-  {
-    number: "10:1",
-    source: "Approved footnote, minimum ratio used to draw the cost bars.",
-  },
-  {
-    number: "figure 01",
-    source: "Approved page text, first figure label.",
-  },
-  {
-    number: "figure 02",
-    source: "Approved page text, second figure label.",
-  },
-] as const;

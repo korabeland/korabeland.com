@@ -46,6 +46,63 @@ for (const shift of SHIFTS) {
         await expect(page.locator("#figure-holdout .xf-chip")).toHaveText(
           "Illustrative",
         );
+        const vendorFigure = page.locator("#figure-vendor-call");
+        await expect(vendorFigure.locator(".oc-option")).toHaveText([
+          "The mature vendor",
+          "The challenger as offered",
+          "The challenger with contract protections",
+        ]);
+        await expect(vendorFigure.locator(".oc-verdict").nth(2)).toBeVisible();
+        await expect(vendorFigure.locator(".oc-verdict").nth(2)).toHaveText(
+          "Chosen for the pilot: keeps the price, the flexible developer interface and the faster iteration, with the security gap closed in the agreement.",
+        );
+        await expect(vendorFigure.locator(".rp-row dt")).toHaveText([
+          "The mature vendor",
+          "The challenger",
+        ]);
+        await expect(vendorFigure.locator(".rp .t-label")).toHaveText(
+          "Vendor-quoted cost at committed pilot message volume",
+        );
+        await expect(vendorFigure.locator(".rp-value").first()).toHaveText(
+          "More than 10×",
+        );
+        await expect(vendorFigure.locator(".xf-foot dd")).toHaveText(
+          "Shows four of the ten technical dimensions compared with the engineering lead, across the three options. The cost ratio compares vendor-quoted pricing at the pilot's committed message volume before contract signature. The bar is drawn at the 10:1 minimum.",
+        );
+        const holdoutFigure = page.locator("#figure-holdout");
+        await expect(holdoutFigure.getByText(
+          "Why hold back a random slice of leads instead of messaging everyone?",
+          { exact: true },
+        )).toHaveCount(1);
+        await expect(holdoutFigure.locator("fieldset")).toHaveAccessibleName(
+          "Why hold back a random slice of leads instead of messaging everyone?",
+        );
+        await expect(holdoutFigure.locator(".ss-chart > .t-label")).toHaveCount(
+          0,
+        );
+        await expect(holdoutFigure.locator(".holdout-list li")).toHaveText([
+          "One record at a time: each new lead is assigned at random to treatment or control as it arrives.",
+          "Two partner programs: the pilot covers every new lead in both.",
+          "Booking rate: the primary measure, comparing treated leads with held-out leads.",
+          "Downstream conversion: the check on the booking result.",
+        ]);
+        await expect(holdoutFigure.locator(".xf-foot dd")).toHaveText(
+          "The held-out share is drawn at an illustrative width. No split percentage or result is published here.",
+        );
+        await expect(holdoutFigure.locator(".ss-legend-label")).toHaveText([
+          "Gets the AI SMS",
+          "Held out",
+        ]);
+        expect(
+          await holdoutFigure
+            .locator(".ss-legend-row[data-illustrative] .ss-swatch")
+            .evaluate((el) => getComputedStyle(el).backgroundImage),
+        ).not.toBe("none");
+        expect(
+          await holdoutFigure
+            .locator(".ss-seg[data-illustrative]")
+            .evaluate((el) => getComputedStyle(el).backgroundImage),
+        ).not.toBe("none");
         const overflow = await page.evaluate(
           () =>
             document.documentElement.scrollWidth -
@@ -65,17 +122,37 @@ for (const shift of SHIFTS) {
 
       test("keyboard selection changes both figures", async ({ page }) => {
         await page.goto("/work/ai-sms-pilot");
+        const chapterLink = page.locator(".chapter-link").first();
+        await chapterLink.focus();
+        expect(
+          await chapterLink.evaluate((el) => getComputedStyle(el).boxShadow),
+        ).not.toBe("none");
         const comparison = page.locator("#figure-vendor-call");
         const options = comparison.locator('.oc-options input[type="radio"]');
         const verdicts = comparison.locator(".oc-verdict");
         await options.nth(2).focus();
+        await expect(verdicts.nth(2)).toHaveText(
+          "Chosen for the pilot: keeps the price, the flexible developer interface and the faster iteration, with the security gap closed in the agreement.",
+        );
+        expect(
+          await comparison
+            .locator(".oc-option")
+            .nth(2)
+            .evaluate((el) => getComputedStyle(el).boxShadow),
+        ).not.toBe("none");
         await expect(verdicts.nth(2)).toBeVisible();
         await page.keyboard.press("ArrowUp");
         await expect(options.nth(1)).toBeChecked();
         await expect(verdicts.nth(1)).toBeVisible();
+        await expect(verdicts.nth(1)).toHaveText(
+          "More than 10× cheaper, with a more flexible developer interface and faster iteration, but weaker on security before the contract work.",
+        );
         await page.keyboard.press("ArrowUp");
         await expect(options.nth(0)).toBeChecked();
         await expect(verdicts.nth(0)).toBeVisible();
+        await expect(verdicts.nth(0)).toHaveText(
+          "Stronger on security out of the box, but more than 10× the challenger's price at pilot scale and slower to iterate.",
+        );
 
         const holdout = page.locator("#figure-holdout");
         const states = holdout.locator(
@@ -116,6 +193,9 @@ test.describe("scripts off", () => {
     await expect(
       page.locator("#figure-vendor-call .oc-option").nth(2),
     ).toContainText("The challenger with contract protections");
+    await expect(
+      page.locator("#figure-vendor-call .oc-verdict").nth(2),
+    ).toBeVisible();
     await expect(
       page.locator("#figure-vendor-call .oc-verdict").nth(2),
     ).toContainText("Chosen for the pilot: keeps the price");

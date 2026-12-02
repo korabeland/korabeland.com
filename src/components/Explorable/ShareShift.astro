@@ -27,9 +27,9 @@ interface Props {
   /** Unique id prefix for inputs. */
   id: string;
   /** What the whole bar is, e.g. "Share of weekly call effort". */
-  measure: string;
-  /** Legend for the switch (read by screen readers, shown as a label). */
-  switchLabel: string;
+  measure?: string;
+  switchLabel?: string;
+  switchLabelId?: string;
   segments: readonly ShareSegment[];
   /** The before and after states. The first is checked by default. */
   states: readonly ShareState[];
@@ -45,6 +45,7 @@ const {
   id,
   measure,
   switchLabel,
+  switchLabelId,
   segments,
   states,
   initialState = 0,
@@ -71,12 +72,13 @@ const segmentStyle = (segmentIndex: number) =>
 
 <div
   class="ss"
+  id={id}
   data-share-shift
   data-initial={initialState}
   data-scroll-flip={scrollFlip ? "" : undefined}
 >
-  <fieldset class="ss-switch">
-    <legend class="t-label">{switchLabel}</legend>
+  <fieldset class="ss-switch" aria-labelledby={switchLabelId}>
+    {switchLabel && <legend class="t-label">{switchLabel}</legend>}
     <div class="ss-states">
       {
         states.map((state, i) => (
@@ -101,7 +103,7 @@ const segmentStyle = (segmentIndex: number) =>
   </fieldset>
 
   <div class="ss-chart">
-    <span class="t-label">{measure}</span>
+    {measure && <span class="t-label">{measure}</span>}
     <div class="ss-bar" aria-hidden="true">
       {
         segments.map((segment, i) => (
@@ -117,7 +119,11 @@ const segmentStyle = (segmentIndex: number) =>
     <ul class="ss-legend">
       {
         segments.map((segment) => (
-          <li class="ss-legend-row" data-focus={segment.focus ? "" : undefined}>
+          <li
+            class="ss-legend-row"
+            data-focus={segment.focus ? "" : undefined}
+            data-illustrative={segment.illustrative ? "" : undefined}
+          >
             <span class="ss-swatch" aria-hidden="true" />
             <span class="ss-legend-label">{segment.label}</span>
             <span class="ss-legend-value">
@@ -399,6 +405,16 @@ const segmentStyle = (segmentIndex: number) =>
   .ss-legend-row[data-focus] .ss-swatch {
     background: var(--signal);
   }
+  .ss-legend-row[data-illustrative] .ss-swatch {
+    background-color: var(--paper-2);
+    background-image: repeating-linear-gradient(
+      135deg,
+      var(--ink-mute) 0,
+      var(--ink-mute) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+  }
   .ss-legend-row[data-focus] .ss-legend-label {
     color: var(--ink);
   }
@@ -437,8 +453,8 @@ const segmentStyle = (segmentIndex: number) =>
     color: var(--ink-soft);
   }
 
-  /* No :has(): drop the switch and state every verdict in order. The bar
-     stays on the first state, and the verdicts carry the change in words. */
+  /* No :has(): drop the switch and state supplied verdicts in order. The bar
+     stays on its initial state, and the verdicts carry the change in words. */
   @supports not selector(:has(*)) {
     .ss-switch {
       display: none;

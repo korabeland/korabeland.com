@@ -7,7 +7,12 @@ import { ABOUT_ANCHORS, ABOUT_HIRING, aboutOperateText } from "../about";
 import type { ExperienceSummary } from "../experience";
 import { formatExperiencePeriod } from "../experience";
 import type { ProjectSummary } from "../projects";
-import { formatSpan, projectHref, projectStatusLabel } from "../projects";
+import {
+  formatSpan,
+  projectHref,
+  projectStatusLabel,
+  projectStatusVisible,
+} from "../projects";
 import type { SkillsData } from "../skills";
 import { normalizeInline } from "./corpus";
 import type { TextBlock } from "./markdoc";
@@ -129,7 +134,7 @@ export function projectDocument({
     present(project.team) ? `Team: ${clean(project.team)}.` : "",
     present(project.stack) ? `Stack: ${clean(project.stack)}.` : "",
     span ? `Span: ${span}.` : "",
-    `Status: ${status}.`,
+    ...(projectStatusVisible(project) ? [`Status: ${status}.`] : []),
   ].filter(Boolean);
   const kind = project.category === "side" ? "Lab project" : "Case study";
 

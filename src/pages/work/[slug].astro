@@ -19,6 +19,7 @@ import {
   mapMetrics,
   projectHref,
   projectStatusLabel,
+  projectStatusVisible,
   readProject,
 } from "../../lib/projects";
 
@@ -48,7 +49,7 @@ const status = projectStatusLabel({
   shippedAt: project.shippedAt,
   statusLabel: project.statusLabel ?? "",
 });
-const showStatus = slug !== SMS_PILOT_SLUG;
+const showStatus = projectStatusVisible(project);
 const seriesLabel =
   slug === CALL_TIERING_SLUG || slug === "lead-scoring"
     ? "Call Tiering and Lead Scoring"
