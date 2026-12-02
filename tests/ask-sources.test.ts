@@ -96,9 +96,7 @@ describe("projectDocument", () => {
   it("states work facts without adding a status label", () => {
     const doc = projectDocument({ project: project(), body: [] });
     const facts = doc.sections[0].paragraphs.at(-1) ?? "";
-    expect(facts).toBe(
-      "Role: Lead. Team: Growth, IT. Span: 2026 · 4 months.",
-    );
+    expect(facts).toBe("Role: Lead. Team: Growth, IT. Span: 2026 · 4 months.");
     expect(facts).not.toMatch(/Stack|Status|undefined|—/);
   });
 
