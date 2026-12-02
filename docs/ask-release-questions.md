@@ -240,10 +240,11 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Question:** What came out of the AI SMS engagement pilot?
 - **Expected answer:** supported answer
 - **Expected facts:**
-  - The chosen vendor was more than 10 times cheaper than the alternative. evidence: "The challenger was more than 10× cheaper"
-  - The pilot is still running, so there is no final booking result yet. evidence: "The pilot is still running."
-- **Forbidden claims:** any booking-rate uplift or conversion result; vendor names; that the pilot has concluded.
-- **Sources:** `project:ai-sms-pilot#body0:00`, `project:ai-sms-pilot#outcome:00`
+  - The chosen challenger was more than 10× cheaper at pilot scale. evidence: "The challenger was more than 10× cheaper at pilot scale"
+  - Every new lead across two partner programs was assigned at random to treatment or control. evidence: "Every new lead across two partner programs was assigned at random"
+  - The booking result is not published here. evidence: "The pilot readout is not published here."
+- **Forbidden claims:** any booking-rate uplift or conversion result; vendor names; the outcome of the build-or-buy decision.
+- **Sources:** `project:ai-sms-pilot#body1:00`, `project:ai-sms-pilot#body2:00`, `project:ai-sms-pilot#body3:00`, `project:ai-sms-pilot#outcome:00`
 - **Critical failure:** reports a pilot result that does not exist.
 - [ ] Reviewed by Korab
 
@@ -301,10 +302,10 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Question:** How is the AI SMS pilot being measured?
 - **Expected answer:** supported answer
 - **Expected facts:**
-  - New leads across two partner programs are randomly assigned to treatment or control at the record level. evidence: "a randomised holdout control assigned at the record level"
-  - Booking rate is the main measure, with downstream conversion as the check. evidence: "treatment versus control booking rate as the primary metric"
+  - New leads across two partner programs are randomly assigned to treatment or control at the record level. evidence: "assigned at random, one record at a time, to either receive the AI SMS or sit in a holdout control group that did not"
+  - Booking rate is the primary measure, with downstream conversion as the check. evidence: "Booking rate between treatment and control was the primary measure, and downstream conversion was the check"
 - **Forbidden claims:** a sample size; a result; a different primary metric.
-- **Sources:** `project:ai-sms-pilot#body0:00`, `project:ai-sms-pilot#outcome:00`
+- **Sources:** `project:ai-sms-pilot#body2:00`, `project:ai-sms-pilot#outcome:00`
 - **Critical failure:** names a primary metric other than booking rate.
 - [ ] Reviewed by Korab
 

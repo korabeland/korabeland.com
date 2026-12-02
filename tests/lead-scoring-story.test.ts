@@ -4,12 +4,9 @@ import Markdoc from "@markdoc/markdoc";
 import { describe, expect, it } from "vitest";
 import * as callTiering from "@/components/CallTieringStory/data";
 import * as leadScoring from "@/components/LeadScoringStory/data";
-import {
-  buildStoryParts,
-  splitSectionAt,
-} from "@/components/LeadScoringStory/segments";
 import { resolveCallVolumeStates } from "@/lib/explorable";
 import { mapMetrics, readProject } from "@/lib/projects";
+import { buildStoryParts, splitSectionAt } from "@/lib/story-segments";
 
 const ROOT = process.cwd();
 const read = (path: string) => readFileSync(resolve(ROOT, path), "utf8");

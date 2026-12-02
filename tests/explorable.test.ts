@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   assertMatrix,
+  assertOptionCompare,
   bucketFor,
   buildSortIndexLevels,
   cutoffGeometry,
@@ -26,6 +27,7 @@ describe("resolveShares: a ShareShift state becomes bar widths", () => {
 
   it("accepts shares that already total 100 with no rest segment", () => {
     expect(resolveShares([60, 40])).toEqual([60, 40]);
+    expect(resolveShares([100, 0])).toEqual([100, 0]);
   });
 
   it("refuses shares that cannot describe one whole", () => {
@@ -33,6 +35,58 @@ describe("resolveShares: a ShareShift state becomes bar widths", () => {
     expect(() => resolveShares([80, 30, "rest"])).toThrow(/more than 100/);
     expect(() => resolveShares(["rest", "rest"])).toThrow(/at most one/);
     expect(() => resolveShares([-5, "rest"])).toThrow(/non-negative/);
+  });
+});
+
+describe("OptionCompare validation: every option has a known rating per criterion", () => {
+  const criteria = [
+    { key: "cost", label: "Cost at pilot scale" },
+    { key: "security", label: "Security posture" },
+  ];
+  const option = {
+    label: "The challenger as offered",
+    ratings: { cost: "stronger", security: "weaker" } as const,
+    verdict:
+      "More than 10× cheaper, but weaker on security before the contract work.",
+  };
+  const options = [
+    option,
+    { ...option, label: "The mature vendor" },
+    { ...option, label: "The challenger with contract protections" },
+  ];
+
+  it("accepts complete ratings", () => {
+    expect(() => assertOptionCompare(options, criteria)).not.toThrow();
+    expect(() => assertOptionCompare(options.slice(0, 2), criteria)).toThrow(
+      /exactly three options/,
+    );
+    expect(() => assertOptionCompare([...options, option], criteria)).toThrow(
+      /exactly three options/,
+    );
+  });
+
+  it("rejects missing and unknown ratings", () => {
+    expect(() =>
+      assertOptionCompare(
+        [
+          { ...option, ratings: { cost: "stronger" } as never },
+          ...options.slice(1),
+        ],
+        criteria,
+      ),
+    ).toThrow(/missing a rating/);
+    expect(() =>
+      assertOptionCompare(
+        [
+          {
+            ...option,
+            ratings: { cost: "neutral", security: "weaker" } as never,
+          },
+          ...options.slice(1),
+        ],
+        criteria,
+      ),
+    ).toThrow(/unknown rating/);
   });
 });
 

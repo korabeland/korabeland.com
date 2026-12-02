@@ -1,0 +1,100 @@
+---
+import { buildStoryParts } from "../../lib/story-segments";
+import ChapterRail from "../Explorable/ChapterRail.astro";
+import Figure from "../Explorable/Figure.astro";
+import OptionCompare from "../Explorable/OptionCompare.astro";
+import RatioPair from "../Explorable/RatioPair.astro";
+import ShareShift from "../Explorable/ShareShift.astro";
+import { PostContent } from "../PostContent";
+import {
+  CHAPTERS,
+  HOLDOUT_ILLUSTRATIVE,
+  HOLDOUT_LIST,
+  HOLDOUT_SEGMENTS,
+  HOLDOUT_STATES,
+  RATIO,
+  VENDOR_CRITERIA,
+  VENDOR_OPTIONS,
+} from "./data";
+
+interface Props {
+  document: unknown;
+}
+
+const { document } = Astro.props;
+const parts = buildStoryParts(document, [2, 2], "AI SMS pilot");
+---
+
+<PostContent document={parts.intro} />
+
+<ChapterRail entries={CHAPTERS} />
+
+<section class="story-chapter" id="vendor-call">
+  <PostContent document={parts.chapters[0].before} />
+  <Figure
+    id="figure-vendor-call"
+    label="figure 01"
+    title="How did the shortlisted options compare at pilot scale?"
+    measured={RATIO.measured}
+  >
+    <OptionCompare
+      id="sms-vendor-options"
+      labelId="figure-vendor-call-title"
+      options={VENDOR_OPTIONS}
+      criteria={VENDOR_CRITERIA}
+    />
+    <RatioPair measure={RATIO.measure} rows={RATIO.rows} />
+  </Figure>
+  {parts.chapters[0].after.children.length > 0 && (
+    <PostContent document={parts.chapters[0].after} />
+  )}
+</section>
+
+<section class="story-chapter" id="measurement">
+  <PostContent document={parts.chapters[1].before} />
+  <Figure
+    id="figure-holdout"
+    label="figure 02"
+    title="Why hold back a random slice of leads instead of messaging everyone?"
+    illustrative={HOLDOUT_ILLUSTRATIVE}
+  >
+    <ShareShift
+      id="sms-holdout"
+      switchLabelId="figure-holdout-title"
+      segments={HOLDOUT_SEGMENTS}
+      states={HOLDOUT_STATES}
+      initialState={1}
+    />
+    <ul class="holdout-list">
+      {HOLDOUT_LIST.map((item) => (
+        <li>{item.full}</li>
+      ))}
+    </ul>
+  </Figure>
+  {parts.chapters[1].after.children.length > 0 && (
+    <PostContent document={parts.chapters[1].after} />
+  )}
+</section>
+
+<section class="story-closing">
+  <PostContent document={parts.closing} />
+</section>
+
+<style>
+  .story-chapter {
+    scroll-margin-top: var(--s-8);
+  }
+  .holdout-list {
+    list-style: none;
+    margin: var(--s-5) 0 0;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .holdout-list li {
+    padding: var(--s-3) 0;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+</style>
