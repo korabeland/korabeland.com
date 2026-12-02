@@ -108,4 +108,3 @@ export const HOLDOUT_LIST = [
 
 export const HOLDOUT_ILLUSTRATIVE =
   "The held-out share is drawn at an illustrative width. No split percentage or result is published here.";
-

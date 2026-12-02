@@ -7,11 +7,7 @@ import { ABOUT_ANCHORS, ABOUT_HIRING, aboutOperateText } from "../about";
 import type { ExperienceSummary } from "../experience";
 import { formatExperiencePeriod } from "../experience";
 import type { ProjectSummary } from "../projects";
-import {
-  formatSpan,
-  projectHref,
-  projectStatusLabel,
-} from "../projects";
+import { formatSpan, projectHref, projectStatusLabel } from "../projects";
 import type { SkillsData } from "../skills";
 import { normalizeInline } from "./corpus";
 import type { TextBlock } from "./markdoc";
