@@ -68,7 +68,10 @@ describe("OptionCompare validation: every option has a known rating per criterio
   it("rejects missing and unknown ratings", () => {
     expect(() =>
       assertOptionCompare(
-        [{ ...option, ratings: { cost: "stronger" } as never }, ...options.slice(1)],
+        [
+          { ...option, ratings: { cost: "stronger" } as never },
+          ...options.slice(1),
+        ],
         criteria,
       ),
     ).toThrow(/missing a rating/);

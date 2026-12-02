@@ -82,10 +82,12 @@ for (const shift of SHIFTS) {
           "Shows four of the ten technical dimensions compared with the engineering lead, across the three options. The cost ratio compares vendor-quoted pricing at the pilot's committed message volume before contract signature. The bar is drawn at the 10:1 minimum.",
         );
         const holdoutFigure = page.locator("#figure-holdout");
-        await expect(holdoutFigure.getByText(
-          "Why hold back a random slice of leads instead of messaging everyone?",
-          { exact: true },
-        )).toHaveCount(1);
+        await expect(
+          holdoutFigure.getByText(
+            "Why hold back a random slice of leads instead of messaging everyone?",
+            { exact: true },
+          ),
+        ).toHaveCount(1);
         await expect(holdoutFigure.locator("fieldset")).toHaveAccessibleName(
           "Why hold back a random slice of leads instead of messaging everyone?",
         );
@@ -228,7 +230,9 @@ test.describe("scripts off", () => {
     storageState: shiftState("night"),
   });
 
-  test("shows the chosen vendor verdict and random holdout", async ({ page }) => {
+  test("shows the chosen vendor verdict and random holdout", async ({
+    page,
+  }) => {
     await page.goto("/work/ai-sms-pilot");
     await expect(
       page.locator("#figure-vendor-call .oc-option").nth(2),

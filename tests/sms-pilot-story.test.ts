@@ -27,5 +27,4 @@ describe("AI SMS pilot story: figures stay in the approved chapters", () => {
       buildStoryParts(Markdoc.parse(oneHeading), [2, 2], "AI SMS pilot"),
     ).toThrow(/AI SMS pilot story: expected 3 h2 sections/);
   });
-
 });
