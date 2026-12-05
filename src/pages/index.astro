@@ -13,12 +13,7 @@ import ShiftLog from "../components/ShiftLog/ShiftLog.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { serializeJsonLd } from "../lib/json-ld";
 import { formatNoteMonth, listPosts } from "../lib/posts";
-import {
-  listProjects,
-  projectHref,
-  projectStatus,
-  projectStatusLabel,
-} from "../lib/projects";
+import { listProjects, projectHref, projectStatus } from "../lib/projects";
 import type { ContributionData } from "../lib/shift-log";
 import { STATUS } from "../lib/status";
 
@@ -42,8 +37,6 @@ const ledgerItems = homeShowcase.flatMap((slug) => {
       slug: project.slug,
       title: project.listingTitle,
       outcome: project.outcome,
-      status: projectStatus(project),
-      statusLabel: projectStatusLabel(project),
       href: projectHref(project),
     },
   ];
@@ -157,7 +150,7 @@ const MAIL_ICON =
     <section class="hero" aria-labelledby="hero-heading">
       <div class="hero-text">
         <h1 id="hero-heading" class="t-display hero-title">
-          I turn ambiguous problems into systems that <span class="hero-ship"><span class="sr-only">ship</span><span class="hero-ship-word" aria-hidden="true">ship</span></span>.
+          I turn ambiguous problems into systems that <span class="hero-ship"><span class="hero-ship-word">scale</span>.</span>
         </h1>
         <p class="hero-sub">
           13 years across marketing, CX and operations. Based in {STATUS.base}.
@@ -295,24 +288,40 @@ const MAIL_ICON =
   </div>
 
   <script>
-    // Rotating hero subject. The h1 server-renders the default ("ship"); this
-    // swaps the visible (aria-hidden) word on an interval with a short fade.
-    // Disabled under prefers-reduced-motion or with a single phrase, so no-JS
-    // and reduced-motion visitors keep the static default (AE2). The accessible
-    // name is the stable sr-only word, so assistive tech re-announces nothing.
+    // Rotating hero subject. The server-rendered default is "scale" so it
+    // remains the fallback without JavaScript. Reduced-motion visitors keep
+    // that word.
     const heroWord = document.querySelector<HTMLElement>(".hero-ship-word");
     const heroReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const heroPhrases = ["ship", "scale", "last", "compound"];
-    if (heroWord && !heroReduce.matches && heroPhrases.length > 1) {
+    if (heroWord) {
+      const heroDefaultWord = heroWord.textContent!;
+      const heroHeading = heroWord.closest("h1")!;
+      heroHeading.setAttribute(
+        "aria-label",
+        heroHeading.textContent!.replace(/\s+/g, " ").trim(),
+      );
+      const heroPhrases = [heroDefaultWord, "last", "compound", "ship"];
       let heroIndex = 0;
-      window.setInterval(() => {
-        heroIndex = (heroIndex + 1) % heroPhrases.length;
-        heroWord.style.opacity = "0";
-        window.setTimeout(() => {
-          heroWord.textContent = heroPhrases[heroIndex];
-          heroWord.style.opacity = "1";
-        }, 220);
-      }, 2800);
+      let heroInterval: number | undefined;
+      let heroSwap: number | undefined;
+
+      if (!heroReduce.matches) {
+        heroInterval = window.setInterval(() => {
+          heroIndex = (heroIndex + 1) % heroPhrases.length;
+          heroWord.style.opacity = "0";
+          heroSwap = window.setTimeout(() => {
+            heroWord.textContent = heroPhrases[heroIndex];
+            heroWord.style.opacity = "1";
+          }, 220);
+        }, 2800);
+      }
+      heroReduce.addEventListener("change", (event) => {
+        if (!event.matches) return;
+        window.clearInterval(heroInterval);
+        window.clearTimeout(heroSwap);
+        heroWord.textContent = heroDefaultWord;
+        heroWord.style.opacity = "1";
+      });
     }
   </script>
 </BaseLayout>
@@ -347,9 +356,6 @@ const MAIL_ICON =
     color: var(--signal);
   }
 
-  /* The accessible name stays "…systems that ship." — the sr-only word
-     (global utility) is the stable label; the visible word rotates and is
-     hidden from assistive tech. */
   .hero-ship-word {
     transition: opacity 220ms ease;
   }
@@ -508,6 +514,9 @@ const MAIL_ICON =
     .hero {
       grid-template-columns: 1fr;
       gap: var(--s-6);
+    }
+    .hero-title {
+      min-height: 4.4em;
     }
     .hero-aside {
       max-width: 240px;

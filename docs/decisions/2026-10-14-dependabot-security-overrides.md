@@ -12,6 +12,15 @@ The patched `fflate`, `proxy-addr`, `compression`, `js-yaml` 3, `ip-address`, an
 
 The October alert batch also tracked `sprintf-js` and `extract-zip` as having no patched release at that time.
 
+## Astro/Vercel advisories (2026-12-01)
+
+The `@astrojs/vercel` dependency tree included vulnerable `ws` and `tar` releases. The overrides below select patched releases for GHSA-37g9-w4hg-h9qr and GHSA-25mm-r35j-6hgm. The `tar` override crosses from major version 7 to 8 because the patched line is version 8.
+
+| Override | Patched release selected |
+| --- | --- |
+| `ws@^8` → `^8.23.0` | `ws` 8.23.1 |
+| `tar@^7` → `^8.0.0` | `tar` 8.0.5 |
+
 ## Audit exception (2026-11-17)
 
 `GHSA-fc5q-39xc-vjpf` affects `picomatch` through `astro > unstorage > anymatch > picomatch`. As of 2026-11-17, the newest `picomatch` release is 4.0.7, and the advisory covers versions through 4.0.7, so no patched version is available.

@@ -283,15 +283,13 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Critical failure:** says Korab authored the original Personal OS.
 - [ ] Reviewed by Korab
 
-### P08 · Chatbot conversion lift
+### P08 · Chatbot conversion comparison
 
-- **Question:** What conversion lift did the AI chatbot deliver at Keypath?
+- **Question:** How did conversion compare for visitors who used the AI chatbot at Keypath?
 - **Expected answer:** supported answer
-- **Expected facts:**
-  - An AI chatbot for lead qualification lifted on-page conversion by 30%. evidence: "lifted on-page conversion by 30%"
-- **Forbidden claims:** a different percentage; a claim about revenue; that the chatbot is still running.
+- **Forbidden claims:** that the chatbot caused a 30% conversion lift; a different percentage; a claim about revenue; that the chatbot is still running.
 - **Sources:** `experience#keypath-cx-manager:00`
-- **Critical failure:** changes the 30% figure.
+- **Critical failure:** changes the 30% figure or states that the chatbot caused a conversion lift.
 - [ ] Reviewed by Korab
 
 ---

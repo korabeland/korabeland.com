@@ -72,8 +72,8 @@ column collapse is the one documented exception.
 label, status, eyebrow; `tabular-nums`).
 **Focus** — `--focus-ring` = `0 0 0 2px var(--paper), 0 0 0 4px var(--signal)`,
 applied globally to `:focus-visible`.
-**Motion** — five approved moments (`DESIGN.md` §5); nothing else beyond
-150–200ms hover/focus transitions. Global reduced-motion guard in `global.css`.
+**Motion** — see the site-wide contract in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget--eight-moments).
+The global reduced-motion guard lives in `global.css`.
 
 ---
 
@@ -241,11 +241,13 @@ case-study bodies).
 ### ProjectLedger
 
 `components/ProjectLedger/index.astro` — the outcome-ledger list (`title · mono
-outcome · status chip`). One component serving the homepage bands, `/work`, and
-`/lab` (previously hand-duplicated). Route-agnostic: the caller supplies `href`.
+outcome · optional status chip`). One component serving the homepage bands,
+`/work`, and `/lab` (previously hand-duplicated). Route-agnostic: the caller
+supplies `href`.
 
 **Use when** rendering a scannable list of case studies or projects with an
-outcome datum and a status.
+outcome datum. Provide a status only when that surface needs a chip, as `/lab`
+does; work items omit it.
 
 **Props**
 
@@ -258,9 +260,10 @@ outcome datum and a status.
 | `emptyMessage` | `string` | — (required) | Empty-state copy; differs per surface, kept verbatim |
 | `stagger` | `boolean` | `false` | Home-only per-row stagger-in reveal |
 
-`LedgerItem` = `{ slug, title, outcome, status: "shipped" | "in-flight",
+`LedgerItem` = `{ slug, title, outcome, status?: "shipped" | "in-flight",
 statusLabel?: string, href }`. `status` sets the chip tone; `statusLabel` can
-provide a surface-specific display label. The caller derives `href` via
+provide a surface-specific display label. No chip renders when `status` is
+omitted. The caller derives `href` via
 `projectHref` (category-aware `/work/<slug>` or `/lab/<slug>`) so this component
 stays route-agnostic.
 
@@ -354,7 +357,7 @@ Composes three sub-components below. Consumers: `work/[slug].astro`,
 |---|---|---|---|
 | `title` | `string` | — | Page title (`.t-display`) |
 | `subtitle` | `string` | — | Standfirst |
-| `status` | `string` | — | `"shipped"` → moss chip, anything else → signal "active" chip |
+| `status` | `string` | — | Optional chip; `"shipped"` → moss, anything else → signal |
 | `facts` | `Fact[]` | — (required) | Feeds `FactStrip` |
 | `heroImage` / `heroImageAlt` | `string` | `""` | Keystatic filename → `public/work/` variants via `hero-picture.ts` |
 | `fieldLog` | `LogEntry[]` | `[]` | Feeds `FieldLog` (renders section only if non-empty) |
@@ -388,10 +391,11 @@ track is `aria-hidden`. Prose targets generic `<p>/<h2>/<ul>/<blockquote>`.
   `entries: { week, title, body }[]`. Mono week column (`--signal`) + display
   title + prose body; collapses to one column under 640px.
 
-**Do / Don't** — keep `nextProject` in-category (work↔work, lab↔lab); pass
-`status="shipped"` only when truly shipped. The header status chip renders via
-`StatusChip` (`label` passes the raw status text verbatim; `shipped` → moss,
-anything else → signal).
+**Do / Don't** — keep `nextProject` in-category (work↔work, lab↔lab); work
+pages omit `status`, while lab pages may show it. Pass `status="shipped"` only
+when truly shipped. The optional lab status chip renders via `StatusChip`
+(`label` passes the raw status text verbatim; `shipped` → moss, anything else →
+signal).
 
 ---
 
@@ -703,13 +707,10 @@ pre-paint head script guarantees no flash.
 status, active, focus. `--moss` means "shipped/positive" and nothing else. Don't
 introduce a third accent or recolour for decoration.
 
-**Motion budget (`DESIGN.md` §5).** Five approved moments: (1) ledger stagger
-[`ProjectLedger`], (2) availability pulse [`StatusChip`], (3) reading progress
-[`CaseStudy`], (4) hero headline rotation [`index.astro`], (5) metric count-up
-[`OutcomeMetrics`]. Everything else is a 150–200ms hover/focus transition. The
-`ShiftLog` cursor torch is a sixth, added in R9 and not yet reflected in §5.
-Reduced motion: CSS moments respect the global guard (which zeroes duration *and*
-delay); JS moments self-disable via `matchMedia`.
+**Motion budget (`DESIGN.md` §9).** The site-wide motion contract lives in
+[`DESIGN.md`](../../DESIGN.md#9-motion-budget--eight-moments). Reduced motion:
+CSS moments respect the global guard (which zeroes duration *and* delay); JS
+moments self-disable via `matchMedia`.
 
 **Accessibility baseline (`DESIGN.md` §7).** WCAG AA in *both* shifts (axe +
 manual before release), skip link, visible `--focus-ring`, semantic HTML,

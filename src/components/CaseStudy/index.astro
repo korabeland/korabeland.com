@@ -30,7 +30,7 @@ interface LogEntry {
 interface Props {
   title: string;
   subtitle?: string;
-  /** "in flight" | "shipped" | "complete" — drives the status chip colour. */
+  /** Optional status shown for lab projects. Work pages omit it. */
   status?: string;
   facts: Fact[];
   heroImage?: string;
@@ -116,7 +116,7 @@ const HERO_SIZES = "(max-width: 960px) 100vw, 960px";
   )}
 </section>
 
-{/* Fact strip: Role / Team / Stack / Span / Status */}
+{/* Fact strip: Role / Team / Stack / Span */}
 <FactStrip facts={facts} />
 
 {/* Body */}

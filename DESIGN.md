@@ -302,7 +302,7 @@ The token block pins eighteen component styles across both shifts. Most are colo
 1. Ledger rows stagger in once on page load (~40ms/row, opacity+4px rise).
 2. The availability status dot breathes (re-tuned `breathe` keyframe, slow) — now the `StatusChip` pulse variant, one component across the site.
 3. Reading-progress meter on case-study pages.
-4. Hero headline rotates its subject on a slow fade (server-renders the default; JS-only).
+4. The home hero headline rotates through "scale", "last", "compound", and "ship" every 2.8 seconds. This rotation is temporarily restored. It starts on "scale" and stays static when reduced motion is preferred or JavaScript is unavailable.
 5. Metric readouts count up from zero when scrolled into view (case studies).
 6. Shift-log cells brighten under the cursor — the instrument torch, busy cells only (shipped 2026-07, deliberate exception documented in `ShiftLog.astro`).
 7. The home hero portrait returns a glance: its painted eyes track the cursor as it moves near the image, and make direct eye contact when the cursor pauses or crosses into the face.
@@ -313,7 +313,7 @@ The token block pins eighteen component styles across both shifts. Most are colo
    - **Resolved-state guarantee.** The layers are additive: the shipped portrait assets are unchanged, and the resting layers reproduce the painted eye so the visible resolved state is the static portrait. Image delivery follows the [Portrait contract](docs/design/components.md#portrait). The rig adds nothing to the LCP path before load. Because the screenshotted path is reduced-motion, the rig never engages there, so it does not affect visual baselines or LCP.
 8. Call-effort comparison figure flips once from Before to After when it passes mid-viewport (Call Tiering case study; manual click locks the choice, self-disables under `prefers-reduced-motion`, zero-JS CSS toggle fallback).
 
-Nothing else animates beyond 150–200ms hover/focus transitions. Moments 1–3 respect the global CSS reduced-motion guard; 4–8 are JS enhancements that server-render their static end-state and self-disable under `matchMedia("(prefers-reduced-motion: reduce)")` (the CSS guard can't stop scripted mutation). Amended from three to five in the experience-ledger plan (2026-07-04), to six for the shift-log torch, to seven for the portrait gaze rig (2026-07-11), and to eight for the Call Tiering effort flip (2026-11). Moment 7 was rebuilt to the layered fixation rig (v2) on 2026-07-12. (A plotted-portrait draw-in was explored alongside the gaze and parked — unbuilt, unretired — so this moment is worded for gaze only.)
+Nothing else animates beyond 150–200ms hover/focus transitions. Moments 1–3 respect the global CSS reduced-motion guard; 4–8 are JS enhancements that server-render their static end-state and self-disable under `matchMedia("(prefers-reduced-motion: reduce)")` (the CSS guard can't stop scripted mutation). Amended from three to five in the experience-ledger plan (2026-07-04), to six for the shift-log torch, to seven for the portrait gaze rig (2026-07-11), and to eight for the Call Tiering effort flip (2026-11). The hero headline rotation was removed on 2026-11-29 and temporarily restored on 2026-11-30. The portrait gaze rig was rebuilt as a layered fixation rig (v2) on 2026-07-12. (A plotted-portrait draw-in was explored alongside the gaze and parked, unbuilt and unretired, so this moment is worded for gaze only.)
 
 ## 10. Voice
 

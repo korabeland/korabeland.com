@@ -44,7 +44,7 @@ test("/nonexistent route returns 404 with OffTrail component", async ({
 test("/ renders the operator's console home", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
-  await expect(page.locator("h1#hero-heading")).toContainText("ship");
+  await expect(page.locator("h1#hero-heading")).toContainText("scale");
   await expect(page.locator("#ledger-heading")).toContainText("outcome ledger");
   // U8 curation: home features exactly three case studies. Scoped to the work
   // ledger section — the separate lab band below renders its own .ledger-row
@@ -67,35 +67,96 @@ test("/ renders the operator's console home", async ({ page }) => {
     "href",
     "/work/ai-sms-pilot",
   );
-  await expect(homeRows.nth(1).locator(".statuschip")).toHaveText(
-    "Designed and handed over, August 2026",
-  );
-  await expect(homeRows.nth(0).locator(".statuschip")).toHaveText("Shipped");
-  await expect(homeRows.nth(2).locator(".statuschip")).toHaveText("Shipped");
+  await expect(homeRows.locator(".statuschip")).toHaveCount(0);
   await expect(page.locator('a.section-more[href="/work"]')).toBeVisible();
   // Lab band: a separate section, one row per side project, its own more-link
   // to /lab — never interleaved with the work ledger.
   await expect(
     page.locator('section[aria-labelledby="lab-heading"] .ledger-row'),
   ).toHaveCount(labProjectRoutes.length);
+  await expect(
+    page.locator('section[aria-labelledby="lab-heading"] .statuschip').first(),
+  ).toBeVisible();
   await expect(page.locator('a.section-more[href="/lab"]')).toBeVisible();
   await expect(page.locator("#close-heading")).toContainText(
     "the short version",
   );
 });
 
-// U4 — the hero headline rotates its subject only with motion. Playwright
-// emulates prefers-reduced-motion globally, so the default subject must stay
-// put (AE2: static default under reduced motion / no JS).
-test("hero headline stays on the default subject under reduced motion", async ({
+// The visible headline rotates with motion enabled and keeps its layout stable.
+test("home headline rotates at 390px without shifting intro or portrait", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 390, height: 812 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  const word = page.locator(".hero-ship-word");
-  await expect(word).toHaveText("ship");
-  // Wait past one rotation interval; the script must have self-disabled.
+
+  const heading = page.locator("h1#hero-heading");
+  const intro = page.locator(".hero-sub");
+  const portrait = page.locator(".hero-portrait");
+
+  const visibleWord = page.locator(".hero-ship-word");
+  const phrases = ["scale", "last", "compound", "ship"];
+  await expect(heading).toHaveAccessibleName(
+    "I turn ambiguous problems into systems that scale.",
+  );
+
+  const initialHeadingBox = await heading.boundingBox();
+  const initialIntroBox = await intro.boundingBox();
+  const initialPortraitBox = await portrait.boundingBox();
+  expect(initialHeadingBox).not.toBeNull();
+  expect(initialIntroBox).not.toBeNull();
+  expect(initialPortraitBox).not.toBeNull();
+
+  for (const phrase of phrases.slice(1)) {
+    await expect(visibleWord).toHaveText(phrase, { timeout: 4000 });
+    await expect(heading).toHaveAccessibleName(
+      "I turn ambiguous problems into systems that scale.",
+    );
+    const headingBox = await heading.boundingBox();
+    const introBox = await intro.boundingBox();
+    const portraitBox = await portrait.boundingBox();
+    expect(headingBox?.height).toBeCloseTo(initialHeadingBox?.height ?? 0, 1);
+    expect(introBox?.y).toBeCloseTo(initialIntroBox?.y ?? 0, 1);
+    expect(portraitBox?.y).toBeCloseTo(initialPortraitBox?.y ?? 0, 1);
+  }
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(visibleWord).toHaveText("scale");
   await page.waitForTimeout(3200);
-  await expect(word).toHaveText("ship");
+  await expect(visibleWord).toHaveText("scale");
+});
+
+// Pascal's Nebula video is silent; a visible text description sits beside the
+// player and links to it via aria-describedby for assistive technology.
+test("/notes/pascals-nebula pairs the silent video with a visible linked text description", async ({
+  page,
+}) => {
+  await page.goto("/notes/pascals-nebula");
+  const figure = page.locator("figure.hero--video");
+  const video = figure.locator("video.hero-video");
+  await expect(video).toBeVisible();
+
+  const describedBy = await video.getAttribute("aria-describedby");
+  expect(describedBy).toBeTruthy();
+
+  const caption = figure.locator(`figcaption#${describedBy}`);
+  await expect(caption).toBeVisible();
+  const text = (await caption.textContent()) ?? "";
+  expect(text).toContain("72 captures");
+  expect(text).toContain("80,767 words");
+  expect(text).toContain("31 sources");
+  expect(text).toContain("100 days");
+  expect(text).toContain("Agentic Engineering");
+  expect(text).toContain("AI Fluency");
+  expect(text).toContain("AI-Native Companies");
+  expect(text).toContain("Memory & Knowledge");
+  expect(text).toContain("Evals & Quality");
+  expect(text).toContain("Skills");
+  // Fixed voice rule: no em dashes, en dashes, or spaced hyphens as dashes.
+  expect(text).not.toContain("\u2014");
+  expect(text).not.toContain("\u2013");
+  expect(text).not.toContain(" - ");
 });
 
 // /work — case-study index renders the ledger with real project rows.
@@ -110,9 +171,7 @@ test("/work renders the case-study index", async ({ page }) => {
     page.locator('.ledger a[href="/work/call-tiering"]'),
   ).toBeVisible();
   await expect(page.locator('a[href="/work/ai-sms-pilot"]')).toBeVisible();
-  await expect(
-    page.locator('.ledger a[href="/work/chat-capture-gap"] .statuschip'),
-  ).toHaveText("Handed over");
+  await expect(page.locator(".ledger .statuschip")).toHaveCount(0);
   // /work stays the FULL work index — every published case study gets a row
   // (home curates to three; this page must not). Work category only: side
   // projects live at /lab and never appear here.
@@ -197,7 +256,10 @@ test("/work/call-tiering renders the Call Tiering case study", async ({
   await expect(page.locator(".series-line")).toHaveText(
     "Call Tiering and Lead Scoring",
   );
-  await expect(page.locator(".head-meta .statuschip")).toHaveText("Shipped");
+  await expect(page.locator(".statuschip")).toHaveCount(0);
+  await expect(
+    page.locator(".fact-label", { hasText: /^status$/ }),
+  ).toHaveCount(0);
 });
 
 test("/work/lead-scoring renders the case study detail", async ({ page }) => {
@@ -209,8 +271,9 @@ test("/work/lead-scoring renders the case study detail", async ({ page }) => {
   await expect(page.locator(".series-line")).toHaveText(
     "Call Tiering and Lead Scoring",
   );
-  await expect(page.locator(".head-meta .statuschip")).toHaveText(
-    "Designed and handed over, August 2026",
+  await expect(page.locator(".statuschip")).toHaveCount(0);
+  await expect(page.locator(".prose")).toContainText(
+    "handed it to IT unlaunched in August 2026",
   );
 });
 
@@ -232,7 +295,11 @@ for (const route of allProjectRoutes) {
     const response = await page.goto(route);
     expect(response?.status()).toBe(200);
     await expect(page.locator("h1.head-title")).toBeVisible();
-    await expect(page.locator(".statuschip")).toBeVisible();
+    if (route.startsWith("/lab/")) {
+      await expect(page.locator(".statuschip")).toBeVisible();
+    } else {
+      await expect(page.locator(".statuschip")).toHaveCount(0);
+    }
   });
 }
 
@@ -473,15 +540,7 @@ test("/for/demo renders the tailored page with its case-study exits", async ({
   await expect(page.locator(".tailored-eyebrow")).toContainText("Demo Company");
   await expect(page.locator('a[href="/work/lead-scoring"]')).toBeVisible();
   await expect(page.locator('a[href="/work/ai-sms-pilot"]')).toBeVisible();
-  await expect(
-    page.locator('a[href="/work/lead-scoring"] .statuschip'),
-  ).toHaveText("Designed and handed over, August 2026");
-  await expect(
-    page.locator('a[href="/work/ai-sms-pilot"] .statuschip'),
-  ).toHaveText("Shipped");
-  await expect(
-    page.locator('a[href="/work/lead-scoring"] .statuschip'),
-  ).toHaveClass(/statuschip--wrapped/);
+  await expect(page.locator(".tailored-ledger .statuschip")).toHaveCount(0);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
     /noindex/,

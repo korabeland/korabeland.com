@@ -34,6 +34,12 @@ export default config({
           directory: "public/notes",
           publicPath: "/notes/",
         }),
+        heroVideoDescription: fields.text({
+          label: "Hero video text description (optional)",
+          description:
+            "Visible text equivalent beside a silent or video-only hero player, linked via aria-describedby.",
+          multiline: true,
+        }),
         content: fields.markdoc({ label: "Content" }),
       },
     }),

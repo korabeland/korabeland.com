@@ -16,7 +16,6 @@ import {
   listProjects,
   mapMetrics,
   projectHref,
-  projectStatusLabel,
   readProject,
 } from "../../lib/projects";
 
@@ -35,11 +34,6 @@ if (!project) throw new Error(`Project not found: ${slug}`);
 
 const content = await project.content();
 
-// The status label can be more specific than its semantic chip colour.
-const status = projectStatusLabel({
-  shippedAt: project.shippedAt,
-  statusLabel: project.statusLabel ?? "",
-});
 const seriesLabel =
   slug === CALL_TIERING_SLUG || slug === "lead-scoring"
     ? "Call Tiering and Lead Scoring"
@@ -47,13 +41,12 @@ const seriesLabel =
 
 const span = formatSpan(project.startedAt, project.shippedAt);
 
-// Fact strip: Role / Team / Stack / Span / Status.
+// Fact strip: Role / Team / Stack / Span.
 const facts = [
   { label: "role", value: project.role || "—" },
   { label: "team", value: project.team || "—" },
   { label: "stack", value: project.stack || "—" },
   ...(span ? [{ label: "span", value: span }] : []),
-  { label: "status", value: status },
 ];
 
 const outcomeMetrics = mapMetrics(slug, project.outcomeMetrics);
@@ -96,7 +89,6 @@ const jsonLd = {
   <CaseStudy
     title={project.title}
     subtitle={project.description}
-    status={status}
     seriesLabel={seriesLabel}
     facts={facts}
     heroImage={project.heroImage ?? undefined}
