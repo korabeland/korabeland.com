@@ -1,21 +1,8 @@
 ---
 import { splitSectionAt, splitStorySections } from "../../lib/story-segments";
-import ChapterRail from "../Explorable/ChapterRail.astro";
 import Figure from "../Explorable/Figure.astro";
-import OptionCompare from "../Explorable/OptionCompare.astro";
-import RatioPair from "../Explorable/RatioPair.astro";
-import ShareShift from "../Explorable/ShareShift.astro";
 import { PostContent } from "../PostContent";
-import {
-  CHAPTERS,
-  HOLDOUT_ILLUSTRATIVE,
-  HOLDOUT_LIST,
-  HOLDOUT_SEGMENTS,
-  HOLDOUT_STATES,
-  RATIO,
-  VENDOR_CRITERIA,
-  VENDOR_OPTIONS,
-} from "./data";
+import { CHAPTERS } from "./data";
 
 interface Props {
   document: unknown;
@@ -32,7 +19,11 @@ const measurement = splitSectionAt(
 
 <PostContent document={story.intro} />
 
-<ChapterRail entries={CHAPTERS} />
+<nav class="figure-rail" aria-label="Pilot figures">
+  {CHAPTERS.map((entry) => (
+    <a href={entry.href}>{entry.value}</a>
+  ))}
+</nav>
 
 <section class="story-section">
   <PostContent document={story.sections[0]} />
@@ -40,19 +31,31 @@ const measurement = splitSectionAt(
 
 <section class="story-chapter" id="vendor-call">
   <PostContent document={story.sections[1]} />
-  <Figure
-    id="figure-vendor-call"
-    label="figure 01"
-    title="How did the shortlisted options compare at pilot scale?"
-    measured={RATIO.measured}
-  >
-    <OptionCompare
-      id="sms-vendor-options"
-      labelId="figure-vendor-call-title"
-      options={VENDOR_OPTIONS}
-      criteria={VENDOR_CRITERIA}
-    />
-    <RatioPair measure={RATIO.measure} rows={RATIO.rows} />
+  <Figure id="figure-vendor-call" label="figure 01" title="Where the data goes">
+    <div class="vendor-map motion-figure" data-motion-figure>
+      <article class="vendor-lane" data-step="1">
+        <h3>established platform</h3>
+        <div class="flow-box">CRM</div>
+        <p>Reads records directly</p>
+        <div class="flow-arrow" aria-hidden="true">↔</div>
+        <div class="flow-box">AI agent</div>
+      </article>
+      <article class="vendor-lane startup-lane" data-step="2">
+        <h3>startup</h3>
+        <div class="flow-box">CRM</div>
+        <p>Keypath builds the connection</p>
+        <div class="flow-box lead-details">Only the lead details the agent needs</div>
+        <div class="flow-arrow" aria-hidden="true">↔</div>
+        <div class="flow-box">AI agent</div>
+        <p>Conversations flow back into the CRM</p>
+        <div class="protections" data-step="3">
+          <span>training use limited</span>
+          <span>retention and deletion set</span>
+          <span>breach notice deadline</span>
+          <span>exit with our data</span>
+        </div>
+      </article>
+    </div>
   </Figure>
 </section>
 
@@ -62,47 +65,142 @@ const measurement = splitSectionAt(
 
 <section class="story-chapter" id="measurement">
   <PostContent document={measurement.before} />
-  <Figure
-    id="figure-holdout"
-    label="figure 02"
-    title="Why hold back a random slice of leads instead of messaging everyone?"
-    illustrative={HOLDOUT_ILLUSTRATIVE}
-  >
-    <ShareShift
-      id="sms-holdout"
-      switchLabelId="figure-holdout-title"
-      segments={HOLDOUT_SEGMENTS}
-      states={HOLDOUT_STATES}
-      initialState={1}
-    />
-    <ul class="holdout-list">
-      {HOLDOUT_LIST.map((item) => (
-        <li>{item.full}</li>
-      ))}
-    </ul>
-  </Figure>
   <PostContent document={measurement.after} />
+  <Figure id="figure-holdout" label="figure 02" title="Randomise new leads, then follow the timeline">
+    <div class="timeline-figure motion-figure" data-motion-figure>
+      <div class="split-step" data-step="1">
+        <div class="flow-box">New leads</div>
+        <div class="split-branches">
+          <div class="branch ai-branch"><strong>80%</strong><span>AI agent</span></div>
+          <div class="branch sms-branch"><strong>20%</strong><span>Existing automated SMS</span></div>
+        </div>
+        <p>Assigned at random</p>
+      </div>
+      <div class="timeline-step">
+        <div class="timeline-line" aria-hidden="true"></div>
+        <div class="timeline-period" data-step="2">
+          <h3>Within weeks</h3>
+          <ul>
+            <li>Replies</li>
+            <li>Booking link requests</li>
+            <li>Bookings</li>
+            <li>Attendance</li>
+          </ul>
+        </div>
+        <div class="timeline-period review-marker" data-step="3">
+          <h3>First month</h3>
+          <p>Continue, adjust or stop</p>
+        </div>
+        <div class="timeline-period day-marker" data-step="4">
+          <h3>Around day 60</h3>
+          <p>Applications and enrolments</p>
+        </div>
+      </div>
+    </div>
+  </Figure>
 </section>
 
 <section class="story-section">
   <PostContent document={story.sections[4]} />
 </section>
 
+<script>
+  const desktopMotion = window.matchMedia(
+    "(min-width: 681px) and (prefers-reduced-motion: no-preference)",
+  );
+
+  if (desktopMotion.matches && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const figure = entry.target;
+            figure.setAttribute("data-motion-started", "true");
+            observer.unobserve(figure);
+          }
+        }
+      },
+      { threshold: 0.25 },
+    );
+
+    document.querySelectorAll("[data-motion-figure]").forEach((figure) => {
+      figure.setAttribute("data-motion-ready", "true");
+      observer.observe(figure);
+    });
+  }
+</script>
+
 <style>
-  .story-chapter {
-    scroll-margin-top: var(--s-8);
+  .story-chapter { scroll-margin-top: var(--s-8); }
+  .figure-rail {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3);
+    margin: var(--s-5) 0 var(--s-7);
   }
-  .holdout-list {
-    list-style: none;
-    margin: var(--s-5) 0 0;
-    padding: 0;
-    border-top: 1px solid var(--rule);
+  .figure-rail a {
+    min-height: 44px;
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-decoration: none;
   }
-  .holdout-list li {
-    padding: var(--s-3) 0;
-    border-bottom: 1px solid var(--rule);
-    color: var(--ink-soft);
-    font-size: 13px;
-    line-height: 1.45;
+  .figure-rail a:hover, .figure-rail a:focus-visible { border-color: var(--ink); }
+  .vendor-map { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
+  .vendor-lane {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-3);
+    padding: var(--s-4);
+    border: 1px solid var(--rule);
+    background: var(--paper-2);
+  }
+  .startup-lane { border: 2px solid var(--ink); }
+  .vendor-lane h3, .timeline-period h3 {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .vendor-lane p, .timeline-period p, .split-step > p { margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 1.45; }
+  .flow-box { padding: var(--s-3); border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font-size: 13px; }
+  .lead-details { border-color: var(--signal); }
+  .flow-arrow { text-align: center; color: var(--signal); font-size: 20px; line-height: 1; }
+  .protections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); margin-top: var(--s-2); }
+  .protections span { padding: var(--s-2); border: 1px dashed var(--ink-mute); color: var(--ink-soft); font-size: 11px; line-height: 1.35; }
+  .split-step { display: grid; gap: var(--s-3); max-width: 560px; margin: 0 auto var(--s-6); text-align: center; }
+  .split-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+  .branch { display: grid; gap: var(--s-1); padding: var(--s-4); border: 1px solid var(--rule); background: var(--paper-2); }
+  .branch strong { color: var(--signal); font-family: var(--font-display); font-size: 24px; font-weight: 500; }
+  .branch span { color: var(--ink-soft); font-size: 13px; }
+  .timeline-step { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--s-4); padding-top: var(--s-5); }
+  .timeline-line { position: absolute; top: 7px; left: 0; right: 0; height: 2px; background: var(--rule); }
+  .timeline-period { position: relative; display: grid; align-content: start; gap: var(--s-3); padding-top: var(--s-3); }
+  .timeline-period::before { position: absolute; top: -23px; left: 0; width: 12px; height: 12px; border: 2px solid var(--signal); border-radius: 50%; background: var(--paper); content: ""; }
+  .timeline-period ul { margin: 0; padding-left: 18px; color: var(--ink-soft); font-size: 13px; line-height: 1.6; }
+  [data-motion-ready="true"] [data-step] { opacity: 0; transform: translateY(10px); }
+  [data-motion-started="true"] [data-step] { animation: reveal-step 420ms ease-out forwards; }
+  [data-motion-started="true"] [data-step="1"] { animation-delay: 0ms; }
+  [data-motion-started="true"] [data-step="2"] { animation-delay: 480ms; }
+  [data-motion-started="true"] [data-step="3"] { animation-delay: 960ms; }
+  [data-motion-started="true"] [data-step="4"] { animation-delay: 1440ms; }
+  @keyframes reveal-step { to { opacity: 1; transform: translateY(0); } }
+  @media (max-width: 680px) {
+    .figure-rail { grid-template-columns: 1fr; }
+    .vendor-map, .timeline-step { grid-template-columns: 1fr; }
+    .timeline-step { gap: var(--s-5); padding: 0 0 0 var(--s-5); }
+    .timeline-line { top: 0; bottom: 0; left: 6px; right: auto; width: 2px; height: auto; }
+    .timeline-period { padding-top: 0; }
+    .timeline-period::before { top: 0; left: calc(-1 * var(--s-5) - 5px); }
+    [data-motion-ready="true"] [data-step] { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-motion-ready="true"] [data-step], [data-motion-started="true"] [data-step] { animation: none; opacity: 1; transform: none; }
   }
 </style>

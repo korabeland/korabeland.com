@@ -15,52 +15,6 @@ export interface ShareSegment {
   illustrative?: boolean;
 }
 
-export type OptionRating = "stronger" | "weaker" | "covered";
-
-export interface CompareOption {
-  label: string;
-  ratings: Record<string, OptionRating>;
-  verdict: string;
-}
-
-export interface CompareCriterion {
-  key: string;
-  label: string;
-}
-
-export function assertOptionCompare(
-  options: readonly CompareOption[],
-  criteria: readonly CompareCriterion[],
-): void {
-  if (options.length !== 3) {
-    throw new Error("OptionCompare: pass exactly three options.");
-  }
-  if (criteria.length === 0) {
-    throw new Error("OptionCompare: pass at least one criterion.");
-  }
-  const keys = new Set(criteria.map((criterion) => criterion.key));
-  for (const option of options) {
-    for (const criterion of criteria) {
-      const rating = option.ratings[criterion.key];
-      if (rating === undefined) {
-        throw new Error(
-          `OptionCompare: ${option.label} is missing a rating for ${criterion.label}.`,
-        );
-      }
-      if (!["stronger", "weaker", "covered"].includes(rating)) {
-        throw new Error(
-          `OptionCompare: ${option.label} has an unknown rating for ${criterion.label}.`,
-        );
-      }
-    }
-    if (Object.keys(option.ratings).some((key) => !keys.has(key))) {
-      throw new Error(
-        `OptionCompare: ${option.label} has a rating for an unknown criterion.`,
-      );
-    }
-  }
-}
-
 export interface ShareState {
   /** Short name on the switch, e.g. "Before". */
   label: string;

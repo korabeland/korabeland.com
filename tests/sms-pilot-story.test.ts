@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import Markdoc from "@markdoc/markdoc";
 import { describe, expect, it } from "vitest";
+import { CHAPTERS, PUBLISHED_FIGURES } from "@/components/SmsPilotStory/data";
 import { splitSectionAt, splitStorySections } from "@/lib/story-segments";
 
 const body = readFileSync(
@@ -10,6 +11,14 @@ const body = readFileSync(
 ).replace(/^---\n[\s\S]*?\n---\n/, "");
 
 describe("AI SMS pilot story: figures stay with the approved sections", () => {
+  it("publishes only the approved figure numbers and figure links", () => {
+    expect(PUBLISHED_FIGURES).toEqual([80, 20, 4, 60]);
+    expect(CHAPTERS.map(({ href, value }) => [href, value])).toEqual([
+      ["#figure-holdout", "80/20 random holdout"],
+      ["#figure-vendor-call", "4 contract protections"],
+    ]);
+  });
+
   it("keeps all five approved sections in order around both figures", () => {
     const story = splitStorySections(Markdoc.parse(body), 5, "AI SMS pilot");
     expect(story.intro.children).toHaveLength(1);

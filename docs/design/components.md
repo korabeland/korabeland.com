@@ -598,12 +598,6 @@ locks the reader's choice, and the enhancement self-disables under
 listed in place of the switch. An `illustrative` segment is hatched. A zero
 share has zero width and adds no gap.
 
-**OptionCompare** — props `id`, `options` (exactly three `{ label, ratings, verdict }` entries),
-and `criteria` (`{ key, label }[]`). It starts with option three selected. It
-validates that each option has one known rating per criterion. Native radio
-inputs and CSS `:has()` switch the marks and verdict; browsers without `:has()`
-show every option's verdict and comparison rows.
-
 **SortIndex** — props `indexLabel`, `levels` (`{ level, key, rule }[]`),
 `queueLabel`, `caption`, `rows` (`{ lead, tier, age, attempts, reason, focus? }[]`).
 Pure HTML/CSS nested sort-key hierarchy paired with a semantic worked queue
