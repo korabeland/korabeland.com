@@ -2,29 +2,36 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import Markdoc from "@markdoc/markdoc";
 import { describe, expect, it } from "vitest";
-import { buildStoryParts } from "@/lib/story-segments";
+import { splitSectionAt, splitStorySections } from "@/lib/story-segments";
 
 const body = readFileSync(
   resolve(process.cwd(), "src/content/projects/ai-sms-pilot/index.mdoc"),
   "utf8",
 ).replace(/^---\n[\s\S]*?\n---\n/, "");
 
-describe("AI SMS pilot story: figures stay in the approved chapters", () => {
-  it("splits into two figure chapters and a closing section", () => {
-    const parts = buildStoryParts(Markdoc.parse(body), [2, 2], "AI SMS pilot");
-    expect(parts.chapters.map((chapter) => chapter.title)).toEqual([
-      "Closing the security gap in the contract",
-      "Designing a test the team could not argue with",
-    ]);
-    expect(parts.chapters[0].before.children).toHaveLength(2);
-    expect(parts.chapters[1].before.children).toHaveLength(2);
-    expect(parts.closing.children[0].type).toBe("heading");
+describe("AI SMS pilot story: figures stay with the approved sections", () => {
+  it("keeps all five approved sections in order around both figures", () => {
+    const story = splitStorySections(Markdoc.parse(body), 5, "AI SMS pilot");
+    expect(story.intro.children).toHaveLength(1);
+    expect(story.sections).toHaveLength(5);
+    expect(
+      story.sections.map((section) => section.children?.[0]?.type),
+    ).toEqual(["heading", "heading", "heading", "heading", "heading"]);
+
+    const measurement = splitSectionAt(
+      story.sections[3],
+      3,
+      "Making it measurable",
+    );
+    expect(measurement.before.children).toHaveLength(3);
+    expect(measurement.after.children).toHaveLength(1);
+    expect(story.sections[4].children).toHaveLength(4);
   });
 
-  it("fails when a figure heading is missing", () => {
+  it("fails when an approved section heading is missing", () => {
     const oneHeading = "Intro.\n\n## Only section\n\nSetup.\n\nFinding.\n";
     expect(() =>
-      buildStoryParts(Markdoc.parse(oneHeading), [2, 2], "AI SMS pilot"),
-    ).toThrow(/AI SMS pilot story: expected 3 h2 sections/);
+      splitStorySections(Markdoc.parse(oneHeading), 5, "AI SMS pilot"),
+    ).toThrow(/AI SMS pilot story: expected 5 h2 sections, got 1/);
   });
 });

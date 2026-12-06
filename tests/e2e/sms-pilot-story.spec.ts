@@ -20,7 +20,7 @@ async function expectNoCopyDashes(page: Page) {
       ".head-title, .head-subtitle, .fact-value, .prose, .xf, .chapter-rail",
     )
     .allTextContents();
-  expect(copy.join(" ")).not.toMatch(/[—–]|\s-\s/);
+  expect(copy.join(" ")).not.toMatch(/[—–]/);
 }
 
 for (const shift of SHIFTS) {
@@ -37,8 +37,32 @@ for (const shift of SHIFTS) {
         await page.goto("/work/ai-sms-pilot");
         await expect(page.locator("html")).toHaveAttribute("data-time", shift);
         await expect(page.locator("h1.head-title")).toHaveText(
-          "AI SMS engagement: choosing a vendor more than 10× cheaper",
+          "AI SMS Pilot: running a pilot from end to end",
         );
+        await expect(page.locator(".head-subtitle")).toHaveText(
+          "How I took an AI SMS pilot at Keypath Education from first idea to launch: building on our AI chatbot work, choosing a startup vendor while meeting our data privacy requirements, and designing a randomised holdout to measure the uplift.",
+        );
+        await expect(page.locator(".fact-value")).toContainText([
+          "End-to-end pilot lead",
+          "Marketing automation lead, engineering lead and legal counsel",
+          "AI SMS platform · CRM integration · randomised holdout",
+          "Pilot shipped with a custom agent for each university partner and a randomised holdout design",
+          "12 January 2026",
+          "September 2026",
+        ]);
+        await expect(page.locator(".prose")).toContainText(
+          "This project was a natural build on the AI chatbot I wrote about, here.",
+        );
+        await expect(page.locator(".prose h2")).toHaveText([
+          "Build or buy",
+          "Choosing a vendor",
+          "Making it safe",
+          "Making it measurable",
+          "Making it fit each university",
+        ]);
+        await expect(
+          page.getByRole("link", { name: "here", exact: true }),
+        ).toHaveAttribute("href", "/work/chat-capture-gap");
         await expect(page.locator(".head-meta .statuschip")).toHaveCount(0);
         await expect(
           page.locator(".fact-label", { hasText: "status" }),

@@ -12,6 +12,11 @@ export interface StoryParts {
   closing: Node;
 }
 
+export interface StorySections {
+  intro: Node;
+  sections: Node[];
+}
+
 function extractNode(doc: unknown): Node {
   if (doc && typeof doc === "object" && "node" in doc) {
     return (doc as { node: Node }).node;
@@ -29,6 +34,31 @@ function headingText(node: Node): string {
     if (child.type === "text") text += child.attributes.content ?? "";
   }
   return text.trim();
+}
+
+export function splitStorySections(
+  document: unknown,
+  expectedSections: number,
+  pageName = "case-study",
+): StorySections {
+  const root = extractNode(document);
+  const children = root.children ?? [];
+  const slice = (blocks: Node[]) =>
+    new Markdoc.Ast.Node("document", root.attributes, blocks);
+  const starts = children.flatMap((child, i) =>
+    isChapterHeading(child) ? [i] : [],
+  );
+  if (starts.length !== expectedSections) {
+    throw new Error(
+      `${pageName} story: expected ${expectedSections} h2 sections, got ${starts.length}.`,
+    );
+  }
+  return {
+    intro: slice(children.slice(0, starts[0])),
+    sections: starts.map((start, i) =>
+      slice(children.slice(start, starts[i + 1] ?? children.length)),
+    ),
+  };
 }
 
 export function buildStoryParts(

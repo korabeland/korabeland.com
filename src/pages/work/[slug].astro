@@ -50,12 +50,22 @@ const seriesLabel =
 const span = formatSpan(project.startedAt, project.shippedAt);
 
 // Fact strip: Role / Team / Stack / Span.
-const facts = [
-  { label: "role", value: project.role || "—" },
-  { label: "team", value: project.team || "—" },
-  { label: "stack", value: project.stack || "—" },
-  ...(span ? [{ label: "span", value: span }] : []),
-];
+const facts =
+  slug === SMS_PILOT_SLUG
+    ? [
+        { label: "role", value: project.role || "—" },
+        { label: "team", value: project.team || "—" },
+        { label: "stack", value: project.stack || "—" },
+        { label: "outcome", value: project.outcome || "—" },
+        { label: "started", value: "12 January 2026" },
+        { label: "shipped", value: "September 2026" },
+      ]
+    : [
+        { label: "role", value: project.role || "—" },
+        { label: "team", value: project.team || "—" },
+        { label: "stack", value: project.stack || "—" },
+        ...(span ? [{ label: "span", value: span }] : []),
+      ];
 
 const outcomeMetrics = mapMetrics(slug, project.outcomeMetrics);
 const fieldLog = project.fieldLog.map((f) => ({

@@ -1,15 +1,16 @@
 ---
 slug: ai-sms-pilot
-title: 'AI SMS engagement: choosing a vendor more than 10× cheaper'
+title: 'AI SMS Pilot: running a pilot from end to end'
 description: >-
-  How I scoped a contained AI SMS pilot at Keypath Education, chose a challenger
-  vendor more than 10× cheaper by closing its security gap in the contract, and
-  designed a randomised holdout across two partner programs.
+  How I took an AI SMS pilot at Keypath Education from first idea to launch:
+  building on our AI chatbot work, choosing a startup vendor while meeting our
+  data privacy requirements, and designing a randomised holdout to measure the
+  uplift.
 category: work
 role: End-to-end pilot lead
-team: Keypath Education, engineering lead and legal
+team: Marketing automation lead, engineering lead and legal counsel
 stack: AI SMS platform · CRM integration · randomised holdout
-outcome: Pilot shipped with a vendor more than 10× cheaper and a randomised holdout design
+outcome: Pilot shipped with a custom agent for each university partner and a randomised holdout design
 startedAt: 2026-01-12
 shippedAt: 2026-09-01
 tags:
@@ -33,26 +34,36 @@ fieldLog: []
 reflection: ''
 nextProject: chat-capture-gap
 ---
-A lead who messages at 11pm does not wait until morning. Failed contacts and after-hours enquiries lose conversions, and no advisor roster can cover them.
+This project was a natural build on the AI chatbot I wrote about, [here](/work/chat-capture-gap). Text-based channels are ideal for using AI in a conversational way, and where they are more easily accepted by end users. The chatbot on our website had shown it could handle early conversations with prospective students, with the added benefit of timely responses inside and outside business hours. So I researched vendors that could offer SMS-based AI agents for first outreach, after a lead had enquired and given their phone number.
 
-Rather than commit to a large platform, I scoped a contained pilot at Keypath Education: AI-driven SMS engagement on new leads, measured properly. That smaller bet let us choose a challenger vendor that was **more than 10× cheaper**, closing its security gap in the contract instead of paying for the mature vendor.
+## Build or buy
 
-To make sure the result could not be argued with, we paired the pilot with a randomised holdout: a random slice of new leads that did not get the SMS, so we had a fair group to compare against.
+The more I personally build with AI, the more optimistic I am that many of the solutions and tools businesses need can (or will one day) be built in house with the help of AI. In the case of this pilot, our preference was to outsource as Keypath didn't have the resourcing or the risk appetite.
 
-## Closing the security gap in the contract
+Outsourcing the solution had pros and cons. A specialist vendor could manage any problems in a timely manner, and optimise the agent over time to improve its performance. But the trade off was that we would have to share customer data with a third party. This meant we would need to be selective and thoroughly vet potential vendors to ensure they were SOC2 and ISO 27001 compliant.
 
-Two vendors made the shortlist. The mature vendor had the stronger security posture. The challenger was **more than 10× cheaper** at pilot scale, with a more flexible developer interface and faster iteration. Together with the engineering lead, I compared both across ten technical dimensions.
+## Choosing a vendor
 
-The mature vendor was the safer choice on paper. I made the uncomfortable call: **take the challenger and close the security gap in the contract**. I led the challenger through our security review and worked the required protections into the agreement alongside legal. The price advantage stayed, and the risk was handled in writing.
+I screened the vendors offering AI SMS agents for higher education and organised demos with the two that made the shortlist: an established platform and a small startup. Both answered the same set of technical questions, and our engineering lead compared them across ten areas of integration. The decision came down to four criteria: cost, how much control we kept over customer data, how flexible the integration was, and how responsive the vendor was as a partner.
 
-## Designing a test the team could not argue with
+The established platform connected straight into our CRM. That meant less build work, but it gave the vendor direct access to our records. The startup needed us to build the connection ourselves, which kept customer data on our terms, but its security was less mature.
 
-The measurement design is the part I would defend anywhere. Every new lead across **two partner programs** was assigned at random, one record at a time, to either receive the AI SMS or sit in a holdout control group that did not. **Booking rate** between treatment and control was the primary measure, and **downstream conversion** was the check.
+## Making it safe
 
-Sending the SMS to every new lead would have left the team guessing. If bookings rose, anyone could have credited seasonal demand or a change in the kind of leads arriving, not the new channel. With treatment and control assigned at the record level, both groups met the same market at the same time, so neither factor can explain a difference between them. The same evidence base was built to inform a build-or-buy decision on an in-house engagement platform.
+We chose a small startup and I helped navigate the contract structure, legal review and data privacy requirements. The startup passed our IT security review, but its remaining gaps had to be covered in writing. With legal, I worked those protections into the agreement: limits on how our conversations could be used to train the vendor's AI, how long data was kept and when it was deleted, how quickly we would hear about a breach, and our right to leave without losing our data.
 
-## What shipped and what is not claimed
+## Making it measurable
 
-The pilot shipped in **September 2026** with the challenger vendor under the revised contract and the randomised holdout in place across two partner programs. This page claims two results: the vendor decision and the measurement design.
+Our primary goal was engagement and phone call bookings. We needed to engage prospects while they were warm (after downloading a brochure) and still in active research mode. The existing outreach was an automated set of email and SMS, but they didn't encourage a response or follow up questions - and if they did receive a reply we did not have the ability to respond in a timely manner. The secondary goal was uplift further down the funnel, in applications and enrolments.
 
-The pilot readout is not published here. This page makes no claim about the pilot's results, and it does not report the outcome of the build-or-buy decision.
+I modelled the performance gains we should expect against our historical baselines. In addition, I designed a randomised holdout test to measure the uplift: a random group of new leads kept our existing automated SMS instead of the AI agent, so we had a fair group to compare against.
+
+Enrolments take around 60 days to come through, so I set early measures the team could read within weeks: how many leads replied, how many asked for a booking link, how many booked a call, and how many turned up to it. A review after the first month would decide whether to continue, adjust or stop.
+
+## Making it fit each university
+
+Each university partner received a custom agent built around its own brand and courses, so it could answer school and course specific questions accurately.
+
+To set that up, I prepared a brief for each agent covering its partner's brand, programs and course details. Each partner also ran as its own account, which kept its data and reporting separate. Every conversation then flowed back into the CRM, so an advisor calling the lead later could pick up where the agent left off. And because these were texts to prospective students, they went out only within set hours, in line with Australian anti-spam rules.
+
+The pilot shipped in September 2026.
