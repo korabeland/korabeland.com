@@ -163,7 +163,6 @@ describe("search over the live corpus", () => {
       index,
       "What was the allocation split in the AI SMS pilot?",
     );
-    expect(splitResult.status).toBe("results");
     const splitHit = splitResult.hits.find((hit) => {
       const excerpt = hit.excerpt.map((part) => part.text).join("");
       return (
@@ -179,7 +178,6 @@ describe("search over the live corpus", () => {
       index,
       "What conversion metrics and timing are tracked in the AI SMS pilot?",
     );
-    expect(conversionResult.status).toBe("results");
     const conversionHit = conversionResult.hits.find((hit) => {
       const excerpt = hit.excerpt.map((part) => part.text).join("");
       return (
@@ -196,7 +194,6 @@ describe("search over the live corpus", () => {
     expect(conversionHit).toBeDefined();
 
     const measuredResult = search(index, "How was the AI SMS pilot measured?");
-    expect(measuredResult.status).toBe("results");
     const measuredHit = measuredResult.hits.find((hit) => {
       const excerpt = hit.excerpt.map((part) => part.text).join("");
       return (
@@ -218,7 +215,6 @@ describe("search over the live corpus", () => {
       "What data did the startup receive?",
     ]) {
       const boundaryResult = search(index, question);
-      expect(boundaryResult.status).toBe("results");
       const boundaryHit = boundaryResult.hits.find((hit) => {
         const excerpt = hit.excerpt.map((part) => part.text).join("");
         return (

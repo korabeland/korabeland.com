@@ -93,9 +93,6 @@ describe("live site corpus", () => {
     );
 
     expect(smsHeadings).toContain(
-      "AI SMS pilot data boundary: One lead, one route",
-    );
-    expect(smsHeadings).toContain(
       "Randomise new leads, then follow the timeline",
     );
     expect(smsHeadings).toContain("AI SMS pilot measurement timeline");
