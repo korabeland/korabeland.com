@@ -1,16 +1,21 @@
 export const SMS_PILOT_SLUG = "ai-sms-pilot";
 
+export const HOLDOUT_SPLIT = [
+  { label: "AI agent", percent: 80, className: "ai-segment" },
+  {
+    label: "Existing automated SMS",
+    percent: 20,
+    className: "sms-segment",
+  },
+] as const;
+
 export const CHAPTERS = [
   {
     href: "#figure-holdout",
-    value: "80/20 random holdout",
-    label: "New leads split between the AI agent and existing SMS",
+    value: `${HOLDOUT_SPLIT[0].percent}/${HOLDOUT_SPLIT[1].percent} random holdout`,
   },
   {
     href: "#figure-vendor-call",
     value: "4 contract protections",
-    label: "Limits on training, retention, breach notice and exit",
   },
 ] as const;
-
-export const PUBLISHED_FIGURES = [80, 20, 4, 60] as const;

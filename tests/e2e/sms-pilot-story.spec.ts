@@ -110,6 +110,24 @@ for (const shift of SHIFTS) {
           "80%",
           "20%",
         ]);
+        const splitGeometry = await timeline
+          .locator(".split-bar")
+          .evaluate((bar) => {
+            const widths = [...bar.querySelectorAll(".split-segment")].map(
+              (segment) => segment.getBoundingClientRect().width,
+            );
+            return {
+              available: bar.clientWidth,
+              rendered: widths.reduce((sum, width) => sum + width, 0),
+              aiShare: widths[0] / (widths[0] + widths[1]),
+              smsShare: widths[1] / (widths[0] + widths[1]),
+            };
+          });
+        expect(
+          Math.abs(splitGeometry.available - splitGeometry.rendered),
+        ).toBeLessThanOrEqual(1);
+        expect(splitGeometry.aiShare).toBeCloseTo(0.8, 2);
+        expect(splitGeometry.smsShare).toBeCloseTo(0.2, 2);
         const shares = timeline.getByRole("img");
         await expect(shares).toHaveCount(2);
         await expect(shares.nth(0)).toHaveAccessibleName("AI agent, 80 percent");
@@ -231,7 +249,18 @@ test("the lead journey reveals in scroll order", async ({ page }) => {
   await expect(journey).toHaveAttribute("data-motion-ready", "true");
   const first = journey.locator("[data-step='1']");
   const second = journey.locator("[data-step='2']");
-  await first.scrollIntoViewIfNeeded();
+  await page.evaluate(() => {
+    const secondStep = document.querySelector(
+      "#figure-vendor-call .one-route-figure [data-step='2']",
+    );
+    if (!secondStep) throw new Error("Second journey step is missing.");
+    const secondTop = secondStep.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo(0, secondTop - window.innerHeight - 1);
+  });
+  expect(
+    await second.evaluate((step) => step.getBoundingClientRect().top),
+  ).toBeGreaterThan(240);
+  await expect(first).toBeInViewport();
   await expect(first).toHaveAttribute("data-motion-started", "true");
   await expect(first).toHaveCSS("opacity", "1");
   await expect(second).not.toHaveAttribute("data-motion-started", "true");
@@ -260,4 +289,18 @@ test("landscape touch phones show both figures without motion", async ({ browser
     "1",
   );
   await context.close();
+});
+
+test("narrow desktop reveals Figure 1 with a fine pointer", async ({ page }) => {
+  await page.setViewportSize({ width: 650, height: 800 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/work/ai-sms-pilot");
+  const journey = page.locator("#figure-vendor-call .one-route-figure");
+  await expect(journey).toHaveAttribute("data-motion-ready", "true");
+  await expect(page.locator("#figure-holdout [data-motion-ready=true]")).toHaveCount(0);
+  await journey.locator("[data-step='1']").scrollIntoViewIfNeeded();
+  await expect(journey.locator("[data-step='1']")).toHaveAttribute(
+    "data-motion-started",
+    "true",
+  );
 });

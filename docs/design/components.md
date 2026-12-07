@@ -580,8 +580,6 @@ out-of-range matrix throws at build time.
 
 **CallVolume** — props `id`, `switchLabel`, `tiers` (`{ key, label, leads, tone }[]`), `strategies` (three `{ key, label, callsEach }` entries; first is the baseline maximum), `caption`. Radio cards switch the total call attempts, savings delta, stacked bar with hatched saved remainder, and companion table via CSS `:has()`, with zero client JS and 44px+ touch targets. Browsers without `:has()` show the baseline total and static table.
 
-**ChapterRail** — props `entries` (exactly two `{ href, value, label }` entries). Each entry is a native anchor with a value and short description. The grid has two balanced columns.
-
 **ShareShift** — props `id`, optional `measure`, optional `switchLabel` or
 `switchLabelId`, `segments`
 (`{ key, label, focus?, illustrative? }[]`), `states` (the before and after

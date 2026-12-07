@@ -1,8 +1,8 @@
 ---
-import { splitSectionAt, splitStorySections } from "../../lib/story-segments";
+import { splitStorySections } from "../../lib/story-segments";
 import Figure from "../Explorable/Figure.astro";
 import { PostContent } from "../PostContent";
-import { CHAPTERS } from "./data";
+import { CHAPTERS, HOLDOUT_SPLIT } from "./data";
 import FigureOne from "./FigureOne.astro";
 
 interface Props {
@@ -11,11 +11,7 @@ interface Props {
 
 const { document } = Astro.props;
 const story = splitStorySections(document, 5, "AI SMS pilot");
-const measurement = splitSectionAt(
-  story.sections[3],
-  3,
-  "Making it measurable",
-);
+const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(" ");
 ---
 
 <PostContent document={story.intro} />
@@ -42,19 +38,25 @@ const measurement = splitSectionAt(
 </section>
 
 <section class="story-chapter" id="measurement">
-  <PostContent document={measurement.before} />
-  <PostContent document={measurement.after} />
+  <PostContent document={story.sections[3]} />
   <Figure id="figure-holdout" label="figure 02" title="Randomise new leads, then follow the timeline">
     <div class="timeline-figure motion-figure" data-motion-figure>
       <div class="split-step" data-step="1">
         <h3>New leads assigned at random</h3>
         <div class="split-bar">
-          <div class="split-segment ai-segment" role="img" aria-label="AI agent, 80 percent"><strong>80%</strong></div>
-          <div class="split-segment sms-segment" role="img" aria-label="Existing automated SMS, 20 percent"><strong>20%</strong></div>
+          {HOLDOUT_SPLIT.map((group) => (
+            <div
+              class={`split-segment ${group.className}`}
+              role="img"
+              aria-label={`${group.label}, ${group.percent} percent`}
+              style={`--share-width: ${group.percent}%`}
+            >
+              <strong>{group.percent}%</strong>
+            </div>
+          ))}
         </div>
-        <div class="split-labels" aria-hidden="true">
-          <span>AI agent</span>
-          <span>Existing automated SMS</span>
+        <div class="split-labels" aria-hidden="true" style={`grid-template-columns: ${holdoutColumns}`}>
+          {HOLDOUT_SPLIT.map((group) => <span>{group.label}</span>)}
         </div>
       </div>
       <section class="metric-timeline" aria-labelledby="metric-timeline-title" data-step="2">
@@ -97,11 +99,17 @@ const measurement = splitSectionAt(
 </section>
 
 <script>
+  const finePointerMotion = window.matchMedia(
+    "(pointer: fine) and (prefers-reduced-motion: no-preference)",
+  );
   const desktopMotion = window.matchMedia(
-    "(min-width: 681px) and (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)",
+    "(min-width: 681px) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
   );
 
-  if (desktopMotion.matches && "IntersectionObserver" in window) {
+  if (
+    (finePointerMotion.matches || desktopMotion.matches) &&
+    "IntersectionObserver" in window
+  ) {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -116,8 +124,10 @@ const measurement = splitSectionAt(
     );
 
     document.querySelectorAll("[data-motion-figure]").forEach((figure) => {
+      const isJourney = figure.classList.contains("one-route-figure");
+      if (!(isJourney ? finePointerMotion.matches : desktopMotion.matches)) return;
       figure.setAttribute("data-motion-ready", "true");
-      if (figure.classList.contains("one-route-figure")) {
+      if (isJourney) {
         figure.querySelectorAll("[data-step]").forEach((step) => {
           observer.observe(step);
         });
@@ -149,12 +159,12 @@ const measurement = splitSectionAt(
   .split-step { display: grid; gap: var(--s-3); max-width: 660px; margin: 0 auto var(--s-7); text-align: center; }
   .split-step h3, .metric-timeline > h3 { margin: 0; color: var(--ink); font-family: var(--font-mono); font-size: 12px; font-weight: 600; text-transform: uppercase; }
   .split-bar { display: flex; width: 100%; min-height: 46px; overflow: hidden; border: 1px solid var(--rule); }
-  .split-segment { display: grid; place-items: center; min-width: 0; }
-  .ai-segment { flex: 0 0 80%; background: var(--signal); color: var(--paper); }
-  .sms-segment { flex: 0 0 20%; background: var(--paper-2); color: var(--ink); border-left: 1px solid var(--rule); }
+  .split-segment { display: grid; place-items: center; min-width: 0; flex: 0 0 var(--share-width); }
+  .ai-segment { background: var(--signal); color: var(--paper); }
+  .sms-segment { background: var(--paper-2); color: var(--ink); border-left: 1px solid var(--rule); }
   .split-segment strong { font-family: var(--font-display); font-size: 20px; font-weight: 500; }
   .ai-segment strong { color: var(--paper); }
-  .split-labels { display: grid; grid-template-columns: 4fr 1fr; gap: var(--s-3); color: var(--ink-soft); font-size: 12px; }
+  .split-labels { display: grid; gap: var(--s-3); color: var(--ink-soft); font-size: 12px; }
   .split-labels span:last-child { text-align: center; }
   .metric-timeline { display: grid; gap: var(--s-5); }
   .metric-timeline > h3 { text-align: center; }
@@ -183,8 +193,7 @@ const measurement = splitSectionAt(
     .application-range { display: none; }
     .application-stage { padding-top: 0; }
     .application-span { position: absolute; top: calc(-1 * var(--s-5)); bottom: calc(-1 * var(--s-5)); left: calc(-1 * var(--s-5) - 5px); display: block; width: 8px; border: 1px solid var(--signal); border-radius: 8px; background: var(--paper); }
-    .split-labels { grid-template-columns: 4fr 1fr; font-size: 11px; }
-    [data-motion-ready="true"] [data-step] { opacity: 1; transform: none; }
+    .split-labels { font-size: 11px; }
   }
   @media (prefers-reduced-motion: reduce) {
     [data-motion-ready="true"] [data-step], [data-motion-started="true"] [data-step] { animation: none; opacity: 1; transform: none; }
