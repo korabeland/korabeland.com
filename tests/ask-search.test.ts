@@ -206,9 +206,7 @@ describe("search over the live corpus", () => {
         excerpt.includes("Application to enrolment conversion")
       );
     });
-    expect(measuredHit?.sectionTitle).toBe(
-      "AI SMS pilot measurement timeline",
-    );
+    expect(measuredHit?.sectionTitle).toBe("AI SMS pilot measurement timeline");
 
     for (const question of [
       "What data did the startup receive in the AI SMS pilot?",
