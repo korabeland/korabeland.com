@@ -8,7 +8,7 @@ interface Props {
   document: unknown;
 }
 const { document } = Astro.props;
-const story = splitStorySections(document, 7, "AI chatbot");
+const story = splitStorySections(document, 6, "AI chatbot");
 const changed = splitSectionAt(story.sections[2], 3, "AI chatbot satisfaction");
 
 const channelStates = [
@@ -24,7 +24,7 @@ const channelStates = [
   {
     label: "Away form",
     businessHours: "Advisors answered chats when available.",
-    afterHours: "Visitors left contact details on an away form (descriptive).",
+    afterHours: "Advisors were unavailable, and an away form was introduced.",
     visitorGot: "A way to leave details instead of hitting a dead end.",
     missing: "Follow-up tracking, because LiveChat and CRM records sat apart.",
   },
@@ -52,7 +52,7 @@ const beforeAfter = [
   {
     label: "Before",
     caption:
-      "Out of roughly 1,600 chats a month that included an email address, only leads an advisor entered by hand reached Dynamics 365.",
+      "Out of roughly 1,600 chats a month that included an email address, only leads an advisor entered by hand reached Dynamics 365 (CRM).",
   },
   {
     label: "After",
@@ -68,10 +68,6 @@ const liftRows = [
     amount: 130,
     focus: true,
   },
-] as const;
-const satisfactionRows = [
-  { label: "Live advisors", value: "about 80%", amount: 80 },
-  { label: "Hybrid AI chatbot", value: "88%", amount: 88, focus: true },
 ] as const;
 const comparisonCards = [
   {
@@ -136,7 +132,11 @@ const comparisonCards = [
           <dl>
             <div><dt>Business hours</dt><dd>{state.businessHours}</dd></div>
             <div><dt>After hours</dt><dd>{state.afterHours}</dd></div>
-            <div><dt>Visitor got</dt><dd>{state.visitorGot}</dd></div>
+            {state.label === "Away form" ? (
+              <dd class="unlabelled-detail">{state.visitorGot}</dd>
+            ) : (
+              <div><dt>Visitor got</dt><dd>{state.visitorGot}</dd></div>
+            )}
             <div><dt>Still missing</dt><dd>{state.missing}</dd></div>
           </dl>
         </div>
@@ -157,7 +157,27 @@ const comparisonCards = [
     title="How did visitors rate the AI chatbot against live advisors?"
     measured="Measured on chats that received a rating."
   >
-    <RatioPair measure="Positive share of chats that received a rating" rows={satisfactionRows} />
+    <div class="satisfaction-bars">
+      <p class="measure-label">Positive share of chats that received a rating</p>
+      <section class="rating-group">
+        <h3>Live advisors</h3>
+        <div class="rating-scroll">
+          <div class="rating-bar" role="img" aria-label="Live advisors: about 80% thumbs up and about 20% thumbs down">
+            <span class="rating-up" style="--share: 80%">👍 about 80%</span>
+            <span class="rating-down" style="--share: 20%">👎 about 20%</span>
+          </div>
+        </div>
+      </section>
+      <section class="rating-group">
+        <h3>Hybrid AI chatbot</h3>
+        <div class="rating-scroll">
+          <div class="rating-bar" role="img" aria-label="Hybrid AI chatbot: 88% thumbs up and 12% thumbs down">
+            <span class="rating-up" style="--share: 88%">👍 88%</span>
+            <span class="rating-down" style="--share: 12%">👎 12%</span>
+          </div>
+        </div>
+      </section>
+    </div>
     <p class="figure-caption">Same rating measure for both channels: 88% positive (12% negative) for the chatbot vs about 80% positive for live advisors.</p>
   </Figure>
   <PostContent document={changed.after} />
@@ -184,17 +204,20 @@ const comparisonCards = [
       </fieldset>
       <p class="measure-label">Destination of leads captured via chat form or conversation</p>
       <div class="route-state" data-state="0">
-        <div class="split-bar" role="img" aria-label="2% entered in Dynamics 365 by hand, about 25 a month; 98% left in LiveChat, never reached Dynamics 365">
+        <div class="split-bar" role="img" aria-label="2% entered in Dynamics 365 (CRM) by hand, about 25 a month; 98% left in LiveChat, never reached Dynamics 365 (CRM)">
           <span class="entered">2%</span><span class="left">98%</span>
         </div>
         <ul class="route-legend">
-          <li><strong>2%</strong> Entered in Dynamics 365 by hand (about 25 a month)</li>
-          <li><strong>98%</strong> Left in LiveChat (never reached Dynamics 365)</li>
+          <li><strong>2%</strong> Entered in Dynamics 365 (CRM) by hand (about 25 a month)</li>
+          <li><strong>98%</strong> Left in LiveChat (never reached Dynamics 365 (CRM))</li>
         </ul>
         <p>{beforeAfter[0].caption}</p>
       </div>
       <div class="route-state" data-state="1">
-        <div class="after-route"><span>Email-only leads routed to Salesforce Marketing Cloud</span></div>
+        <div class="split-bar after-bar" role="img" aria-label="100% total, email-only leads routed to Salesforce Marketing Cloud">
+          <span class="after-total">100%</span>
+        </div>
+        <p class="route-total-label">Email-only leads routed to Salesforce Marketing Cloud</p>
         <p>{beforeAfter[1].caption}</p>
       </div>
     </div>
@@ -209,16 +232,12 @@ const comparisonCards = [
   </Figure>
 </section>
 
-<section class="story-chapter" id="voice-ai-why-we-passed">
+<section class="story-chapter" id="lessons-from-the-build">
   <PostContent document={story.sections[4]} />
 </section>
 
-<section class="story-chapter" id="lessons-from-the-build">
-  <PostContent document={story.sections[5]} />
-</section>
-
 <section class="story-chapter" id="suggested-next-step-proving-the-lift">
-  <PostContent document={story.sections[6]} />
+  <PostContent document={story.sections[5]} />
   <Figure
     id="proving-the-lift"
     label="Figure 3: Measuring conversion lift"
@@ -287,6 +306,16 @@ const comparisonCards = [
   .comparison-cards article { padding: var(--s-3); border: 1px solid var(--rule); background: var(--paper-2); }
   .comparison-cards h3 { margin: 0 0 var(--s-3); color: var(--ink); font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
   .comparison-cards dl div { grid-template-columns: 1fr; gap: var(--s-1); }
+  .unlabelled-detail { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
+  .rating-group { margin-top: var(--s-4); }
+  .rating-group h3 { margin: 0 0 var(--s-2); color: var(--ink); font-family: var(--font-mono); font-size: 12px; font-weight: 600; text-transform: uppercase; }
+  .rating-scroll { overflow-x: auto; }
+  .rating-bar { display: flex; width: 100%; min-width: 620px; min-height: 58px; overflow: hidden; }
+  .rating-bar span { display: flex; align-items: center; justify-content: center; flex: 0 0 var(--share); color: #fff; font-family: var(--font-mono); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .rating-up { background: #274690; }
+  .rating-down { background: #493a3a; }
+  .after-bar .after-total { flex: 1; background: var(--signal); color: var(--paper); }
+  .route-total-label { margin: var(--s-2) 0 0; color: var(--ink-soft); font-size: 14px; }
   @media (max-width: 680px) {
     .state-switch, .route-figure .state-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .comparison-cards { grid-template-columns: 1fr; }
