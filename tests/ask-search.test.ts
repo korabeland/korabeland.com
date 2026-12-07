@@ -210,13 +210,38 @@ describe("search over the live corpus", () => {
     expect(conversionExcerpt).toContain("Around day 60");
     expect(conversionExcerpt).toContain("Application to enrolment conversion");
 
+    const measuredResult = search(index, "How was the AI SMS pilot measured?");
+    expect(measuredResult.status).toBe("results");
+    const measuredHit = measuredResult.hits.find(
+      (hit) => hit.route === "/work/ai-sms-pilot",
+    );
+    const measuredPassage = byId.get(measuredHit?.id ?? "");
+    const measuredExcerpt = measuredHit?.excerpt
+      .map((part) => part.text)
+      .join("");
+    expect(measuredPassage?.sectionTitle).toBe(
+      "AI SMS pilot measurement timeline",
+    );
+    expect(measuredExcerpt).toContain("Enquiry to SMS re-engagement conversion");
+    expect(measuredExcerpt).toContain("After a lead enquires");
+    expect(measuredExcerpt).toContain("Booking to application conversion");
+    expect(measuredExcerpt).toContain("Any time before enrolment");
+    expect(measuredExcerpt).toContain("Around day 60");
+    expect(measuredExcerpt).toContain("Application to enrolment conversion");
+
     const boundaryResult = search(
       index,
-      "Does the startup get the full CRM record or limited lead details?",
+      "What data did the startup receive in the AI SMS pilot?",
     );
     expect(boundaryResult.status).toBe("results");
-    const boundaryPassage = byId.get(boundaryResult.hits[0]?.id ?? "");
+    const boundaryHit = boundaryResult.hits.find(
+      (hit) => hit.route === "/work/ai-sms-pilot",
+    );
+    const boundaryPassage = byId.get(boundaryHit?.id ?? "");
     expect(boundaryPassage?.route).toBe("/work/ai-sms-pilot");
+    expect(boundaryPassage?.sectionTitle).toBe(
+      "AI SMS pilot: One lead, one route",
+    );
     expect(boundaryPassage?.text).toContain("Full CRM record");
     expect(boundaryPassage?.text).toContain(
       "Only the lead details the agent needs",

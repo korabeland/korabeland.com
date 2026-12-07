@@ -87,13 +87,15 @@ describe("live site corpus", () => {
     const smsText = smsPassages.map((passage) => passage.text).join("\n");
     const smsHeadings = smsPassages.map((passage) => passage.sectionTitle);
     const vendorFigure = smsPassages.find(
-      (passage) => passage.sectionTitle === "One lead, one route",
+      (passage) =>
+        passage.sectionTitle === "AI SMS pilot: One lead, one route",
     );
 
-    expect(smsHeadings).toContain("One lead, one route");
+    expect(smsHeadings).toContain("AI SMS pilot: One lead, one route");
     expect(smsHeadings).toContain(
       "Randomise new leads, then follow the timeline",
     );
+    expect(smsHeadings).toContain("AI SMS pilot measurement timeline");
     expect(smsText).toContain(
       "80/20 random holdout (AI agent 80%, Existing automated SMS 20%)",
     );
