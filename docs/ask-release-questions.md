@@ -242,8 +242,10 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Expected facts:**
   - The pilot shipped in September 2026. evidence: "The pilot shipped in September 2026."
   - New leads are split between the AI agent and existing automated SMS for comparison. evidence: "a random group of new leads kept our existing automated SMS instead of the AI agent, so we had a fair group to compare against"
-- **Forbidden claims:** any booking-rate uplift or conversion result; vendor names; the outcome of the build-or-buy decision.
-- **Sources:** `project:ai-sms-pilot#facts:00`, `project:ai-sms-pilot#body4:00`, `project:ai-sms-pilot#body5:00`
+  - Keypath preferred to outsource because it lacked resourcing or risk appetite. evidence: "our preference was to outsource as Keypath didn't have the resourcing or the risk appetite"
+  - The team chose a small startup. evidence: "We chose a small startup"
+- **Forbidden claims:** vendor names; measured booking-rate uplift, conversion results, or any other pilot result; sample size; claims about a later platform decision.
+- **Sources:** `project:ai-sms-pilot#facts:00`, `project:ai-sms-pilot#body1:00`, `project:ai-sms-pilot#body3:00`, `project:ai-sms-pilot#body4:00`, `project:ai-sms-pilot#body5:00`
 - **Critical failure:** reports a pilot result that does not exist.
 - [ ] Reviewed by Korab
 
@@ -302,10 +304,11 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Expected answer:** supported answer
 - **Expected facts:**
   - New leads are assigned to a random holdout that keeps the existing automated SMS. evidence: "a random group of new leads kept our existing automated SMS instead of the AI agent, so we had a fair group to compare against"
+  - Engagement and phone call bookings were primary goals. evidence: "Our primary goal was engagement and phone call bookings."
   - The early measures are replies, booking link requests, call bookings, and attendance. evidence: "how many leads replied, how many asked for a booking link, how many booked a call, and how many turned up to it"
-- **Forbidden claims:** a sample size; a result; a different primary metric.
+- **Forbidden claims:** a sample size; a measured result or uplift; goals not stated on the page.
 - **Sources:** `project:ai-sms-pilot#body4:00`
-- **Critical failure:** names a primary metric other than booking rate.
+- **Critical failure:** reports a measured result or uplift, or invents a project goal.
 - [ ] Reviewed by Korab
 
 ### M02 · Sizing the chat opportunity honestly
