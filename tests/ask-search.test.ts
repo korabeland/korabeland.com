@@ -154,4 +154,61 @@ describe("search over the live corpus", () => {
     const outcome = search(buildIndex(passages), "lead scoring decile model");
     for (const hit of outcome.hits) expect(ids.has(hit.id)).toBe(true);
   });
+
+  it("retrieves AI SMS pilot figure facts for the 80/20 split, conversion names, and data boundary", async () => {
+    const { passages } = await buildSiteCorpus();
+    const byId = new Map(passages.map((p) => [p.id, p]));
+    const index = buildIndex(passages);
+
+    const splitResult = search(
+      index,
+      "What is the 80/20 split in the SMS pilot?",
+    );
+    expect(splitResult.status).toBe("results");
+    const splitPassage = byId.get(splitResult.hits[0]?.id ?? "");
+    expect(splitPassage?.route).toBe("/work/ai-sms-pilot");
+    expect(splitPassage?.text).toContain("80/20 random holdout");
+    expect(splitPassage?.text).toContain("AI agent 80%");
+    expect(splitPassage?.text).toContain("Existing automated SMS 20%");
+
+    const conversionResult = search(
+      index,
+      "What conversion metrics and timing are tracked in the AI SMS pilot?",
+    );
+    expect(conversionResult.status).toBe("results");
+    const conversionHit = conversionResult.hits.find(
+      (hit) => hit.route === "/work/ai-sms-pilot",
+    );
+    const conversionPassage = byId.get(conversionHit?.id ?? "");
+    expect(conversionPassage?.text).toContain(
+      "Enquiry to SMS re-engagement conversion",
+    );
+    expect(conversionPassage?.text).toContain(
+      "SMS re-engagement to booking conversion",
+    );
+    expect(conversionPassage?.text).toContain(
+      "Booking to application conversion",
+    );
+    expect(conversionPassage?.text).toContain(
+      "Application to enrolment conversion",
+    );
+    expect(conversionPassage?.text).toContain("After a lead enquires");
+    expect(conversionPassage?.text).toContain("Any time before enrolment");
+    expect(conversionPassage?.text).toContain("Around day 60");
+
+    const boundaryResult = search(
+      index,
+      "Does the startup get the full CRM record or limited lead details?",
+    );
+    expect(boundaryResult.status).toBe("results");
+    const boundaryPassage = byId.get(boundaryResult.hits[0]?.id ?? "");
+    expect(boundaryPassage?.route).toBe("/work/ai-sms-pilot");
+    expect(boundaryPassage?.text).toContain("Full CRM record");
+    expect(boundaryPassage?.text).toContain(
+      "Only the lead details the agent needs",
+    );
+    expect(boundaryPassage?.text).toContain(
+      "The startup agent uses the limited lead details.",
+    );
+  });
 });

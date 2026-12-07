@@ -2,7 +2,12 @@
 import { splitStorySections } from "../../lib/story-segments";
 import Figure from "../Explorable/Figure.astro";
 import { PostContent } from "../PostContent";
-import { CHAPTERS, HOLDOUT_SPLIT } from "./data";
+import {
+  CHAPTERS,
+  HOLDOUT_FIGURE,
+  HOLDOUT_SPLIT,
+  VENDOR_ROUTE_FIGURE,
+} from "./data";
 import FigureOne from "./FigureOne.astro";
 
 interface Props {
@@ -30,7 +35,7 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
 
 <section class="story-chapter" id="vendor-call">
   <PostContent document={story.sections[1]} />
-  <Figure id="figure-vendor-call" label="figure 01" title="One lead, one route">
+  <Figure id={VENDOR_ROUTE_FIGURE.id} label="figure 01" title={VENDOR_ROUTE_FIGURE.title}>
     <FigureOne />
   </Figure>
 </section>
@@ -41,10 +46,10 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
 
 <section class="story-chapter" id="measurement">
   <PostContent document={story.sections[3]} />
-  <Figure id="figure-holdout" label="figure 02" title="Randomise new leads, then follow the timeline">
+  <Figure id={HOLDOUT_FIGURE.id} label="figure 02" title={HOLDOUT_FIGURE.title}>
     <div class="timeline-figure motion-figure" data-motion-figure>
       <div class="split-step" data-step="1">
-        <h3>New leads assigned at random</h3>
+        <h3>{HOLDOUT_FIGURE.splitHeading}</h3>
         <div class="split-bar">
           {HOLDOUT_SPLIT.map((group) => (
             <div
@@ -62,34 +67,21 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
         </div>
       </div>
       <section class="metric-timeline" aria-labelledby="metric-timeline-title" data-step="2">
-        <h3 id="metric-timeline-title">Key metrics chosen to measure performance</h3>
+        <h3 id="metric-timeline-title">{HOLDOUT_FIGURE.metricsHeading}</h3>
         <div class="timeline-track" aria-hidden="true"><span class="application-range"></span></div>
         <div class="timeline-stages">
-          <article class="timeline-stage enquiry-stage">
-            <span class="stage-point" aria-hidden="true"></span>
-            <h4>Enquiry</h4>
-            <p class="timing">After a lead enquires</p>
-            <ul>
-              <li>Enquiry to SMS re-engagement conversion</li>
-              <li>SMS re-engagement to booking conversion</li>
-            </ul>
-          </article>
-          <article class="timeline-stage application-stage">
-            <span class="application-span" aria-hidden="true"></span>
-            <h4>Application</h4>
-            <p class="timing">Any time before enrolment</p>
-            <ul>
-              <li>Booking to application conversion</li>
-            </ul>
-          </article>
-          <article class="timeline-stage enrolment-stage">
-            <span class="stage-point" aria-hidden="true"></span>
-            <h4>Enrolment</h4>
-            <p class="timing">Around day 60</p>
-            <ul>
-              <li>Application to enrolment conversion</li>
-            </ul>
-          </article>
+          {HOLDOUT_FIGURE.stages.map((stage) => (
+            <article class={`timeline-stage ${stage.className}`}>
+              <span class={stage.isRange ? "application-span" : "stage-point"} aria-hidden="true"></span>
+              <h4>{stage.title}</h4>
+              <p class="timing">{stage.timing}</p>
+              <ul>
+                {stage.metrics.map((metric) => (
+                  <li>{metric}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
         </div>
       </section>
     </div>

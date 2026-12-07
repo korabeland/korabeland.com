@@ -1,43 +1,48 @@
+---
+import { VENDOR_ROUTE_FIGURE } from "./data";
+---
+
 <div class="one-route-figure motion-figure" data-motion-figure>
   <div class="route-layout">
-    <p class="route-kicker">The startup route</p>
+    <p class="route-kicker">{VENDOR_ROUTE_FIGURE.startupKicker}</p>
 
     <ol class="journey" aria-label="A prospective student's lead journey">
       <li class="journey-step" data-step="1">
         <span class="step-marker" aria-hidden="true"></span>
         <div class="step-copy">
-          <h3>Enquiry</h3>
-          <p>A prospective student asks a question.</p>
+          <h3>{VENDOR_ROUTE_FIGURE.enquiry.heading}</h3>
+          <p>{VENDOR_ROUTE_FIGURE.enquiry.copy}</p>
         </div>
       </li>
 
       <li class="journey-step" data-step="2">
         <span class="step-marker" aria-hidden="true"></span>
         <div class="step-copy">
-          <h3>CRM holds the record</h3>
-          <p>The full lead record stays with us.</p>
+          <h3>{VENDOR_ROUTE_FIGURE.crm.heading}</h3>
+          <p>{VENDOR_ROUTE_FIGURE.crm.copy}</p>
         </div>
       </li>
 
       <li class="journey-step crossing-step" data-step="3">
         <span class="step-marker" aria-hidden="true"></span>
         <section class="boundary-card" aria-labelledby="boundary-title">
-          <p class="boundary-kicker">The boundary crossing</p>
-          <h3 id="boundary-title">Our connection via an API</h3>
+          <p class="boundary-kicker">{VENDOR_ROUTE_FIGURE.boundary.kicker}</p>
+          <h3 id="boundary-title">{VENDOR_ROUTE_FIGURE.boundary.heading}</h3>
           <div class="data-flow">
             <div class="data-side stays-side">
-              <span>Stays with us</span>
-              <strong>Full CRM record</strong>
+              <span>{VENDOR_ROUTE_FIGURE.boundary.stays.label}</span>
+              <strong>{VENDOR_ROUTE_FIGURE.boundary.stays.value}</strong>
             </div>
             <span class="flow-arrow" aria-hidden="true">→</span>
             <div class="data-side crosses-side">
-              <span>Crosses to startup</span>
-              <strong>Only the lead details the agent needs</strong>
+              <span>{VENDOR_ROUTE_FIGURE.boundary.crosses.label}</span>
+              <strong>{VENDOR_ROUTE_FIGURE.boundary.crosses.value}</strong>
             </div>
           </div>
           <ul class="protection-tags crossing-protections" aria-label="Protections at the data boundary">
-            <li>Training use limited</li>
-            <li>Breach notice deadline</li>
+            {VENDOR_ROUTE_FIGURE.boundary.protections.map((protection) => (
+              <li>{protection}</li>
+            ))}
           </ul>
         </section>
       </li>
@@ -45,10 +50,12 @@
       <li class="journey-step" data-step="4">
         <span class="step-marker" aria-hidden="true"></span>
         <div class="step-copy">
-          <h3>Agent texts the student</h3>
-          <p>The startup agent uses the limited lead details.</p>
+          <h3>{VENDOR_ROUTE_FIGURE.agent.heading}</h3>
+          <p>{VENDOR_ROUTE_FIGURE.agent.copy}</p>
           <ul class="protection-tags" aria-label="Protection at the agent step">
-            <li>Retention and deletion set</li>
+            {VENDOR_ROUTE_FIGURE.agent.protections.map((protection) => (
+              <li>{protection}</li>
+            ))}
           </ul>
         </div>
       </li>
@@ -56,10 +63,12 @@
       <li class="journey-step" data-step="5">
         <span class="step-marker" aria-hidden="true"></span>
         <div class="step-copy">
-          <h3>Conversation returns to CRM</h3>
-          <p>The exchange is available for the next handoff.</p>
+          <h3>{VENDOR_ROUTE_FIGURE.returnToCrm.heading}</h3>
+          <p>{VENDOR_ROUTE_FIGURE.returnToCrm.copy}</p>
           <ul class="protection-tags" aria-label="Protection at the return step">
-            <li>Exit with our data</li>
+            {VENDOR_ROUTE_FIGURE.returnToCrm.protections.map((protection) => (
+              <li>{protection}</li>
+            ))}
           </ul>
         </div>
       </li>
@@ -67,28 +76,29 @@
       <li class="journey-step advisor-step" data-step="6">
         <span class="step-marker" aria-hidden="true"></span>
         <div class="step-copy">
-          <h3>Advisor picks up</h3>
-          <p>The advisor can continue where the agent left off.</p>
+          <h3>{VENDOR_ROUTE_FIGURE.advisor.heading}</h3>
+          <p>{VENDOR_ROUTE_FIGURE.advisor.copy}</p>
         </div>
       </li>
     </ol>
 
     <section class="established-route" data-step="7" aria-labelledby="established-title">
       <div class="established-copy">
-        <p class="route-kicker">The established platform route</p>
-        <h3 id="established-title">A native plugin reads records directly.</h3>
+        <p class="route-kicker">{VENDOR_ROUTE_FIGURE.establishedRoute.kicker}</p>
+        <h3 id="established-title">{VENDOR_ROUTE_FIGURE.establishedRoute.heading}</h3>
       </div>
       <div class="direct-access">
-        <span>CRM records</span>
-        <span class="direct-link" aria-hidden="true">↔</span>
-        <span>Native plugin</span>
-        <span class="direct-link" aria-hidden="true">↔</span>
-        <span>Established platform</span>
+        {VENDOR_ROUTE_FIGURE.establishedRoute.flow.map((item, index) => (
+          <>
+            {index > 0 && <span class="direct-link" aria-hidden="true">↔</span>}
+            <span>{item}</span>
+          </>
+        ))}
       </div>
     </section>
 
     <p class="route-conclusion" data-step="8">
-      The startup route crosses the boundary with only the lead details the agent needs.
+      {VENDOR_ROUTE_FIGURE.conclusion}
     </p>
   </div>
 </div>

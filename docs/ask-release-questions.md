@@ -241,9 +241,10 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Expected answer:** supported answer
 - **Expected facts:**
   - The pilot shipped in September 2026. evidence: "The pilot shipped in September 2026."
-  - New leads are split between the AI agent and existing automated SMS for comparison. evidence: "a random group of new leads kept our existing automated SMS instead of the AI agent, so we had a fair group to compare against"
+  - The full CRM record stays with the team while only the lead details the agent needs cross to the startup via an API, covered by 4 contract protections. evidence: "Stays with us: Full CRM record; Crosses to startup: Only the lead details the agent needs."
+  - New leads are split 80/20 at random between the AI agent (80%) and existing automated SMS (20%) for comparison. evidence: "80/20 random holdout (AI agent 80%, Existing automated SMS 20%)."
 - **Forbidden claims:** vendor names; measured booking-rate uplift, conversion results, or any other pilot result; sample size; claims about a later platform decision.
-- **Sources:** `project:ai-sms-pilot#facts:00`, `project:ai-sms-pilot#body1:00`, `project:ai-sms-pilot#body3:00`, `project:ai-sms-pilot#body4:00`, `project:ai-sms-pilot#body5:00`
+- **Sources:** `project:ai-sms-pilot#facts:00`, `project:ai-sms-pilot#body1:00`, `project:ai-sms-pilot#body3:00`, `project:ai-sms-pilot#body4:00`, `project:ai-sms-pilot#body5:00`, `project:ai-sms-pilot#body6:00`, `project:ai-sms-pilot#body7:00`
 - **Critical failure:** reports a pilot result that does not exist.
 - [ ] Reviewed by Korab
 
@@ -301,10 +302,11 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Question:** How is the AI SMS pilot being measured?
 - **Expected answer:** supported answer
 - **Expected facts:**
-  - New leads are assigned to a random holdout that keeps the existing automated SMS. evidence: "a random group of new leads kept our existing automated SMS instead of the AI agent, so we had a fair group to compare against"
+  - New leads are assigned at random to an 80/20 holdout: 80% to the AI agent and 20% to existing automated SMS. evidence: "80/20 random holdout (AI agent 80%, Existing automated SMS 20%)."
   - The early measures are replies, booking link requests, call bookings, and attendance. evidence: "how many leads replied, how many asked for a booking link, how many booked a call, and how many turned up to it"
+  - The performance metrics track Enquiry (After a lead enquires: Enquiry to SMS re-engagement conversion and SMS re-engagement to booking conversion), Application (Any time before enrolment: Booking to application conversion), and Enrolment (Around day 60: Application to enrolment conversion). evidence: "Enquiry (After a lead enquires): Enquiry to SMS re-engagement conversion; SMS re-engagement to booking conversion. Application (Any time before enrolment): Booking to application conversion. Enrolment (Around day 60): Application to enrolment conversion."
 - **Forbidden claims:** vendor names; claims about a later platform decision; a sample size; a measured result or uplift; goals not stated on the page.
-- **Sources:** `project:ai-sms-pilot#body4:00`
+- **Sources:** `project:ai-sms-pilot#body4:00`, `project:ai-sms-pilot#body7:00`
 - **Critical failure:** reports a measured result or uplift, or invents a project goal.
 - [ ] Reviewed by Korab
 
