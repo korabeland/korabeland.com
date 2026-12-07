@@ -86,6 +86,9 @@ describe("live site corpus", () => {
     );
     const smsText = smsPassages.map((passage) => passage.text).join("\n");
     const smsHeadings = smsPassages.map((passage) => passage.sectionTitle);
+    const vendorFigure = smsPassages.find(
+      (passage) => passage.sectionTitle === "One lead, one route",
+    );
 
     expect(smsHeadings).toContain("One lead, one route");
     expect(smsHeadings).toContain(
@@ -105,11 +108,9 @@ describe("live site corpus", () => {
     expect(smsText).toContain(
       "Crosses to startup: Only the lead details the agent needs",
     );
-    expect(smsText).toContain(
-      "The startup agent uses the limited lead details.",
+    expect(vendorFigure?.text).toBe(
+      "Stays with us: Full CRM record; Crosses to startup: Only the lead details the agent needs.",
     );
-    expect(smsText).toContain("4 contract protections");
-    expect(smsText).toContain("A native plugin reads records directly.");
   });
 
   it("never indexes llms.txt or any other machine-facing llms file", async () => {

@@ -88,7 +88,9 @@ export async function buildSiteCorpus(): Promise<CorpusArtifact> {
       body: [
         ...blocksFromMarkdoc(await entry.content()),
         ...(project.slug === "evals" ? evalsEvidenceBlocks() : []),
-        ...(project.slug === SMS_PILOT_SLUG ? smsPilotFigureBlocks() : []),
+        ...(project.slug === SMS_PILOT_SLUG && project.category === "work"
+          ? smsPilotFigureBlocks()
+          : []),
       ],
     });
     routes.add(doc.route);

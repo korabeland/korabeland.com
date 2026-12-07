@@ -241,7 +241,7 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Expected answer:** supported answer
 - **Expected facts:**
   - The pilot shipped in September 2026. evidence: "The pilot shipped in September 2026."
-  - The full CRM record stays with the team while only the lead details the agent needs cross to the startup via an API, covered by 4 contract protections. evidence: "Stays with us: Full CRM record; Crosses to startup: Only the lead details the agent needs."
+  - The full CRM record stays with the team while only the lead details the agent needs cross to the startup. evidence: "Stays with us: Full CRM record; Crosses to startup: Only the lead details the agent needs."
   - New leads are split 80/20 at random between the AI agent (80%) and existing automated SMS (20%) for comparison. evidence: "80/20 random holdout (AI agent 80%, Existing automated SMS 20%)."
 - **Forbidden claims:** vendor names; measured booking-rate uplift, conversion results, or any other pilot result; sample size; claims about a later platform decision.
 - **Sources:** `project:ai-sms-pilot#facts:00`, `project:ai-sms-pilot#body1:00`, `project:ai-sms-pilot#body3:00`, `project:ai-sms-pilot#body4:00`, `project:ai-sms-pilot#body5:00`, `project:ai-sms-pilot#body6:00`, `project:ai-sms-pilot#body7:00`

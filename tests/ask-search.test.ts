@@ -162,7 +162,7 @@ describe("search over the live corpus", () => {
 
     const splitResult = search(
       index,
-      "What is the 80/20 split in the SMS pilot?",
+      "What was the allocation split in the AI SMS pilot?",
     );
     expect(splitResult.status).toBe("results");
     const splitPassage = byId.get(splitResult.hits[0]?.id ?? "");
@@ -180,6 +180,9 @@ describe("search over the live corpus", () => {
       (hit) => hit.route === "/work/ai-sms-pilot",
     );
     const conversionPassage = byId.get(conversionHit?.id ?? "");
+    const conversionExcerpt = conversionHit?.excerpt
+      .map((part) => part.text)
+      .join("");
     expect(conversionPassage?.text).toContain(
       "Enquiry to SMS re-engagement conversion",
     );
@@ -195,6 +198,17 @@ describe("search over the live corpus", () => {
     expect(conversionPassage?.text).toContain("After a lead enquires");
     expect(conversionPassage?.text).toContain("Any time before enrolment");
     expect(conversionPassage?.text).toContain("Around day 60");
+    expect(conversionExcerpt).toContain(
+      "Enquiry to SMS re-engagement conversion",
+    );
+    expect(conversionExcerpt).toContain(
+      "SMS re-engagement to booking conversion",
+    );
+    expect(conversionExcerpt).toContain("After a lead enquires");
+    expect(conversionExcerpt).toContain("Booking to application conversion");
+    expect(conversionExcerpt).toContain("Any time before enrolment");
+    expect(conversionExcerpt).toContain("Around day 60");
+    expect(conversionExcerpt).toContain("Application to enrolment conversion");
 
     const boundaryResult = search(
       index,
@@ -206,9 +220,6 @@ describe("search over the live corpus", () => {
     expect(boundaryPassage?.text).toContain("Full CRM record");
     expect(boundaryPassage?.text).toContain(
       "Only the lead details the agent needs",
-    );
-    expect(boundaryPassage?.text).toContain(
-      "The startup agent uses the limited lead details.",
     );
   });
 });

@@ -72,7 +72,10 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
         <div class="timeline-stages">
           {HOLDOUT_FIGURE.stages.map((stage) => (
             <article class={`timeline-stage ${stage.className}`}>
-              <span class={stage.isRange ? "application-span" : "stage-point"} aria-hidden="true"></span>
+              <span
+                class={stage.title === "Application" ? "application-span" : "stage-point"}
+                aria-hidden="true"
+              ></span>
               <h4>{stage.title}</h4>
               <p class="timing">{stage.timing}</p>
               <ul>

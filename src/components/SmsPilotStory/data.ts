@@ -66,7 +66,6 @@ export const HOLDOUT_FIGURE = {
       title: "Enquiry",
       timing: "After a lead enquires",
       className: "enquiry-stage",
-      isRange: false,
       metrics: [
         "Enquiry to SMS re-engagement conversion",
         "SMS re-engagement to booking conversion",
@@ -76,14 +75,12 @@ export const HOLDOUT_FIGURE = {
       title: "Application",
       timing: "Any time before enrolment",
       className: "application-stage",
-      isRange: true,
       metrics: ["Booking to application conversion"],
     },
     {
       title: "Enrolment",
       timing: "Around day 60",
       className: "enrolment-stage",
-      isRange: false,
       metrics: ["Application to enrolment conversion"],
     },
   ],
@@ -109,52 +106,25 @@ export function smsPilotFigureBlocks(): TextBlock[] {
   const splitSummary = HOLDOUT_SPLIT.map(
     (group) => `${group.label} ${group.percent}%`,
   ).join(", ");
-  const timelineStages = HOLDOUT_FIGURE.stages
-    .map(
-      (stage) =>
-        `${stage.title} (${stage.timing}): ${stage.metrics.join("; ")}.`,
-    )
-    .join(" ");
-
   return [
     { kind: "heading", text: VENDOR_ROUTE_FIGURE.title },
     {
       kind: "paragraph",
-      text: [
-        `${VENDOR_ROUTE_FIGURE.startupKicker} (${CHAPTERS[1].value}).`,
-        `${VENDOR_ROUTE_FIGURE.enquiry.heading}: ${VENDOR_ROUTE_FIGURE.enquiry.copy}`,
-        `${VENDOR_ROUTE_FIGURE.crm.heading}: ${VENDOR_ROUTE_FIGURE.crm.copy}`,
-        `${VENDOR_ROUTE_FIGURE.boundary.kicker}: ${VENDOR_ROUTE_FIGURE.boundary.heading}.`,
-        `${VENDOR_ROUTE_FIGURE.boundary.stays.label}: ${VENDOR_ROUTE_FIGURE.boundary.stays.value}; ${VENDOR_ROUTE_FIGURE.boundary.crosses.label}: ${VENDOR_ROUTE_FIGURE.boundary.crosses.value}.`,
-        `${VENDOR_ROUTE_FIGURE.boundary.protections.join("; ")}.`,
-      ].join(" "),
-    },
-    {
-      kind: "paragraph",
-      text: [
-        `${VENDOR_ROUTE_FIGURE.agent.heading}: ${VENDOR_ROUTE_FIGURE.agent.copy}`,
-        `${VENDOR_ROUTE_FIGURE.agent.protections.join("; ")}.`,
-        `${VENDOR_ROUTE_FIGURE.returnToCrm.heading}: ${VENDOR_ROUTE_FIGURE.returnToCrm.copy}`,
-        `${VENDOR_ROUTE_FIGURE.returnToCrm.protections.join("; ")}.`,
-        `${VENDOR_ROUTE_FIGURE.advisor.heading}: ${VENDOR_ROUTE_FIGURE.advisor.copy}`,
-      ].join(" "),
-    },
-    {
-      kind: "paragraph",
-      text: [
-        `${VENDOR_ROUTE_FIGURE.establishedRoute.kicker}: ${VENDOR_ROUTE_FIGURE.establishedRoute.heading}`,
-        `${VENDOR_ROUTE_FIGURE.establishedRoute.flow.join(", ")}.`,
-        VENDOR_ROUTE_FIGURE.conclusion,
-      ].join(" "),
+      text: `${VENDOR_ROUTE_FIGURE.boundary.stays.label}: ${VENDOR_ROUTE_FIGURE.boundary.stays.value}; ${VENDOR_ROUTE_FIGURE.boundary.crosses.label}: ${VENDOR_ROUTE_FIGURE.boundary.crosses.value}.`,
     },
     { kind: "heading", text: HOLDOUT_FIGURE.title },
     {
       kind: "paragraph",
-      text: `${HOLDOUT_FIGURE.splitHeading}: ${CHAPTERS[0].value} (${splitSummary}).`,
+      text: `AI SMS pilot allocation split: ${CHAPTERS[0].value} (${splitSummary}).`,
     },
     {
       kind: "paragraph",
-      text: `${HOLDOUT_FIGURE.metricsHeading}. ${timelineStages}`,
+      text: `AI SMS pilot tracks conversion metrics and timing: ${HOLDOUT_FIGURE.stages
+        .map(
+          (stage) =>
+            `${stage.title} (${stage.timing}), ${stage.metrics.join(", ")}`,
+        )
+        .join("; ")}.`,
     },
   ];
 }
