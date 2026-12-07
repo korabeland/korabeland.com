@@ -1,0 +1,95 @@
+---
+slug: ai-chatbot
+title: 'AI Chatbot and the Chat Capture Gap'
+listingTitle: 'AI Chatbot & Lead Capture'
+description: >-
+  Answering every after-hours chat with a hybrid AI chatbot on LiveChat, then proving a route for the 98% of chat leads that never reached Dynamics 365.
+category: work
+role: 'Project Lead, Chat & Lead Capture'
+team: 'Marketing, enrolment advisors, and web team'
+stack: 'LiveChat, Zapier, Salesforce API, Salesforce Marketing Cloud, Dynamics 365'
+outcome: 'Every after-hours chat answered, 88% of rated chats positive against about 80% for live advisors, and an automated Marketing Cloud route, proven on the two largest accounts, for the 98% of chat leads that never reached Dynamics 365.'
+tags:
+  - AI Chatbot
+  - Lead Capture
+  - LiveChat
+  - Marketing Operations
+  - CRM
+outcomeMetrics:
+  - value: '0'
+    label: After-hours chats missed
+    provenance: 'Every after-hours chat was answered by the hybrid AI chatbot on LiveChat. Before launch, 20 to 50% of all inbound chats went unanswered, depending on the team.'
+  - value: 88%
+    label: Positive rating on rated chatbot chats
+    provenance: 'Positive share of chatbot chats that received a rating (88% positive, 12% negative), compared with about 80% positive for live advisors on the same measure.'
+  - value: 98%
+    label: Captured chat leads missing from Dynamics 365
+    provenance: 'Share of details captured through the chat form or conversation that never reached Dynamics 365 before the fix. Only about 25 a month (2%) were entered by hand, out of roughly 1,600 chats a month that included an email address.'
+  - value: '194 to 968'
+    label: Modelled extra registrations a year
+    provenance: 'Business-case range across 1%, 3%, and 5% conversion scenarios, built from 64,000 chat transcripts over 13 months cross-referenced against CRM records.'
+fieldLog: []
+reflection: ''
+nextProject: call-tiering
+---
+Enrolment advisors at the employer juggled phone, email, and live chat at once, so **20 to 50%** of inbound chats went unanswered, depending on the team. Many questions were simple or one-off, which gave advisors little reason to stay available in the chat queue. Getting no reply was the top reason visitors gave a thumbs-down rating, and visitors came back to chat when no callback arrived.
+
+I took the employer's chat channel from missing 20 to 50% of chats to a hybrid AI chatbot on LiveChat that answered every after-hours chat and rated higher than live advisors. Then I found that **98%** of the leads that chat captured never reached Dynamics 365, and proved an automated route to follow them up.
+
+I handed the work over in August 2026. By then the route was proven on the two largest accounts, and rollout to other partner universities was under way.
+
+## Steps to the chatbot
+
+The hybrid chatbot came after two simpler fixes, and each one showed where a simple fix stopped working.
+
+First came an away form, so visitors could leave contact details when no advisor was free. It helped a little, but LiveChat and CRM records sat apart, so the team could not track whether anyone followed up. Next came a rules-based bot with pre-selected options and scripted answers. It removed the wait, but it had no answer for a question that needed nuance.
+
+Working professionals did their research in the evening, which made after hours the gap that mattered. By estimate, 40 to 50% of chats came in after hours. The rules-based bot's structure shaped the next build: a hybrid AI chatbot that paired tappable options for mobile users with AI answers for open questions.
+
+We considered moving to a new chat platform and decided against it. A switch would have added friction and pushed the work into the IT prioritisation queue. Staying on LiveChat let the team adopt its AI features as they rolled out.
+
+## Rollout and guardrails
+
+I started small on a couple of high-volume partner universities, with custom flows for each, then scaled the setup across the business. Each bot drew its answers from that partner university's own web pages, using retrieval-augmented generation (RAG): the bot looks up the relevant passages on those pages before it writes a reply.
+
+I kept the scope narrow, corrected answers against real transcripts, and set guardrails so the bot stayed off sensitive topics. When a sensitive question came up, the bot handed the visitor to an advisor, either by immediate transfer or with an appointment offer.
+
+## What the chatbot changed
+
+The hybrid chatbot answered every after-hours chat, leaving **0** missed, and handed under 5% of conversations to a person.
+
+Visitors also rated it higher than live advisors. Of chatbot chats that received a rating, **88%** were positive (12% negative), against about 80% positive for live advisors on the same measure.
+
+Chat also proved to be a larger front door than web forms. Across partner sites, 15 to 20% of website visitors used chat, about double the share who filled in a web form. Email capture through the optional pre-chat form climbed from about 25% of chat users in March 2025 to 80% of chatbot users by February 2026, and 5% of chatbot leads booked an enrolment advisor appointment.
+
+Chat-engaged visitors also showed a **30%** relative conversion lift compared with visitors who did not use chat. Chat users self-selected, so the **30%** shows a link rather than proof of cause, and that link was strong enough to justify making chat a more visible option.
+
+## The 98% capture gap
+
+Answering every chat exposed a bigger leak: chat had been run as a support service and was never wired to Dynamics 365. Only leads an advisor entered by hand reached the CRM, about 25 a month (2%). Once the chatbot took over conversations, advisors had no view of the leads it collected, so the gap grew. In all, **98%** of details captured through the chat form or conversation never reached Dynamics 365.
+
+To size the leak, I cross-referenced 64,000 chat transcripts from 13 months against CRM records. Roughly 1,600 chats a month included an email address. The obvious headline was also misleading, and saying so mattered. The leads advisors entered by hand were high-intent by construction, so applying their conversion rate to every chat lead would have overstated the prize. Instead, I modelled conservative (1%), mid (3%), and optimistic (5%) conversion scenarios, which pointed to **194 to 968** extra registrations a year.
+
+A CRM constraint shaped the fix. Dynamics 365 required a phone number to create a new lead, and most chatbot leads gave only an email address, because that was what the optional pre-chat form asked for. So an email route covered most of them.
+
+I built and proved a near real-time route that passed email-only chat leads from LiveChat to Salesforce Marketing Cloud, through Zapier and the Salesforce API, and into automated nurture emails. That route served as the proof of concept and the business case for a direct Dynamics 365 integration, which was not built.
+
+The first automated nurture emails at a partner university went to about 500 leads, reached about a 40% open rate, and produced 2 advisor bookings, the same result as the manual process. When I handed the work over in August 2026, the route was proven on the two largest accounts, and rollout to other partner universities was under way.
+
+## Voice AI: why we passed
+
+We researched voice AI tools for lead engagement, but didn't pursue them as the overall quality was not there yet.
+
+We considered two products: Bland and AskEd (a small startup). Bland's demo was not encouraging, and leadership was not convinced. AskEd had a strong demo, but it did not meet the data residency requirements we had for our partner universities, which set where their data could be stored.
+
+## Lessons from the build
+
+Most chatbot mistakes traced back to answers missing from partner university web pages. Instead of patching prompts one by one, we fed those gaps back to the web team, who published the missing content.
+
+Starting narrow, correcting against real transcripts, and adding guardrails worked better than trying to predict every edge case up front. In hindsight, I would have pushed harder for dedicated resourcing and focus on chat, so each partner university received a deeper bot instead of one general build.
+
+## Suggested next step: proving the 30% lift
+
+No test has yet checked whether chat caused the 30% lift, and that test is the clearest next step.
+
+Two fairer comparisons would reduce the self-selection problem without changing the visitor experience: measuring one partner university's conversion before and after the chatbot launch, or comparing after-hours chat users against after-hours visitors who did not chat. A split test that shows chat to half of visitors and hides it from the other half would prove cause directly. None of these tests has been run, so no results exist yet.

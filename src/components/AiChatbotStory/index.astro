@@ -1,0 +1,295 @@
+---
+import { splitSectionAt, splitStorySections } from "../../lib/story-segments";
+import Figure from "../Explorable/Figure.astro";
+import RatioPair from "../Explorable/RatioPair.astro";
+import { PostContent } from "../PostContent";
+
+interface Props {
+  document: unknown;
+}
+const { document } = Astro.props;
+const story = splitStorySections(document, 7, "AI chatbot");
+const changed = splitSectionAt(story.sections[2], 3, "AI chatbot satisfaction");
+
+const channelStates = [
+  {
+    label: "Advisors only",
+    businessHours:
+      "Advisors answered chats alongside phone and email, missing 20 to 50% of inbound chats depending on the team.",
+    afterHours: "Unanswered after hours (about 40 to 50% of chats, est.).",
+    visitorGot: "A live reply when an advisor was free, or no reply.",
+    missing:
+      "Evening coverage. Unanswered chats were the top reason for thumbs-down ratings.",
+  },
+  {
+    label: "Away form",
+    businessHours: "Advisors answered chats when available.",
+    afterHours: "Visitors left contact details on an away form (descriptive).",
+    visitorGot: "A way to leave details instead of hitting a dead end.",
+    missing: "Follow-up tracking, because LiveChat and CRM records sat apart.",
+  },
+  {
+    label: "Rules bot",
+    businessHours:
+      "Guided visitors through pre-selected options and scripted answers.",
+    afterHours: "Answered immediately with scripted options (descriptive).",
+    visitorGot: "No wait for standard questions.",
+    missing: "Nuance for questions outside the script.",
+  },
+  {
+    label: "Hybrid AI chatbot",
+    businessHours:
+      "Tappable mobile options paired with AI answers from partner university web pages; under 5% handed to a person.",
+    afterHours: "0 after-hours chats missed (about 40 to 50% of chats, est.).",
+    visitorGot:
+      "Immediate answers drawn from partner university pages, day and night, with advisor handoff or appointment booking for sensitive topics.",
+    missing:
+      "CRM routing: captured leads stayed in LiveChat until the automated nurture route was built.",
+  },
+];
+
+const beforeAfter = [
+  {
+    label: "Before",
+    caption:
+      "Out of roughly 1,600 chats a month that included an email address, only leads an advisor entered by hand reached Dynamics 365.",
+  },
+  {
+    label: "After",
+    caption:
+      "Most chatbot leads gave only an email address, as the optional pre-chat form asked. By the August 2026 handover, the route through Zapier and the Salesforce API was proven on the two largest accounts, with rollout to other partner universities under way.",
+  },
+];
+const liftRows = [
+  { label: "Non-engaged visitors", value: "100", amount: 100 },
+  {
+    label: "Chat-engaged visitors (+30% relative)",
+    value: "130",
+    amount: 130,
+    focus: true,
+  },
+] as const;
+const satisfactionRows = [
+  { label: "Live advisors", value: "about 80%", amount: 80 },
+  { label: "Hybrid AI chatbot", value: "88%", amount: 88, focus: true },
+] as const;
+const comparisonCards = [
+  {
+    title: "Observed comparison (as run)",
+    groups: "Visitors who chose to open chat vs visitors who did not.",
+    rulesOut:
+      "Nothing about self-selection. It confirms that chat users convert at a higher rate.",
+    cannotProve:
+      "Whether chat lifted conversion or simply attracted higher-intent visitors.",
+  },
+  {
+    title: "One partner before and after",
+    groups:
+      "All visitors at one partner university before chatbot launch vs after launch.",
+    rulesOut: "Individual self-selection into chat within the same period.",
+    cannotProve:
+      "Seasonal shifts, campaign changes, or intake-cycle effects in the same period.",
+  },
+  {
+    title: "After-hours chatters vs non-chatters",
+    groups:
+      "After-hours visitors who used chat vs after-hours visitors who did not.",
+    rulesOut:
+      "Differences between the business-hours and after-hours visitor mix.",
+    cannotProve: "Self-selection among after-hours visitors.",
+  },
+  {
+    title: "Split test (50/50)",
+    groups:
+      "Random half of visitors shown chat vs random half with chat hidden.",
+    rulesOut: "Self-selection, time of day, and seasonal swings.",
+    cannotProve: "Effects that last beyond the test period.",
+  },
+];
+---
+
+<PostContent document={story.intro} />
+
+<section class="story-chapter" id="steps-to-the-chatbot">
+  <PostContent document={story.sections[0]} />
+  <Figure
+    id="chat-evolution"
+    label="Figure 1: Channel progression"
+    title="What happened to an inbound chat at each stage?"
+    measured="Before launch, 20 to 50% of inbound chats went unanswered, depending on the team. With the hybrid AI chatbot, 0 after-hours chats went unanswered and under 5% of chats were handed to a person."
+    illustrative="The after-hours share of chats (about 40 to 50%) is an estimate. The away form and rules-based bot stages are descriptive."
+  >
+    <div class="switch-figure" data-channel-switch>
+      <fieldset class="state-switch">
+        <legend>Choose a stage of the chat channel</legend>
+        {channelStates.map((state, i) => (
+          <label class="state-option">
+            <input type="radio" name="channel-stage" value={i} checked={i === 0} />
+            <span>{state.label}</span>
+          </label>
+        ))}
+      </fieldset>
+      <p class="measure-label">Inbound chat outcome across business hours and after hours</p>
+      {channelStates.map((state, i) => (
+        <div class="state-content" data-state={i}>
+          <h3>{state.label}</h3>
+          <dl>
+            <div><dt>Business hours</dt><dd>{state.businessHours}</dd></div>
+            <div><dt>After hours</dt><dd>{state.afterHours}</dd></div>
+            <div><dt>Visitor got</dt><dd>{state.visitorGot}</dd></div>
+            <div><dt>Still missing</dt><dd>{state.missing}</dd></div>
+          </dl>
+        </div>
+      ))}
+    </div>
+  </Figure>
+</section>
+
+<section class="story-chapter" id="rollout-and-guardrails">
+  <PostContent document={story.sections[1]} />
+</section>
+
+<section class="story-chapter" id="what-the-chatbot-changed">
+  <PostContent document={changed.before} />
+  <Figure
+    id="rated-satisfaction"
+    label="Figure 4: Rated chat satisfaction"
+    title="How did visitors rate the AI chatbot against live advisors?"
+    measured="Measured on chats that received a rating."
+  >
+    <RatioPair measure="Positive share of chats that received a rating" rows={satisfactionRows} />
+    <p class="figure-caption">Same rating measure for both channels: 88% positive (12% negative) for the chatbot vs about 80% positive for live advisors.</p>
+  </Figure>
+  <PostContent document={changed.after} />
+</section>
+
+<section class="story-chapter" id="capture-gap">
+  <PostContent document={story.sections[3]} />
+  <Figure
+    id="capture-gap-flow"
+    label="Figure 2: Lead capture and routing"
+    title="Where did a captured chat lead go before and after the Marketing Cloud route?"
+    measured="First automated nurture emails at a partner university: about 500 leads, about a 40% open rate, and 2 advisor bookings, the same result as the manual process."
+    illustrative="The After bar is descriptive only: no share after the fix is on record."
+  >
+    <div class="switch-figure route-figure">
+      <fieldset class="state-switch">
+        <legend>Compare before and after the Marketing Cloud route</legend>
+        {beforeAfter.map((state, i) => (
+          <label class="state-option">
+            <input type="radio" name="route-stage" value={i} checked={i === 0} />
+            <span>{state.label}</span>
+          </label>
+        ))}
+      </fieldset>
+      <p class="measure-label">Destination of leads captured via chat form or conversation</p>
+      <div class="route-state" data-state="0">
+        <div class="split-bar" role="img" aria-label="2% entered in Dynamics 365 by hand, about 25 a month; 98% left in LiveChat, never reached Dynamics 365">
+          <span class="entered">2%</span><span class="left">98%</span>
+        </div>
+        <ul class="route-legend">
+          <li><strong>2%</strong> Entered in Dynamics 365 by hand (about 25 a month)</li>
+          <li><strong>98%</strong> Left in LiveChat (never reached Dynamics 365)</li>
+        </ul>
+        <p>{beforeAfter[0].caption}</p>
+      </div>
+      <div class="route-state" data-state="1">
+        <div class="after-route"><span>Email-only leads routed to Salesforce Marketing Cloud</span></div>
+        <p>{beforeAfter[1].caption}</p>
+      </div>
+    </div>
+    <RatioPair
+      measure="Share of chat users providing an email address"
+      rows={[
+        { label: "March 2025", value: "about 25%", amount: 25 },
+        { label: "Chatbot users (Feb 2026)", value: "80%", amount: 80, focus: true },
+      ]}
+    />
+    <p class="figure-caption">Email capture climbed once the chatbot rolled out, widening the capture gap until automated routing was added.</p>
+  </Figure>
+</section>
+
+<section class="story-chapter" id="voice-ai-why-we-passed">
+  <PostContent document={story.sections[4]} />
+</section>
+
+<section class="story-chapter" id="lessons-from-the-build">
+  <PostContent document={story.sections[5]} />
+</section>
+
+<section class="story-chapter" id="suggested-next-step-proving-the-lift">
+  <PostContent document={story.sections[6]} />
+  <Figure
+    id="proving-the-lift"
+    label="Figure 3: Measuring conversion lift"
+    title="How could we prove whether chat caused the 30% lift?"
+    measured="Chat users self-selected, so the 30% shows a link rather than proof of cause, and that link was strong enough to justify making chat a more visible option."
+    illustrative="The four comparison designs are illustrative and carry no numbers. None of the follow-up tests has been run yet."
+  >
+    <RatioPair measure="Indexed conversion rate (non-engaged visitors = 100)" rows={liftRows} />
+    <p class="figure-caption">Observed relative conversion lift between chat-engaged and non-engaged visitors. Absolute conversion rates, sample size, and time period are not on record.</p>
+    <div class="comparison-cards">
+      {comparisonCards.map((card) => (
+        <article>
+          <h3>{card.title}</h3>
+          <dl>
+            <div><dt>Groups</dt><dd>{card.groups}</dd></div>
+            <div><dt>Rules out</dt><dd>{card.rulesOut}</dd></div>
+            <div><dt>Cannot prove</dt><dd>{card.cannotProve}</dd></div>
+          </dl>
+        </article>
+      ))}
+    </div>
+  </Figure>
+</section>
+
+<script>
+  const switchers = document.querySelectorAll<HTMLElement>(".switch-figure");
+  for (const switcher of switchers) {
+    const update = () => {
+      const checked = switcher.querySelector<HTMLInputElement>('input[type="radio"]:checked');
+      if (checked) switcher.dataset.active = checked.value;
+    };
+    switcher.addEventListener("change", update);
+    update();
+  }
+</script>
+
+<style>
+  .story-chapter { scroll-margin-top: var(--s-8); }
+  .switch-figure { display: grid; gap: var(--s-4); }
+  .state-switch { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); margin: 0; padding: 0; border: 0; }
+  .route-figure .state-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .state-switch legend { grid-column: 1 / -1; margin-bottom: var(--s-2); padding: 0; color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
+  .state-option { position: relative; display: grid; align-content: center; min-height: 50px; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule); background: var(--paper); cursor: pointer; }
+  .state-option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .state-option span { color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
+  .state-option:has(input:checked) { border-left: 2px solid var(--signal); background: var(--paper-2); }
+  .state-option:has(input:checked) span { color: var(--ink); }
+  .state-option:has(input:focus-visible) { box-shadow: var(--focus-ring); }
+  .measure-label { margin: 0; color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
+  .state-content, .route-state { display: none; }
+  .switch-figure[data-active="0"] .state-content[data-state="0"], .switch-figure[data-active="1"] .state-content[data-state="1"], .switch-figure[data-active="2"] .state-content[data-state="2"], .switch-figure[data-active="3"] .state-content[data-state="3"], .switch-figure[data-active="0"] .route-state[data-state="0"], .switch-figure[data-active="1"] .route-state[data-state="1"] { display: block; }
+  .state-content h3 { margin: 0 0 var(--s-3); font-family: var(--font-display); font-weight: 500; }
+  .state-content dl, .comparison-cards dl { display: grid; gap: var(--s-3); margin: 0; }
+  .state-content dl div, .comparison-cards dl div { display: grid; grid-template-columns: minmax(105px, 0.35fr) minmax(0, 1fr); gap: var(--s-3); padding-bottom: var(--s-3); border-bottom: 1px solid var(--rule); }
+  .state-content dt, .comparison-cards dt { color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
+  .state-content dd, .comparison-cards dd { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
+  .split-bar { display: flex; min-height: 52px; overflow: hidden; border: 1px solid var(--rule); }
+  .split-bar span { display: grid; place-items: center; color: var(--paper); font-family: var(--font-mono); font-size: 14px; }
+  .split-bar .entered { flex: 2; min-width: 35px; background: var(--ink-mute); }
+  .split-bar .left { flex: 98; background: var(--signal); }
+  .route-legend { display: grid; gap: var(--s-2); margin: var(--s-3) 0; padding: 0; list-style: none; color: var(--ink-soft); font-size: 14px; }
+  .route-legend strong { display: inline-block; min-width: 44px; color: var(--ink); font-family: var(--font-mono); }
+  .route-state p, .figure-caption { margin: var(--s-3) 0 0; color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
+  .after-route { min-height: 80px; display: grid; place-items: center; padding: var(--s-4); border: 1px dashed var(--signal); background: repeating-linear-gradient(135deg, transparent, transparent 8px, color-mix(in srgb, var(--signal) 8%, transparent) 8px, color-mix(in srgb, var(--signal) 8%, transparent) 16px); color: var(--ink); text-align: center; }
+  .comparison-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); margin-top: var(--s-5); }
+  .comparison-cards article { padding: var(--s-3); border: 1px solid var(--rule); background: var(--paper-2); }
+  .comparison-cards h3 { margin: 0 0 var(--s-3); color: var(--ink); font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+  .comparison-cards dl div { grid-template-columns: 1fr; gap: var(--s-1); }
+  @media (max-width: 680px) {
+    .state-switch, .route-figure .state-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .comparison-cards { grid-template-columns: 1fr; }
+    .state-content dl div { grid-template-columns: 1fr; gap: var(--s-1); }
+  }
+</style>
