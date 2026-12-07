@@ -238,6 +238,9 @@ describe("search over the live corpus", () => {
       (hit) => hit.route === "/work/ai-sms-pilot",
     );
     const boundaryPassage = byId.get(boundaryHit?.id ?? "");
+    const boundaryExcerpt = boundaryHit?.excerpt
+      .map((part) => part.text)
+      .join("");
     expect(boundaryPassage?.route).toBe("/work/ai-sms-pilot");
     expect(boundaryPassage?.sectionTitle).toBe(
       "AI SMS pilot: One lead, one route",
@@ -246,5 +249,7 @@ describe("search over the live corpus", () => {
     expect(boundaryPassage?.text).toContain(
       "Only the lead details the agent needs",
     );
+    expect(boundaryExcerpt).toContain("Full CRM record");
+    expect(boundaryExcerpt).toContain("Only the lead details the agent needs");
   });
 });
