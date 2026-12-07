@@ -55,47 +55,68 @@ for (const shift of SHIFTS) {
           "Making it measurable",
           "Making it fit each university",
         ]);
+        await expect(
+          page.locator(".fact-value").filter({ hasText: "January 2026" }),
+        ).toHaveCount(1);
+        await expect(page.locator(".outcome")).toHaveCount(0);
+        await expect(page.locator(".prose")).toContainText(
+          "Outsourcing the solution required us to navigate a few hurdles with pros and cons to each.",
+        );
+        await expect(page.locator(".prose")).toContainText(
+          "The established platform connected straight into our CRM via a native Dynamics plugin.",
+        );
+        await expect(page.locator(".prose")).toContainText(
+          "The startup needed us to build the connection ourselves via an API",
+        );
 
         const vendor = page.locator("#figure-vendor-call");
-        await expect(vendor.locator(".vendor-lane h3")).toHaveText([
-          "established platform",
-          "startup",
+        await expect(vendor.locator(".path-card h3")).toHaveText([
+          "Established platform",
+          "Startup",
         ]);
-        await expect(vendor.locator(".lead-details")).toHaveText(
-          "Only the lead details the agent needs",
-        );
         await expect(vendor.locator(".protections span")).toHaveText([
-          "training use limited",
-          "retention and deletion set",
-          "breach notice deadline",
-          "exit with our data",
+          "Training use limited",
+          "Retention and deletion set",
+          "Breach notice deadline",
+          "Exit with our data",
         ]);
         await expect(vendor.locator(".xf-chip")).toHaveCount(0);
 
         const timeline = page.locator("#figure-holdout");
-        await expect(timeline.locator(".branch strong")).toHaveText([
+        await expect(timeline.locator(".split-segment strong")).toHaveText([
           "80%",
           "20%",
         ]);
-        await expect(timeline.locator(".branch span")).toHaveText([
+        await expect(timeline.locator(".split-labels span")).toHaveText([
           "AI agent",
           "Existing automated SMS",
         ]);
-        await expect(timeline.locator(".timeline-period h3")).toHaveText([
-          "Within weeks",
-          "First month",
+        await expect(timeline.locator(".metric-timeline > h3")).toHaveText(
+          "Key metrics chosen to measure performance",
+        );
+        await expect(timeline.locator(".timeline-stage h4")).toHaveText([
+          "Enquiry",
+          "Application",
+          "Enrolment",
+        ]);
+        await expect(timeline.locator(".timeline-stage .timing")).toHaveText([
+          "After a lead enquires",
+          "Any time before enrolment",
           "Around day 60",
         ]);
-        await expect(timeline.locator(".timeline-period li")).toHaveText([
-          "Replies",
-          "Booking link requests",
-          "Bookings",
-          "Attendance",
+        await expect(timeline.locator(".timeline-stage li")).toHaveText([
+          "Enquiry to SMS re-engagement conversion",
+          "SMS re-engagement to booking conversion",
+          "Booking to application conversion",
+          "Application to enrolment conversion",
         ]);
-        await expect(timeline.locator(".timeline-period p")).toHaveText([
-          "Continue, adjust or stop",
-          "Applications and enrolments",
-        ]);
+        await expect(timeline).not.toContainText("Attendance");
+        await expect(timeline).not.toContainText("Continue, adjust or stop");
+        await expect(
+          timeline.locator(
+            viewport.width <= 680 ? ".application-span" : ".application-range",
+          ),
+        ).toBeVisible();
         await expect(
           page.locator("#figure-vendor-call button, #figure-holdout button"),
         ).toHaveCount(0);
@@ -140,8 +161,11 @@ test.describe("static fallbacks", () => {
     const page = await context.newPage();
     await page.goto(`${ORIGIN}/work/ai-sms-pilot`);
     await expect(page.locator(".protections span")).toHaveCount(4);
-    await expect(page.locator(".branch strong")).toHaveText(["80%", "20%"]);
-    await expect(page.locator(".timeline-period h3")).toHaveCount(3);
+    await expect(page.locator(".split-segment strong")).toHaveText([
+      "80%",
+      "20%",
+    ]);
+    await expect(page.locator(".timeline-stage h4")).toHaveCount(3);
     await context.close();
   });
 
@@ -149,26 +173,40 @@ test.describe("static fallbacks", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/work/ai-sms-pilot");
     await expect(page.locator(".protections span")).toHaveCount(4);
-    await expect(page.locator(".timeline-period h3")).toHaveCount(3);
+    await expect(page.locator(".timeline-stage h4")).toHaveCount(3);
     await expect(page.locator("[data-motion-ready=true]")).toHaveCount(0);
   });
 });
 
-test("desktop figures reveal in scroll order", async ({ page }) => {
+test("the test design reveals in scroll order", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/work/ai-sms-pilot");
-  const vendor = page.locator("#figure-vendor-call .motion-figure");
-  await expect(vendor).toHaveAttribute("data-motion-ready", "true");
-  await vendor.scrollIntoViewIfNeeded();
-  await expect(vendor).toHaveAttribute("data-motion-started", "true");
-  await expect(vendor.locator(".vendor-lane").nth(0)).toHaveCSS("opacity", "1");
-  await expect(vendor.locator(".protections")).toHaveCSS("opacity", "1");
-
   const timeline = page.locator("#figure-holdout .motion-figure");
   await expect(timeline).toHaveAttribute("data-motion-ready", "true");
   await timeline.scrollIntoViewIfNeeded();
   await expect(timeline).toHaveAttribute("data-motion-started", "true");
   await expect(timeline.locator(".split-step")).toHaveCSS("opacity", "1");
-  await expect(timeline.locator(".timeline-step")).toHaveCSS("opacity", "1");
+  await expect(timeline.locator(".metric-timeline")).toHaveCSS("opacity", "1");
+});
+
+test("the three Figure 1 variations are available only on dev previews", async ({
+  page,
+}) => {
+  for (const variant of ["paired", "boundary", "comparison"]) {
+    for (const width of [375, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/dev/ai-sms-figure-01/${variant}`);
+      await expect(page.locator(".xf")).toHaveCount(1);
+      await expect(page.locator(".vendor-content")).toHaveClass(
+        new RegExp(`variant-${variant}`),
+      );
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    }
+  }
 });

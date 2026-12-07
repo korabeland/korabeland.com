@@ -125,6 +125,9 @@ const CHECKS: Check[] = [
     "/dev/experience-preview",
     "/dev/skills-preview",
     "/dev/gaze-v2-poses",
+    "/dev/ai-sms-figure-01/paired",
+    "/dev/ai-sms-figure-01/boundary",
+    "/dev/ai-sms-figure-01/comparison",
   ].map(
     (path): Check => ({
       name: "dev-only route is gated out of the production bundle",

@@ -3,6 +3,7 @@ import { splitSectionAt, splitStorySections } from "../../lib/story-segments";
 import Figure from "../Explorable/Figure.astro";
 import { PostContent } from "../PostContent";
 import { CHAPTERS } from "./data";
+import FigureOne from "./FigureOne.astro";
 
 interface Props {
   document: unknown;
@@ -32,30 +33,7 @@ const measurement = splitSectionAt(
 <section class="story-chapter" id="vendor-call">
   <PostContent document={story.sections[1]} />
   <Figure id="figure-vendor-call" label="figure 01" title="Where the data goes">
-    <div class="vendor-map motion-figure" data-motion-figure>
-      <article class="vendor-lane" data-step="1">
-        <h3>established platform</h3>
-        <div class="flow-box">CRM</div>
-        <p>Reads records directly</p>
-        <div class="flow-arrow" aria-hidden="true">↔</div>
-        <div class="flow-box">AI agent</div>
-      </article>
-      <article class="vendor-lane startup-lane" data-step="2">
-        <h3>startup</h3>
-        <div class="flow-box">CRM</div>
-        <p>Keypath builds the connection</p>
-        <div class="flow-box lead-details">Only the lead details the agent needs</div>
-        <div class="flow-arrow" aria-hidden="true">↔</div>
-        <div class="flow-box">AI agent</div>
-        <p>Conversations flow back into the CRM</p>
-        <div class="protections" data-step="3">
-          <span>training use limited</span>
-          <span>retention and deletion set</span>
-          <span>breach notice deadline</span>
-          <span>exit with our data</span>
-        </div>
-      </article>
-    </div>
+    <FigureOne />
   </Figure>
 </section>
 
@@ -69,33 +47,47 @@ const measurement = splitSectionAt(
   <Figure id="figure-holdout" label="figure 02" title="Randomise new leads, then follow the timeline">
     <div class="timeline-figure motion-figure" data-motion-figure>
       <div class="split-step" data-step="1">
-        <div class="flow-box">New leads</div>
-        <div class="split-branches">
-          <div class="branch ai-branch"><strong>80%</strong><span>AI agent</span></div>
-          <div class="branch sms-branch"><strong>20%</strong><span>Existing automated SMS</span></div>
+        <h3>New leads assigned at random</h3>
+        <div class="split-bar" aria-label="80 percent AI agent, 20 percent existing automated SMS">
+          <div class="split-segment ai-segment"><strong>80%</strong></div>
+          <div class="split-segment sms-segment"><strong>20%</strong></div>
         </div>
-        <p>Assigned at random</p>
-      </div>
-      <div class="timeline-step">
-        <div class="timeline-line" aria-hidden="true"></div>
-        <div class="timeline-period" data-step="2">
-          <h3>Within weeks</h3>
-          <ul>
-            <li>Replies</li>
-            <li>Booking link requests</li>
-            <li>Bookings</li>
-            <li>Attendance</li>
-          </ul>
-        </div>
-        <div class="timeline-period review-marker" data-step="3">
-          <h3>First month</h3>
-          <p>Continue, adjust or stop</p>
-        </div>
-        <div class="timeline-period day-marker" data-step="4">
-          <h3>Around day 60</h3>
-          <p>Applications and enrolments</p>
+        <div class="split-labels" aria-hidden="true">
+          <span>AI agent</span>
+          <span>Existing automated SMS</span>
         </div>
       </div>
+      <section class="metric-timeline" aria-labelledby="metric-timeline-title" data-step="2">
+        <h3 id="metric-timeline-title">Key metrics chosen to measure performance</h3>
+        <div class="timeline-track" aria-hidden="true"><span class="application-range"></span></div>
+        <div class="timeline-stages">
+          <article class="timeline-stage enquiry-stage">
+            <span class="stage-point" aria-hidden="true"></span>
+            <h4>Enquiry</h4>
+            <p class="timing">After a lead enquires</p>
+            <ul>
+              <li>Enquiry to SMS re-engagement conversion</li>
+              <li>SMS re-engagement to booking conversion</li>
+            </ul>
+          </article>
+          <article class="timeline-stage application-stage">
+            <span class="application-span" aria-hidden="true"></span>
+            <h4>Application</h4>
+            <p class="timing">Any time before enrolment</p>
+            <ul>
+              <li>Booking to application conversion</li>
+            </ul>
+          </article>
+          <article class="timeline-stage enrolment-stage">
+            <span class="stage-point" aria-hidden="true"></span>
+            <h4>Enrolment</h4>
+            <p class="timing">Around day 60</p>
+            <ul>
+              <li>Application to enrolment conversion</li>
+            </ul>
+          </article>
+        </div>
+      </section>
     </div>
   </Figure>
 </section>
@@ -148,56 +140,44 @@ const measurement = splitSectionAt(
     text-decoration: none;
   }
   .figure-rail a:hover, .figure-rail a:focus-visible { border-color: var(--ink); }
-  .vendor-map { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
-  .vendor-lane {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--s-3);
-    padding: var(--s-4);
-    border: 1px solid var(--rule);
-    background: var(--paper-2);
-  }
-  .startup-lane { border: 2px solid var(--ink); }
-  .vendor-lane h3, .timeline-period h3 {
-    margin: 0;
-    color: var(--ink);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-  }
-  .vendor-lane p, .timeline-period p, .split-step > p { margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 1.45; }
-  .flow-box { padding: var(--s-3); border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font-size: 13px; }
-  .lead-details { border-color: var(--signal); }
-  .flow-arrow { text-align: center; color: var(--signal); font-size: 20px; line-height: 1; }
-  .protections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); margin-top: var(--s-2); }
-  .protections span { padding: var(--s-2); border: 1px dashed var(--ink-mute); color: var(--ink-soft); font-size: 11px; line-height: 1.35; }
-  .split-step { display: grid; gap: var(--s-3); max-width: 560px; margin: 0 auto var(--s-6); text-align: center; }
-  .split-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
-  .branch { display: grid; gap: var(--s-1); padding: var(--s-4); border: 1px solid var(--rule); background: var(--paper-2); }
-  .branch strong { color: var(--signal); font-family: var(--font-display); font-size: 24px; font-weight: 500; }
-  .branch span { color: var(--ink-soft); font-size: 13px; }
-  .timeline-step { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--s-4); padding-top: var(--s-5); }
-  .timeline-line { position: absolute; top: 7px; left: 0; right: 0; height: 2px; background: var(--rule); }
-  .timeline-period { position: relative; display: grid; align-content: start; gap: var(--s-3); padding-top: var(--s-3); }
-  .timeline-period::before { position: absolute; top: -23px; left: 0; width: 12px; height: 12px; border: 2px solid var(--signal); border-radius: 50%; background: var(--paper); content: ""; }
-  .timeline-period ul { margin: 0; padding-left: 18px; color: var(--ink-soft); font-size: 13px; line-height: 1.6; }
+  .split-step { display: grid; gap: var(--s-3); max-width: 660px; margin: 0 auto var(--s-7); text-align: center; }
+  .split-step h3, .metric-timeline > h3 { margin: 0; color: var(--ink); font-family: var(--font-mono); font-size: 12px; font-weight: 600; text-transform: uppercase; }
+  .split-bar { display: flex; width: 100%; min-height: 46px; overflow: hidden; border: 1px solid var(--rule); }
+  .split-segment { display: grid; place-items: center; min-width: 0; }
+  .ai-segment { flex: 0 0 80%; background: var(--signal); color: var(--paper); }
+  .sms-segment { flex: 0 0 20%; background: var(--paper-2); color: var(--ink); border-left: 1px solid var(--rule); }
+  .split-segment strong { font-family: var(--font-display); font-size: 20px; font-weight: 500; }
+  .ai-segment strong { color: var(--paper); }
+  .split-labels { display: grid; grid-template-columns: 4fr 1fr; gap: var(--s-3); color: var(--ink-soft); font-size: 12px; }
+  .split-labels span:last-child { text-align: center; }
+  .metric-timeline { display: grid; gap: var(--s-5); }
+  .metric-timeline > h3 { text-align: center; }
+  .timeline-track { position: relative; height: 2px; margin: 0 16.666%; background: var(--rule); }
+  .application-range { position: absolute; top: -3px; left: 25%; right: 25%; height: 8px; border: 1px solid var(--signal); border-radius: 8px; background: var(--paper); }
+  .application-span { display: none; }
+  .timeline-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); margin-top: calc(-1 * var(--s-5)); }
+  .timeline-stage { position: relative; display: grid; align-content: start; justify-items: center; gap: var(--s-2); text-align: center; }
+  .stage-point { width: 12px; height: 12px; border: 2px solid var(--signal); border-radius: 50%; background: var(--paper); }
+  .application-stage { padding-top: 3px; }
+  .timeline-stage h4 { margin: 0; color: var(--ink); font-family: var(--font-mono); font-size: 12px; font-weight: 600; text-transform: uppercase; }
+  .timing { margin: 0; color: var(--ink-soft); font-size: 12px; line-height: 1.4; }
+  .timeline-stage ul { display: grid; gap: var(--s-2); margin: var(--s-2) 0 0; padding: 0; list-style: none; color: var(--ink-soft); font-size: 12px; line-height: 1.45; }
+  .timeline-stage li { padding: var(--s-2); border: 1px solid var(--rule); background: var(--paper-2); }
   [data-motion-ready="true"] [data-step] { opacity: 0; transform: translateY(10px); }
   [data-motion-started="true"] [data-step] { animation: reveal-step 420ms ease-out forwards; }
   [data-motion-started="true"] [data-step="1"] { animation-delay: 0ms; }
   [data-motion-started="true"] [data-step="2"] { animation-delay: 480ms; }
-  [data-motion-started="true"] [data-step="3"] { animation-delay: 960ms; }
-  [data-motion-started="true"] [data-step="4"] { animation-delay: 1440ms; }
   @keyframes reveal-step { to { opacity: 1; transform: translateY(0); } }
   @media (max-width: 680px) {
     .figure-rail { grid-template-columns: 1fr; }
-    .vendor-map, .timeline-step { grid-template-columns: 1fr; }
-    .timeline-step { gap: var(--s-5); padding: 0 0 0 var(--s-5); }
-    .timeline-line { top: 0; bottom: 0; left: 6px; right: auto; width: 2px; height: auto; }
-    .timeline-period { padding-top: 0; }
-    .timeline-period::before { top: 0; left: calc(-1 * var(--s-5) - 5px); }
+    .timeline-track { display: none; }
+    .timeline-stages { grid-template-columns: 1fr; gap: var(--s-5); margin-top: 0; padding-left: var(--s-5); border-left: 2px solid var(--rule); }
+    .timeline-stage { justify-items: start; text-align: left; }
+    .stage-point { position: absolute; top: 2px; left: calc(-1 * var(--s-5) - 7px); }
+    .application-range { display: none; }
+    .application-stage { padding-top: 0; }
+    .application-span { position: absolute; top: calc(-1 * var(--s-5)); bottom: calc(-1 * var(--s-5)); left: calc(-1 * var(--s-5) - 5px); display: block; width: 8px; border: 1px solid var(--signal); border-radius: 8px; background: var(--paper); }
+    .split-labels { grid-template-columns: 4fr 1fr; font-size: 11px; }
     [data-motion-ready="true"] [data-step] { opacity: 1; transform: none; }
   }
   @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,134 @@
+---
+import ProtectionList from "./ProtectionList.astro";
+
+interface Props {
+  variant?: "paired" | "boundary" | "comparison";
+}
+
+const { variant = "paired" } = Astro.props;
+---
+
+<div class={`vendor-content variant-${variant}`}>
+  {variant === "paired" && (
+    <div class="paired-grid">
+      <section class="path-card established">
+        <h3>Established platform</h3>
+        <div class="node">CRM</div>
+        <div class="connector"><span>Native Dynamics plugin</span><span aria-hidden="true">↕</span></div>
+        <div class="node">AI agent</div>
+        <p>Vendor direct access to records</p>
+      </section>
+      <section class="path-card startup">
+        <h3>Startup</h3>
+        <div class="node">CRM</div>
+        <div class="connector"><span>Connection built by us via an API</span><span aria-hidden="true">↕</span></div>
+        <div class="node">AI agent</div>
+        <p>Only the lead details the agent needs</p>
+        <p>Customer data stays on our terms</p>
+        <ProtectionList />
+      </section>
+    </div>
+  )}
+  {variant === "boundary" && (
+    <div class="boundary-map">
+      <div class="boundary-head">
+        <span class="zone-label">Our CRM</span>
+        <span class="zone-label">Data boundary</span>
+        <span class="zone-label">Vendor systems</span>
+      </div>
+      <div class="boundary-row">
+        <div class="vendor-side">
+          <span class="zone-label">Our CRM</span>
+          <div class="node">CRM</div>
+        </div>
+        <div class="boundary-path">
+          <span class="bridge-label">Native Dynamics plugin</span>
+          <span class="bridge-line" aria-hidden="true">→</span>
+          <span class="bridge-note">Direct access to CRM records</span>
+        </div>
+        <div class="vendor-system established-system">
+          <span class="zone-label">Established platform</span>
+          <div class="node">AI agent</div>
+        </div>
+      </div>
+      <div class="boundary-row">
+        <div class="vendor-side">
+          <span class="zone-label">Our CRM</span>
+          <div class="node">CRM</div>
+        </div>
+        <div class="boundary-path">
+          <span class="bridge-label">Connection built by us via an API</span>
+          <span class="bridge-line" aria-hidden="true">→</span>
+          <span class="bridge-note">Only the lead details the agent needs</span>
+        </div>
+        <div class="vendor-system startup-system">
+          <span class="zone-label">Startup</span>
+          <div class="node">AI agent</div>
+          <p>Customer data stays on our terms</p>
+          <ProtectionList />
+        </div>
+      </div>
+    </div>
+  )}
+  {variant === "comparison" && (
+    <div class="comparison-grid" role="table" aria-label="Vendor integration comparison">
+      <div class="comparison-cell comparison-head" role="columnheader">Integration choice</div>
+      <div class="comparison-cell comparison-head" role="columnheader">Established platform</div>
+      <div class="comparison-cell comparison-head chosen" role="columnheader">Startup</div>
+      <div class="comparison-cell row-label" role="rowheader">Connection</div>
+      <div class="comparison-cell" role="cell">Native Dynamics plugin</div>
+      <div class="comparison-cell chosen" role="cell">Connection built by us via an API</div>
+      <div class="comparison-cell row-label" role="rowheader">Record access</div>
+      <div class="comparison-cell" role="cell">Vendor direct access to CRM records</div>
+      <div class="comparison-cell chosen" role="cell">Customer data stays on our terms</div>
+      <div class="comparison-cell row-label" role="rowheader">Build work</div>
+      <div class="comparison-cell" role="cell">Less build work</div>
+      <div class="comparison-cell chosen" role="cell">We build the connection</div>
+    </div>
+    <section class="startup-protections">
+      <h3>Startup agreement protections</h3>
+      <ProtectionList />
+    </section>
+  )}
+</div>
+
+<style>
+  .vendor-content { color: var(--ink); }
+  h3, p { margin: 0; }
+  h3, .zone-label { color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+  .paired-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
+  .path-card { display: grid; align-content: start; gap: var(--s-3); padding: var(--s-4); border: 1px solid var(--rule); background: var(--paper-2); }
+  .path-card.startup { border: 2px solid var(--ink); }
+  .node { display: grid; place-items: center; min-height: 56px; padding: var(--s-3); border: 1px solid var(--rule); background: var(--paper); font-size: 14px; font-weight: 600; }
+  .connector { display: grid; justify-items: center; gap: var(--s-1); color: var(--ink-soft); text-align: center; }
+  .connector span:first-child { font-size: 12px; line-height: 1.4; }
+  .connector span:last-child { color: var(--signal); font-size: 20px; line-height: 1; }
+  .path-card p { color: var(--ink-soft); font-size: 12px; line-height: 1.45; }
+  .boundary-map { display: grid; gap: var(--s-3); }
+  .boundary-head, .boundary-row { display: grid; grid-template-columns: minmax(120px, .8fr) minmax(170px, 1.1fr) minmax(190px, 1.1fr); align-items: stretch; gap: var(--s-3); }
+  .boundary-head { align-items: end; padding-bottom: var(--s-2); }
+  .boundary-head .zone-label { text-align: center; }
+  .vendor-side { display: grid; align-content: center; gap: var(--s-2); }
+  .boundary-path { display: grid; align-content: center; justify-items: center; gap: var(--s-2); min-height: 82px; padding: var(--s-3); border-right: 2px dashed var(--ink-mute); text-align: center; }
+  .bridge-label, .bridge-note { color: var(--ink-soft); font-size: 11px; line-height: 1.4; }
+  .bridge-line { color: var(--signal); font-size: 22px; line-height: 1; }
+  .vendor-system { display: grid; align-content: center; gap: var(--s-2); padding: var(--s-3); background: var(--paper-2); }
+  .startup-system { border: 2px solid var(--ink); }
+  .startup-system p { color: var(--ink-soft); font-size: 11px; line-height: 1.4; }
+  .startup-system .protections { grid-template-columns: 1fr 1fr; margin-top: var(--s-1); }
+  .comparison-grid { display: grid; grid-template-columns: minmax(125px, .8fr) repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
+  .comparison-cell { display: flex; align-items: center; min-height: 54px; padding: var(--s-3); border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--paper); color: var(--ink-soft); font-size: 12px; line-height: 1.45; }
+  .comparison-head { min-height: 48px; background: var(--paper-2); color: var(--ink); font-family: var(--font-mono); font-size: 10px; font-weight: 600; text-transform: uppercase; }
+  .row-label { background: var(--paper-2); color: var(--ink); font-family: var(--font-mono); font-size: 10px; }
+  .chosen { background: color-mix(in srgb, var(--signal) 7%, var(--paper)); }
+  .startup-protections { display: grid; gap: var(--s-2); margin-top: var(--s-3); padding: var(--s-3); border: 1px solid var(--rule); background: var(--paper-2); }
+  @media (max-width: 680px) {
+    .paired-grid { grid-template-columns: 1fr; }
+    .boundary-head { display: none; }
+    .boundary-row { grid-template-columns: 1fr; }
+    .boundary-path { min-height: 54px; border-right: 0; border-bottom: 2px dashed var(--ink-mute); }
+    .comparison-grid { grid-template-columns: minmax(80px, .62fr) repeat(2, minmax(105px, 1fr)); overflow-x: auto; }
+    .comparison-cell { padding: var(--s-2); font-size: 11px; }
+    .comparison-head, .row-label { font-size: 9px; }
+  }
+</style>

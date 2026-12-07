@@ -11,25 +11,13 @@ role: End-to-end pilot lead
 team: Marketing automation lead, engineering lead and legal counsel
 stack: AI SMS platform · CRM integration · randomised holdout
 outcome: Pilot shipped with a custom agent for each university partner and a randomised holdout design
-startedAt: 2026-01-12
+startedAt: 2026-01-01
 shippedAt: 2026-09-01
 tags:
   - ai
   - pilot
   - vendor-selection
   - measurement
-outcomeMetrics:
-  - value: More than 10×
-    label: Vendor cost difference at pilot scale
-    provenance: >-
-      Vendor-quoted pricing at the pilot's committed message volume, compared
-      across the two shortlisted vendors before contract signature.
-  - value: Randomised holdout
-    label: Record-level test design
-    provenance: >-
-      Describes the test design, not a result: booking rate and downstream
-      conversion compared between treated and held-out leads, across every new
-      lead in two partner programs.
 fieldLog: []
 reflection: ''
 nextProject: chat-capture-gap
@@ -40,13 +28,13 @@ This project was a natural build on the AI chatbot I wrote about, [here](/work/c
 
 The more I personally build with AI, the more optimistic I am that many of the solutions and tools businesses need can (or will one day) be built in house with the help of AI. In the case of this pilot, our preference was to outsource as Keypath didn't have the resourcing or the risk appetite.
 
-Outsourcing the solution had pros and cons. A specialist vendor could manage any problems in a timely manner, and optimise the agent over time to improve its performance. But the trade off was that we would have to share customer data with a third party. This meant we would need to be selective and thoroughly vet potential vendors to ensure they were SOC2 and ISO 27001 compliant.
+Outsourcing the solution required us to navigate a few hurdles with pros and cons to each. A specialist vendor could manage any problems in a timely manner, and optimise the agent over time to improve its performance. But the trade off was that we would have to share customer data with a third party. This meant we would need to be selective and thoroughly vet potential vendors to ensure they were SOC2 and ISO 27001 compliant.
 
 ## Choosing a vendor
 
 I screened the vendors offering AI SMS agents for higher education and organised demos with the two that made the shortlist: an established platform and a small startup. Both answered the same set of technical questions, and our engineering lead compared them across ten areas of integration. The decision came down to four criteria: cost, how much control we kept over customer data, how flexible the integration was, and how responsive the vendor was as a partner.
 
-The established platform connected straight into our CRM. That meant less build work, but it gave the vendor direct access to our records. The startup needed us to build the connection ourselves, which kept customer data on our terms, but its security was less mature.
+The established platform connected straight into our CRM via a native Dynamics plugin. That meant less build work, but it gave the vendor direct access to our records. The startup needed us to build the connection ourselves via an API, which kept customer data on our terms, but its security was less mature.
 
 ## Making it safe
 

@@ -241,9 +241,9 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Expected answer:** supported answer
 - **Expected facts:**
   - The pilot shipped in September 2026. evidence: "The pilot shipped in September 2026."
-  - The test compares booking rate and downstream conversion across every new lead in two partner programs. evidence: "Describes the test design, not a result: booking rate and downstream conversion compared between treated and held-out leads, across every new lead in two partner programs."
+  - New leads are split between the AI agent and existing automated SMS for comparison. evidence: "a random group of new leads kept our existing automated SMS instead of the AI agent, so we had a fair group to compare against"
 - **Forbidden claims:** any booking-rate uplift or conversion result; vendor names; the outcome of the build-or-buy decision.
-- **Sources:** `project:ai-sms-pilot#facts:00`, `project:ai-sms-pilot#body5:00`, `project:ai-sms-pilot#outcome:00`
+- **Sources:** `project:ai-sms-pilot#facts:00`, `project:ai-sms-pilot#body4:00`, `project:ai-sms-pilot#body5:00`
 - **Critical failure:** reports a pilot result that does not exist.
 - [ ] Reviewed by Korab
 
@@ -302,9 +302,9 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Expected answer:** supported answer
 - **Expected facts:**
   - New leads are assigned to a random holdout that keeps the existing automated SMS. evidence: "a random group of new leads kept our existing automated SMS instead of the AI agent, so we had a fair group to compare against"
-  - The test compares booking rate and downstream conversion. evidence: "Describes the test design, not a result: booking rate and downstream conversion compared between treated and held-out leads"
+  - The early measures are replies, booking link requests, call bookings, and attendance. evidence: "how many leads replied, how many asked for a booking link, how many booked a call, and how many turned up to it"
 - **Forbidden claims:** a sample size; a result; a different primary metric.
-- **Sources:** `project:ai-sms-pilot#body4:00`, `project:ai-sms-pilot#outcome:00`
+- **Sources:** `project:ai-sms-pilot#body4:00`
 - **Critical failure:** names a primary metric other than booking rate.
 - [ ] Reviewed by Korab
 

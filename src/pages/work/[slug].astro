@@ -48,6 +48,13 @@ const seriesLabel =
     : undefined;
 
 const span = formatSpan(project.startedAt, project.shippedAt);
+const smsPilotStart = project.startedAt
+  ? new Intl.DateTimeFormat("en-GB", {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(`${project.startedAt}T00:00:00Z`))
+  : "";
 
 // Fact strip: Role / Team / Stack / Span.
 const facts =
@@ -57,7 +64,7 @@ const facts =
         { label: "team", value: project.team || "—" },
         { label: "stack", value: project.stack || "—" },
         { label: "outcome", value: project.outcome || "—" },
-        { label: "started", value: "12 January 2026" },
+        { label: "started", value: smsPilotStart },
         { label: "shipped", value: "September 2026" },
       ]
     : [

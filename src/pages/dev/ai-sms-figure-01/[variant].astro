@@ -1,0 +1,36 @@
+---
+export const prerender = false;
+
+import Figure from "../../../components/Explorable/Figure.astro";
+import FigureOne from "../../../components/SmsPilotStory/FigureOne.astro";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+
+if (import.meta.env.PROD) {
+  return new Response("Not found", { status: 404 });
+}
+
+const { variant } = Astro.params;
+if (
+  variant !== "paired" &&
+  variant !== "boundary" &&
+  variant !== "comparison"
+) {
+  return new Response("Not found", { status: 404 });
+}
+---
+
+<BaseLayout title={`Figure 1 ${variant} preview`} noindex={true}>
+  <main class="preview">
+    <h1>AI SMS pilot figure comparison</h1>
+    <p>Figure 1 variation: {variant}</p>
+    <Figure id={`figure-vendor-${variant}`} label="figure 01" title="Where the data goes">
+      <FigureOne variant={variant} />
+    </Figure>
+  </main>
+</BaseLayout>
+
+<style>
+  .preview { max-width: var(--w-shell); margin: 0 auto; padding: var(--s-6) var(--s-4); }
+  h1 { margin: 0 0 var(--s-3); color: var(--ink); font-family: var(--font-display); font-size: 28px; font-weight: 500; }
+  p { margin: 0 0 var(--s-5); color: var(--ink-soft); }
+</style>
