@@ -304,3 +304,24 @@ test("narrow desktop reveals Figure 1 with a fine pointer", async ({ page }) => 
     "true",
   );
 });
+
+test("Figure 2 becomes static when a wide window narrows", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/work/ai-sms-pilot");
+  const timeline = page.locator("#figure-holdout .timeline-figure");
+  await expect(timeline).toHaveAttribute("data-motion-ready", "true");
+  await timeline.scrollIntoViewIfNeeded();
+  await expect(timeline).toHaveAttribute("data-motion-started", "true");
+  await page.setViewportSize({ width: 650, height: 800 });
+  await expect(timeline.locator("[data-step='1']")).toHaveCSS(
+    "animation-name",
+    "none",
+  );
+  await expect(timeline.locator("[data-step='2']")).toHaveCSS(
+    "animation-name",
+    "none",
+  );
+  await expect(timeline.locator("[data-step='1']")).toHaveCSS("opacity", "1");
+  await expect(timeline.locator("[data-step='2']")).toHaveCSS("opacity", "1");
+});

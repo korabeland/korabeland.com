@@ -103,7 +103,7 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join("
     "(pointer: fine) and (prefers-reduced-motion: no-preference)",
   );
   const desktopMotion = window.matchMedia(
-    "(min-width: 681px) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+    "(min-width: 681px) and (hover: hover) and (prefers-reduced-motion: no-preference)",
   );
 
   if (
@@ -194,6 +194,12 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join("
     .application-stage { padding-top: 0; }
     .application-span { position: absolute; top: calc(-1 * var(--s-5)); bottom: calc(-1 * var(--s-5)); left: calc(-1 * var(--s-5) - 5px); display: block; width: 8px; border: 1px solid var(--signal); border-radius: 8px; background: var(--paper); }
     .split-labels { font-size: 11px; }
+    .timeline-figure[data-motion-ready="true"] [data-step],
+    .timeline-figure[data-motion-started="true"] [data-step] {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     [data-motion-ready="true"] [data-step], [data-motion-started="true"] [data-step] { animation: none; opacity: 1; transform: none; }
