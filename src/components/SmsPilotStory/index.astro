@@ -48,9 +48,9 @@ const measurement = splitSectionAt(
     <div class="timeline-figure motion-figure" data-motion-figure>
       <div class="split-step" data-step="1">
         <h3>New leads assigned at random</h3>
-        <div class="split-bar" aria-label="80 percent AI agent, 20 percent existing automated SMS">
-          <div class="split-segment ai-segment"><strong>80%</strong></div>
-          <div class="split-segment sms-segment"><strong>20%</strong></div>
+        <div class="split-bar">
+          <div class="split-segment ai-segment" role="img" aria-label="AI agent, 80 percent"><strong>80%</strong></div>
+          <div class="split-segment sms-segment" role="img" aria-label="Existing automated SMS, 20 percent"><strong>20%</strong></div>
         </div>
         <div class="split-labels" aria-hidden="true">
           <span>AI agent</span>
@@ -98,7 +98,7 @@ const measurement = splitSectionAt(
 
 <script>
   const desktopMotion = window.matchMedia(
-    "(min-width: 681px) and (prefers-reduced-motion: no-preference)",
+    "(min-width: 681px) and (pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)",
   );
 
   if (desktopMotion.matches && "IntersectionObserver" in window) {
@@ -117,7 +117,13 @@ const measurement = splitSectionAt(
 
     document.querySelectorAll("[data-motion-figure]").forEach((figure) => {
       figure.setAttribute("data-motion-ready", "true");
-      observer.observe(figure);
+      if (figure.classList.contains("one-route-figure")) {
+        figure.querySelectorAll("[data-step]").forEach((step) => {
+          observer.observe(step);
+        });
+      } else {
+        observer.observe(figure);
+      }
     });
   }
 </script>

@@ -29,7 +29,7 @@
               <span>Stays with us</span>
               <strong>Full CRM record</strong>
             </div>
-            <span class="flow-arrow" aria-label="Only selected details cross">→</span>
+            <span class="flow-arrow" aria-hidden="true">→</span>
             <div class="data-side crosses-side">
               <span>Crosses to startup</span>
               <strong>Only the lead details the agent needs</strong>
@@ -78,7 +78,7 @@
         <p class="route-kicker">The established platform route</p>
         <h3 id="established-title">A native plugin reads records directly.</h3>
       </div>
-      <div class="direct-access" aria-label="CRM records connect directly through a native plugin to the established platform">
+      <div class="direct-access">
         <span>CRM records</span>
         <span class="direct-link" aria-hidden="true">↔</span>
         <span>Native plugin</span>
@@ -174,15 +174,7 @@
   .direct-link { color: var(--signal); font-size: 18px; }
   .one-route-figure .route-conclusion { margin: var(--s-5) 0 0; padding: var(--s-4); background: var(--ink); color: var(--paper); font-size: 16px; line-height: 1.5; }
   [data-motion-ready="true"] [data-step] { opacity: 0; transform: translateY(10px); }
-  [data-motion-started="true"] [data-step] { animation: reveal-route-step 360ms ease-out forwards; }
-  [data-motion-started="true"] [data-step="1"] { animation-delay: 0ms; }
-  [data-motion-started="true"] [data-step="2"] { animation-delay: 100ms; }
-  [data-motion-started="true"] [data-step="3"] { animation-delay: 200ms; }
-  [data-motion-started="true"] [data-step="4"] { animation-delay: 300ms; }
-  [data-motion-started="true"] [data-step="5"] { animation-delay: 400ms; }
-  [data-motion-started="true"] [data-step="6"] { animation-delay: 500ms; }
-  [data-motion-started="true"] [data-step="7"] { animation-delay: 600ms; }
-  [data-motion-started="true"] [data-step="8"] { animation-delay: 700ms; }
+  [data-step][data-motion-started="true"] { animation: reveal-route-step 360ms ease-out forwards; }
   @keyframes reveal-route-step { to { opacity: 1; transform: translateY(0); } }
   @media (max-width: 680px) {
     .journey { margin-left: var(--s-2); padding-left: var(--s-4); }

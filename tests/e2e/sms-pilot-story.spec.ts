@@ -110,6 +110,12 @@ for (const shift of SHIFTS) {
           "80%",
           "20%",
         ]);
+        const shares = timeline.getByRole("img");
+        await expect(shares).toHaveCount(2);
+        await expect(shares.nth(0)).toHaveAccessibleName("AI agent, 80 percent");
+        await expect(shares.nth(1)).toHaveAccessibleName(
+          "Existing automated SMS, 20 percent",
+        );
         await expect(timeline.locator(".split-labels span")).toHaveText([
           "AI agent",
           "Existing automated SMS",
@@ -218,13 +224,40 @@ test("the test design reveals in scroll order", async ({ page }) => {
 });
 
 test("the lead journey reveals in scroll order", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.setViewportSize({ width: 1280, height: 240 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/work/ai-sms-pilot");
   const journey = page.locator("#figure-vendor-call .one-route-figure");
   await expect(journey).toHaveAttribute("data-motion-ready", "true");
-  await journey.scrollIntoViewIfNeeded();
-  await expect(journey).toHaveAttribute("data-motion-started", "true");
-  await expect(journey.locator("[data-step='1']")).toHaveCSS("opacity", "1");
-  await expect(journey.locator("[data-step='8']")).toHaveCSS("opacity", "1");
+  const first = journey.locator("[data-step='1']");
+  const second = journey.locator("[data-step='2']");
+  await first.scrollIntoViewIfNeeded();
+  await expect(first).toHaveAttribute("data-motion-started", "true");
+  await expect(first).toHaveCSS("opacity", "1");
+  await expect(second).not.toHaveAttribute("data-motion-started", "true");
+  await second.scrollIntoViewIfNeeded();
+  await expect(second).toHaveAttribute("data-motion-started", "true");
+  await expect(second).toHaveCSS("opacity", "1");
+});
+
+test("landscape touch phones show both figures without motion", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  await page.goto(`${ORIGIN}/work/ai-sms-pilot`);
+  expect(
+    await page.evaluate(() => matchMedia("(pointer: coarse)").matches),
+  ).toBe(true);
+  await expect(page.locator("[data-motion-ready=true]")).toHaveCount(0);
+  await expect(
+    page.locator("#figure-vendor-call [data-step='1']"),
+  ).toHaveCSS("opacity", "1");
+  await expect(page.locator("#figure-holdout [data-step='1']")).toHaveCSS(
+    "opacity",
+    "1",
+  );
+  await context.close();
 });
