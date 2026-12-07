@@ -215,6 +215,7 @@ describe("search over the live corpus", () => {
       "What data did the startup receive?",
       "What information was shared with the startup?",
       "What data was shared with the vendor?",
+      "What information crossed the boundary?",
     ]) {
       const boundaryResult = search(index, question);
       const boundaryHit = boundaryResult.hits.find((hit) => {
@@ -226,7 +227,7 @@ describe("search over the live corpus", () => {
         );
       });
       expect(boundaryHit?.sectionTitle).toBe(
-        "AI SMS pilot vendor data sharing: One lead, one route",
+        "AI SMS pilot vendor data sharing boundary: One lead, one route",
       );
     }
   });

@@ -89,7 +89,7 @@ describe("live site corpus", () => {
     const vendorFigure = smsPassages.find(
       (passage) =>
         passage.sectionTitle ===
-        "AI SMS pilot vendor data sharing: One lead, one route",
+        "AI SMS pilot vendor data sharing boundary: One lead, one route",
     );
 
     expect(smsHeadings).toContain(

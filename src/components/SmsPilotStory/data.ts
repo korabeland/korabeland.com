@@ -64,7 +64,7 @@ export function smsPilotFigureBlocks(): TextBlock[] {
   return [
     {
       kind: "heading",
-      text: `AI SMS pilot vendor data sharing: ${VENDOR_ROUTE_FIGURE.title}`,
+      text: `AI SMS pilot vendor data sharing boundary: ${VENDOR_ROUTE_FIGURE.title}`,
     },
     {
       kind: "paragraph",
