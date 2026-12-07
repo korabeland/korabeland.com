@@ -99,9 +99,7 @@ const jsonLd = {
   description: project.description,
   url: `https://korabeland.com/work/${slug}`,
   author: { "@id": "https://korabeland.com/#person" },
-  ...(project.startedAt && slug !== SMS_PILOT_SLUG
-    ? { dateCreated: project.startedAt }
-    : {}),
+  ...(project.startedAt ? { dateCreated: project.startedAt } : {}),
   ...(project.shippedAt && slug !== SMS_PILOT_SLUG
     ? { datePublished: project.shippedAt }
     : {}),
