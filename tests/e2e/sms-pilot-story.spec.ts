@@ -70,16 +70,39 @@ for (const shift of SHIFTS) {
         );
 
         const vendor = page.locator("#figure-vendor-call");
-        await expect(vendor.locator(".path-card h3")).toHaveText([
-          "Established platform",
-          "Startup",
+        await expect(vendor.locator(".xf-title")).toHaveText(
+          "One lead, one route",
+        );
+        await expect(vendor.locator(".journey-step h3")).toHaveText([
+          "Enquiry",
+          "CRM holds the record",
+          "Our connection via an API",
+          "Agent texts the student",
+          "Conversation returns to CRM",
+          "Advisor picks up",
         ]);
-        await expect(vendor.locator(".protections span")).toHaveText([
+        await expect(vendor.locator(".stays-side strong")).toHaveText(
+          "Full CRM record",
+        );
+        await expect(vendor.locator(".crosses-side strong")).toHaveText(
+          "Only the lead details the agent needs",
+        );
+        await expect(vendor.locator(".crossing-protections li")).toHaveText([
           "Training use limited",
-          "Retention and deletion set",
           "Breach notice deadline",
-          "Exit with our data",
         ]);
+        await expect(
+          vendor.locator(".journey-step:nth-child(4) .protection-tags li"),
+        ).toHaveText("Retention and deletion set");
+        await expect(
+          vendor.locator(".journey-step:nth-child(5) .protection-tags li"),
+        ).toHaveText("Exit with our data");
+        await expect(vendor.locator(".established-route h3")).toHaveText(
+          "A native plugin reads records directly.",
+        );
+        await expect(vendor.locator(".route-conclusion")).toHaveText(
+          "The startup route crosses the boundary with only the lead details the agent needs.",
+        );
         await expect(vendor.locator(".xf-chip")).toHaveCount(0);
 
         const timeline = page.locator("#figure-holdout");
@@ -160,7 +183,9 @@ test.describe("static fallbacks", () => {
     });
     const page = await context.newPage();
     await page.goto(`${ORIGIN}/work/ai-sms-pilot`);
-    await expect(page.locator(".protections span")).toHaveCount(4);
+    await expect(
+      page.locator("#figure-vendor-call .protection-tags li"),
+    ).toHaveCount(4);
     await expect(page.locator(".split-segment strong")).toHaveText([
       "80%",
       "20%",
@@ -172,7 +197,9 @@ test.describe("static fallbacks", () => {
   test("shows complete figures with reduced motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/work/ai-sms-pilot");
-    await expect(page.locator(".protections span")).toHaveCount(4);
+    await expect(
+      page.locator("#figure-vendor-call .protection-tags li"),
+    ).toHaveCount(4);
     await expect(page.locator(".timeline-stage h4")).toHaveCount(3);
     await expect(page.locator("[data-motion-ready=true]")).toHaveCount(0);
   });
@@ -190,23 +217,14 @@ test("the test design reveals in scroll order", async ({ page }) => {
   await expect(timeline.locator(".metric-timeline")).toHaveCSS("opacity", "1");
 });
 
-test("the three Figure 1 variations are available only on dev previews", async ({
-  page,
-}) => {
-  for (const variant of ["paired", "boundary", "comparison"]) {
-    for (const width of [375, 1280]) {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto(`/dev/ai-sms-figure-01/${variant}`);
-      await expect(page.locator(".xf")).toHaveCount(1);
-      await expect(page.locator(".vendor-content")).toHaveClass(
-        new RegExp(`variant-${variant}`),
-      );
-      const overflow = await page.evaluate(
-        () =>
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
-      );
-      expect(overflow).toBeLessThanOrEqual(0);
-    }
-  }
+test("the lead journey reveals in scroll order", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/work/ai-sms-pilot");
+  const journey = page.locator("#figure-vendor-call .one-route-figure");
+  await expect(journey).toHaveAttribute("data-motion-ready", "true");
+  await journey.scrollIntoViewIfNeeded();
+  await expect(journey).toHaveAttribute("data-motion-started", "true");
+  await expect(journey.locator("[data-step='1']")).toHaveCSS("opacity", "1");
+  await expect(journey.locator("[data-step='8']")).toHaveCSS("opacity", "1");
 });
