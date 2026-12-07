@@ -580,21 +580,18 @@ out-of-range matrix throws at build time.
 
 **CallVolume** — props `id`, `switchLabel`, `tiers` (`{ key, label, leads, tone }[]`), `strategies` (three `{ key, label, callsEach }` entries; first is the baseline maximum), `caption`. Radio cards switch the total call attempts, savings delta, stacked bar with hatched saved remainder, and companion table via CSS `:has()`, with zero client JS and 44px+ touch targets. Browsers without `:has()` show the baseline total and static table.
 
-**ShareShift** — props `id`, optional `measure`, optional `switchLabel` or
-`switchLabelId`, `segments`
-(`{ key, label, focus?, illustrative? }[]`), `states` (the before and after
-entries, each shaped like `{ label, detail, shares, values, verdict? }`),
-optional `initialState?` (0 or 1; default 0), and optional `scrollFlip?`
-(`boolean`, default `false`). One segment per state may
+**ShareShift** — props `id`, `measure`, `switchLabel`, `segments`
+(`{ key, label, focus? }[]`), `states` (the before and after
+entries, each shaped like `{ label, detail, shares, values, verdict }`), and
+optional `scrollFlip?` (`boolean`, default `false`). One segment per state may
 be `"rest"`, which takes the remainder, so a derived figure is never printed or
 invented. Radio cards carry visible radio indicators, hover states, and 44px+
 touch targets; works with scripts off. When `scrollFlip` is set, an
 `IntersectionObserver` flips once to the second state as the figure crosses
 mid-viewport (motion budget moment #8); any manual click or keyboard change
 locks the reader's choice, and the enhancement self-disables under
-`prefers-reduced-motion`. Browsers without `:has()` get supplied state verdicts
-listed in place of the switch. An `illustrative` segment is hatched. A zero
-share has zero width and adds no gap.
+`prefers-reduced-motion`. Browsers without `:has()` get every state's verdict
+listed in place of the switch.
 
 **SortIndex** — props `indexLabel`, `levels` (`{ level, key, rule }[]`),
 `queueLabel`, `caption`, `rows` (`{ lead, tier, age, attempts, reason, focus? }[]`).
