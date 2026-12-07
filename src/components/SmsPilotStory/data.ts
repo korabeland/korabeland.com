@@ -75,7 +75,7 @@ export function smsPilotFigureBlocks(): TextBlock[] {
     { kind: "heading", text: "AI SMS pilot measurement timeline" },
     {
       kind: "paragraph",
-      text: `AI SMS pilot plan for measuring performance through conversion metrics and timing: ${HOLDOUT_FIGURE.stages
+      text: `Planned AI SMS pilot metrics to measure: ${HOLDOUT_FIGURE.stages
         .map(
           (stage) =>
             `${stage.title} (${stage.timing}), ${stage.metrics.join(", ")}`,
