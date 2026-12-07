@@ -154,4 +154,79 @@ describe("search over the live corpus", () => {
     const outcome = search(buildIndex(passages), "lead scoring decile model");
     for (const hit of outcome.hits) expect(ids.has(hit.id)).toBe(true);
   });
+
+  it("retrieves AI SMS pilot figure facts for the 80/20 split, conversion names, and data boundary", async () => {
+    const { passages } = await buildSiteCorpus();
+    const index = buildIndex(passages);
+
+    const splitResult = search(
+      index,
+      "What was the allocation split in the AI SMS pilot?",
+    );
+    const splitHit = splitResult.hits.find((hit) => {
+      const excerpt = hit.excerpt.map((part) => part.text).join("");
+      return (
+        hit.route === "/work/ai-sms-pilot" &&
+        excerpt.includes("80/20 random holdout") &&
+        excerpt.includes("AI agent 80%") &&
+        excerpt.includes("Existing automated SMS 20%")
+      );
+    });
+    expect(splitHit).toBeDefined();
+
+    const conversionResult = search(
+      index,
+      "What conversion metrics and timing are tracked in the AI SMS pilot?",
+    );
+    const conversionHit = conversionResult.hits.find((hit) => {
+      const excerpt = hit.excerpt.map((part) => part.text).join("");
+      return (
+        hit.route === "/work/ai-sms-pilot" &&
+        excerpt.includes("Enquiry to SMS re-engagement conversion") &&
+        excerpt.includes("SMS re-engagement to booking conversion") &&
+        excerpt.includes("Booking to application conversion") &&
+        excerpt.includes("Application to enrolment conversion") &&
+        excerpt.includes("After a lead enquires") &&
+        excerpt.includes("Any time before enrolment") &&
+        excerpt.includes("Around day 60")
+      );
+    });
+    expect(conversionHit).toBeDefined();
+
+    const measuredResult = search(index, "How was the AI SMS pilot measured?");
+    const measuredHit = measuredResult.hits.find((hit) => {
+      const excerpt = hit.excerpt.map((part) => part.text).join("");
+      return (
+        hit.route === "/work/ai-sms-pilot" &&
+        excerpt.includes("Enquiry to SMS re-engagement conversion") &&
+        excerpt.includes("After a lead enquires") &&
+        excerpt.includes("Booking to application conversion") &&
+        excerpt.includes("Any time before enrolment") &&
+        excerpt.includes("Around day 60") &&
+        excerpt.includes("Application to enrolment conversion")
+      );
+    });
+    expect(measuredHit?.sectionTitle).toBe("AI SMS pilot measurement timeline");
+
+    for (const question of [
+      "What data did the startup receive in the AI SMS pilot?",
+      "What data did the startup receive?",
+      "What information was shared with the startup?",
+      "What data was shared with the vendor?",
+      "What information crossed the boundary?",
+    ]) {
+      const boundaryResult = search(index, question);
+      const boundaryHit = boundaryResult.hits.find((hit) => {
+        const excerpt = hit.excerpt.map((part) => part.text).join("");
+        return (
+          hit.route === "/work/ai-sms-pilot" &&
+          excerpt.includes("Full CRM record") &&
+          excerpt.includes("Only the lead details the agent needs")
+        );
+      });
+      expect(boundaryHit?.sectionTitle).toBe(
+        "AI SMS pilot vendor data sharing boundary: One lead, one route",
+      );
+    }
+  });
 });

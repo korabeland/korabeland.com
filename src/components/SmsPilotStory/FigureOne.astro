@@ -1,3 +1,7 @@
+---
+import { VENDOR_ROUTE_FIGURE } from "./data";
+---
+
 <div class="one-route-figure motion-figure" data-motion-figure>
   <div class="route-layout">
     <p class="route-kicker">The startup route</p>
@@ -26,13 +30,13 @@
           <h3 id="boundary-title">Our connection via an API</h3>
           <div class="data-flow">
             <div class="data-side stays-side">
-              <span>Stays with us</span>
-              <strong>Full CRM record</strong>
+              <span>{VENDOR_ROUTE_FIGURE.boundaryFacts.stays.label}</span>
+              <strong>{VENDOR_ROUTE_FIGURE.boundaryFacts.stays.value}</strong>
             </div>
             <span class="flow-arrow" aria-hidden="true">→</span>
             <div class="data-side crosses-side">
-              <span>Crosses to startup</span>
-              <strong>Only the lead details the agent needs</strong>
+              <span>{VENDOR_ROUTE_FIGURE.boundaryFacts.crosses.label}</span>
+              <strong>{VENDOR_ROUTE_FIGURE.boundaryFacts.crosses.value}</strong>
             </div>
           </div>
           <ul class="protection-tags crossing-protections" aria-label="Protections at the data boundary">

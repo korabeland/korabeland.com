@@ -79,6 +79,38 @@ describe("live site corpus", () => {
     expect(evalsText).toContain("refuses replacement requests for that run");
   });
 
+  it("indexes the AI SMS pilot figure facts from the shared figure data", async () => {
+    const { passages } = await buildSiteCorpus();
+    const smsPassages = passages.filter(
+      (passage) => passage.route === "/work/ai-sms-pilot",
+    );
+    const smsText = smsPassages.map((passage) => passage.text).join("\n");
+    const smsHeadings = smsPassages.map((passage) => passage.sectionTitle);
+    const vendorFigure = smsPassages.find(
+      (passage) =>
+        passage.sectionTitle ===
+        "AI SMS pilot vendor data sharing boundary: One lead, one route",
+    );
+
+    expect(smsHeadings).toContain(
+      "Randomise new leads, then follow the timeline",
+    );
+    expect(smsHeadings).toContain("AI SMS pilot measurement timeline");
+    expect(smsText).toContain(
+      "80/20 random holdout (AI agent 80%, Existing automated SMS 20%)",
+    );
+    expect(smsText).toContain("After a lead enquires");
+    expect(smsText).toContain("Enquiry to SMS re-engagement conversion");
+    expect(smsText).toContain("SMS re-engagement to booking conversion");
+    expect(smsText).toContain("Any time before enrolment");
+    expect(smsText).toContain("Booking to application conversion");
+    expect(smsText).toContain("Around day 60");
+    expect(smsText).toContain("Application to enrolment conversion");
+    expect(vendorFigure?.text).toBe(
+      "Stays with us: Full CRM record; Crosses to startup: Only the lead details the agent needs.",
+    );
+  });
+
   it("never indexes llms.txt or any other machine-facing llms file", async () => {
     const { passages } = await buildSiteCorpus();
     expect(passages.length).toBeGreaterThan(0);
