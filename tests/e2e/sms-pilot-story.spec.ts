@@ -269,6 +269,32 @@ test("the lead journey reveals in scroll order", async ({ page }) => {
   await expect(second).toHaveCSS("opacity", "1");
 });
 
+test("the figure link staggers visible journey steps on desktop", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/work/ai-sms-pilot");
+  await page
+    .locator('.figure-rail a[href="#figure-vendor-call"]')
+    .click();
+  const journey = page.locator("#figure-vendor-call .one-route-figure");
+  const first = journey.locator("[data-step='1']");
+  const second = journey.locator("[data-step='2']");
+  await expect(first).toHaveAttribute("data-motion-started", "true");
+  await expect(second).toHaveAttribute("data-motion-started", "true");
+  const delays = await Promise.all(
+    [first, second].map((step) =>
+      step.evaluate((element) => getComputedStyle(element).animationDelay),
+    ),
+  );
+  expect(delays).toEqual(["0s", "0.36s"]);
+  await expect(journey.locator("[data-step='8']")).not.toHaveAttribute(
+    "data-motion-started",
+    "true",
+  );
+});
+
 test("landscape touch phones show both figures without motion", async ({ browser }) => {
   const context = await browser.newContext({
     viewport: { width: 844, height: 390 },

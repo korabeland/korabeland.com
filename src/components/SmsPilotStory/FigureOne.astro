@@ -174,7 +174,7 @@
   .direct-link { color: var(--signal); font-size: 18px; }
   .one-route-figure .route-conclusion { margin: var(--s-5) 0 0; padding: var(--s-4); background: var(--ink); color: var(--paper); font-size: 16px; line-height: 1.5; }
   [data-motion-ready="true"] [data-step] { opacity: 0; transform: translateY(10px); }
-  [data-step][data-motion-started="true"] { animation: reveal-route-step 360ms ease-out forwards; }
+  [data-step][data-motion-started="true"] { animation: reveal-route-step 360ms ease-out forwards; animation-delay: var(--reveal-delay, 0ms); }
   @keyframes reveal-route-step { to { opacity: 1; transform: translateY(0); } }
   @media (max-width: 680px) {
     .journey { margin-left: var(--s-2); padding-left: var(--s-4); }

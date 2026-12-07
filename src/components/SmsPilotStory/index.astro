@@ -112,13 +112,26 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join("
   ) {
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const figure = entry.target;
-            figure.setAttribute("data-motion-started", "true");
-            observer.unobserve(figure);
-          }
-        }
+        const visibleEntries = entries.filter((entry) => entry.isIntersecting);
+        const journeyEntries = visibleEntries
+          .filter((entry) => entry.target.closest(".one-route-figure"))
+          .sort(
+            (a, b) =>
+              Number(a.target.getAttribute("data-step")) -
+              Number(b.target.getAttribute("data-step")),
+          );
+
+        const reveal = (entry: IntersectionObserverEntry, delay = 0) => {
+          const target = entry.target as HTMLElement;
+          target.style.setProperty("--reveal-delay", `${delay}ms`);
+          target.setAttribute("data-motion-started", "true");
+          observer.unobserve(target);
+        };
+
+        journeyEntries.forEach((entry, index) => reveal(entry, index * 360));
+        visibleEntries
+          .filter((entry) => !entry.target.closest(".one-route-figure"))
+          .forEach((entry) => reveal(entry));
       },
       { threshold: 0.25 },
     );
