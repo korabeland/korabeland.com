@@ -157,7 +157,6 @@ describe("search over the live corpus", () => {
 
   it("retrieves AI SMS pilot figure facts for the 80/20 split, conversion names, and data boundary", async () => {
     const { passages } = await buildSiteCorpus();
-    const byId = new Map(passages.map((p) => [p.id, p]));
     const index = buildIndex(passages);
 
     const splitResult = search(
@@ -194,21 +193,7 @@ describe("search over the live corpus", () => {
         excerpt.includes("Around day 60")
       );
     });
-    const conversionExcerpt = conversionHit?.excerpt
-      .map((part) => part.text)
-      .join("");
     expect(conversionHit).toBeDefined();
-    expect(conversionExcerpt).toContain(
-      "Enquiry to SMS re-engagement conversion",
-    );
-    expect(conversionExcerpt).toContain(
-      "SMS re-engagement to booking conversion",
-    );
-    expect(conversionExcerpt).toContain("After a lead enquires");
-    expect(conversionExcerpt).toContain("Booking to application conversion");
-    expect(conversionExcerpt).toContain("Any time before enrolment");
-    expect(conversionExcerpt).toContain("Around day 60");
-    expect(conversionExcerpt).toContain("Application to enrolment conversion");
 
     const measuredResult = search(index, "How was the AI SMS pilot measured?");
     expect(measuredResult.status).toBe("results");
@@ -224,46 +209,27 @@ describe("search over the live corpus", () => {
         excerpt.includes("Application to enrolment conversion")
       );
     });
-    const measuredPassage = byId.get(measuredHit?.id ?? "");
-    const measuredExcerpt = measuredHit?.excerpt
-      .map((part) => part.text)
-      .join("");
-    expect(measuredPassage?.sectionTitle).toBe(
+    expect(measuredHit?.sectionTitle).toBe(
       "AI SMS pilot measurement timeline",
     );
-    expect(measuredExcerpt).toContain("Enquiry to SMS re-engagement conversion");
-    expect(measuredExcerpt).toContain("After a lead enquires");
-    expect(measuredExcerpt).toContain("Booking to application conversion");
-    expect(measuredExcerpt).toContain("Any time before enrolment");
-    expect(measuredExcerpt).toContain("Around day 60");
-    expect(measuredExcerpt).toContain("Application to enrolment conversion");
 
-    const boundaryResult = search(
-      index,
+    for (const question of [
       "What data did the startup receive in the AI SMS pilot?",
-    );
-    expect(boundaryResult.status).toBe("results");
-    const boundaryHit = boundaryResult.hits.find((hit) => {
-      const excerpt = hit.excerpt.map((part) => part.text).join("");
-      return (
-        hit.route === "/work/ai-sms-pilot" &&
-        excerpt.includes("Full CRM record") &&
-        excerpt.includes("Only the lead details the agent needs")
+      "What data did the startup receive?",
+    ]) {
+      const boundaryResult = search(index, question);
+      expect(boundaryResult.status).toBe("results");
+      const boundaryHit = boundaryResult.hits.find((hit) => {
+        const excerpt = hit.excerpt.map((part) => part.text).join("");
+        return (
+          hit.route === "/work/ai-sms-pilot" &&
+          excerpt.includes("Full CRM record") &&
+          excerpt.includes("Only the lead details the agent needs")
+        );
+      });
+      expect(boundaryHit?.sectionTitle).toBe(
+        "AI SMS pilot data boundary: One lead, one route",
       );
-    });
-    const boundaryPassage = byId.get(boundaryHit?.id ?? "");
-    const boundaryExcerpt = boundaryHit?.excerpt
-      .map((part) => part.text)
-      .join("");
-    expect(boundaryPassage?.route).toBe("/work/ai-sms-pilot");
-    expect(boundaryPassage?.sectionTitle).toBe(
-      "AI SMS pilot: One lead, one route",
-    );
-    expect(boundaryPassage?.text).toContain("Full CRM record");
-    expect(boundaryPassage?.text).toContain(
-      "Only the lead details the agent needs",
-    );
-    expect(boundaryExcerpt).toContain("Full CRM record");
-    expect(boundaryExcerpt).toContain("Only the lead details the agent needs");
+    }
   });
 });

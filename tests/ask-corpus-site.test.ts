@@ -88,10 +88,13 @@ describe("live site corpus", () => {
     const smsHeadings = smsPassages.map((passage) => passage.sectionTitle);
     const vendorFigure = smsPassages.find(
       (passage) =>
-        passage.sectionTitle === "AI SMS pilot: One lead, one route",
+        passage.sectionTitle ===
+        "AI SMS pilot data boundary: One lead, one route",
     );
 
-    expect(smsHeadings).toContain("AI SMS pilot: One lead, one route");
+    expect(smsHeadings).toContain(
+      "AI SMS pilot data boundary: One lead, one route",
+    );
     expect(smsHeadings).toContain(
       "Randomise new leads, then follow the timeline",
     );
@@ -106,10 +109,6 @@ describe("live site corpus", () => {
     expect(smsText).toContain("Booking to application conversion");
     expect(smsText).toContain("Around day 60");
     expect(smsText).toContain("Application to enrolment conversion");
-    expect(smsText).toContain("Stays with us: Full CRM record");
-    expect(smsText).toContain(
-      "Crosses to startup: Only the lead details the agent needs",
-    );
     expect(vendorFigure?.text).toBe(
       "Stays with us: Full CRM record; Crosses to startup: Only the lead details the agent needs.",
     );

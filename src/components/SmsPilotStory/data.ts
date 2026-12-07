@@ -62,7 +62,10 @@ export function smsPilotFigureBlocks(): TextBlock[] {
     (group) => `${group.label} ${group.percent}%`,
   ).join(", ");
   return [
-    { kind: "heading", text: `AI SMS pilot: ${VENDOR_ROUTE_FIGURE.title}` },
+    {
+      kind: "heading",
+      text: `AI SMS pilot data boundary: ${VENDOR_ROUTE_FIGURE.title}`,
+    },
     {
       kind: "paragraph",
       text: `${VENDOR_ROUTE_FIGURE.boundaryFacts.stays.label}: ${VENDOR_ROUTE_FIGURE.boundaryFacts.stays.value}; ${VENDOR_ROUTE_FIGURE.boundaryFacts.crosses.label}: ${VENDOR_ROUTE_FIGURE.boundaryFacts.crosses.value}.`,
