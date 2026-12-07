@@ -11,7 +11,9 @@ interface Props {
 
 const { document } = Astro.props;
 const story = splitStorySections(document, 5, "AI SMS pilot");
-const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(" ");
+const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
+  " ",
+);
 ---
 
 <PostContent document={story.intro} />
