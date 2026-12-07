@@ -114,6 +114,15 @@ describe("projectDocument", () => {
     );
   });
 
+  it("omits status from every work passage, including the SMS case study", () => {
+    const doc = projectDocument({
+      project: project({ slug: "ai-sms-pilot" }),
+      body: [],
+    });
+    const facts = doc.sections[0].paragraphs.at(-1) ?? "";
+    expect(facts).not.toContain("Status:");
+  });
+
   it("routes by category and cites only ids the case-study layout emits", () => {
     const work = projectDocument({ project: project(), body: [] });
     const lab = projectDocument({

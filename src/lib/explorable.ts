@@ -11,6 +11,8 @@ export interface ShareSegment {
   label: string;
   /** The segment the figure is about. It takes the signal accent. */
   focus?: boolean;
+  /** Draw an unsupported share with a hatch instead of a measured solid. */
+  illustrative?: boolean;
 }
 
 export interface ShareState {
@@ -23,7 +25,7 @@ export interface ShareState {
   /** Value text per segment key, as it should be printed. */
   values: Record<string, string>;
   /** The sentence this state proves. */
-  verdict: string;
+  verdict?: string;
 }
 
 /**

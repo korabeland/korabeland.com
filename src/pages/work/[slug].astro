@@ -9,6 +9,8 @@ import CallTieringStory from "../../components/CallTieringStory/index.astro";
 import CaseStudy from "../../components/CaseStudy/index.astro";
 import LeadScoringStory from "../../components/LeadScoringStory/index.astro";
 import { PostContent } from "../../components/PostContent";
+import { SMS_PILOT_SLUG } from "../../components/SmsPilotStory/data";
+import SmsPilotStory from "../../components/SmsPilotStory/index.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { serializeJsonLd } from "../../lib/json-ld";
 import {
@@ -33,6 +35,12 @@ const project = await readProject(slug);
 if (!project) throw new Error(`Project not found: ${slug}`);
 
 const content = await project.content();
+const STORY_COMPONENTS = {
+  [SMS_PILOT_SLUG]: SmsPilotStory,
+  [CALL_TIERING_SLUG]: CallTieringStory,
+  "lead-scoring": LeadScoringStory,
+};
+const StoryComponent = STORY_COMPONENTS[slug as keyof typeof STORY_COMPONENTS];
 
 const seriesLabel =
   slug === CALL_TIERING_SLUG || slug === "lead-scoring"
@@ -40,14 +48,31 @@ const seriesLabel =
     : undefined;
 
 const span = formatSpan(project.startedAt, project.shippedAt);
+const smsPilotStart = project.startedAt
+  ? new Intl.DateTimeFormat("en-GB", {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(`${project.startedAt}T00:00:00Z`))
+  : "";
 
 // Fact strip: Role / Team / Stack / Span.
-const facts = [
-  { label: "role", value: project.role || "—" },
-  { label: "team", value: project.team || "—" },
-  { label: "stack", value: project.stack || "—" },
-  ...(span ? [{ label: "span", value: span }] : []),
-];
+const facts =
+  slug === SMS_PILOT_SLUG
+    ? [
+        { label: "role", value: project.role || "—" },
+        { label: "team", value: project.team || "—" },
+        { label: "stack", value: project.stack || "—" },
+        { label: "outcome", value: project.outcome || "—" },
+        { label: "started", value: smsPilotStart },
+        { label: "shipped", value: "September 2026" },
+      ]
+    : [
+        { label: "role", value: project.role || "—" },
+        { label: "team", value: project.team || "—" },
+        { label: "stack", value: project.stack || "—" },
+        ...(span ? [{ label: "span", value: span }] : []),
+      ];
 
 const outcomeMetrics = mapMetrics(slug, project.outcomeMetrics);
 const fieldLog = project.fieldLog.map((f) => ({
@@ -75,7 +100,9 @@ const jsonLd = {
   url: `https://korabeland.com/work/${slug}`,
   author: { "@id": "https://korabeland.com/#person" },
   ...(project.startedAt ? { dateCreated: project.startedAt } : {}),
-  ...(project.shippedAt ? { datePublished: project.shippedAt } : {}),
+  ...(project.shippedAt && slug !== SMS_PILOT_SLUG
+    ? { datePublished: project.shippedAt }
+    : {}),
 };
 ---
 
@@ -98,12 +125,8 @@ const jsonLd = {
     reflection={project.reflection}
     nextProject={nextProject}
   >
-    {
-      // These linked studies place their figures inside their own story arcs.
-      slug === CALL_TIERING_SLUG ? (
-        <CallTieringStory document={content} />
-      ) : slug === "lead-scoring" ? (
-        <LeadScoringStory document={content} />
+    {StoryComponent ? (
+        <StoryComponent document={content} />
       ) : (
         <PostContent document={content} />
       )

@@ -20,7 +20,7 @@ Korab Eland's personal site (https://korabeland.com) holds his case studies, car
 - [Work](https://korabeland.com/work): Case studies from past work, with the outcomes they produced.
 - [Call Tiering](https://korabeland.com/work/call-tiering): From coverage to intent-based dialling, with a measured call order and decision to stop calling the bottom tier.
 - [Lead Scoring](https://korabeland.com/work/lead-scoring): Replacing three intent tiers with individual probability scores and a cost-based stopping rule.
-- [AI SMS engagement pilot](https://korabeland.com/work/ai-sms-pilot): A contained pilot and vendor evaluation measured against a randomised holdout.
+- [AI SMS Pilot: running a pilot from end to end](https://korabeland.com/work/ai-sms-pilot): How I took an AI SMS pilot at Keypath Education from first idea to launch: building on our AI chatbot work, choosing a startup vendor while meeting our data privacy requirements, and designing a randomised holdout to measure the uplift.
 - [About](https://korabeland.com/about): Career narrative, career experience and recommendations, skills, education, certifications, and how Korab runs his own work.
 
 ## Optional

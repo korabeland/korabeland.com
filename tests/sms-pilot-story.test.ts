@@ -1,0 +1,29 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import Markdoc from "@markdoc/markdoc";
+import { describe, expect, it } from "vitest";
+import { splitStorySections } from "@/lib/story-segments";
+
+const body = readFileSync(
+  resolve(process.cwd(), "src/content/projects/ai-sms-pilot/index.mdoc"),
+  "utf8",
+).replace(/^---\n[\s\S]*?\n---\n/, "");
+
+describe("AI SMS pilot story: figures stay with the approved sections", () => {
+  it("keeps all five approved sections in order", () => {
+    const story = splitStorySections(Markdoc.parse(body), 5, "AI SMS pilot");
+    expect(story.intro.children).toHaveLength(1);
+    expect(story.sections).toHaveLength(5);
+    expect(
+      story.sections.map((section) => section.children?.[0]?.type),
+    ).toEqual(["heading", "heading", "heading", "heading", "heading"]);
+    expect(story.sections[4].children).toHaveLength(4);
+  });
+
+  it("fails when an approved section heading is missing", () => {
+    const oneHeading = "Intro.\n\n## Only section\n\nSetup.\n\nFinding.\n";
+    expect(() =>
+      splitStorySections(Markdoc.parse(oneHeading), 5, "AI SMS pilot"),
+    ).toThrow(/AI SMS pilot story: expected 5 h2 sections, got 1/);
+  });
+});

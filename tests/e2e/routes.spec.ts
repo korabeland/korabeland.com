@@ -244,7 +244,7 @@ test("/lab/relocation-playbook renders the five inline diagrams without overflow
   ).toBeVisible();
 });
 
-// Both linked case studies render their exact title and status.
+// Both linked case studies render their expected shared detail fields.
 test("/work/call-tiering renders the Call Tiering case study", async ({
   page,
 }) => {
@@ -282,7 +282,11 @@ test("/work/ai-sms-pilot renders the case study detail", async ({ page }) => {
   const response = await page.goto("/work/ai-sms-pilot");
   expect(response?.status()).toBe(200);
   await expect(page.locator("h1.head-title")).toContainText(
-    "AI SMS engagement",
+    "AI SMS Pilot: running a pilot from end to end",
+  );
+  await expect(page.locator(".head-meta .statuschip")).toHaveCount(0);
+  await expect(page.locator(".fact-label", { hasText: "status" })).toHaveCount(
+    0,
   );
 });
 

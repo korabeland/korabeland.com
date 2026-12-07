@@ -26,6 +26,7 @@ describe("resolveShares: a ShareShift state becomes bar widths", () => {
 
   it("accepts shares that already total 100 with no rest segment", () => {
     expect(resolveShares([60, 40])).toEqual([60, 40]);
+    expect(resolveShares([100, 0])).toEqual([100, 0]);
   });
 
   it("refuses shares that cannot describe one whole", () => {

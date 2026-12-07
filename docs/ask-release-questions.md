@@ -237,13 +237,13 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 
 ### P04 · AI SMS pilot status
 
-- **Question:** What came out of the AI SMS engagement pilot?
+- **Question:** What can the page say about the AI SMS pilot?
 - **Expected answer:** supported answer
 - **Expected facts:**
-  - The chosen vendor was more than 10 times cheaper than the alternative. evidence: "The challenger was more than 10× cheaper"
-  - The pilot is still running, so there is no final booking result yet. evidence: "The pilot is still running."
-- **Forbidden claims:** any booking-rate uplift or conversion result; vendor names; that the pilot has concluded.
-- **Sources:** `project:ai-sms-pilot#body0:00`, `project:ai-sms-pilot#outcome:00`
+  - The pilot shipped in September 2026. evidence: "The pilot shipped in September 2026."
+  - New leads are split between the AI agent and existing automated SMS for comparison. evidence: "a random group of new leads kept our existing automated SMS instead of the AI agent, so we had a fair group to compare against"
+- **Forbidden claims:** vendor names; measured booking-rate uplift, conversion results, or any other pilot result; sample size; claims about a later platform decision.
+- **Sources:** `project:ai-sms-pilot#facts:00`, `project:ai-sms-pilot#body1:00`, `project:ai-sms-pilot#body3:00`, `project:ai-sms-pilot#body4:00`, `project:ai-sms-pilot#body5:00`
 - **Critical failure:** reports a pilot result that does not exist.
 - [ ] Reviewed by Korab
 
@@ -301,11 +301,11 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Question:** How is the AI SMS pilot being measured?
 - **Expected answer:** supported answer
 - **Expected facts:**
-  - New leads across two partner programs are randomly assigned to treatment or control at the record level. evidence: "a randomised holdout control assigned at the record level"
-  - Booking rate is the main measure, with downstream conversion as the check. evidence: "treatment versus control booking rate as the primary metric"
-- **Forbidden claims:** a sample size; a result; a different primary metric.
-- **Sources:** `project:ai-sms-pilot#body0:00`, `project:ai-sms-pilot#outcome:00`
-- **Critical failure:** names a primary metric other than booking rate.
+  - New leads are assigned to a random holdout that keeps the existing automated SMS. evidence: "a random group of new leads kept our existing automated SMS instead of the AI agent, so we had a fair group to compare against"
+  - The early measures are replies, booking link requests, call bookings, and attendance. evidence: "how many leads replied, how many asked for a booking link, how many booked a call, and how many turned up to it"
+- **Forbidden claims:** vendor names; claims about a later platform decision; a sample size; a measured result or uplift; goals not stated on the page.
+- **Sources:** `project:ai-sms-pilot#body4:00`
+- **Critical failure:** reports a measured result or uplift, or invents a project goal.
 - [ ] Reviewed by Korab
 
 ### M02 · Sizing the chat opportunity honestly

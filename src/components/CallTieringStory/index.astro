@@ -3,6 +3,7 @@
 // narrative arc (headline shift, Figure 01 intent matrix, Figure 02 sort order,
 // illustrative call-volume strategy chart, and Figure 03 call effort).
 
+import { buildStoryParts, splitSectionAt } from "../../lib/story-segments";
 import CallVolume from "../Explorable/CallVolume.astro";
 import Figure from "../Explorable/Figure.astro";
 import PairingMatrix from "../Explorable/PairingMatrix.astro";
@@ -10,7 +11,6 @@ import RatioPair from "../Explorable/RatioPair.astro";
 import ShareShift from "../Explorable/ShareShift.astro";
 import SortIndex from "../Explorable/SortIndex.astro";
 import StackedShift from "../Explorable/StackedShift.astro";
-import { buildStoryParts, splitSectionAt } from "../LeadScoringStory/segments";
 import { PostContent } from "../PostContent";
 import {
   EFFORT_SEGMENTS,
@@ -147,4 +147,6 @@ const closing = splitSectionAt(parts.closing, 2, "closing section");
 
 <style>
   .story-chapter { scroll-margin-top: var(--s-8); }
+  :global(#call-effort .ss-bar) { gap: 2px; }
+  :global(#call-effort .ss-seg) { min-width: 2px; }
 </style>
