@@ -105,9 +105,7 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join("
   const desktopMotion = window.matchMedia(
     "(min-width: 681px) and (hover: hover) and (prefers-reduced-motion: no-preference)",
   );
-  const journeyQueue: HTMLElement[] = [];
-  let nextJourneyStep = 1;
-  let nextJourneyDelay = 0;
+  let nextJourneyRevealAt = 0;
 
   if (
     (finePointerMotion.matches || desktopMotion.matches) &&
@@ -116,9 +114,13 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join("
     const observer = new IntersectionObserver(
       (entries) => {
         const visibleEntries = entries.filter((entry) => entry.isIntersecting);
-        const journeyEntries = visibleEntries.filter((entry) =>
-          entry.target.closest(".one-route-figure"),
-        );
+        const journeyEntries = visibleEntries
+          .filter((entry) => entry.target.closest(".one-route-figure"))
+          .sort(
+            (a, b) =>
+              Number(a.target.getAttribute("data-step")) -
+              Number(b.target.getAttribute("data-step")),
+          );
 
         const reveal = (target: HTMLElement, delay = 0) => {
           target.style.setProperty("--reveal-delay", `${delay}ms`);
@@ -126,19 +128,14 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join("
           observer.unobserve(target);
         };
 
+        const now = performance.now();
+        let revealAt = Math.max(now, nextJourneyRevealAt);
         journeyEntries.forEach((entry) => {
           const target = entry.target as HTMLElement;
-          const step = Number(target.getAttribute("data-step"));
-          journeyQueue[step - 1] = target;
-          observer.unobserve(target);
+          reveal(target, revealAt - now);
+          revealAt += 360;
         });
-        while (true) {
-          const next = journeyQueue[nextJourneyStep - 1];
-          if (!next) break;
-          reveal(next, nextJourneyDelay);
-          nextJourneyStep += 1;
-          nextJourneyDelay += 360;
-        }
+        nextJourneyRevealAt = revealAt;
         visibleEntries
           .filter((entry) => !entry.target.closest(".one-route-figure"))
           .forEach((entry) => reveal(entry.target as HTMLElement));

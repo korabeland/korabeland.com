@@ -328,7 +328,42 @@ test("journey reveal order continues across nearby scroll batches", async ({
       step.evaluate((element) => getComputedStyle(element).animationDelay),
     ),
   );
-  expect(delays).toEqual(["0s", "0.36s", "0.72s"]);
+  const thirdDelay = Number.parseFloat(delays[2]);
+  expect(thirdDelay).toBeGreaterThan(0);
+  expect(thirdDelay).toBeLessThan(0.72);
+});
+
+test("jumping to Figure 2 then scrolling up reveals only visible Figure 1 steps", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 160 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/work/ai-sms-pilot");
+  await page.locator('.figure-rail a[href="#figure-holdout"]').click();
+
+  const journey = page.locator("#figure-vendor-call .one-route-figure");
+  const first = journey.locator("[data-step='1']");
+  const establishedRoute = journey.locator("[data-step='7']");
+  const conclusion = journey.locator("[data-step='8']");
+  await page.evaluate(() => {
+    const route = document.querySelector(
+      "#figure-vendor-call .one-route-figure [data-step='7']",
+    );
+    if (!route) throw new Error("Established platform route is missing.");
+    const routeTop = route.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo(0, routeTop - 20);
+  });
+  await expect(first).not.toBeInViewport();
+  await expect(establishedRoute).toBeInViewport();
+  await expect(conclusion).not.toBeInViewport();
+  await expect(first).not.toHaveAttribute("data-motion-started", "true");
+  await expect(establishedRoute).toHaveAttribute("data-motion-started", "true");
+  await expect(establishedRoute).toHaveCSS("animation-delay", "0s");
+  await expect(establishedRoute).toHaveCSS("opacity", "1");
+
+  await conclusion.scrollIntoViewIfNeeded();
+  await expect(conclusion).toHaveAttribute("data-motion-started", "true");
+  await expect(conclusion).toHaveCSS("animation-delay", "0s");
 });
 
 test("landscape touch phones show both figures without motion", async ({ browser }) => {
