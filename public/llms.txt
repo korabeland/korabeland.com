@@ -12,7 +12,7 @@ Korab Eland's personal site (https://korabeland.com) holds his case studies, car
 - Largest team managed: 5 people. As Marketing Manager, Korab managed an annual budget of $1M to $5M. As Digital Media Buyer at Plattform Education, which became Keypath, he managed about $12M a year in paid media (about $1M a month).
 - Contact by email or LinkedIn.
 - Designed and documented a lead-scoring model to replace three intent tiers with individual probability scores; handed it to IT unlaunched in August 2026.
-- This project was a natural build on the AI chatbot I wrote about, [here](https://korabeland.com/work/chat-capture-gap). Text-based channels are ideal for using AI in a conversational way, and where they are more easily accepted by end users. The chatbot on our website had shown it could handle early conversations with prospective students, with the added benefit of timely responses inside and outside business hours. So I researched vendors that could offer SMS-based AI agents for first outreach, after a lead had enquired and given their phone number.
+- Ran an end-to-end AI-driven SMS engagement pilot, measured against a randomised holdout.
 
 ## Key Pages
 
