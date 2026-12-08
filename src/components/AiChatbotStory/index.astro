@@ -8,8 +8,8 @@ interface Props {
   document: unknown;
 }
 const { document } = Astro.props;
-const story = splitStorySections(document, 6, "AI chatbot");
-const changed = splitSectionAt(story.sections[2], 3, "AI chatbot satisfaction");
+const story = splitStorySections(document, 7, "AI chatbot");
+const changed = splitSectionAt(story.sections[3], 3, "AI chatbot satisfaction");
 
 const channelStates = [
   {
@@ -104,10 +104,10 @@ const comparisonCards = [
 ];
 ---
 
-<PostContent document={story.intro} />
+<PostContent document={story.sections[0]} />
 
 <section class="story-chapter" id="steps-to-the-chatbot">
-  <PostContent document={story.sections[0]} />
+  <PostContent document={story.sections[1]} />
   <Figure
     id="chat-evolution"
     label="Figure 1: Channel progression"
@@ -146,7 +146,7 @@ const comparisonCards = [
 </section>
 
 <section class="story-chapter" id="rollout-and-guardrails">
-  <PostContent document={story.sections[1]} />
+  <PostContent document={story.sections[2]} />
 </section>
 
 <section class="story-chapter" id="what-the-chatbot-changed">
@@ -158,11 +158,20 @@ const comparisonCards = [
     measured="Measured on chats that received a rating."
   >
     <div class="satisfaction-bars">
-      <p class="measure-label">Positive share of chats that received a rating</p>
+      <p class="measure-label">Positive and negative share of rated chats</p>
       <section class="rating-group">
-        <h3>Live advisors</h3>
+        <h3>Live advisors before chatbot</h3>
         <div class="rating-scroll">
-          <div class="rating-bar" role="img" aria-label="Live advisors: about 80% thumbs up and about 20% thumbs down">
+          <div class="rating-bar" role="img" aria-label="Live advisors before chatbot: about 60% thumbs up and about 40% thumbs down">
+            <span class="rating-up" style="--share: 60%">👍 about 60%</span>
+            <span class="rating-down" style="--share: 40%">👎 about 40%</span>
+          </div>
+        </div>
+      </section>
+      <section class="rating-group">
+        <h3>Live advisors after chatbot</h3>
+        <div class="rating-scroll">
+          <div class="rating-bar" role="img" aria-label="Live advisors after chatbot: about 80% thumbs up and about 20% thumbs down">
             <span class="rating-up" style="--share: 80%">👍 about 80%</span>
             <span class="rating-down" style="--share: 20%">👎 about 20%</span>
           </div>
@@ -178,13 +187,13 @@ const comparisonCards = [
         </div>
       </section>
     </div>
-    <p class="figure-caption">Same rating measure for both channels: 88% positive (12% negative) for the chatbot vs about 80% positive for live advisors.</p>
+    <p class="figure-caption">On the same rating measure, 60% of rated live-advisor chats were positive before launch, compared with about 80% after launch and 88% for the chatbot. After launch, advisors received more qualified, interested leads who wanted to speak with one, a more receptive group.</p>
   </Figure>
   <PostContent document={changed.after} />
 </section>
 
 <section class="story-chapter" id="capture-gap">
-  <PostContent document={story.sections[3]} />
+  <PostContent document={story.sections[4]} />
   <Figure
     id="capture-gap-flow"
     label="Figure 2: Lead capture and routing"
@@ -233,11 +242,11 @@ const comparisonCards = [
 </section>
 
 <section class="story-chapter" id="lessons-from-the-build">
-  <PostContent document={story.sections[4]} />
+  <PostContent document={story.sections[5]} />
 </section>
 
-<section class="story-chapter" id="suggested-next-step-proving-the-lift">
-  <PostContent document={story.sections[5]} />
+<section class="story-chapter" id="next-steps-prove-chat-value-and-support-advisors">
+  <PostContent document={story.sections[6]} />
   <Figure
     id="proving-the-lift"
     label="Figure 3: Measuring conversion lift"
@@ -245,7 +254,7 @@ const comparisonCards = [
     measured="Chat users self-selected, so the 30% shows a link rather than proof of cause, and that link was strong enough to justify making chat a more visible option."
     illustrative="The four comparison designs are illustrative and carry no numbers. None of the follow-up tests has been run yet."
   >
-    <RatioPair measure="Indexed conversion rate (non-engaged visitors = 100)" rows={liftRows} />
+    <RatioPair measure="Indexed conversion rate: 100 vs 130 (non-engaged vs chat-engaged visitors)" rows={liftRows} />
     <p class="figure-caption">Observed relative conversion lift between chat-engaged and non-engaged visitors. Absolute conversion rates, sample size, and time period are not on record.</p>
     <div class="comparison-cards">
       {comparisonCards.map((card) => (

@@ -8,7 +8,7 @@ category: work
 role: 'Project Lead, Chat & Lead Capture'
 team: 'Marketing, enrolment advisors, and web team'
 stack: 'LiveChat, Zapier, Salesforce API, Salesforce Marketing Cloud, Dynamics 365 (CRM)'
-outcome: 'Every chat answered, 88% of rated chats positive against about 80% for live advisors, and an automated Marketing Cloud route, proven on the two largest accounts, for the 98% of chat leads that never reached Dynamics 365 (CRM).'
+outcome: 'Every chat answered, 88% of rated chatbot chats positive, 80% of rated live-advisor chats positive after launch, and an automated Marketing Cloud route, proven on the two largest accounts, for the 98% of chat leads that never reached Dynamics 365 (CRM).'
 tags:
   - AI Chatbot
   - Lead Capture
@@ -21,7 +21,7 @@ outcomeMetrics:
     provenance: 'Every after-hours chat was answered by the hybrid AI chatbot on LiveChat. Before launch, 20 to 50% of all inbound chats went unanswered, depending on the team.'
   - value: 88%
     label: Positive rating on rated chatbot chats
-    provenance: 'Positive share of chatbot chats that received a rating (88% positive, 12% negative), compared with about 80% positive for live advisors on the same measure.'
+    provenance: 'Of chatbot chats that received a rating, 88% were positive and 12% negative. After the chatbot launched, about 80% of rated live-advisor chats were positive, when advisors received more qualified, interested leads who wanted to speak with one.'
   - value: 98%
     label: Captured chat leads missing from Dynamics 365 (CRM)
     provenance: 'Share of details captured through the chat form or conversation that never reached Dynamics 365 (CRM) before the fix. Only about 25 a month (2%) were entered by hand, out of roughly 1,600 chats a month that included an email address.'
@@ -29,15 +29,17 @@ outcomeMetrics:
     label: Modelled extra registrations a year
     provenance: 'Scenarios of 0.25%, 0.5%, and 1% applied to roughly 1,600 chats a month with an email address, for 48, 96, and 192 extra registrations a year. At a representative $7,000 lifetime value per student, those registrations represent $336,000, $672,000, and $1,344,000 in lifetime value, respectively.'
   - value: '$336,000 to $1,344,000'
-    label: Lifetime value at a representative $7,000 per student (not exact)
+    label: Modelled lifetime revenue at a representative $7,000 average lifetime value per student
     provenance: 'Range uses the modelled 48 to 192 extra registrations and a representative, not exact, $7,000 lifetime value per student.'
 fieldLog: []
 reflection: ''
-nextProject: call-tiering
+nextProject: ai-sms-pilot
 ---
-Enrolment advisors at Keypath juggled phone, email, and live chat at once, so 20 to 50% of inbound chats went unanswered during business hours, depending on the team. Many questions were simple or one-off, which gave advisors little reason to stay available in the chat queue. Getting no reply was the top reason visitors gave a thumbs-down rating, and visitors came back to chat when no callback arrived.
+## Overview
 
-I took the chat channel from missing 20 to 50% of chats to a hybrid AI chatbot on LiveChat that answered every chat, during and after-hours, and rated higher than live advisors. Then I found that 98% of the leads that chat captured never reached Dynamics 365 (CRM), and proved an automated route to follow them up.
+Enrolment advisors at Keypath juggled phone, email, and live chat at once, so 20 to 50% of inbound chats went unanswered during business hours, depending on the team. Many questions were simple or one-off, which gave advisors little reason to stay available in the chat queue. Getting no reply was the top reason visitors gave a thumbs-down rating, and visitors came back to chat when no callback arrived. Before the chatbot, live-advisor ratings averaged about 60% positive and 40% negative.
+
+I took the chat channel from missing 20 to 50% of chats to a hybrid AI chatbot on LiveChat that answered every chat, during and after-hours, and received positive ratings more often than advisors before launch. Then I found that 98% of the leads that chat captured never reached Dynamics 365 (CRM), and proved an automated route to follow them up.
 
 The conservative model points to 48, 96, and 192 extra registrations a year. At a representative $7,000 lifetime value per student, that is $336,000, $672,000, and $1,344,000. Even a very small lift is worth a lot in revenue.
 
@@ -63,7 +65,7 @@ I kept the scope narrow, corrected answers against real transcripts, and set gua
 
 The hybrid chatbot answered every after-hours chat, leaving 0 missed, and handed under 5% of conversations to a person.
 
-Visitors also rated it higher than live advisors. Of chatbot chats that received a rating, 88% were positive (12% negative), against about 80% positive for live advisors on the same measure.
+Of chatbot chats that received a rating, 88% were positive and 12% negative. After the chatbot launched, about 80% of rated live-advisor chats were positive, when advisors received more qualified, interested leads who wanted to speak with one, a more receptive group. Before the chatbot, live-advisor ratings averaged about 60% positive and 40% negative.
 
 Chat also proved to be a larger front door than web forms. Across partner sites, 15 to 20% of website visitors used chat, about double the share who filled in a web form. Email capture through the optional pre-chat form climbed from about 25% of chat users in March 2025 to 80% of chatbot users by February 2026, and 5% of chatbot leads booked an enrolment advisor appointment.
 
@@ -87,8 +89,12 @@ Most chatbot mistakes traced back to answers missing from partner university web
 
 Starting narrow, correcting against real transcripts, and adding guardrails worked better than trying to predict every edge case up front. In hindsight, I would have pushed harder for dedicated resourcing and focus on chat, so each partner university received a deeper, more bespoke build instead of one general build.
 
-## Suggested next step: proving the 30% lift
+## Next steps: prove chat's value and support advisors
 
 No test has yet checked whether chat caused the 30% lift, and that test is the clearest next step.
 
 Two fairer comparisons would reduce the self-selection problem without changing the visitor experience: measuring one partner university's conversion before and after the chatbot launch, or comparing after-hours chat users against after-hours visitors who did not chat. A split test that shows chat to half of visitors and hides it from the other half would prove cause directly. None of these tests has been run, so no results exist yet.
+
+Many visitors still prefer an advisor for a high-stakes decision. Showing chat's value should also make the case for leadership to invest in advisor training and operating practice.
+
+When a visitor asks for an advisor, or an advisor is answering a chat, that advisor should be free to respond, not on a call. The team should track response-time and response-quality targets, then feed the results back to improve the service.
