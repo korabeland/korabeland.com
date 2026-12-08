@@ -15,7 +15,7 @@ const channelStates = [
   {
     label: "Advisors only",
     businessHours:
-      "Advisors answered chats alongside phone and email, missing 20 to 50% of inbound chats depending on the team.",
+      "Advisors answered chats alongside phone and email.",
     afterHours: "Unanswered after hours (about 40 to 50% of chats, est.).",
     visitorGot: "A live reply when an advisor was free, or no reply.",
     missing:
@@ -99,7 +99,8 @@ const comparisonCards = [
     groups:
       "Random half of visitors shown chat vs random half with chat hidden.",
     rulesOut: "Self-selection, time of day, and seasonal swings.",
-    cannotProve: "Effects that last beyond the test period.",
+    cannotProve:
+      "Whether using chat itself caused the observed 30% difference; it tests whether offering chat raises conversion across all visitors.",
   },
 ];
 ---
@@ -341,7 +342,7 @@ const comparisonCards = [
     label="Figure 3: Measuring conversion lift"
     title="How could we prove whether chat caused the 30% lift?"
     measured="Chat users self-selected, so the 30% shows a link rather than proof of cause, and that link was strong enough to justify making chat a more visible option."
-    illustrative="The four comparison designs are illustrative and carry no numbers. None of the follow-up tests has been run yet."
+    illustrative="The split test would show whether offering chat raises conversion across all visitors. The four comparison designs are illustrative and carry no numbers. None of the follow-up tests has been run yet."
   >
     <RatioPair measure="Indexed conversion rate: 100 vs 130 (non-engaged vs chat-engaged visitors)" rows={liftRows} />
     <p class="figure-caption">Observed relative conversion lift between chat-engaged and non-engaged visitors. Absolute conversion rates, sample size, and time period are not on record.</p>
