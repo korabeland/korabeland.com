@@ -4,6 +4,7 @@
 // docs/plans/2026-07-03-console-mvp.md.
 
 import type { GetStaticPaths } from "astro";
+import AiChatbotStory from "../../components/AiChatbotStory/index.astro";
 import { CALL_TIERING_SLUG } from "../../components/CallTieringStory/data";
 import CallTieringStory from "../../components/CallTieringStory/index.astro";
 import CaseStudy from "../../components/CaseStudy/index.astro";
@@ -36,6 +37,7 @@ if (!project) throw new Error(`Project not found: ${slug}`);
 
 const content = await project.content();
 const STORY_COMPONENTS = {
+  "ai-chatbot": AiChatbotStory,
   [SMS_PILOT_SLUG]: SmsPilotStory,
   [CALL_TIERING_SLUG]: CallTieringStory,
   "lead-scoring": LeadScoringStory,

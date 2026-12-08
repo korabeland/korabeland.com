@@ -1,0 +1,434 @@
+---
+import { splitSectionAt, splitStorySections } from "../../lib/story-segments";
+import Figure from "../Explorable/Figure.astro";
+import RatioPair from "../Explorable/RatioPair.astro";
+import { PostContent } from "../PostContent";
+
+interface Props {
+  document: unknown;
+}
+const { document } = Astro.props;
+const story = splitStorySections(document, 7, "AI chatbot");
+const changed = splitSectionAt(story.sections[3], 3, "AI chatbot satisfaction");
+
+const channelStates = [
+  {
+    label: "Advisors only",
+    businessHours: "Advisors answered chats alongside phone and email.",
+    afterHours: "Unanswered after hours (about 40 to 50% of chats, est.).",
+    visitorGot: "A live reply when an advisor was free, or no reply.",
+    missing:
+      "Evening coverage. Unanswered chats were the top reason for thumbs-down ratings.",
+  },
+  {
+    label: "Away form",
+    businessHours: "Advisors answered chats when available.",
+    afterHours: "Advisors were unavailable, and an away form was introduced.",
+    visitorGot: "A way to leave details instead of hitting a dead end.",
+    missing: "Follow-up tracking, because LiveChat and CRM records sat apart.",
+  },
+  {
+    label: "Rules bot",
+    businessHours:
+      "Guided visitors through pre-selected options and scripted answers.",
+    afterHours: "Answered immediately with scripted options (descriptive).",
+    visitorGot: "No wait for standard questions.",
+    missing: "Nuance for questions outside the script.",
+  },
+  {
+    label: "Hybrid AI chatbot",
+    businessHours:
+      "Tappable mobile options paired with AI answers from partner university web pages.",
+    afterHours: "0 after-hours chats missed (about 40 to 50% of chats, est.).",
+    visitorGot:
+      "Immediate answers drawn from partner university pages, day and night, with advisor handoff or appointment booking for sensitive topics.",
+    missing:
+      "CRM routing: captured leads stayed in LiveChat until the automated nurture route was built.",
+  },
+];
+
+const beforeAfter = [
+  {
+    label: "Before",
+    caption:
+      "Out of roughly 1,600 chats a month that included an email address, only leads an advisor entered by hand reached Dynamics 365 (CRM).",
+  },
+  {
+    label: "After",
+    caption:
+      "Most chatbot leads gave only an email address, as the optional pre-chat form asked. By the August 2026 handover, the route through Zapier and the Salesforce API was proven on the two largest accounts, with rollout to other partner universities under way.",
+  },
+];
+const liftRows = [
+  { label: "Non-engaged visitors", value: "100", amount: 100 },
+  {
+    label: "Chat-engaged visitors (+30% relative)",
+    value: "130",
+    amount: 130,
+    focus: true,
+  },
+] as const;
+const comparisonCards = [
+  {
+    title: "Observed comparison (as run)",
+    groups: "Visitors who chose to open chat vs visitors who did not.",
+    rulesOut:
+      "Nothing about self-selection. It confirms that chat users convert at a higher rate.",
+    cannotProve:
+      "Whether chat lifted conversion or simply attracted higher-intent visitors.",
+  },
+  {
+    title: "One partner before and after",
+    groups:
+      "All visitors at one partner university before chatbot launch vs after launch.",
+    rulesOut: "Individual self-selection into chat within the same period.",
+    cannotProve:
+      "Seasonal shifts, campaign changes, or intake-cycle effects in the same period.",
+  },
+  {
+    title: "After-hours chatters vs non-chatters",
+    groups:
+      "After-hours visitors who used chat vs after-hours visitors who did not.",
+    rulesOut:
+      "Differences between the business-hours and after-hours visitor mix.",
+    cannotProve: "Self-selection among after-hours visitors.",
+  },
+  {
+    title: "Split test (50/50)",
+    groups:
+      "Random half of visitors shown chat vs random half with chat hidden.",
+    rulesOut: "Self-selection, time of day, and seasonal swings.",
+    cannotProve:
+      "Whether using chat itself caused the observed 30% difference; it tests whether offering chat raises conversion across all visitors. Effects that last beyond the test period.",
+  },
+];
+---
+
+<PostContent document={story.sections[0]} />
+
+<Figure
+  id="revenue-model"
+  label="Revenue model scenarios"
+  title="How could conversion gains translate into registrations and lifetime revenue?"
+  illustrative="Modelled scenarios apply 0.25%, 0.5%, and 1% to roughly 1,600 chats a month with an email address. Revenue uses a representative $7,000 lifetime value per student."
+>
+  <div class="revenue-scenarios">
+    <div class="revenue-table-scroll" tabindex="0" aria-label="Revenue scenario table">
+      <table class="revenue-table">
+        <caption>Annual registrations and lifetime revenue by conversion-rate uplift</caption>
+        <thead>
+          <tr>
+            <th scope="col">Measure</th>
+            <th scope="col">0.25%</th>
+            <th scope="col">0.5%</th>
+            <th scope="col">1%</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Extra registrations a year</th>
+            <td>48</td>
+            <td>96</td>
+            <td>192</td>
+          </tr>
+          <tr>
+            <th scope="row">Lifetime revenue</th>
+            <td>$336,000</td>
+            <td>$672,000</td>
+            <td>$1,344,000</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="revenue-chart-scroll" tabindex="0" aria-label="Combined chart: lifetime revenue columns and conversion-rate uplift line">
+      <svg viewBox="0 0 720 340" role="img" aria-labelledby="revenue-chart-title revenue-chart-description">
+        <title id="revenue-chart-title">Lifetime revenue and conversion-rate uplift by annual registrations</title>
+        <desc id="revenue-chart-description">Columns show $336,000, $672,000, and $1,344,000 in lifetime revenue for 48, 96, and 192 extra registrations a year. The line shows conversion-rate uplifts of 0.25%, 0.5%, and 1%.</desc>
+        <defs>
+          <pattern id="revenue-estimate-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="8" height="8" fill="var(--paper-2)" />
+            <line x1="0" y1="0" x2="0" y2="8" stroke="var(--signal)" stroke-width="2" />
+          </pattern>
+        </defs>
+        <g class="revenue-legend" aria-hidden="true">
+          <rect x="150" y="15" width="12" height="12" />
+          <text x="170" y="26">Lifetime revenue</text>
+          <line x1="340" y1="21" x2="366" y2="21" />
+          <circle cx="353" cy="21" r="4" />
+          <text x="376" y="26">Conversion-rate uplift</text>
+        </g>
+        <g class="revenue-grid" aria-hidden="true">
+          <line x1="112" y1="60" x2="612" y2="60" />
+          <line x1="112" y1="130" x2="612" y2="130" />
+          <line x1="112" y1="200" x2="612" y2="200" />
+          <line x1="112" y1="270" x2="612" y2="270" />
+          <line x1="112" y1="60" x2="112" y2="270" />
+        </g>
+        <g class="revenue-columns" aria-hidden="true">
+          <rect x="150" y="214" width="100" height="56" />
+          <rect x="250" y="158" width="100" height="112" />
+          <rect x="450" y="46" width="100" height="224" />
+          <text x="200" y="254">$336,000</text>
+          <text x="300" y="254">$672,000</text>
+          <text x="500" y="254">$1,344,000</text>
+        </g>
+        <g class="revenue-rate" aria-hidden="true">
+          <path d="M 200 217.5 L 300 165 L 500 60" />
+          <circle cx="200" cy="217.5" r="5" />
+          <circle cx="300" cy="165" r="5" />
+          <circle cx="500" cy="60" r="5" />
+          <text x="200" y="200">0.25%</text>
+          <text x="300" y="147">0.5%</text>
+          <text x="500" y="42">1%</text>
+        </g>
+        <g class="revenue-axis" aria-hidden="true">
+          <text transform="rotate(-90 22 165)" x="22" y="165">Lifetime revenue</text>
+          <text transform="rotate(90 698 165)" x="698" y="165">Conversion-rate uplift</text>
+          <text x="200" y="293">48</text>
+          <text x="300" y="293">96</text>
+          <text x="500" y="293">192</text>
+          <text x="360" y="323">Extra registrations a year</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</Figure>
+
+<section class="story-chapter" id="steps-to-the-chatbot">
+  <PostContent document={story.sections[1]} />
+  <Figure
+    id="chat-evolution"
+    label="Figure 1: Channel progression"
+    title="What happened to an inbound chat at each stage?"
+    measured="Before launch, 20 to 50% of inbound chats went unanswered, depending on the team. With the hybrid AI chatbot, 0 after-hours chats went unanswered and under 5% of chats were handed to a person."
+    illustrative="The after-hours share of chats (about 40 to 50%) is an estimate. The away form and rules-based bot stages are descriptive."
+  >
+    <div class="switch-figure">
+      <fieldset class="state-switch">
+        <legend>Choose a stage of the chat channel</legend>
+        {channelStates.map((state, i) => (
+          <label class="state-option">
+            <input type="radio" name="channel-stage" value={i} checked={i === 0} />
+            <span>{state.label}</span>
+          </label>
+        ))}
+      </fieldset>
+      <p class="measure-label">Inbound chat outcome across business hours and after hours</p>
+      {channelStates.map((state, i) => (
+        <div class="state-content" data-state={i}>
+          <h3>{state.label}</h3>
+          <dl>
+            <div><dt>Business hours</dt><dd>{state.businessHours}</dd></div>
+            <div><dt>After hours</dt><dd>{state.afterHours}</dd></div>
+            {state.label === "Away form" ? (
+              <div><dt class="sr-only">Visitor got</dt><dd>{state.visitorGot}</dd></div>
+            ) : (
+              <div><dt>Visitor got</dt><dd>{state.visitorGot}</dd></div>
+            )}
+            <div><dt>Still missing</dt><dd>{state.missing}</dd></div>
+          </dl>
+        </div>
+      ))}
+    </div>
+  </Figure>
+</section>
+
+<section class="story-chapter" id="rollout-and-guardrails">
+  <PostContent document={story.sections[2]} />
+</section>
+
+<section class="story-chapter" id="what-the-chatbot-changed">
+  <PostContent document={changed.before} />
+  <Figure
+    id="rated-satisfaction"
+    label="Figure 4: Rated chat satisfaction"
+    title="How did visitors rate the AI chatbot against live advisors?"
+    measured="Measured on chats that received a rating."
+  >
+    <div class="satisfaction-bars">
+      <p class="measure-label">Positive and negative share of rated chats</p>
+      <section class="rating-group">
+        <h3>Live advisors before chatbot</h3>
+        <div class="rating-scroll" tabindex="0">
+          <div class="rating-bar" role="img" aria-label="Live advisors before chatbot: about 60% thumbs up and about 40% thumbs down">
+            <span class="rating-up" style="--share: 60%">👍 about 60%</span>
+            <span class="rating-down" style="--share: 40%">👎 about 40%</span>
+          </div>
+        </div>
+      </section>
+      <section class="rating-group">
+        <h3>Live advisors after chatbot</h3>
+        <div class="rating-scroll" tabindex="0">
+          <div class="rating-bar" role="img" aria-label="Live advisors after chatbot: about 80% thumbs up and about 20% thumbs down">
+            <span class="rating-up" style="--share: 80%">👍 about 80%</span>
+            <span class="rating-down" style="--share: 20%">👎 about 20%</span>
+          </div>
+        </div>
+      </section>
+      <section class="rating-group">
+        <h3>Hybrid AI chatbot</h3>
+        <div class="rating-scroll" tabindex="0">
+          <div class="rating-bar" role="img" aria-label="Hybrid AI chatbot: 88% thumbs up and 12% thumbs down">
+            <span class="rating-up" style="--share: 88%">👍 88%</span>
+            <span class="rating-down" style="--share: 12%">👎 12%</span>
+          </div>
+        </div>
+      </section>
+    </div>
+    <p class="figure-caption">On the same rating measure, about 60% of rated live-advisor chats were positive before launch, compared with about 80% after launch and 88% for the chatbot. After launch, advisors received more qualified, interested leads who wanted to speak with one, a more receptive group.</p>
+  </Figure>
+  <PostContent document={changed.after} />
+</section>
+
+<section class="story-chapter" id="capture-gap">
+  <PostContent document={story.sections[4]} />
+  <Figure
+    id="capture-gap-flow"
+    label="Figure 2: Lead capture and routing"
+    title="Where did a captured chat lead go before and after the Marketing Cloud route?"
+    measured="First automated nurture emails at a partner university: about 500 leads, about a 40% open rate, and 2 advisor bookings, the same result as the manual process."
+    illustrative="The After bar is descriptive only: no share after the fix is on record."
+  >
+    <div class="switch-figure route-figure">
+      <fieldset class="state-switch">
+        <legend>Compare before and after the Marketing Cloud route</legend>
+        {beforeAfter.map((state, i) => (
+          <label class="state-option">
+            <input type="radio" name="route-stage" value={i} checked={i === 0} />
+            <span>{state.label}</span>
+          </label>
+        ))}
+      </fieldset>
+      <p class="measure-label">Destination of leads captured via chat form or conversation</p>
+      <div class="route-state" data-state="0">
+        <div class="before-bar-row">
+          <span class="entered-label" aria-hidden="true">2%</span>
+          <div class="split-bar" aria-hidden="true">
+            <span class="entered"></span><span class="left">98%</span>
+          </div>
+        </div>
+        <ul class="route-legend">
+          <li><strong>2%</strong> Entered in Dynamics 365 (CRM) by hand (about 25 a month)</li>
+          <li><strong>98%</strong> Left in LiveChat (never reached Dynamics 365 (CRM))</li>
+        </ul>
+        <p>{beforeAfter[0].caption}</p>
+      </div>
+      <div class="route-state" data-state="1">
+        <div class="split-bar after-bar" aria-hidden="true"></div>
+        <p>Email-only leads routed to Salesforce Marketing Cloud</p>
+        <p>{beforeAfter[1].caption}</p>
+      </div>
+    </div>
+    <RatioPair
+      measure="Share of chat users providing an email address"
+      rows={[
+        { label: "March 2025", value: "about 25%", amount: 25 },
+        { label: "Chatbot users (Feb 2026)", value: "80%", amount: 80, focus: true },
+      ]}
+    />
+    <p class="figure-caption">Email capture climbed once the chatbot rolled out, widening the capture gap until automated routing was added.</p>
+  </Figure>
+</section>
+
+<section class="story-chapter" id="lessons-from-the-build">
+  <PostContent document={story.sections[5]} />
+</section>
+
+<section class="story-chapter" id="next-steps-prove-chat-value-and-support-advisors">
+  <PostContent document={story.sections[6]} />
+  <Figure
+    id="proving-the-lift"
+    label="Figure 3: Measuring conversion lift"
+    title="How could we prove whether chat caused the 30% lift?"
+    measured="Chat users self-selected, so the 30% shows a link rather than proof of cause, and that link was strong enough to justify making chat a more visible option."
+    illustrative="The split test would show whether offering chat raises conversion across all visitors. The four comparison designs are illustrative and carry no numbers. None of the follow-up tests has been run yet."
+  >
+    <RatioPair measure="Indexed conversion rate: 100 vs 130 (non-engaged vs chat-engaged visitors)" rows={liftRows} />
+    <p class="figure-caption">Observed relative conversion lift between chat-engaged and non-engaged visitors. Absolute conversion rates, sample size, and time period are not on record.</p>
+    <div class="comparison-cards">
+      {comparisonCards.map((card) => (
+        <article>
+          <h3>{card.title}</h3>
+          <dl>
+            <div><dt>Groups</dt><dd>{card.groups}</dd></div>
+            <div><dt>Rules out</dt><dd>{card.rulesOut}</dd></div>
+            <div><dt>Cannot prove</dt><dd>{card.cannotProve}</dd></div>
+          </dl>
+        </article>
+      ))}
+    </div>
+  </Figure>
+</section>
+
+<style>
+  .story-chapter { scroll-margin-top: var(--s-8); }
+  .switch-figure { display: grid; gap: var(--s-4); }
+  .state-switch { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); margin: 0; padding: 0; border: 0; }
+  .route-figure .state-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .state-switch legend { grid-column: 1 / -1; margin-bottom: var(--s-2); padding: 0; color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
+  .state-option { position: relative; display: grid; align-content: center; min-height: 50px; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule); background: var(--paper); cursor: pointer; }
+  .state-option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .state-option span { color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
+  .state-option:has(input:checked) { border-left: 2px solid var(--signal); background: var(--paper-2); }
+  .state-option:has(input:checked) span { color: var(--ink); }
+  .state-option:has(input:focus-visible) { box-shadow: var(--focus-ring); }
+  .measure-label { margin: 0; color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
+  .state-content, .route-state { display: none; }
+  .switch-figure:has(.state-switch input[value="0"]:checked) .state-content[data-state="0"], .switch-figure:has(.state-switch input[value="1"]:checked) .state-content[data-state="1"], .switch-figure:has(.state-switch input[value="2"]:checked) .state-content[data-state="2"], .switch-figure:has(.state-switch input[value="3"]:checked) .state-content[data-state="3"], .switch-figure:has(.state-switch input[value="0"]:checked) .route-state[data-state="0"], .switch-figure:has(.state-switch input[value="1"]:checked) .route-state[data-state="1"] { display: block; }
+  @supports not selector(:has(*)) {
+    .state-switch { display: none; }
+    .state-content[data-state="0"], .route-state[data-state="0"] { display: block; }
+  }
+  .state-content h3 { margin: 0 0 var(--s-3); font-family: var(--font-display); font-weight: 500; }
+  .state-content dl, .comparison-cards dl { display: grid; gap: var(--s-3); margin: 0; }
+  .state-content dl div, .comparison-cards dl div { display: grid; grid-template-columns: minmax(105px, 0.35fr) minmax(0, 1fr); gap: var(--s-3); padding-bottom: var(--s-3); border-bottom: 1px solid var(--rule); }
+  .state-content dt, .comparison-cards dt { color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
+  .state-content dd, .comparison-cards dd { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
+  .before-bar-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-2); }
+  .entered-label { color: var(--ink-mute); font-family: var(--font-mono); font-size: 12px; }
+  .split-bar { display: flex; min-height: 52px; overflow: hidden; border: 1px solid var(--rule); }
+  .split-bar span { display: grid; place-items: center; color: var(--paper); font-family: var(--font-mono); font-size: 14px; }
+  .split-bar .entered { flex: 2; background: var(--ink-mute); }
+  .split-bar .left { flex: 98; background: var(--signal); }
+  .route-legend { display: grid; gap: var(--s-2); margin: var(--s-3) 0; padding: 0; list-style: none; color: var(--ink-soft); font-size: 14px; }
+  .route-legend strong { display: inline-block; min-width: 44px; color: var(--ink); font-family: var(--font-mono); }
+  .route-state p, .figure-caption { margin: var(--s-3) 0 0; color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
+  .comparison-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); margin-top: var(--s-5); }
+  .comparison-cards article { padding: var(--s-3); border: 1px solid var(--rule); background: var(--paper-2); }
+  .comparison-cards h3 { margin: 0 0 var(--s-3); color: var(--ink); font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+  .comparison-cards dl div { grid-template-columns: 1fr; gap: var(--s-1); }
+  .rating-group { margin-top: var(--s-4); }
+  .rating-group h3 { margin: 0 0 var(--s-2); color: var(--ink); font-family: var(--font-mono); font-size: 12px; font-weight: 600; text-transform: uppercase; }
+  .rating-scroll { overflow-x: auto; }
+  .rating-bar { display: flex; width: 100%; min-width: 620px; min-height: 58px; overflow: hidden; }
+  .rating-bar span { display: flex; align-items: center; justify-content: center; flex: 0 0 var(--share); color: #fff; font-family: var(--font-mono); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .rating-up { background: #274690; }
+  .rating-down { background: #493a3a; }
+  .revenue-scenarios { display: grid; gap: var(--s-5); }
+  .revenue-table-scroll, .revenue-chart-scroll { width: 100%; overflow-x: auto; }
+  .revenue-table { width: 100%; min-width: 520px; border-collapse: collapse; text-align: left; font-size: 13px; }
+  .revenue-table caption { padding: 0 0 var(--s-3); color: var(--ink-soft); text-align: left; font-size: 13px; }
+  .revenue-table th, .revenue-table td { padding: var(--s-3) var(--s-2); border-top: 1px solid var(--rule); vertical-align: top; }
+  .revenue-table thead th { color: var(--ink-soft); font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; }
+  .revenue-table tbody th { min-width: 175px; font-weight: 400; }
+  .revenue-table td { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .revenue-chart-scroll { border-top: 1px solid var(--rule); padding-top: var(--s-4); }
+  .revenue-chart-scroll svg { display: block; width: 100%; min-width: 640px; height: auto; overflow: visible; }
+  .revenue-legend text, .revenue-axis text { fill: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; }
+  .revenue-legend rect { fill: url(#revenue-estimate-hatch); stroke: var(--signal); stroke-width: 1; }
+  .revenue-legend line { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 4; }
+  .revenue-legend circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2; stroke-dasharray: 3 2; }
+  .revenue-grid line { stroke: var(--rule); stroke-width: 1; }
+  .revenue-columns rect { fill: url(#revenue-estimate-hatch); stroke: var(--signal); stroke-width: 1; }
+  .revenue-columns text { fill: var(--ink); font-family: var(--font-mono); font-size: 11px; text-anchor: middle; }
+  .revenue-rate path { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 5 4; }
+  .revenue-rate circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 3 2; }
+  .revenue-rate text { fill: var(--ink); font-family: var(--font-mono); font-size: 11px; font-weight: 600; text-anchor: middle; }
+  .revenue-axis text { text-anchor: middle; }
+  .after-bar { min-height: 52px; border: 1px dashed var(--signal); background: repeating-linear-gradient(135deg, transparent, transparent 8px, color-mix(in srgb, var(--signal) 8%, transparent) 8px, color-mix(in srgb, var(--signal) 8%, transparent) 16px); }
+  @media (max-width: 680px) {
+    .state-switch, .route-figure .state-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .comparison-cards { grid-template-columns: 1fr; }
+    .state-content dl div { grid-template-columns: 1fr; gap: var(--s-1); }
+  }
+</style>

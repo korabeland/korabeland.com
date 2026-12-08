@@ -105,6 +105,7 @@ export default defineConfig({
     "/work/personal-os": "/lab/personal-os",
     "/work/intent-tiers": "/work/call-tiering",
     "/work/call-tier-discipline": "/work/call-tiering",
+    "/work/chat-capture-gap": "/work/ai-chatbot#capture-gap",
   },
   integrations: [
     react(),
