@@ -1,3 +1,3 @@
 # Stale-base guard runs first: a block means `pnpm verify` never starts.
 # The artifact guard rejects newly staged logs, lab captures and CLI profiles.
-bash scripts/check-base-freshness.sh && bash scripts/check-new-artifacts.sh --staged && pnpm verify
+bash scripts/check-base-freshness.sh && bash scripts/check-new-artifacts.sh --staged && pnpm verify && pnpm knip

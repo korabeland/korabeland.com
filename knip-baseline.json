@@ -1,0 +1,132 @@
+{
+  "description": "baseline 2026-12, pending cleanup decision",
+  "total": 30,
+  "findings": {
+    "files": [],
+    "exports": [
+      {
+        "file": "scripts/shift-log-fetch.ts",
+        "name": "formatBuildFallbackWarning"
+      },
+      {
+        "file": "scripts/shift-log-fetch.ts",
+        "name": "formatFallbackReason"
+      },
+      {
+        "file": "src/components/LeadScoringStory/data.ts",
+        "name": "STORY_SLUG"
+      },
+      {
+        "file": "src/lib/ask/corpus.ts",
+        "name": "sortPassages"
+      },
+      {
+        "file": "src/lib/ask/count-handler.ts",
+        "name": "WRITES_PER_MINUTE"
+      },
+      {
+        "file": "src/lib/ask/counters.ts",
+        "name": "isCounterEvent"
+      },
+      {
+        "file": "src/lib/ask/history.ts",
+        "name": "HISTORY_VERSION"
+      },
+      {
+        "file": "src/lib/ask/search.ts",
+        "name": "MAX_HITS"
+      },
+      {
+        "file": "src/lib/ask/search.ts",
+        "name": "MAX_QUERY_CHARS"
+      },
+      {
+        "file": "src/lib/ask/search.ts",
+        "name": "citationHref"
+      },
+      {
+        "file": "src/lib/ask/search.ts",
+        "name": "kindLabel"
+      },
+      {
+        "file": "src/lib/experience.ts",
+        "name": "readExperience"
+      },
+      {
+        "file": "src/lib/posts.ts",
+        "name": "recentPosts"
+      },
+      {
+        "file": "src/lib/shift.ts",
+        "name": "SHIFT_KEY"
+      },
+      {
+        "file": "src/lib/shift.ts",
+        "name": "SHIFT_SESSION_KEY"
+      }
+    ],
+    "types": [
+      {
+        "file": "src/components/ProjectLedger/index.astro",
+        "name": "LedgerItem"
+      },
+      {
+        "file": "src/lib/ask/search.ts",
+        "name": "ExcerptPart"
+      },
+      {
+        "file": "src/lib/colophon-stats.ts",
+        "name": "ColophonMetric"
+      },
+      {
+        "file": "src/lib/experience.ts",
+        "name": "ExperienceAchievement"
+      },
+      {
+        "file": "src/lib/experience.ts",
+        "name": "ExperienceMetric"
+      },
+      {
+        "file": "src/lib/experience.ts",
+        "name": "ExperienceTestimonial"
+      },
+      {
+        "file": "src/lib/explorable.ts",
+        "name": "CallVolumeResolvedRow"
+      },
+      {
+        "file": "src/lib/portrait-gaze.ts",
+        "name": "EyeGeometry"
+      },
+      {
+        "file": "src/lib/portrait-gaze.ts",
+        "name": "GazeSample"
+      },
+      {
+        "file": "src/lib/portrait-gaze.ts",
+        "name": "GazeState"
+      },
+      {
+        "file": "src/lib/projects.ts",
+        "name": "ProjectCategory"
+      },
+      {
+        "file": "src/lib/projects.ts",
+        "name": "ProjectFieldLogEntry"
+      },
+      {
+        "file": "src/lib/skills.ts",
+        "name": "Certification"
+      },
+      {
+        "file": "src/lib/skills.ts",
+        "name": "Education"
+      },
+      {
+        "file": "src/lib/story-segments.ts",
+        "name": "StoryChapter"
+      }
+    ],
+    "dependencies": []
+  }
+}

@@ -54,6 +54,8 @@ jobs:
       - name: New-artifact guard
         if: github.event_name == 'pull_request'
         run: bash scripts/check-new-artifacts.sh --base "origin/${{ github.base_ref }}"
+      - name: Dead-code check
+        run: pnpm knip
       - run: pnpm verify
       - run: pnpm test
       # Runs the screenshot project too, but only so Chromatic archives the
