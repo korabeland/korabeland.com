@@ -39,7 +39,7 @@ const channelStates = [
   {
     label: "Hybrid AI chatbot",
     businessHours:
-      "Tappable mobile options paired with AI answers from partner university web pages; under 5% handed to a person.",
+      "Tappable mobile options paired with AI answers from partner university web pages.",
     afterHours: "0 after-hours chats missed (about 40 to 50% of chats, est.).",
     visitorGot:
       "Immediate answers drawn from partner university pages, day and night, with advisor handoff or appointment booking for sensitive topics.",
@@ -304,7 +304,7 @@ const comparisonCards = [
       <div class="route-state" data-state="0">
         <div class="before-bar-row">
           <span class="entered-label" aria-hidden="true">2%</span>
-          <div class="split-bar" role="img" aria-label="2% entered in Dynamics 365 (CRM) by hand, about 25 a month; 98% left in LiveChat, never reached Dynamics 365 (CRM)">
+          <div class="split-bar" aria-hidden="true">
             <span class="entered"></span><span class="left">98%</span>
           </div>
         </div>
@@ -315,7 +315,7 @@ const comparisonCards = [
         <p>{beforeAfter[0].caption}</p>
       </div>
       <div class="route-state" data-state="1">
-        <div class="split-bar after-bar" role="img" aria-label="Email-only leads routed to Salesforce Marketing Cloud"></div>
+        <div class="split-bar after-bar" aria-hidden="true"></div>
         <p class="route-total-label">Email-only leads routed to Salesforce Marketing Cloud</p>
         <p>{beforeAfter[1].caption}</p>
       </div>
