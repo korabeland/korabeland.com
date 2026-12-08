@@ -253,17 +253,17 @@ does; work items omit it.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` | `LedgerItem[]` | — (required) | Rows (see shape below) |
+| `items` | Array of rows | — (required) | Rows (see shape below) |
 | `headingText` | `string` | — (required) | Section heading (`.t-label`) |
 | `headingId` | `string` | `"ledger-heading"` | Shared by heading + `aria-labelledby` |
 | `moreLink` | `{ href, label }` | — | Home-only "all case studies →" link |
 | `emptyMessage` | `string` | — (required) | Empty-state copy; differs per surface, kept verbatim |
 | `stagger` | `boolean` | `false` | Home-only per-row stagger-in reveal |
 
-`LedgerItem` = `{ slug, title, outcome, status?: "shipped" | "in-flight",
-statusLabel?: string, href }`. `status` sets the chip tone; `statusLabel` can
-provide a surface-specific display label. No chip renders when `status` is
-omitted. The caller derives `href` via
+Each row has `slug`, `title`, `outcome`, and `href`, plus optional `status`
+(`"shipped"` or `"in-flight"`) and `statusLabel` fields. `status` sets the
+chip tone; `statusLabel` can provide a surface-specific display label. No chip
+renders when `status` is omitted. The caller derives `href` via
 `projectHref` (category-aware `/work/<slug>` or `/lab/<slug>`) so this component
 stays route-agnostic.
 
