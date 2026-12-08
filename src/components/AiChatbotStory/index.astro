@@ -197,7 +197,7 @@ const comparisonCards = [
     measured="Before launch, 20 to 50% of inbound chats went unanswered, depending on the team. With the hybrid AI chatbot, 0 after-hours chats went unanswered and under 5% of chats were handed to a person."
     illustrative="The after-hours share of chats (about 40 to 50%) is an estimate. The away form and rules-based bot stages are descriptive."
   >
-    <div class="switch-figure" data-channel-switch>
+    <div class="switch-figure">
       <fieldset class="state-switch">
         <legend>Choose a stage of the chat channel</legend>
         {channelStates.map((state, i) => (
@@ -305,9 +305,7 @@ const comparisonCards = [
         <p>{beforeAfter[0].caption}</p>
       </div>
       <div class="route-state" data-state="1">
-        <div class="split-bar after-bar" role="img" aria-label="100% total, email-only leads routed to Salesforce Marketing Cloud">
-          <span class="after-total">100%</span>
-        </div>
+        <div class="split-bar after-bar" role="img" aria-label="Email-only leads routed to Salesforce Marketing Cloud"></div>
         <p class="route-total-label">Email-only leads routed to Salesforce Marketing Cloud</p>
         <p>{beforeAfter[1].caption}</p>
       </div>
@@ -353,18 +351,6 @@ const comparisonCards = [
   </Figure>
 </section>
 
-<script>
-  const switchers = document.querySelectorAll<HTMLElement>(".switch-figure");
-  for (const switcher of switchers) {
-    const update = () => {
-      const checked = switcher.querySelector<HTMLInputElement>('input[type="radio"]:checked');
-      if (checked) switcher.dataset.active = checked.value;
-    };
-    switcher.addEventListener("change", update);
-    update();
-  }
-</script>
-
 <style>
   .story-chapter { scroll-margin-top: var(--s-8); }
   .switch-figure { display: grid; gap: var(--s-4); }
@@ -379,7 +365,7 @@ const comparisonCards = [
   .state-option:has(input:focus-visible) { box-shadow: var(--focus-ring); }
   .measure-label { margin: 0; color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
   .state-content, .route-state { display: none; }
-  .switch-figure[data-active="0"] .state-content[data-state="0"], .switch-figure[data-active="1"] .state-content[data-state="1"], .switch-figure[data-active="2"] .state-content[data-state="2"], .switch-figure[data-active="3"] .state-content[data-state="3"], .switch-figure[data-active="0"] .route-state[data-state="0"], .switch-figure[data-active="1"] .route-state[data-state="1"] { display: block; }
+  .switch-figure:has(.state-switch input[value="0"]:checked) .state-content[data-state="0"], .switch-figure:has(.state-switch input[value="1"]:checked) .state-content[data-state="1"], .switch-figure:has(.state-switch input[value="2"]:checked) .state-content[data-state="2"], .switch-figure:has(.state-switch input[value="3"]:checked) .state-content[data-state="3"], .switch-figure:has(.state-switch input[value="0"]:checked) .route-state[data-state="0"], .switch-figure:has(.state-switch input[value="1"]:checked) .route-state[data-state="1"] { display: block; }
   .state-content h3 { margin: 0 0 var(--s-3); font-family: var(--font-display); font-weight: 500; }
   .state-content dl, .comparison-cards dl { display: grid; gap: var(--s-3); margin: 0; }
   .state-content dl div, .comparison-cards dl div { display: grid; grid-template-columns: minmax(105px, 0.35fr) minmax(0, 1fr); gap: var(--s-3); padding-bottom: var(--s-3); border-bottom: 1px solid var(--rule); }
@@ -426,7 +412,7 @@ const comparisonCards = [
   .revenue-rate circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
   .revenue-rate text { fill: var(--ink); font-family: var(--font-mono); font-size: 11px; font-weight: 600; text-anchor: middle; }
   .revenue-axis text { text-anchor: middle; }
-  .after-bar .after-total { flex: 1; background: var(--signal); color: var(--paper); }
+  .after-bar { min-height: 52px; background: var(--signal); }
   .route-total-label { margin: var(--s-2) 0 0; color: var(--ink-soft); font-size: 14px; }
   @media (max-width: 680px) {
     .state-switch, .route-figure .state-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
