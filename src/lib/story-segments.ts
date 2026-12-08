@@ -1,6 +1,6 @@
 import Markdoc, { type Node } from "@markdoc/markdoc";
 
-export interface StoryChapter {
+interface StoryChapter {
   title: string;
   before: Node;
   after: Node;

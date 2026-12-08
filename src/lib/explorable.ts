@@ -299,7 +299,7 @@ export interface CallVolumeStrategy {
   callsEach: Record<string, number>;
 }
 
-export interface CallVolumeResolvedRow {
+interface CallVolumeResolvedRow {
   key: string;
   label: string;
   leads: number;

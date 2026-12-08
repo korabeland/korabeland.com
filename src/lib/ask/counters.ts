@@ -38,7 +38,7 @@ export function counterKey(env: CounterEnvironment, day: string): string {
   return `ask:${env}:${day}`;
 }
 
-export function isCounterEvent(value: unknown): value is CounterEvent {
+function isCounterEvent(value: unknown): value is CounterEvent {
   return (
     typeof value === "string" &&
     (COUNTER_EVENTS as readonly string[]).includes(value)

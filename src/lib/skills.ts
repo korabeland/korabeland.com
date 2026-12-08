@@ -5,13 +5,13 @@ export interface SkillCategory {
   name: string;
   skills: string[];
 }
-export interface Certification {
+interface Certification {
   name: string;
   issuer: string;
   year: string;
   url: string | null;
 }
-export interface Education {
+interface Education {
   name: string;
   institution: string;
   year: string;

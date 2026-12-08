@@ -54,7 +54,7 @@ export const PORTRAIT_VARIANTS: readonly PortraitVariant[] = [
 // painted sclera. The invariant `pupilRadius + GAZE.travelFraction <=
 // irisRadius` (asserted in the unit test) guarantees that at full day travel
 // the disc stays inside its clip.
-export interface EyeGeometry {
+interface EyeGeometry {
   /** Pupil centre x, fraction of image width. */
   cx: number;
   /** Pupil centre y, fraction of image width (box is square). */
@@ -371,14 +371,14 @@ export function shouldSaccade(
 // -rest API is superseded here and removed when U7 retires the v1 component.
 // ══════════════════════════════════════════════════════════════════════════
 
-export type GazeState =
+type GazeState =
   | "GATED_OFF" // gate failed at load, or reduced-motion flipped on (terminal)
   | "LOADING" // gate passed, layers fetching/decoding
   | "DORMANT" // a fetch/decode failed (atomic, permanent for the session)
   | "CONTACT" // direct eye contact — eyes on the viewer (rest)
   | "TRACKING"; // eyes following the cursor
 
-export interface GazeSample {
+interface GazeSample {
   x: number;
   y: number;
   t: number;

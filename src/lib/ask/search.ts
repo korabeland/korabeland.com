@@ -6,8 +6,8 @@
 
 import type { CorpusPassage, PassageKind } from "./types";
 
-export const MAX_QUERY_CHARS = 200;
-export const MAX_HITS = 4;
+const MAX_QUERY_CHARS = 200;
+const MAX_HITS = 4;
 const MAX_HITS_PER_ROUTE = 2;
 const EXCERPT_CHARS = 320;
 /** A passage must match at least this share of the question's terms. */
@@ -104,7 +104,7 @@ const ALIAS_KIND_LABEL: Record<PassageKind, string> = {
   status: "About",
 };
 
-export function kindLabel(kind: PassageKind): string {
+function kindLabel(kind: PassageKind): string {
   return ALIAS_KIND_LABEL[kind];
 }
 
@@ -205,7 +205,7 @@ function queryGroups(query: string): TermGroup[] {
   return groups;
 }
 
-export interface ExcerptPart {
+interface ExcerptPart {
   text: string;
   match: boolean;
 }
@@ -227,7 +227,7 @@ export type SearchOutcome =
   | { status: "results"; query: string; hits: SearchHit[] }
   | { status: "fallback"; query: string; hits: [] };
 
-export function citationHref(route: string, anchor: string): string {
+function citationHref(route: string, anchor: string): string {
   return anchor ? `${route}#${anchor}` : route;
 }
 

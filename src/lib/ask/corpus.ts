@@ -127,9 +127,7 @@ export function passagesFromDocuments(
 }
 
 /** Stable output order. Run before hashing and before writing the file. */
-export function sortPassages(
-  passages: readonly CorpusPassage[],
-): CorpusPassage[] {
+function sortPassages(passages: readonly CorpusPassage[]): CorpusPassage[] {
   const byCode = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   return [...passages].sort(
     (a, b) =>

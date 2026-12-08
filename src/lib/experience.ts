@@ -1,15 +1,15 @@
 import { createReader } from "@keystatic/core/reader";
 import keystaticConfig from "../../keystatic.config";
 
-export interface ExperienceMetric {
+interface ExperienceMetric {
   value: string;
   label: string;
 }
-export interface ExperienceAchievement {
+interface ExperienceAchievement {
   text: string;
   metric: ExperienceMetric | null;
 }
-export interface ExperienceTestimonial {
+interface ExperienceTestimonial {
   quote: string;
   attribution: string;
   sourceUrl: string | null;
@@ -130,8 +130,4 @@ export async function listExperience(): Promise<ExperienceSummary[]> {
     entries.push(mapExperienceEntry(slug, raw));
   }
   return sortExperience(entries);
-}
-
-export async function readExperience(slug: string) {
-  return reader.collections.experience.read(slug);
 }

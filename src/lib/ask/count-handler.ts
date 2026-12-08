@@ -15,7 +15,7 @@ import {
 
 /** Per-instance ceiling on store writes per minute. Ordinary traffic is far
  *  below it; a flood is cut off here before it reaches the store's quota. */
-export const WRITES_PER_MINUTE = 30;
+const WRITES_PER_MINUTE = 30;
 
 export interface Throttle {
   take(now: number): boolean;

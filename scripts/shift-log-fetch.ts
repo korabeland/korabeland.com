@@ -76,7 +76,7 @@ export type SeedFallbackReason =
   | { kind: "fetch-failed"; detail?: string };
 
 /** Formats a human-readable fallback reason that always names no-token or fetch-failed. */
-export function formatFallbackReason(reason: SeedFallbackReason): string {
+function formatFallbackReason(reason: SeedFallbackReason): string {
   if (reason.kind === "no-token") {
     return "no token (GITHUB_CONTRIB_TOKEN not set in env or .env.local)";
   }
@@ -94,7 +94,7 @@ function escapeGitHubAnnotationData(message: string): string {
 }
 
 /** Formats the visible build-log warning emitted whenever shift-log falls back to the seed. */
-export function formatBuildFallbackWarning(
+function formatBuildFallbackWarning(
   reason: SeedFallbackReason,
   outFile: string,
 ): string {
