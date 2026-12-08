@@ -1,7 +1,5 @@
 import type { CutoffNote } from "../../lib/explorable";
 
-export const STORY_SLUG = "lead-scoring";
-
 // Relative bar heights are a drawn shape, not model output.
 export const DECILE_HEIGHTS = [100, 72, 58, 45, 35, 27, 20, 15, 10, 6];
 

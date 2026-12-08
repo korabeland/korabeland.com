@@ -61,7 +61,7 @@ export interface GitStats {
   noMistakesRounds: number;
 }
 
-export type ColophonMetric<T> = T & {
+type ColophonMetric<T> = T & {
   asOf: string;
   source: "live" | "seed";
 };

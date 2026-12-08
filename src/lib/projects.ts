@@ -6,13 +6,13 @@ export interface ProjectFactsMetric {
   label: string;
   provenance: string;
 }
-export interface ProjectFieldLogEntry {
+interface ProjectFieldLogEntry {
   week: string;
   title: string;
   body: string;
 }
 
-export type ProjectCategory = "work" | "side";
+type ProjectCategory = "work" | "side";
 
 export interface ProjectSummary {
   slug: string;

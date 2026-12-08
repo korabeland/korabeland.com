@@ -5,7 +5,7 @@
 // published index each time they are shown. Nothing here touches the network.
 
 export const HISTORY_KEY = "korab-ask-history";
-export const HISTORY_VERSION = 1;
+const HISTORY_VERSION = 1;
 export const MAX_HISTORY_ENTRIES = 10;
 export const MAX_QUESTION_CHARS = 200;
 

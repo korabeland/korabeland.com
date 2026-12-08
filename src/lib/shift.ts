@@ -18,9 +18,6 @@
 
 export type Shift = "day" | "night";
 
-export const SHIFT_KEY = "korab-shift";
-export const SHIFT_SESSION_KEY = "korab-shift-session";
-
 /** Day is 07:00–18:59 local; everything else is night. */
 export function shiftFromHour(hour: number): Shift {
   return hour >= 7 && hour <= 18 ? "day" : "night";
