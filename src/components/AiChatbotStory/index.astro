@@ -106,6 +106,88 @@ const comparisonCards = [
 
 <PostContent document={story.sections[0]} />
 
+<Figure
+  id="revenue-model"
+  label="Revenue model scenarios"
+  title="How could conversion gains translate into registrations and lifetime revenue?"
+  illustrative="Modelled scenarios apply 0.25%, 0.5%, and 1% to roughly 1,600 chats a month with an email address. Revenue uses a representative $7,000 lifetime value per student."
+>
+  <div class="revenue-scenarios">
+    <div class="revenue-table-scroll" tabindex="0" aria-label="Revenue scenario table">
+      <table class="revenue-table">
+        <caption>Annual registrations and lifetime revenue by conversion-rate uplift</caption>
+        <thead>
+          <tr>
+            <th scope="col">Measure</th>
+            <th scope="col">0.25%</th>
+            <th scope="col">0.5%</th>
+            <th scope="col">1%</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Extra registrations a year</th>
+            <td>48</td>
+            <td>96</td>
+            <td>192</td>
+          </tr>
+          <tr>
+            <th scope="row">Lifetime revenue</th>
+            <td>$336,000</td>
+            <td>$672,000</td>
+            <td>$1,344,000</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="revenue-chart-scroll" tabindex="0" aria-label="Combined chart: lifetime revenue columns and conversion-rate uplift line">
+      <svg viewBox="0 0 720 340" role="img" aria-labelledby="revenue-chart-title revenue-chart-description">
+        <title id="revenue-chart-title">Lifetime revenue and conversion-rate uplift by annual registrations</title>
+        <desc id="revenue-chart-description">Columns show $336,000, $672,000, and $1,344,000 in lifetime revenue for 48, 96, and 192 extra registrations a year. The line shows conversion-rate uplifts of 0.25%, 0.5%, and 1%.</desc>
+        <g class="revenue-legend" aria-hidden="true">
+          <rect x="150" y="15" width="12" height="12" />
+          <text x="170" y="26">Lifetime revenue</text>
+          <line x1="340" y1="21" x2="366" y2="21" />
+          <circle cx="353" cy="21" r="4" />
+          <text x="376" y="26">Conversion-rate uplift</text>
+        </g>
+        <g class="revenue-grid" aria-hidden="true">
+          <line x1="112" y1="60" x2="612" y2="60" />
+          <line x1="112" y1="130" x2="612" y2="130" />
+          <line x1="112" y1="200" x2="612" y2="200" />
+          <line x1="112" y1="270" x2="612" y2="270" />
+          <line x1="112" y1="60" x2="112" y2="270" />
+        </g>
+        <g class="revenue-columns" aria-hidden="true">
+          <rect x="150" y="214" width="100" height="56" />
+          <rect x="310" y="158" width="100" height="112" />
+          <rect x="470" y="46" width="100" height="224" />
+          <text x="200" y="254">$336,000</text>
+          <text x="360" y="254">$672,000</text>
+          <text x="520" y="254">$1,344,000</text>
+        </g>
+        <g class="revenue-rate" aria-hidden="true">
+          <path d="M 200 220 L 360 165 L 520 80" />
+          <circle cx="200" cy="220" r="5" />
+          <circle cx="360" cy="165" r="5" />
+          <circle cx="520" cy="80" r="5" />
+          <text x="200" y="202">0.25%</text>
+          <text x="360" y="147">0.5%</text>
+          <text x="520" y="62">1%</text>
+        </g>
+        <g class="revenue-axis" aria-hidden="true">
+          <text transform="rotate(-90 22 165)" x="22" y="165">Lifetime revenue</text>
+          <text transform="rotate(90 698 165)" x="698" y="165">Conversion-rate uplift</text>
+          <text x="200" y="293">48</text>
+          <text x="360" y="293">96</text>
+          <text x="520" y="293">192</text>
+          <text x="360" y="323">Extra registrations a year</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</Figure>
+
 <section class="story-chapter" id="steps-to-the-chatbot">
   <PostContent document={story.sections[1]} />
   <Figure
@@ -323,6 +405,27 @@ const comparisonCards = [
   .rating-bar span { display: flex; align-items: center; justify-content: center; flex: 0 0 var(--share); color: #fff; font-family: var(--font-mono); font-size: 13px; font-weight: 600; white-space: nowrap; }
   .rating-up { background: #274690; }
   .rating-down { background: #493a3a; }
+  .revenue-scenarios { display: grid; gap: var(--s-5); }
+  .revenue-table-scroll, .revenue-chart-scroll { width: 100%; overflow-x: auto; }
+  .revenue-table { width: 100%; min-width: 520px; border-collapse: collapse; text-align: left; font-size: 13px; }
+  .revenue-table caption { padding: 0 0 var(--s-3); color: var(--ink-soft); text-align: left; font-size: 13px; }
+  .revenue-table th, .revenue-table td { padding: var(--s-3) var(--s-2); border-top: 1px solid var(--rule); vertical-align: top; }
+  .revenue-table thead th { color: var(--ink-soft); font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; }
+  .revenue-table tbody th { min-width: 175px; font-weight: 400; }
+  .revenue-table td { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .revenue-chart-scroll { border-top: 1px solid var(--rule); padding-top: var(--s-4); }
+  .revenue-chart-scroll svg { display: block; width: 100%; min-width: 640px; height: auto; overflow: visible; }
+  .revenue-legend text, .revenue-axis text { fill: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; }
+  .revenue-legend rect { fill: var(--signal); }
+  .revenue-legend line { stroke: var(--ink); stroke-width: 2; }
+  .revenue-legend circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+  .revenue-grid line { stroke: var(--rule); stroke-width: 1; }
+  .revenue-columns rect { fill: var(--signal); }
+  .revenue-columns text { fill: var(--paper); font-family: var(--font-mono); font-size: 11px; text-anchor: middle; }
+  .revenue-rate path { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+  .revenue-rate circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
+  .revenue-rate text { fill: var(--ink); font-family: var(--font-mono); font-size: 11px; font-weight: 600; text-anchor: middle; }
+  .revenue-axis text { text-anchor: middle; }
   .after-bar .after-total { flex: 1; background: var(--signal); color: var(--paper); }
   .route-total-label { margin: var(--s-2) 0 0; color: var(--ink-soft); font-size: 14px; }
   @media (max-width: 680px) {
