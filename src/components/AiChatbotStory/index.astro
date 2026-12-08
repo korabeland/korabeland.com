@@ -144,6 +144,12 @@ const comparisonCards = [
       <svg viewBox="0 0 720 340" role="img" aria-labelledby="revenue-chart-title revenue-chart-description">
         <title id="revenue-chart-title">Lifetime revenue and conversion-rate uplift by annual registrations</title>
         <desc id="revenue-chart-description">Columns show $336,000, $672,000, and $1,344,000 in lifetime revenue for 48, 96, and 192 extra registrations a year. The line shows conversion-rate uplifts of 0.25%, 0.5%, and 1%.</desc>
+        <defs>
+          <pattern id="revenue-estimate-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="8" height="8" fill="var(--paper-2)" />
+            <line x1="0" y1="0" x2="0" y2="8" stroke="var(--signal)" stroke-width="2" />
+          </pattern>
+        </defs>
         <g class="revenue-legend" aria-hidden="true">
           <rect x="150" y="15" width="12" height="12" />
           <text x="170" y="26">Lifetime revenue</text>
@@ -295,8 +301,11 @@ const comparisonCards = [
       </fieldset>
       <p class="measure-label">Destination of leads captured via chat form or conversation</p>
       <div class="route-state" data-state="0">
-        <div class="split-bar" role="img" aria-label="2% entered in Dynamics 365 (CRM) by hand, about 25 a month; 98% left in LiveChat, never reached Dynamics 365 (CRM)">
-          <span class="entered"></span><span class="left">98%</span>
+        <div class="before-bar-row">
+          <span class="entered-label" aria-hidden="true">2%</span>
+          <div class="split-bar" role="img" aria-label="2% entered in Dynamics 365 (CRM) by hand, about 25 a month; 98% left in LiveChat, never reached Dynamics 365 (CRM)">
+            <span class="entered"></span><span class="left">98%</span>
+          </div>
         </div>
         <ul class="route-legend">
           <li><strong>2%</strong> Entered in Dynamics 365 (CRM) by hand (about 25 a month)</li>
@@ -375,6 +384,8 @@ const comparisonCards = [
   .state-content dl div, .comparison-cards dl div { display: grid; grid-template-columns: minmax(105px, 0.35fr) minmax(0, 1fr); gap: var(--s-3); padding-bottom: var(--s-3); border-bottom: 1px solid var(--rule); }
   .state-content dt, .comparison-cards dt { color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
   .state-content dd, .comparison-cards dd { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
+  .before-bar-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-2); }
+  .entered-label { color: var(--ink-mute); font-family: var(--font-mono); font-size: 12px; }
   .split-bar { display: flex; min-height: 52px; overflow: hidden; border: 1px solid var(--rule); }
   .split-bar span { display: grid; place-items: center; color: var(--paper); font-family: var(--font-mono); font-size: 14px; }
   .split-bar .entered { flex: 2; background: var(--ink-mute); }
@@ -382,7 +393,6 @@ const comparisonCards = [
   .route-legend { display: grid; gap: var(--s-2); margin: var(--s-3) 0; padding: 0; list-style: none; color: var(--ink-soft); font-size: 14px; }
   .route-legend strong { display: inline-block; min-width: 44px; color: var(--ink); font-family: var(--font-mono); }
   .route-state p, .figure-caption { margin: var(--s-3) 0 0; color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
-  .after-route { min-height: 80px; display: grid; place-items: center; padding: var(--s-4); border: 1px dashed var(--signal); background: repeating-linear-gradient(135deg, transparent, transparent 8px, color-mix(in srgb, var(--signal) 8%, transparent) 8px, color-mix(in srgb, var(--signal) 8%, transparent) 16px); color: var(--ink); text-align: center; }
   .comparison-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); margin-top: var(--s-5); }
   .comparison-cards article { padding: var(--s-3); border: 1px solid var(--rule); background: var(--paper-2); }
   .comparison-cards h3 { margin: 0 0 var(--s-3); color: var(--ink); font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
@@ -405,14 +415,14 @@ const comparisonCards = [
   .revenue-chart-scroll { border-top: 1px solid var(--rule); padding-top: var(--s-4); }
   .revenue-chart-scroll svg { display: block; width: 100%; min-width: 640px; height: auto; overflow: visible; }
   .revenue-legend text, .revenue-axis text { fill: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; }
-  .revenue-legend rect { fill: var(--signal); }
-  .revenue-legend line { stroke: var(--ink); stroke-width: 2; }
-  .revenue-legend circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+  .revenue-legend rect { fill: url(#revenue-estimate-hatch); stroke: var(--signal); stroke-width: 1; }
+  .revenue-legend line { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 4; }
+  .revenue-legend circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2; stroke-dasharray: 3 2; }
   .revenue-grid line { stroke: var(--rule); stroke-width: 1; }
-  .revenue-columns rect { fill: var(--signal); }
-  .revenue-columns text { fill: var(--paper); font-family: var(--font-mono); font-size: 11px; text-anchor: middle; }
-  .revenue-rate path { fill: none; stroke: var(--ink); stroke-width: 2.5; }
-  .revenue-rate circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
+  .revenue-columns rect { fill: url(#revenue-estimate-hatch); stroke: var(--signal); stroke-width: 1; }
+  .revenue-columns text { fill: var(--ink); font-family: var(--font-mono); font-size: 11px; text-anchor: middle; }
+  .revenue-rate path { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 5 4; }
+  .revenue-rate circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 3 2; }
   .revenue-rate text { fill: var(--ink); font-family: var(--font-mono); font-size: 11px; font-weight: 600; text-anchor: middle; }
   .revenue-axis text { text-anchor: middle; }
   .after-bar { min-height: 52px; border: 1px dashed var(--signal); background: repeating-linear-gradient(135deg, transparent, transparent 8px, color-mix(in srgb, var(--signal) 8%, transparent) 8px, color-mix(in srgb, var(--signal) 8%, transparent) 16px); }
