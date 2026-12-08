@@ -316,7 +316,7 @@ const comparisonCards = [
       </div>
       <div class="route-state" data-state="1">
         <div class="split-bar after-bar" aria-hidden="true"></div>
-        <p class="route-total-label">Email-only leads routed to Salesforce Marketing Cloud</p>
+        <p>Email-only leads routed to Salesforce Marketing Cloud</p>
         <p>{beforeAfter[1].caption}</p>
       </div>
     </div>
@@ -427,7 +427,6 @@ const comparisonCards = [
   .revenue-rate text { fill: var(--ink); font-family: var(--font-mono); font-size: 11px; font-weight: 600; text-anchor: middle; }
   .revenue-axis text { text-anchor: middle; }
   .after-bar { min-height: 52px; border: 1px dashed var(--signal); background: repeating-linear-gradient(135deg, transparent, transparent 8px, color-mix(in srgb, var(--signal) 8%, transparent) 8px, color-mix(in srgb, var(--signal) 8%, transparent) 16px); }
-  .route-total-label { margin: var(--s-2) 0 0; color: var(--ink-soft); font-size: 14px; }
   @media (max-width: 680px) {
     .state-switch, .route-figure .state-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .comparison-cards { grid-template-columns: 1fr; }
