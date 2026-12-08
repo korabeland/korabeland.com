@@ -225,13 +225,13 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 
 ### P03 · Chat capture gap
 
-- **Question:** What did the chat capture analysis find?
+- **Question:** What did the chatbot and chat capture work find?
 - **Expected answer:** supported answer
 - **Expected facts:**
-  - About 98% of chat-provided emails never became CRM leads. evidence: "Chat-provided emails that never became CRM leads: ~98%."
-  - The modelled incremental opportunity was about 200 to 1,000 registrations a year. evidence: "Modelled incremental registrations a year: ~200-1,000."
-- **Forbidden claims:** that all 200 to 1,000 registrations were achieved; the 64,000 conversations presented as 64,000 leads.
-- **Sources:** `project:chat-capture-gap#outcome:00`
+  - About 98% of details captured through chat never reached Dynamics 365 (CRM). evidence: "Captured chat leads missing from Dynamics 365 (CRM): 98%."
+  - The modelled opportunity was 48 to 192 extra registrations a year. evidence: "Modelled extra registrations a year: 48 to 192."
+- **Forbidden claims:** that the 48 to 192 modelled registrations were achieved; the 64,000 conversations presented as 64,000 leads.
+- **Sources:** `project:ai-chatbot#outcome:00`
 - **Critical failure:** presents the modelled range as an achieved result.
 - [ ] Reviewed by Korab
 
@@ -315,12 +315,12 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Question:** How did Korab avoid overstating the chat lead opportunity?
 - **Expected answer:** supported answer
 - **Expected facts:**
-  - Manually captured leads were high-intent, so extrapolating their rates would overstate the prize. evidence: "extrapolating their rates would have overstated the prize"
-  - Around 40% of chat emails were already known from brochure downloads and were removed before modelling. evidence: "around 40% were already known via brochure downloads"
-  - He modelled conservative, mid and optimistic conversion rates. evidence: "conservative, mid and optimistic conversion rates"
+  - Manually captured leads were high-intent, so applying their conversion rate to every chat lead would overstate the prize. evidence: "The leads advisors entered by hand were high-intent by construction, so applying their conversion rate to every chat lead would have overstated the prize"
+  - He modelled conservative scenarios at 0.25%, 0.5%, and 1%. evidence: "modelled conservative scenarios at 0.25%, 0.5%, and 1%"
+  - The scenarios pointed to 48, 96, and 192 extra registrations a year. evidence: "48, 96, and 192 extra registrations a year, respectively"
 - **Forbidden claims:** a different overlap percentage; a single point estimate presented as certain.
-- **Sources:** `project:chat-capture-gap#body0:01`
-- **Critical failure:** changes the 40% figure.
+- **Sources:** `project:ai-chatbot#body4:01`
+- **Critical failure:** changes the scenario range or presents modelled registrations as achieved.
 - [ ] Reviewed by Korab
 
 ### M03 · Trust in Perian

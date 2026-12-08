@@ -401,6 +401,7 @@ const MOVED_TO_LAB = [
 const REPLACED_CASE_STUDY_ROUTES = [
   { from: "/work/intent-tiers", to: "/work/call-tiering" },
   { from: "/work/call-tier-discipline", to: "/work/call-tiering" },
+  { from: "/work/chat-capture-gap", to: "/work/ai-chatbot#capture-gap" },
 ] as const;
 
 for (const { from, to } of REPLACED_CASE_STUDY_ROUTES) {
