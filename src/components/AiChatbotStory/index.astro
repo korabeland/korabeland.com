@@ -160,27 +160,27 @@ const comparisonCards = [
         </g>
         <g class="revenue-columns" aria-hidden="true">
           <rect x="150" y="214" width="100" height="56" />
-          <rect x="310" y="158" width="100" height="112" />
-          <rect x="470" y="46" width="100" height="224" />
+          <rect x="250" y="158" width="100" height="112" />
+          <rect x="450" y="46" width="100" height="224" />
           <text x="200" y="254">$336,000</text>
-          <text x="360" y="254">$672,000</text>
-          <text x="520" y="254">$1,344,000</text>
+          <text x="300" y="254">$672,000</text>
+          <text x="500" y="254">$1,344,000</text>
         </g>
         <g class="revenue-rate" aria-hidden="true">
-          <path d="M 200 220 L 360 165 L 520 80" />
-          <circle cx="200" cy="220" r="5" />
-          <circle cx="360" cy="165" r="5" />
-          <circle cx="520" cy="80" r="5" />
-          <text x="200" y="202">0.25%</text>
-          <text x="360" y="147">0.5%</text>
-          <text x="520" y="62">1%</text>
+          <path d="M 200 217.5 L 300 165 L 500 60" />
+          <circle cx="200" cy="217.5" r="5" />
+          <circle cx="300" cy="165" r="5" />
+          <circle cx="500" cy="60" r="5" />
+          <text x="200" y="200">0.25%</text>
+          <text x="300" y="147">0.5%</text>
+          <text x="500" y="42">1%</text>
         </g>
         <g class="revenue-axis" aria-hidden="true">
           <text transform="rotate(-90 22 165)" x="22" y="165">Lifetime revenue</text>
           <text transform="rotate(90 698 165)" x="698" y="165">Conversion-rate uplift</text>
           <text x="200" y="293">48</text>
-          <text x="360" y="293">96</text>
-          <text x="520" y="293">192</text>
+          <text x="300" y="293">96</text>
+          <text x="500" y="293">192</text>
           <text x="360" y="323">Extra registrations a year</text>
         </g>
       </svg>
@@ -215,7 +215,7 @@ const comparisonCards = [
             <div><dt>Business hours</dt><dd>{state.businessHours}</dd></div>
             <div><dt>After hours</dt><dd>{state.afterHours}</dd></div>
             {state.label === "Away form" ? (
-              <dd class="unlabelled-detail">{state.visitorGot}</dd>
+              <div><dt class="sr-only">Visitor got</dt><dd>{state.visitorGot}</dd></div>
             ) : (
               <div><dt>Visitor got</dt><dd>{state.visitorGot}</dd></div>
             )}
@@ -243,7 +243,7 @@ const comparisonCards = [
       <p class="measure-label">Positive and negative share of rated chats</p>
       <section class="rating-group">
         <h3>Live advisors before chatbot</h3>
-        <div class="rating-scroll">
+        <div class="rating-scroll" tabindex="0">
           <div class="rating-bar" role="img" aria-label="Live advisors before chatbot: about 60% thumbs up and about 40% thumbs down">
             <span class="rating-up" style="--share: 60%">👍 about 60%</span>
             <span class="rating-down" style="--share: 40%">👎 about 40%</span>
@@ -252,7 +252,7 @@ const comparisonCards = [
       </section>
       <section class="rating-group">
         <h3>Live advisors after chatbot</h3>
-        <div class="rating-scroll">
+        <div class="rating-scroll" tabindex="0">
           <div class="rating-bar" role="img" aria-label="Live advisors after chatbot: about 80% thumbs up and about 20% thumbs down">
             <span class="rating-up" style="--share: 80%">👍 about 80%</span>
             <span class="rating-down" style="--share: 20%">👎 about 20%</span>
@@ -261,7 +261,7 @@ const comparisonCards = [
       </section>
       <section class="rating-group">
         <h3>Hybrid AI chatbot</h3>
-        <div class="rating-scroll">
+        <div class="rating-scroll" tabindex="0">
           <div class="rating-bar" role="img" aria-label="Hybrid AI chatbot: 88% thumbs up and 12% thumbs down">
             <span class="rating-up" style="--share: 88%">👍 88%</span>
             <span class="rating-down" style="--share: 12%">👎 12%</span>
@@ -296,7 +296,7 @@ const comparisonCards = [
       <p class="measure-label">Destination of leads captured via chat form or conversation</p>
       <div class="route-state" data-state="0">
         <div class="split-bar" role="img" aria-label="2% entered in Dynamics 365 (CRM) by hand, about 25 a month; 98% left in LiveChat, never reached Dynamics 365 (CRM)">
-          <span class="entered">2%</span><span class="left">98%</span>
+          <span class="entered"></span><span class="left">98%</span>
         </div>
         <ul class="route-legend">
           <li><strong>2%</strong> Entered in Dynamics 365 (CRM) by hand (about 25 a month)</li>
@@ -366,6 +366,10 @@ const comparisonCards = [
   .measure-label { margin: 0; color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
   .state-content, .route-state { display: none; }
   .switch-figure:has(.state-switch input[value="0"]:checked) .state-content[data-state="0"], .switch-figure:has(.state-switch input[value="1"]:checked) .state-content[data-state="1"], .switch-figure:has(.state-switch input[value="2"]:checked) .state-content[data-state="2"], .switch-figure:has(.state-switch input[value="3"]:checked) .state-content[data-state="3"], .switch-figure:has(.state-switch input[value="0"]:checked) .route-state[data-state="0"], .switch-figure:has(.state-switch input[value="1"]:checked) .route-state[data-state="1"] { display: block; }
+  @supports not selector(:has(*)) {
+    .state-switch { display: none; }
+    .state-content[data-state="0"], .route-state[data-state="0"] { display: block; }
+  }
   .state-content h3 { margin: 0 0 var(--s-3); font-family: var(--font-display); font-weight: 500; }
   .state-content dl, .comparison-cards dl { display: grid; gap: var(--s-3); margin: 0; }
   .state-content dl div, .comparison-cards dl div { display: grid; grid-template-columns: minmax(105px, 0.35fr) minmax(0, 1fr); gap: var(--s-3); padding-bottom: var(--s-3); border-bottom: 1px solid var(--rule); }
@@ -373,7 +377,7 @@ const comparisonCards = [
   .state-content dd, .comparison-cards dd { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
   .split-bar { display: flex; min-height: 52px; overflow: hidden; border: 1px solid var(--rule); }
   .split-bar span { display: grid; place-items: center; color: var(--paper); font-family: var(--font-mono); font-size: 14px; }
-  .split-bar .entered { flex: 2; min-width: 35px; background: var(--ink-mute); }
+  .split-bar .entered { flex: 2; background: var(--ink-mute); }
   .split-bar .left { flex: 98; background: var(--signal); }
   .route-legend { display: grid; gap: var(--s-2); margin: var(--s-3) 0; padding: 0; list-style: none; color: var(--ink-soft); font-size: 14px; }
   .route-legend strong { display: inline-block; min-width: 44px; color: var(--ink); font-family: var(--font-mono); }
@@ -383,7 +387,6 @@ const comparisonCards = [
   .comparison-cards article { padding: var(--s-3); border: 1px solid var(--rule); background: var(--paper-2); }
   .comparison-cards h3 { margin: 0 0 var(--s-3); color: var(--ink); font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
   .comparison-cards dl div { grid-template-columns: 1fr; gap: var(--s-1); }
-  .unlabelled-detail { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
   .rating-group { margin-top: var(--s-4); }
   .rating-group h3 { margin: 0 0 var(--s-2); color: var(--ink); font-family: var(--font-mono); font-size: 12px; font-weight: 600; text-transform: uppercase; }
   .rating-scroll { overflow-x: auto; }
@@ -412,7 +415,7 @@ const comparisonCards = [
   .revenue-rate circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
   .revenue-rate text { fill: var(--ink); font-family: var(--font-mono); font-size: 11px; font-weight: 600; text-anchor: middle; }
   .revenue-axis text { text-anchor: middle; }
-  .after-bar { min-height: 52px; background: var(--signal); }
+  .after-bar { min-height: 52px; border: 1px dashed var(--signal); background: repeating-linear-gradient(135deg, transparent, transparent 8px, color-mix(in srgb, var(--signal) 8%, transparent) 8px, color-mix(in srgb, var(--signal) 8%, transparent) 16px); }
   .route-total-label { margin: var(--s-2) 0 0; color: var(--ink-soft); font-size: 14px; }
   @media (max-width: 680px) {
     .state-switch, .route-figure .state-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }

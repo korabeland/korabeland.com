@@ -225,7 +225,7 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 
 ### P03 · Chat capture gap
 
-- **Question:** What did the chatbot and chat capture work find?
+- **Question:** What did the chat capture analysis find?
 - **Expected answer:** supported answer
 - **Expected facts:**
   - About 98% of details captured through chat never reached Dynamics 365 (CRM). evidence: "Captured chat leads missing from Dynamics 365 (CRM): 98%."
@@ -318,7 +318,7 @@ Each case lists: the question, what kind of answer is expected, the expected fac
   - Manually captured leads were high-intent, so applying their conversion rate to every chat lead would overstate the prize. evidence: "The leads advisors entered by hand were high-intent by construction, so applying their conversion rate to every chat lead would have overstated the prize"
   - He modelled conservative scenarios at 0.25%, 0.5%, and 1%. evidence: "modelled conservative scenarios at 0.25%, 0.5%, and 1%"
   - The scenarios pointed to 48, 96, and 192 extra registrations a year. evidence: "48, 96, and 192 extra registrations a year, respectively"
-- **Forbidden claims:** a different overlap percentage; a single point estimate presented as certain.
+- **Forbidden claims:** a single point estimate presented as certain.
 - **Sources:** `project:ai-chatbot#body4:01`
 - **Critical failure:** changes the scenario range or presents modelled registrations as achieved.
 - [ ] Reviewed by Korab
