@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/pages/**/*.{astro,md,mdx,js,ts}",
+    "src/content/**/*.{md,mdx,mdoc,yaml,yml}",
+    "keystatic.config.ts",
+    "scripts/static-preview.mjs",
+    "scripts/pr-screenshots.mjs",
+    "tests/fixtures/**/*.{js,mjs,ts,tsx}"
+  ],
+  "project": [
+    "src/**/*.{astro,mdx,js,jsx,ts,tsx}",
+    "scripts/**/*.{js,jsx,mjs,cjs,ts,tsx}",
+    "tests/**/*.{js,jsx,mjs,cjs,ts,tsx}",
+    "*.{js,jsx,mjs,cjs,ts,tsx}"
+  ],
+  "ignoreDependencies": ["@vercel/analytics", "tailwindcss", "husky", "qrcode"],
+  "ignoreBinaries": ["vercel"]
+}

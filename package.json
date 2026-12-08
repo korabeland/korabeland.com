@@ -29,7 +29,8 @@
     "reseed:visual": "node scripts/reseed-visual.mjs",
     "smoke:production": "tsx scripts/smoke-production-build.ts",
     "lighthouse": "pnpm build && lhci autorun && lhci autorun --config=.lighthouserc.mobile.json",
-    "verify:all": "pnpm verify && pnpm test && pnpm test:visual && pnpm run lighthouse && pnpm smoke:production"
+    "verify:all": "pnpm verify && pnpm test && pnpm test:visual && pnpm run lighthouse && pnpm smoke:production",
+    "knip": "node scripts/check-knip-baseline.mjs"
   },
   "pnpm": {
     "auditConfig": {
@@ -97,6 +98,7 @@
     "chromatic": "^16.3.0",
     "happy-dom": "^21.0.4",
     "husky": "^9.1.7",
+    "knip": "6.46.1",
     "pixelmatch": "^7.1.0",
     "pngjs": "^7.0.0",
     "qrcode": "^1.5.4",
