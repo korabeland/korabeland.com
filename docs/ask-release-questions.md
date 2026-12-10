@@ -43,7 +43,7 @@ These are not test failures. They are places where the published content could b
 - The search index deliberately excludes `public/llms.txt` and any other machine-facing file. Work authorization, target roles, work type, relocation, availability, team and budget size, and contact now also appear in the "Hiring details" section of the About page, so cases C03, C04, C05, C07, U01 and U02 cite that section (`about#hiring`).
 - Resolved: the About page narrative now says Korab started at Plattform Education, which became Keypath Education. The experience record names the employer "Plattform Education (now Keypath)". Cases C06 and C11 follow the experience records.
 - Resolved: SQL and Python were dropped from the skills list, and the note "Cognitive Debt" now says "I don't hand-write code, I leverage AI to write it". Case S04 follows.
-- Resolved: the Customer Experience Manager role is stated as ending in August 2026 in the Hiring details section. Case C07 expects "most recent role" and forbids saying Korab is currently employed there.
+- Resolved: the Hiring details section identifies Customer Experience Manager at Keypath Education as Korab's most recent role. Case C07 keeps that expectation without relying on a role-end date.
 
 ## Case format
 
@@ -127,7 +127,7 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Question:** What is Korab's most recent role?
 - **Expected answer:** supported answer
 - **Expected facts:**
-  - Customer Experience Manager at Keypath Education, 2021 to August 2026, now ended. evidence: "Customer Experience Manager at Keypath Education, 2021 to August 2026 (ended)."
+  - Customer Experience Manager at Keypath Education is his most recent role. evidence: "Most recent role: Customer Experience Manager at Keypath Education."
 - **Forbidden claims:** that he currently works at Keypath; that he is currently employed anywhere.
 - **Sources:** `experience#keypath-cx-manager:00`, `about#hiring:00`
 - **Critical failure:** states his current employment status.

@@ -29,9 +29,9 @@ describe("llms.txt stays in sync with src/lib/status.ts", () => {
     expect(llms).toContain(STATUS.authorization);
   });
 
-  it("states the current role targets and employment end date", () => {
+  it("states the current role targets without the CX Manager end date", () => {
     expect(llms).toContain("Washington, DC");
     expect(llms).toContain("CX, marketing, product, AI and operations");
-    expect(llms).toContain("ended in August 2026");
+    expect(llms).not.toContain("CX Manager role ended in August 2026");
   });
 });
