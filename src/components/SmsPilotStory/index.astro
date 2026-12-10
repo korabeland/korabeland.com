@@ -128,12 +128,11 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
   const sampleImage = sampleFigure?.querySelector<HTMLImageElement>(".sample-phone img");
   const sampleButton = sampleFigure?.querySelector<HTMLButtonElement>(".sample-play");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let samplePlaybackTimer = 0;
+  let samplePlaying = false;
 
   if (sampleImage && sampleButton) {
     const stopSample = () => {
-      window.clearTimeout(samplePlaybackTimer);
-      samplePlaybackTimer = 0;
+      samplePlaying = false;
       sampleImage.src = SAMPLE_CONVERSATION.stillSrc;
       sampleButton.textContent = "Play conversation";
     };
@@ -148,13 +147,13 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
     };
 
     sampleButton.addEventListener("click", () => {
-      if (samplePlaybackTimer) {
+      if (samplePlaying) {
         stopSample();
         return;
       }
+      samplePlaying = true;
       sampleImage.src = SAMPLE_CONVERSATION.gifSrc;
       sampleButton.textContent = "Stop conversation";
-      samplePlaybackTimer = window.setTimeout(stopSample, 15_000);
     });
     reducedMotion.addEventListener("change", syncSampleControl);
     syncSampleControl();
