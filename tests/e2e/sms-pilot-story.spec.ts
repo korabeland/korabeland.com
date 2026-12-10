@@ -427,3 +427,22 @@ test("Figure 2 becomes static when a wide window narrows", async ({ page }) => {
   await expect(timeline.locator("[data-step='1']")).toHaveCSS("opacity", "1");
   await expect(timeline.locator("[data-step='2']")).toHaveCSS("opacity", "1");
 });
+
+test("the sample conversation is labelled illustrative and described", async ({
+  page,
+}) => {
+  await page.goto("/work/ai-sms-pilot");
+  const figure = page.locator("#figure-sample-conversation");
+  await expect(figure.locator(".xf-chip")).toHaveText("Illustrative");
+  await expect(figure.locator(".xf-foot")).toContainText(
+    "It is not a real lead or a real message.",
+  );
+  const alt = await figure.locator("img").getAttribute("alt");
+  expect(alt).toContain("brochure");
+  expect(alt).toContain("advisor will call you");
+  expect(`${alt} ${await figure.innerText()}`).not.toMatch(/[—–]|\s-\s/);
+  await expect(figure.locator("img")).toHaveAttribute(
+    "src",
+    "/figures/ai-sms-pilot/sample-conversation.gif",
+  );
+});

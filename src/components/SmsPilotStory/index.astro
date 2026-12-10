@@ -6,6 +6,7 @@ import {
   CHAPTERS,
   HOLDOUT_FIGURE,
   HOLDOUT_SPLIT,
+  SAMPLE_CONVERSATION,
   VENDOR_ROUTE_FIGURE,
 } from "./data";
 import FigureOne from "./FigureOne.astro";
@@ -102,6 +103,22 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
 
 <section class="story-section">
   <PostContent document={story.sections[4]} />
+  <Figure
+    id="figure-sample-conversation"
+    label="figure 03"
+    title={SAMPLE_CONVERSATION.title}
+    illustrative={SAMPLE_CONVERSATION.illustrative}
+  >
+    <picture class="sample-phone">
+      <source media="(prefers-reduced-motion: reduce)" srcset={SAMPLE_CONVERSATION.stillSrc} />
+      <img
+        src={SAMPLE_CONVERSATION.gifSrc}
+        alt={SAMPLE_CONVERSATION.alt}
+        width="720"
+        height="1152"
+      />
+    </picture>
+  </Figure>
 </section>
 
 <script>
@@ -165,6 +182,8 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
 </script>
 
 <style>
+  .sample-phone { display: block; width: min(100%, 360px); margin: 0 auto; }
+  .sample-phone img { display: block; width: 100%; height: auto; }
   .story-chapter { scroll-margin-top: var(--s-8); }
   .figure-rail {
     display: grid;

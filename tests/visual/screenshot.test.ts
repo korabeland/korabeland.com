@@ -90,6 +90,19 @@ for (const route of ROUTES) {
         });
     }
 
+    if (route === "/work/ai-sms-pilot") {
+      // The sample conversation image is not awaited by font readiness.
+      await page.waitForFunction(() => {
+        const image = document.querySelector<HTMLImageElement>(
+          "#figure-sample-conversation img",
+        );
+        return Boolean(image?.complete && image.naturalWidth > 0);
+      });
+      await page
+        .locator("#figure-sample-conversation img")
+        .evaluate((image: HTMLImageElement) => image.decode());
+    }
+
     // In CI the pixelmatch baselines are untrustworthy — they're
     // macOS-generated and Linux renders differently, so a local diff there only
     // ever auto-seeds and passes (cost, no signal). Chromatic archives this same
