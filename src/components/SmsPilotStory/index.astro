@@ -111,10 +111,18 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
   >
     <div class="sample-phone">
       <img
+        class="sample-still"
         src={SAMPLE_CONVERSATION.stillSrc}
         alt={SAMPLE_CONVERSATION.alt}
         width="720"
         height="1152"
+      />
+      <img
+        class="sample-animation"
+        alt={SAMPLE_CONVERSATION.alt}
+        width="720"
+        height="1152"
+        hidden
       />
       <button class="sample-play" type="button" hidden>Play conversation</button>
     </div>
@@ -125,21 +133,20 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
   import { SAMPLE_CONVERSATION } from "./data";
 
   const sampleFigure = document.querySelector<HTMLElement>("#figure-sample-conversation");
-  const sampleImage = sampleFigure?.querySelector<HTMLImageElement>(".sample-phone img");
+  const sampleStill = sampleFigure?.querySelector<HTMLImageElement>(".sample-still");
+  const sampleAnimation = sampleFigure?.querySelector<HTMLImageElement>(".sample-animation");
   const sampleButton = sampleFigure?.querySelector<HTMLButtonElement>(".sample-play");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let samplePlaying = false;
 
-  if (sampleImage && sampleButton) {
+  if (sampleStill && sampleAnimation && sampleButton) {
     const stopSample = () => {
       samplePlaying = false;
-      sampleImage.src = SAMPLE_CONVERSATION.stillSrc;
+      sampleAnimation.hidden = true;
+      sampleAnimation.removeAttribute("src");
+      sampleStill.hidden = false;
       sampleButton.textContent = "Play conversation";
     };
-
-    sampleImage.addEventListener("error", () => {
-      if (samplePlaying) stopSample();
-    });
 
     const syncSampleControl = () => {
       if (reducedMotion.matches) {
@@ -156,7 +163,9 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
         return;
       }
       samplePlaying = true;
-      sampleImage.src = SAMPLE_CONVERSATION.gifSrc;
+      sampleStill.hidden = true;
+      sampleAnimation.src = SAMPLE_CONVERSATION.gifSrc;
+      sampleAnimation.hidden = false;
       sampleButton.textContent = "Stop conversation";
     });
     reducedMotion.addEventListener("change", syncSampleControl);
@@ -225,6 +234,7 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
 <style>
   .sample-phone { display: grid; justify-items: center; gap: var(--s-3); width: min(100%, 360px); margin: 0 auto; }
   .sample-phone img { display: block; width: 100%; height: auto; }
+  .sample-phone img[hidden] { display: none; }
   .sample-play { min-height: 44px; padding: var(--s-2) var(--s-4); border: 1px solid var(--rule); background: var(--paper-2); color: var(--ink); font: inherit; cursor: pointer; }
   .sample-play:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
   .story-chapter { scroll-margin-top: var(--s-8); }
