@@ -24,11 +24,6 @@
     font-weight: 500;
     src: url("../../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-500-normal.woff2") format("woff2");
   }
-  @font-face {
-    font-family: "JetBrains Mono";
-    font-weight: 500;
-    src: url("../../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2") format("woff2");
-  }
   :root {
     /* Night-shift tokens from src/styles/tokens.css, as flat hex. */
     --paper: #16181c;
@@ -43,16 +38,8 @@
   html, body { width: 360px; height: 576px; background: var(--paper-2); overflow: hidden; }
   body { font-family: "Schibsted Grotesk", system-ui, sans-serif; color: var(--ink); position: relative; }
 
-  .beat {
-    position: absolute; top: 14px; left: 0; right: 0; height: 20px;
-    display: flex; justify-content: center; align-items: center; gap: 8px;
-    font: 500 11px/1 "JetBrains Mono", monospace; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--ink-soft);
-  }
-  .beat b { color: var(--signal); font-weight: 500; }
-
   .phone {
-    position: absolute; top: 44px; left: 30px; width: 300px; height: 520px;
+    position: absolute; top: 28px; left: 30px; width: 300px; height: 520px;
     background: var(--paper); border: 2px solid var(--rule); border-radius: 30px;
     overflow: hidden;
   }
@@ -80,7 +67,6 @@
 </style>
 </head>
 <body>
-  <div class="beat" id="beat"></div>
   <div class="phone">
     <div class="phone-head">
       <div class="avatar"></div>
@@ -105,12 +91,6 @@
     handover:
       "Yes. An advisor will call you to talk it through. They can see this conversation, so you won't need to repeat yourself.",
   };
-  const BEATS = [
-    ["01", "First message"],
-    ["02", "The lead replies"],
-    ["03", "Handover to an advisor"],
-  ];
-
   // Timeline in seconds. Total playback is 15s.
   const T = {
     dots1: [0.8, 2.2], // typing dots, then message 1 lands
@@ -120,10 +100,6 @@
   };
 
   const $ = (id) => document.getElementById(id);
-  function beat(i) {
-    const [n, label] = BEATS[i];
-    $("beat").innerHTML = `<b>${n}</b><span>${label}</span>`;
-  }
   function dots(t, a, b) {
     const on = t >= a && t < b;
     $("dots").classList.toggle("show", on);
@@ -167,7 +143,6 @@
       typed.textContent = "Text message";
     }
 
-    beat(t < T.reply[0] ? 0 : t < T.dots2[0] ? 1 : 2);
   };
   window.TOTAL = T.end;
   window.setT(0);

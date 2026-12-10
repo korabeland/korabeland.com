@@ -137,6 +137,10 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
       sampleButton.textContent = "Play conversation";
     };
 
+    sampleImage.addEventListener("error", () => {
+      if (samplePlaying) stopSample();
+    });
+
     const syncSampleControl = () => {
       if (reducedMotion.matches) {
         stopSample();
