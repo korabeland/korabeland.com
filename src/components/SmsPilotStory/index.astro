@@ -148,6 +148,13 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
       sampleButton.textContent = "Play conversation";
     };
 
+    sampleAnimation.addEventListener("load", () => {
+      if (samplePlaying && !reducedMotion.matches) {
+        sampleAnimation.hidden = false;
+        sampleStill.hidden = true;
+      }
+    });
+
     const syncSampleControl = () => {
       if (reducedMotion.matches) {
         stopSample();
@@ -163,9 +170,7 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
         return;
       }
       samplePlaying = true;
-      sampleStill.hidden = true;
       sampleAnimation.src = SAMPLE_CONVERSATION.gifSrc;
-      sampleAnimation.hidden = false;
       sampleButton.textContent = "Stop conversation";
     });
     reducedMotion.addEventListener("change", syncSampleControl);
@@ -233,7 +238,7 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
 
 <style>
   .sample-phone { display: grid; justify-items: center; gap: var(--s-3); width: min(100%, 360px); margin: 0 auto; }
-  .sample-phone img { display: block; width: 100%; height: auto; }
+  .sample-phone img { display: block; grid-area: 1 / 1; width: 100%; height: auto; }
   .sample-phone img[hidden] { display: none; }
   .sample-play { min-height: 44px; padding: var(--s-2) var(--s-4); border: 1px solid var(--rule); background: var(--paper-2); color: var(--ink); font: inherit; cursor: pointer; }
   .sample-play:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }

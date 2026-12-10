@@ -477,8 +477,16 @@ test("the sample conversation is labelled illustrative and described", async ({
   const stillRequestPending = new Promise<void>((resolve) => {
     releaseStillRequest = resolve;
   });
+  let releaseAnimationRequest!: () => void;
+  const animationRequestPending = new Promise<void>((resolve) => {
+    releaseAnimationRequest = resolve;
+  });
   await page.route("**/sample-conversation-still.png", async (route) => {
     await stillRequestPending;
+    await route.continue();
+  });
+  await page.route("**/sample-conversation.gif", async (route) => {
+    await animationRequestPending;
     await route.continue();
   });
   await page.goto("/work/ai-sms-pilot", { waitUntil: "domcontentloaded" });
@@ -507,37 +515,31 @@ test("the sample conversation is labelled illustrative and described", async ({
   await expect(play).toBeVisible();
 
   await play.click();
+  await expect(still).toBeVisible();
+  await expect(animation).toBeHidden();
+  releaseAnimationRequest();
+  await page.unroute("**/sample-conversation.gif");
   await animation.evaluate((node: HTMLImageElement) => node.decode());
   expect(
     await animation.evaluate((node: HTMLImageElement) => new URL(node.currentSrc).pathname),
   ).toBe("/figures/ai-sms-pilot/sample-conversation.gif");
+  await expect(animation).toBeVisible();
+  await expect(still).toBeHidden();
   const stop = figure.getByRole("button", { name: "Stop conversation" });
   const control = figure.locator(".sample-play");
   await expect(stop).toBeVisible();
   await stop.click();
   await expect(animation).toBeHidden();
   await expect(still).toBeVisible();
+  await play.click();
+  await animation.evaluate((node: HTMLImageElement) => node.decode());
+  await expect(animation).toBeVisible();
+  await expect(still).toBeHidden();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(control).toBeHidden();
+  await expect(animation).toBeHidden();
+  await expect(still).toBeVisible();
   releaseStillRequest();
-  await still.evaluate((node: HTMLImageElement) => node.decode());
-  await play.click();
-  await animation.evaluate((node: HTMLImageElement) => node.decode());
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(control).toBeHidden();
-  await still.evaluate((node: HTMLImageElement) => node.decode());
-  expect(
-    await still.evaluate((node: HTMLImageElement) => new URL(node.currentSrc).pathname),
-  ).toBe("/figures/ai-sms-pilot/sample-conversation-still.png");
-
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(play).toBeVisible();
-  await play.click();
-  await animation.evaluate((node: HTMLImageElement) => node.decode());
-  await stop.click();
-  expect(
-    await still.evaluate((node: HTMLImageElement) => new URL(node.currentSrc).pathname),
-  ).toBe("/figures/ai-sms-pilot/sample-conversation-still.png");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(control).toBeHidden();
   await still.evaluate((node: HTMLImageElement) => node.decode());
   expect(
     await still.evaluate((node: HTMLImageElement) => new URL(node.currentSrc).pathname),

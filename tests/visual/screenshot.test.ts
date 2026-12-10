@@ -92,7 +92,7 @@ for (const route of ROUTES) {
 
     if (route === "/work/ai-sms-pilot") {
       await page
-        .locator("#figure-sample-conversation img")
+        .locator("#figure-sample-conversation .sample-still")
         .evaluate((image: HTMLImageElement) => image.decode());
     }
 
