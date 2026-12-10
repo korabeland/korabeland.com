@@ -4,6 +4,11 @@
 // logic it feeds is in sources.ts and corpus.ts.
 
 import {
+  CX_STRATEGY_SLUG,
+  CX_STRATEGY_SPAN,
+  cxStrategyFigureBlocks,
+} from "../../components/CxStrategyStory/data";
+import {
   SMS_PILOT_SLUG,
   smsPilotFigureBlocks,
 } from "../../components/SmsPilotStory/data";
@@ -85,11 +90,18 @@ export async function buildSiteCorpus(): Promise<CorpusArtifact> {
       throw new Error(`ask corpus: project "${project.slug}" has no entry`);
     const doc = projectDocument({
       project,
+      spanOverride:
+        project.slug === CX_STRATEGY_SLUG && project.category === "work"
+          ? CX_STRATEGY_SPAN
+          : undefined,
       body: [
         ...blocksFromMarkdoc(await entry.content()),
         ...(project.slug === "evals" ? evalsEvidenceBlocks() : []),
         ...(project.slug === SMS_PILOT_SLUG && project.category === "work"
           ? smsPilotFigureBlocks()
+          : []),
+        ...(project.slug === CX_STRATEGY_SLUG && project.category === "work"
+          ? cxStrategyFigureBlocks()
           : []),
       ],
     });

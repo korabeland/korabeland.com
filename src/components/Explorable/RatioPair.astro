@@ -17,9 +17,23 @@ interface Props {
   measure: string;
   /** Ordered comparison rows, scaled to the maximum amount. */
   rows: readonly RatioRow[];
+  /** Optional explicit denominator for bar widths when multiple RatioPair
+   *  groups share a scale (must be >= the largest row amount). */
+  scaleMax?: number;
+  /** Opt-in layout for multi-word row labels and wider values (e.g. "15 / 17"),
+   *  stacking cleanly on phone widths without altering legacy callers. */
+  wideLabels?: boolean;
+  /** Omits the top hairline divider when this RatioPair leads a Figure body. */
+  standalone?: boolean;
 }
 
-const { measure, rows } = Astro.props;
+const {
+  measure,
+  rows,
+  scaleMax,
+  wideLabels = false,
+  standalone = false,
+} = Astro.props;
 
 if (rows.length < 2) {
   throw new Error("RatioPair: pass at least two rows.");
@@ -27,11 +41,24 @@ if (rows.length < 2) {
 if (rows.some((row) => !Number.isFinite(row.amount) || row.amount <= 0)) {
   throw new Error("RatioPair: every row amount must be a positive number.");
 }
-const max = Math.max(...rows.map((row) => row.amount));
+const rowMax = Math.max(...rows.map((row) => row.amount));
+if (
+  scaleMax !== undefined &&
+  (!Number.isFinite(scaleMax) || scaleMax < rowMax)
+) {
+  throw new Error(
+    "RatioPair: scaleMax must be a finite number >= the largest row amount.",
+  );
+}
+const max = scaleMax ?? rowMax;
 const widthFor = (amount: number) => `${((amount / max) * 100).toFixed(3)}%`;
 ---
 
-<div class="rp">
+<div
+  class="rp"
+  data-wide-labels={wideLabels ? "" : undefined}
+  data-standalone={standalone ? "" : undefined}
+>
   <span class="t-label">{measure}</span>
   <dl class="rp-rows">
     {
@@ -108,5 +135,34 @@ const widthFor = (amount: number) => `${((amount / max) * 100).toFixed(3)}%`;
     letter-spacing: 0.02em;
     color: var(--ink);
     text-align: right;
+  }
+
+  .rp[data-standalone] {
+    padding-top: 0;
+    margin-top: 0;
+    border-top: 0;
+  }
+
+  .rp[data-wide-labels] .rp-rows {
+    gap: var(--s-3);
+  }
+
+  .rp[data-wide-labels] .rp-row {
+    grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  }
+
+  .rp[data-wide-labels] .rp-row dd {
+    grid-template-columns: minmax(0, 1fr) 58px;
+  }
+
+  .rp[data-wide-labels] .rp-value {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 680px) {
+    .rp[data-wide-labels] .rp-row {
+      grid-template-columns: 1fr;
+      gap: var(--s-1);
+    }
   }
 </style>
