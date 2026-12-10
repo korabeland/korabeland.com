@@ -109,19 +109,57 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
     title={SAMPLE_CONVERSATION.title}
     illustrative={SAMPLE_CONVERSATION.illustrative}
   >
-    <picture class="sample-phone">
-      <source media="(prefers-reduced-motion: reduce)" srcset={SAMPLE_CONVERSATION.stillSrc} />
+    <div class="sample-phone">
       <img
-        src={SAMPLE_CONVERSATION.gifSrc}
+        src={SAMPLE_CONVERSATION.stillSrc}
         alt={SAMPLE_CONVERSATION.alt}
         width="720"
         height="1152"
       />
-    </picture>
+      <button class="sample-play" type="button" hidden>Play conversation</button>
+    </div>
   </Figure>
 </section>
 
 <script>
+  import { SAMPLE_CONVERSATION } from "./data";
+
+  const sampleFigure = document.querySelector<HTMLElement>("#figure-sample-conversation");
+  const sampleImage = sampleFigure?.querySelector<HTMLImageElement>(".sample-phone img");
+  const sampleButton = sampleFigure?.querySelector<HTMLButtonElement>(".sample-play");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let samplePlaybackTimer = 0;
+
+  if (sampleImage && sampleButton) {
+    const stopSample = () => {
+      window.clearTimeout(samplePlaybackTimer);
+      samplePlaybackTimer = 0;
+      sampleImage.src = SAMPLE_CONVERSATION.stillSrc;
+      sampleButton.textContent = "Play conversation";
+    };
+
+    const syncSampleControl = () => {
+      if (reducedMotion.matches) {
+        stopSample();
+        sampleButton.hidden = true;
+      } else {
+        sampleButton.hidden = false;
+      }
+    };
+
+    sampleButton.addEventListener("click", () => {
+      if (samplePlaybackTimer) {
+        stopSample();
+        return;
+      }
+      sampleImage.src = SAMPLE_CONVERSATION.gifSrc;
+      sampleButton.textContent = "Stop conversation";
+      samplePlaybackTimer = window.setTimeout(stopSample, 15_000);
+    });
+    reducedMotion.addEventListener("change", syncSampleControl);
+    syncSampleControl();
+  }
+
   const finePointerMotion = window.matchMedia(
     "(pointer: fine) and (prefers-reduced-motion: no-preference)",
   );
@@ -182,8 +220,10 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
 </script>
 
 <style>
-  .sample-phone { display: block; width: min(100%, 360px); margin: 0 auto; }
+  .sample-phone { display: grid; justify-items: center; gap: var(--s-3); width: min(100%, 360px); margin: 0 auto; }
   .sample-phone img { display: block; width: 100%; height: auto; }
+  .sample-play { min-height: 44px; padding: var(--s-2) var(--s-4); border: 1px solid var(--rule); background: var(--paper-2); color: var(--ink); font: inherit; cursor: pointer; }
+  .sample-play:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
   .story-chapter { scroll-margin-top: var(--s-8); }
   .figure-rail {
     display: grid;

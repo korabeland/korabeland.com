@@ -1,10 +1,12 @@
 <!doctype html>
 <!--
-  Source for public/figures/ai-sms-pilot/sample-conversation.gif.
+  Source for public/figures/ai-sms-pilot/sample-conversation.gif and its still.
   A generic phone mock-up (no device, carrier or brand marks) in the site's
   night-shift tokens. The page drives one pure function, setT(seconds), so the
   renderer can capture any frame. Edit the MESSAGES block, then run
   `node docs/design/sms-sample-conversation/render.mjs`.
+  When editing MESSAGES, update SAMPLE_CONVERSATION.alt in
+  src/components/SmsPilotStory/data.ts to keep the accessible description in sync.
   Everything here is illustrative. It is not a real lead or a real message.
 -->
 <html lang="en-AU">
@@ -109,7 +111,7 @@
     ["03", "Handover to an advisor"],
   ];
 
-  // Timeline in seconds. Total loop is 15s.
+  // Timeline in seconds. Total playback is 15s.
   const T = {
     dots1: [0.8, 2.2], // typing dots, then message 1 lands
     reply: [6.0, 7.8], // lead types in the composer, then sends at 7.8

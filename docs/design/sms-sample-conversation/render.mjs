@@ -8,8 +8,7 @@
 // GIF to visitors who ask for reduced motion.
 
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, statSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, mkdtempSync, renameSync, rmSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
@@ -17,13 +16,15 @@ import { chromium } from "@playwright/test";
 const here = dirname(fileURLToPath(import.meta.url));
 const outDir = resolve(here, "../../../public/figures/ai-sms-pilot");
 const FPS = 10;
-const SCALE = Number(process.env.SCALE ?? 1);
-const COLORS = Number(process.env.COLORS ?? 24);
+const SCALE = 2;
+const COLORS = 24;
 const STILL_AT = 14.5;
 const BUDGET_BYTES = 200 * 1024;
 
 mkdirSync(outDir, { recursive: true });
-const work = mkdtempSync(join(tmpdir(), "sms-sample-"));
+const work = mkdtempSync(join(outDir, ".sms-sample-"));
+const still = join(work, "sample-conversation-still.png");
+const gif = join(work, "sample-conversation.gif");
 
 const browser = await chromium.launch();
 try {
@@ -42,9 +43,7 @@ try {
     });
   }
   await page.evaluate((t) => window.setT(t), STILL_AT);
-  await page.screenshot({
-    path: join(outDir, "sample-conversation-still.png"),
-  });
+  await page.screenshot({ path: still });
 } finally {
   await browser.close();
 }
@@ -58,7 +57,6 @@ execFileSync("ffmpeg", [
   `palettegen=max_colors=${COLORS}:stats_mode=full`,
   palette,
 ]);
-const gif = join(outDir, "sample-conversation.gif");
 execFileSync("ffmpeg", [
   "-y",
   ...input,
@@ -67,15 +65,17 @@ execFileSync("ffmpeg", [
   "-lavfi",
   "paletteuse=dither=none:diff_mode=rectangle",
   "-loop",
-  "0",
+  "1",
   gif,
 ]);
+renameSync(still, join(outDir, "sample-conversation-still.png"));
+renameSync(gif, join(outDir, "sample-conversation.gif"));
 rmSync(work, { recursive: true, force: true });
 
 const kb = (p) => (statSync(p).size / 1024).toFixed(0);
 console.log(
-  `gif ${kb(gif)} KB, still ${kb(join(outDir, "sample-conversation-still.png"))} KB`,
+  `gif ${kb(join(outDir, "sample-conversation.gif"))} KB, still ${kb(join(outDir, "sample-conversation-still.png"))} KB`,
 );
-if (statSync(gif).size > BUDGET_BYTES) {
+if (statSync(join(outDir, "sample-conversation.gif")).size > BUDGET_BYTES) {
   console.warn(`gif is over the ${BUDGET_BYTES / 1024} KB delivery budget`);
 }

@@ -431,6 +431,7 @@ test("Figure 2 becomes static when a wide window narrows", async ({ page }) => {
 test("the sample conversation is labelled illustrative and described", async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/work/ai-sms-pilot");
   const figure = page.locator("#figure-sample-conversation");
   await expect(figure.locator(".xf-chip")).toHaveText("Illustrative");
@@ -441,8 +442,28 @@ test("the sample conversation is labelled illustrative and described", async ({
   expect(alt).toContain("brochure");
   expect(alt).toContain("advisor will call you");
   expect(`${alt} ${await figure.innerText()}`).not.toMatch(/[—–]|\s-\s/);
-  await expect(figure.locator("img")).toHaveAttribute(
-    "src",
-    "/figures/ai-sms-pilot/sample-conversation.gif",
-  );
+  const image = figure.locator("img");
+  const play = figure.getByRole("button", { name: "Play conversation" });
+  expect(
+    await image.evaluate((node: HTMLImageElement) => new URL(node.currentSrc).pathname),
+  ).toBe("/figures/ai-sms-pilot/sample-conversation-still.png");
+  await expect(play).toBeVisible();
+  await play.click();
+  await image.evaluate((node: HTMLImageElement) => node.decode());
+  expect(
+    await image.evaluate((node: HTMLImageElement) => new URL(node.currentSrc).pathname),
+  ).toBe("/figures/ai-sms-pilot/sample-conversation.gif");
+  const stop = figure.getByRole("button", { name: "Stop conversation" });
+  await expect(stop).toBeVisible();
+  await stop.click();
+  expect(
+    await image.evaluate((node: HTMLImageElement) => new URL(node.currentSrc).pathname),
+  ).toBe("/figures/ai-sms-pilot/sample-conversation-still.png");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(play).toBeHidden();
+  await image.evaluate((node: HTMLImageElement) => node.decode());
+  expect(
+    await image.evaluate((node: HTMLImageElement) => new URL(node.currentSrc).pathname),
+  ).toBe("/figures/ai-sms-pilot/sample-conversation-still.png");
 });
