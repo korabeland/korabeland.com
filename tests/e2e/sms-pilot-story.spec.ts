@@ -521,7 +521,9 @@ test("the sample conversation is labelled illustrative and described", async ({
   await page.unroute("**/sample-conversation.gif");
   await animation.evaluate((node: HTMLImageElement) => node.decode());
   expect(
-    await animation.evaluate((node: HTMLImageElement) => new URL(node.currentSrc).pathname),
+    await animation.evaluate(
+      (node: HTMLImageElement) => new URL(node.currentSrc).pathname,
+    ),
   ).toBe("/figures/ai-sms-pilot/sample-conversation.gif");
   await expect(animation).toBeVisible();
   await expect(still).toBeHidden();
@@ -542,6 +544,8 @@ test("the sample conversation is labelled illustrative and described", async ({
   releaseStillRequest();
   await still.evaluate((node: HTMLImageElement) => node.decode());
   expect(
-    await still.evaluate((node: HTMLImageElement) => new URL(node.currentSrc).pathname),
+    await still.evaluate(
+      (node: HTMLImageElement) => new URL(node.currentSrc).pathname,
+    ),
   ).toBe("/figures/ai-sms-pilot/sample-conversation-still.png");
 });
