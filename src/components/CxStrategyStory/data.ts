@@ -6,7 +6,7 @@ import type {
 } from "../../lib/explorable";
 
 export const CX_STRATEGY_SLUG = "cx-strategy";
-export const CX_STRATEGY_END_AT = "2026-07";
+const CX_STRATEGY_END_AT = "2026-07";
 
 const monthYear = (month: string) =>
   new Intl.DateTimeFormat("en-US", {
