@@ -362,6 +362,12 @@ const level = (index: number) =>
     box-shadow: var(--focus-ring);
     z-index: 1;
   }
+  @media (forced-colors: active) {
+    .pm-opt:has(input:focus-visible) {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
   @media (hover: hover) {
     .pm-opt:hover {
       color: var(--ink);
@@ -476,6 +482,15 @@ const level = (index: number) =>
   }
   .pm-bucket:focus-visible {
     box-shadow: none;
+  }
+  /* The cell and bucket rules above clear the outline and lean on box-shadow
+     tier groups, which forced colors drops. Put a real outline back. */
+  @media (forced-colors: active) {
+    .pm-cell:focus-visible,
+    .pm-bucket:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
   }
 
   /* ─── Bidirectional tier group outline (hover-only + real keyboard focus) ─

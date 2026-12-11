@@ -258,6 +258,17 @@ body {
   box-shadow: var(--focus-ring);
 }
 
+/* Forced colors (Windows High Contrast) drops box-shadow, which would leave
+   the ring above invisible. Draw a real outline in the system Highlight
+   colour instead; components with a transparent native input repeat this on
+   the visible card that wraps it. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
 /* ─── Screen-reader-only ─────────────────────────────────────────────── */
 
 /* Visually hidden but announced — the single site-wide definition; don't
