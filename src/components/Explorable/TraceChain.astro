@@ -15,13 +15,11 @@ import type { TraceFindingChain } from "../../lib/explorable";
 interface Props {
   /** Unique id prefix for tabs and panels. */
   id: string;
-  /** Visible mono eyebrow above the finding selector. */
-  promptLabel: string;
   /** Illustrative findings and their linked traceability chains. */
   chains: readonly [TraceFindingChain, TraceFindingChain];
 }
 
-const { id, promptLabel, chains } = Astro.props;
+const { id, chains } = Astro.props;
 
 if (chains.length !== 2) {
   throw new Error("TraceChain: pass exactly two illustrative findings.");
@@ -30,12 +28,10 @@ if (chains.length !== 2) {
 
 <div class="tc" data-trace-chain>
   <div class="tc-controls" data-tc-controls hidden>
-    <span class="t-label" id={`${id}-prompt`}>{promptLabel}</span>
-
     <div
       class="tc-tablist"
       role="tablist"
-      aria-labelledby={`${id}-prompt`}
+      aria-labelledby={`${id}-title`}
     >
       {
         chains.map((chain, i) => (

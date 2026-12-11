@@ -350,6 +350,12 @@ test("trace a finding interactive figure switches two generic chains by click an
   await expect(figure.locator("[data-tc-controls]")).toBeVisible();
 
   const tabs = figure.getByRole("tab");
+  await expect(figure.getByRole("tablist")).toHaveAccessibleName(
+    "Pick a finding to trace it back to the room it came from.",
+  );
+  await expect(figure.locator("[data-tc-controls]")).not.toContainText(
+    "select an illustrative finding",
+  );
   await expect(tabs).toHaveCount(2);
   await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
   await expect(tabs.nth(0)).toHaveAttribute(

@@ -59,6 +59,12 @@ describe("CX strategy case study published contract and emitted corpus", () => {
     expect(cxText).toContain("Span: May to July 2026.");
     expect(figureOneText).not.toBe("");
     expect(figureTwoText).not.toBe("");
+    expect(figureOneText.indexOf("39 opportunities")).toBeLessThan(
+      figureOneText.indexOf("Challenge check before drafting"),
+    );
+    expect(figureOneText.indexOf("Challenge check before drafting")).toBeLessThan(
+      figureOneText.indexOf("About 19,000-word report"),
+    );
     for (const fact of [
       "4,363 data points",
       "2,575 spoken contributions",

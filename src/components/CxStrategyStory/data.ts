@@ -138,7 +138,6 @@ export const TRACE_FINDING_FIGURE = {
   title: "Pick a finding to trace it back to the room it came from.",
   illustrative:
     "The structure is real: every finding linked back through a synthesis, a function, a workshop, and the question that prompted the note. Every label and entry below is placeholder text; no real quotes, theme wording, or function names appear.",
-  promptLabel: "select an illustrative finding",
 } as const;
 
 export const TRACE_FINDING_CHAINS: readonly [
@@ -211,9 +210,11 @@ export const TRACE_FINDING_CHAINS: readonly [
 
 /** Measured figure facts for the Ask corpus (excludes illustrative placeholders). */
 export function cxStrategyFigureBlocks(): TextBlock[] {
-  const funnelSteps = FUNNEL_STEPS.map(
-    (step) => `${step.heading}: ${step.detail} ${step.gate}`,
-  ).join(" ");
+  const preDraftSteps = FUNNEL_STEPS.slice(0, 4)
+    .map((step) => `${step.heading}: ${step.detail} ${step.gate}`)
+    .join(" ");
+  const reportStep = FUNNEL_STEPS[4];
+  const report = `${reportStep.heading}: ${reportStep.detail} ${reportStep.gate}`;
   const challenge = `${CHALLENGE_BRANCH.heading}: ${CHALLENGE_BRANCH.items.join(", ")}. ${CHALLENGE_BRANCH.note}`;
   const problemSummary = TEAM_SUPPORT_PROBLEMS.map(
     (row) => `${row.label} (${teamSupportValue(row.amount)})`,
@@ -223,8 +224,9 @@ export function cxStrategyFigureBlocks(): TextBlock[] {
   ).join("; ");
   return [
     { kind: "heading", text: EVIDENCE_FUNNEL_FIGURE.title },
-    { kind: "paragraph", text: funnelSteps },
+    { kind: "paragraph", text: preDraftSteps },
     { kind: "paragraph", text: challenge },
+    { kind: "paragraph", text: report },
     { kind: "heading", text: TEAM_SUPPORT_FIGURE.title },
     {
       kind: "paragraph",
