@@ -170,7 +170,13 @@ for (const shift of SHIFTS) {
                 lineReachesStep4: Math.abs(lineTop - step4Box.bottom) <= 2,
                 lineReachesBranch: Math.abs(lineBottom - branchBox.top) <= 2,
                 lineReachesSpine: Math.abs(lineX - step4SpineX) <= 2,
-                lineHeight: Number.parseFloat(line.height),
+                lineFillsGap:
+                  line.borderLeftStyle === "dashed" &&
+                  Number.parseFloat(line.borderLeftWidth) > 0 &&
+                  Math.abs(
+                    Number.parseFloat(line.height) -
+                      (branchBox.top - step4Box.bottom),
+                  ) <= 2,
                 step4ContinuesToBranch:
                   getComputedStyle(step4, "::after").content !== "none",
               };
@@ -180,7 +186,7 @@ for (const shift of SHIFTS) {
               expect(phoneConnectors.lineReachesStep4).toBe(true);
               expect(phoneConnectors.lineReachesBranch).toBe(true);
               expect(phoneConnectors.lineReachesSpine).toBe(true);
-              expect(phoneConnectors.lineHeight).toBeGreaterThanOrEqual(16);
+              expect(phoneConnectors.lineFillsGap).toBe(true);
               expect(phoneConnectors.step4ContinuesToBranch).toBe(false);
             }
           } else {
