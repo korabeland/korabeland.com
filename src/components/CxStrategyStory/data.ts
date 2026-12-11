@@ -21,11 +21,9 @@ export function formatCxStrategySpan(
   if (!startedAt) return undefined;
   const start = monthYear(startedAt.slice(0, 7));
   const end = monthYear(CX_STRATEGY_END_AT);
-  const [startMonth, startYear] = start.split(" ");
+  const [startMonth] = start.split(" ");
   const [endMonth, endYear] = end.split(" ");
-  return startYear === endYear
-    ? `${startMonth} to ${endMonth} ${endYear}`
-    : `${startMonth} ${startYear} to ${endMonth} ${endYear}`;
+  return `${startMonth} to ${endMonth} ${endYear}`;
 }
 
 export const EVIDENCE_FUNNEL_FIGURE = {

@@ -146,7 +146,7 @@ const finalStep = steps[4];
     border-left: 2px solid var(--signal);
   }
 
-  .ef .ef-steps .ef-step:not([data-final]):not([data-stage="4"])::after {
+  .ef .ef-steps .ef-step:not([data-final])::after {
     content: "";
     position: absolute;
     left: 23px;
@@ -275,6 +275,10 @@ const finalStep = steps[4];
       height: var(--s-3);
       border-top: 0;
       border-left: 1px dashed var(--signal);
+    }
+
+    .ef .ef-steps .ef-step[data-stage="4"]::after {
+      content: none;
     }
   }
 </style>

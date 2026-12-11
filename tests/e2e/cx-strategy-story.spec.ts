@@ -148,17 +148,41 @@ for (const shift of SHIFTS) {
               const branch = root.querySelector(".ef-branch");
               const step4 = root.querySelector('.ef-step[data-stage="4"]');
               if (!branch || !step4) return null;
+              const branchBox = branch.getBoundingClientRect();
+              const step4Box = step4.getBoundingClientRect();
               const line = getComputedStyle(branch, "::before");
+              const borderTop = Number.parseFloat(
+                getComputedStyle(branch).borderTopWidth,
+              );
+              const borderLeft = Number.parseFloat(
+                getComputedStyle(branch).borderLeftWidth,
+              );
+              const lineTop =
+                branchBox.top + borderTop + Number.parseFloat(line.top);
+              const lineBottom = lineTop + Number.parseFloat(line.height);
+              const lineX =
+                branchBox.left + borderLeft + Number.parseFloat(line.left);
+              const step4SpineX =
+                step4Box.left +
+                Number.parseFloat(getComputedStyle(step4).borderLeftWidth) +
+                23;
               return {
-                lineAboveBranch: Number.parseFloat(line.top) < 0,
+                lineReachesStep4: Math.abs(lineTop - step4Box.bottom) <= 2,
+                lineReachesBranch: Math.abs(lineBottom - branchBox.top) <= 2,
+                lineReachesSpine: Math.abs(lineX - step4SpineX) <= 2,
+                lineHeight: Number.parseFloat(line.height),
                 step4ContinuesToBranch:
                   getComputedStyle(step4, "::after").content !== "none",
               };
             });
-            expect(phoneConnectors).toEqual({
-              lineAboveBranch: true,
-              step4ContinuesToBranch: false,
-            });
+            expect(phoneConnectors).not.toBeNull();
+            if (phoneConnectors) {
+              expect(phoneConnectors.lineReachesStep4).toBe(true);
+              expect(phoneConnectors.lineReachesBranch).toBe(true);
+              expect(phoneConnectors.lineReachesSpine).toBe(true);
+              expect(phoneConnectors.lineHeight).toBeGreaterThanOrEqual(16);
+              expect(phoneConnectors.step4ContinuesToBranch).toBe(false);
+            }
           } else {
             // On desktop, Challenge check sits beside steps 3 and 4, above step 5.
             expect(branchBox.x).toBeGreaterThanOrEqual(
@@ -176,10 +200,30 @@ for (const shift of SHIFTS) {
               const branchBox = branch.getBoundingClientRect();
               const step3Box = step3.getBoundingClientRect();
               const step4Box = step4.getBoundingClientRect();
+              const step5 = root.querySelector('.ef-step[data-stage="5"]');
+              if (!step5) return null;
+              const step5Box = step5.getBoundingClientRect();
               const line = getComputedStyle(branch, "::before");
               const borderLeft = Number.parseFloat(
                 getComputedStyle(branch).borderLeftWidth,
               );
+              const step3Line = getComputedStyle(step3, "::after");
+              const step3RectStyle = getComputedStyle(step3);
+              const step3LineStart =
+                step3Box.bottom -
+                Number.parseFloat(step3RectStyle.borderBottomWidth) -
+                Number.parseFloat(step3Line.bottom) -
+                Number.parseFloat(step3Line.height);
+              const step3LineEnd =
+                step3LineStart + Number.parseFloat(step3Line.height);
+              const step4Line = getComputedStyle(step4, "::after");
+              const step4LineStart =
+                step4Box.bottom -
+                Number.parseFloat(getComputedStyle(step4).borderBottomWidth) -
+                Number.parseFloat(step4Line.bottom) -
+                Number.parseFloat(step4Line.height);
+              const step4LineEnd =
+                step4LineStart + Number.parseFloat(step4Line.height);
               const lineStart =
                 branchBox.left + borderLeft + Number.parseFloat(line.left);
               const lineEnd = lineStart + Number.parseFloat(line.width);
@@ -193,12 +237,20 @@ for (const shift of SHIFTS) {
                   Math.abs(
                     lineY - (step3Box.bottom + step4Box.top) / 2,
                   ) <= 2,
+                meetsStep3Connector:
+                  lineY >= step3LineStart - 2 &&
+                  lineY <= step3LineEnd + 2,
+                step4ConnectorContinuesToReport:
+                  Math.abs(step4LineStart - step4Box.bottom) <= 2 &&
+                  Math.abs(step4LineEnd - step5Box.top) <= 2,
               };
             });
             expect(desktopConnector).toEqual({
               reachesTransitionSpine: true,
               endsAtBranch: true,
               reachesStepTransition: true,
+              meetsStep3Connector: true,
+              step4ConnectorContinuesToReport: true,
             });
           }
         }
