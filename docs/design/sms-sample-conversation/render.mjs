@@ -45,7 +45,13 @@ try {
     const total = await page.evaluate(() => window.TOTAL);
     frames = Math.round(total * FPS);
     for (let i = 0; i < frames; i++) {
-      await page.evaluate((t) => window.setT(t), i / FPS);
+      await page.evaluate(
+        (t) =>
+          /** @type {Window & { setT: (time: number) => void }} */ (
+            window
+          ).setT(t),
+        i / FPS,
+      );
       await page.screenshot({
         path: join(work, `f${String(i).padStart(4, "0")}.png`),
       });
