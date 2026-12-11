@@ -46,7 +46,7 @@ async function readFocusIndicator(page: Page): Promise<Stop> {
   });
 }
 
-async function hasOutline(node: ElementHandle): Promise<boolean> {
+async function hasOutline(node: ElementHandle<Element>): Promise<boolean> {
   return node.evaluate((element) => {
     const style = getComputedStyle(element);
     return (
