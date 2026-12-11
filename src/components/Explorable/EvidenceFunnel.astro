@@ -194,9 +194,9 @@ const finalStep = steps[4];
   .ef-branch::before {
     content: "";
     position: absolute;
-    left: calc(-1 * var(--s-5));
+    left: calc(-1 * var(--s-5) - var(--s-4));
     top: 50%;
-    width: var(--s-5);
+    width: calc(var(--s-5) + var(--s-4));
     border-top: 1px dashed var(--signal);
   }
 
@@ -267,14 +267,5 @@ const finalStep = steps[4];
       border-left: 1px dashed var(--signal);
     }
 
-    .ef-branch::after {
-      content: "";
-      position: absolute;
-      left: 7px;
-      bottom: calc(-1 * var(--s-3) - 1px);
-      width: 0;
-      height: var(--s-3);
-      border-left: 1px dashed var(--signal);
-    }
   }
 </style>

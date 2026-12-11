@@ -18,13 +18,13 @@ interface Props {
   /** Visible mono eyebrow above the finding selector. */
   promptLabel: string;
   /** Illustrative findings and their linked traceability chains. */
-  chains: readonly TraceFindingChain[];
+  chains: readonly [TraceFindingChain, TraceFindingChain];
 }
 
 const { id, promptLabel, chains } = Astro.props;
 
-if (chains.length < 2) {
-  throw new Error("TraceChain: pass at least two illustrative findings.");
+if (chains.length !== 2) {
+  throw new Error("TraceChain: pass exactly two illustrative findings.");
 }
 ---
 

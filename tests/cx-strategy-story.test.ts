@@ -44,11 +44,38 @@ describe("CX strategy case study published contract and emitted corpus", () => {
 
     const cxText = cxPassages.map((passage) => passage.text).join("\n");
     expect(cxText).toContain("Span: May to July 2026.");
-    expect(cxText).toContain("4,363 data points");
-    expect(cxText).toContain("Challenge check before drafting");
-    expect(cxText).toContain("No single view of the student (15 / 17)");
-    expect(cxText).toContain("Segment-led campaigns work when tried (7 / 17)");
-    expect(cxText).toContain("Frontline human connection (6 / 17)");
+    for (const fact of [
+      "4,363 data points",
+      "2,575 spoken contributions",
+      "1,455 Miro sticky notes",
+      "333 structured note rows",
+      "209,500 spoken words",
+      "17 syntheses, one per function",
+      "21 workshops with 57 staff",
+      "69 attendances",
+      "26.2 recorded hours",
+      "27 themes in 7 groups",
+      "43 sources",
+      "39 opportunities",
+      "8 quick wins",
+      "5 strategic bets",
+      "About 19,000-word report",
+      "Challenge check before drafting",
+      "8 contradictions",
+      "12 thin themes",
+      "15 unverified figures",
+      "8 blind spots",
+      "No single view of the student (15 / 17)",
+      "Cold handovers between teams (12 / 17)",
+      "Decisions on anecdote over evidence (12 / 17)",
+      "Feedback loops never close (12 / 17)",
+      "Manual workarounds (11 / 17)",
+      "Approvals and silos block tests (11 / 17)",
+      "Segment-led campaigns work when tried (7 / 17)",
+      "Frontline human connection (6 / 17)",
+    ]) {
+      expect(cxText).toContain(fact);
+    }
 
     expect(cxText).not.toContain("2026-05-01");
     expect(cxText).not.toContain("Finding A");

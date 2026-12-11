@@ -106,6 +106,13 @@ for (const shift of SHIFTS) {
           "figure 01 · evidence funnel",
         );
         await expect(funnel.locator(".ef-step")).toHaveCount(5);
+        await expect(funnel.locator(".ef-step-heading")).toHaveText([
+          "4,363 data points",
+          "17 syntheses, one per function",
+          "27 themes in 7 groups",
+          "39 opportunities",
+          "About 19,000-word report",
+        ]);
         await expect(funnel.locator(".ef-step-bar")).toHaveCount(0);
         await expect(funnel.locator(".ef-branch-heading")).toHaveText(
           "Challenge check before drafting",
@@ -170,6 +177,23 @@ for (const shift of SHIFTS) {
           "11 / 17",
           "7 / 17",
           "6 / 17",
+        ]);
+        const supportRows = await support.locator(".rp-row").evaluateAll(
+          (rows) =>
+            rows.map((row) => [
+              row.querySelector("dt")?.textContent,
+              row.querySelector(".rp-value")?.textContent,
+            ]),
+        );
+        expect(supportRows).toEqual([
+          ["No single view of the student", "15 / 17"],
+          ["Cold handovers between teams", "12 / 17"],
+          ["Decisions on anecdote over evidence", "12 / 17"],
+          ["Feedback loops never close", "12 / 17"],
+          ["Manual workarounds", "11 / 17"],
+          ["Approvals and silos block tests", "11 / 17"],
+          ["Segment-led campaigns work when tried", "7 / 17"],
+          ["Frontline human connection", "6 / 17"],
         ]);
 
         // Outcome metrics render in exact order without overlap.
@@ -265,6 +289,13 @@ test("trace a finding interactive figure switches two generic chains by click an
   await expect(activePanel).toContainText("Function 3");
   await expect(activePanel).toContainText("Workshop 12");
   await expect(activePanel).toContainText("Question 2");
+  await expect(activePanel.locator(".tc-note")).toHaveText([
+    "Placeholder finding label.",
+    "Placeholder synthesis entry linked to this finding.",
+    "Placeholder organisational function.",
+    "Placeholder workshop record.",
+    "Placeholder workshop question linked to the contribution.",
+  ]);
 
   // Placeholder chains contain no real counts, tools, or research wording.
   const allChainText = (
@@ -293,6 +324,13 @@ test("trace a finding interactive figure switches two generic chains by click an
   await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
   await expect(activePanel).toContainText("Finding B");
   await expect(activePanel).toContainText("Workshop 05");
+  await expect(activePanel.locator(".tc-note")).toHaveText([
+    "Placeholder finding label.",
+    "Placeholder synthesis entry linked to this finding.",
+    "Placeholder organisational function.",
+    "Placeholder workshop record.",
+    "Placeholder workshop question linked to the contribution.",
+  ]);
 
   await page.keyboard.press("Home");
   await expect(tabs.nth(0)).toBeFocused();

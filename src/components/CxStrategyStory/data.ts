@@ -7,7 +7,6 @@ import type {
 
 export const CX_STRATEGY_SLUG = "cx-strategy";
 export const CX_STRATEGY_SPAN = "May to July 2026";
-export const CX_STRATEGY_STARTED_AT = "2026-05";
 
 export const EVIDENCE_FUNNEL_FIGURE = {
   id: "figure-evidence-funnel",
@@ -69,39 +68,33 @@ export const TEAM_SUPPORT_FIGURE = {
     "Number of the 17 syntheses supporting each theme in the 7 July 2026 consolidation.",
   measure: "Syntheses supporting each finding (out of 17)",
   strengthsMeasure: "Strengths",
-  scaleMax: 17,
+  denominator: 17,
 } as const;
 
 export const TEAM_SUPPORT_PROBLEMS = [
   {
     label: "No single view of the student",
-    value: "15 / 17",
     amount: 15,
     focus: true,
   },
   {
     label: "Cold handovers between teams",
-    value: "12 / 17",
     amount: 12,
   },
   {
     label: "Decisions on anecdote over evidence",
-    value: "12 / 17",
     amount: 12,
   },
   {
     label: "Feedback loops never close",
-    value: "12 / 17",
     amount: 12,
   },
   {
     label: "Manual workarounds",
-    value: "11 / 17",
     amount: 11,
   },
   {
     label: "Approvals and silos block tests",
-    value: "11 / 17",
     amount: 11,
   },
 ] as const;
@@ -109,15 +102,17 @@ export const TEAM_SUPPORT_PROBLEMS = [
 export const TEAM_SUPPORT_STRENGTHS = [
   {
     label: "Segment-led campaigns work when tried",
-    value: "7 / 17",
     amount: 7,
   },
   {
     label: "Frontline human connection",
-    value: "6 / 17",
     amount: 6,
   },
 ] as const;
+
+export function teamSupportValue(amount: number): string {
+  return `${amount} / ${TEAM_SUPPORT_FIGURE.denominator}`;
+}
 
 export const TRACE_FINDING_FIGURE = {
   id: "figure-trace-finding",
@@ -128,7 +123,10 @@ export const TRACE_FINDING_FIGURE = {
   promptLabel: "select an illustrative finding",
 } as const;
 
-export const TRACE_FINDING_CHAINS: readonly TraceFindingChain[] = [
+export const TRACE_FINDING_CHAINS: readonly [
+  TraceFindingChain,
+  TraceFindingChain,
+] = [
   {
     key: "finding-a",
     label: "Finding A",
@@ -200,10 +198,10 @@ export function cxStrategyFigureBlocks(): TextBlock[] {
   ).join(" ");
   const challenge = `${CHALLENGE_BRANCH.heading}: ${CHALLENGE_BRANCH.items.join(", ")}. ${CHALLENGE_BRANCH.note}`;
   const problemSummary = TEAM_SUPPORT_PROBLEMS.map(
-    (row) => `${row.label} (${row.value})`,
+    (row) => `${row.label} (${teamSupportValue(row.amount)})`,
   ).join("; ");
   const strengthSummary = TEAM_SUPPORT_STRENGTHS.map(
-    (row) => `${row.label} (${row.value})`,
+    (row) => `${row.label} (${teamSupportValue(row.amount)})`,
   ).join("; ");
   return [
     { kind: "heading", text: EVIDENCE_FUNNEL_FIGURE.title },
