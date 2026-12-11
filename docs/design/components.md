@@ -537,8 +537,8 @@ here.
 ### Explorable
 
 `components/Explorable/*` — the figure set for explorable case studies: figures a
-reader works rather than reads. Built for `/work/call-tiering` and
-`/work/lead-scoring`, with self-contained figures for later showcase pieces.
+reader works rather than reads. Used by `/work/call-tiering`, `/work/lead-scoring`,
+and `/work/cx-strategy`.
 Pure logic lives in `src/lib/explorable.ts` (Vitest: `tests/explorable.test.ts`).
 
 **The visual rule the set establishes:** solid marks are measured, hatched or
@@ -559,9 +559,11 @@ reduced-motion guard. No charting library: the figures are HTML and CSS.
 | `PairingMatrix` | Answers two questions; the matrix marks the pairing, outlines each tier group on hover/focus, and names its bucket | reveals the radios, marks the cell |
 | `ShareShift` | Switches a whole between before and after; the bar redistributes (optional one-way `scrollFlip` at mid-viewport) | none for core toggle (radios + CSS `:has()`); optional `IntersectionObserver` when `scrollFlip` is set |
 | `CallVolume` | Switches between three illustrative call strategies; the total, savings delta, stacked bar, and breakdown table update | none (radios + CSS `:has()`) |
+| `EvidenceFunnel` | Reads five measured stages with an attached challenge branch | none |
 | `StackedShift` | Nothing: paired Before/After 100% stacked horizontal bars across tiers with companion comparison table | none |
 | `SortIndex` | Nothing: nested multi-level sort hierarchy plus a worked illustrative queue table | none |
-| `RatioPair` | Nothing: horizontal bars scaled to the largest row for comparing published rates or ratios | none |
+| `RatioPair` | Nothing: horizontal bars compare published rates or ratios, with optional shared scale and wide labels | none |
+| `TraceChain` | Selects an illustrative finding and reads its linked synthesis, function, workshop, and question | tabs, progressively enhanced |
 | `CutoffDial` | Drags a cutoff along a ranked population; sees the band only the fine scale can cut | reveals the range input, moves the cutoff |
 
 **Figure** — props `id`, optional `label` (mono eyebrow; omit when the header carries only the `Illustrative` chip), `title` (the question the figure answers),
@@ -600,8 +602,20 @@ table; stacks each row into a 4-column header plus full-width reason note at
 680px and below. Zero client JS.
 
 **RatioPair** — props `measure`, `rows` (`{ label, value, amount, focus? }[]`).
-Each bar scales proportionally to the largest `amount`; rows with `focus: true`
-use `--signal`.
+Each bar scales proportionally to the largest `amount` unless `scaleMax` sets a
+shared denominator. `wideLabels` stacks long labels and values on phone widths.
+Rows with `focus: true` use `--signal`.
+
+**EvidenceFunnel** — props `steps` (exactly five `{ heading, detail, gate }`
+entries), `branch` (`{ heading, items, note }`). Pure HTML/CSS; the challenge
+branch sits beside the middle stages on desktop and between stages four and five
+in phone reading order.
+
+**TraceChain** — props `id`, `chains` (exactly two findings, each with a `key`,
+`label`, and ordered `{ stage, value, note }` steps). The first full chain is
+visible without scripts; enhancement reveals the finding tabs and selected
+chain. Keep all chain content illustrative because this figure must not expose
+real quotes or theme wording.
 
 **StackedShift** — props `tiers` (`{ key, label, tone }[]`), `rows`
 (`{ label, values, weights }[]`), `caption`. Paired Before/After 100% solid
@@ -722,8 +736,8 @@ the source, not the call site.
 ## Coverage & gaps
 
 17 component files (12 top-level + 5 sub-components) + shell documented, plus
-the `Explorable` set (eight files), `LeadScoringStory` (added 2026-11-18), and
-`CallTieringStory`.
+the `Explorable` set, `LeadScoringStory` (added 2026-11-18), and
+`CallTieringStory` and `CxStrategyStory`.
 
 **Resolved:** the duplicate status chip in `CaseStudy/index.astro` was folded
 into `StatusChip` (styling was already byte-identical); the dead

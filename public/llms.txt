@@ -22,6 +22,7 @@ Korab Eland's personal site (https://korabeland.com) holds his case studies, car
 - [Lead Scoring](https://korabeland.com/work/lead-scoring): Replacing three intent tiers with individual probability scores and a cost-based stopping rule.
 - [AI Chatbot & Lead Capture](https://korabeland.com/work/ai-chatbot): Answering every after-hours chat with a hybrid AI chatbot, then proving a route for chat leads that never reached the CRM.
 - [AI SMS Pilot: running a pilot from end to end](https://korabeland.com/work/ai-sms-pilot): How I took an AI SMS pilot at Keypath Education from first idea to launch: building on our AI chatbot work, choosing a startup vendor while meeting our data privacy requirements, and designing a randomised holdout to measure the uplift.
+- [CX Strategy: 21 Workshops, One Plan](https://korabeland.com/work/cx-strategy): I led discovery and definition for a customer experience strategy across 21 workshops, 57 staff, and 17 functions, with every finding traced back to what staff said. Leadership approved the strategy, with design sprints planned next.
 - [About](https://korabeland.com/about): Career narrative, career experience and recommendations, skills, education, certifications, and how Korab runs his own work.
 
 ## Optional

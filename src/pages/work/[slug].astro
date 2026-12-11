@@ -8,6 +8,11 @@ import AiChatbotStory from "../../components/AiChatbotStory/index.astro";
 import { CALL_TIERING_SLUG } from "../../components/CallTieringStory/data";
 import CallTieringStory from "../../components/CallTieringStory/index.astro";
 import CaseStudy from "../../components/CaseStudy/index.astro";
+import {
+  CX_STRATEGY_SLUG,
+  formatCxStrategySpan,
+} from "../../components/CxStrategyStory/data";
+import CxStrategyStory from "../../components/CxStrategyStory/index.astro";
 import LeadScoringStory from "../../components/LeadScoringStory/index.astro";
 import { PostContent } from "../../components/PostContent";
 import { SMS_PILOT_SLUG } from "../../components/SmsPilotStory/data";
@@ -40,6 +45,7 @@ const STORY_COMPONENTS = {
   "ai-chatbot": AiChatbotStory,
   [SMS_PILOT_SLUG]: SmsPilotStory,
   [CALL_TIERING_SLUG]: CallTieringStory,
+  [CX_STRATEGY_SLUG]: CxStrategyStory,
   "lead-scoring": LeadScoringStory,
 };
 const StoryComponent = STORY_COMPONENTS[slug as keyof typeof STORY_COMPONENTS];
@@ -50,6 +56,11 @@ const seriesLabel =
     : undefined;
 
 const span = formatSpan(project.startedAt, project.shippedAt);
+const cxSpan =
+  slug === CX_STRATEGY_SLUG
+    ? formatCxStrategySpan(project.startedAt)
+    : undefined;
+const factSpan = slug === CX_STRATEGY_SLUG ? cxSpan : span;
 const smsPilotStart = project.startedAt
   ? new Intl.DateTimeFormat("en-GB", {
       month: "long",
@@ -73,7 +84,7 @@ const facts =
         { label: "role", value: project.role || "—" },
         { label: "team", value: project.team || "—" },
         { label: "stack", value: project.stack || "—" },
-        ...(span ? [{ label: "span", value: span }] : []),
+        ...(factSpan ? [{ label: "span", value: factSpan }] : []),
       ];
 
 const outcomeMetrics = mapMetrics(slug, project.outcomeMetrics);
@@ -94,6 +105,11 @@ if (project.nextProject) {
   }
 }
 
+const jsonLdDateCreated =
+  slug === CX_STRATEGY_SLUG
+    ? project.startedAt?.slice(0, 7)
+    : project.startedAt;
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
@@ -101,7 +117,7 @@ const jsonLd = {
   description: project.description,
   url: `https://korabeland.com/work/${slug}`,
   author: { "@id": "https://korabeland.com/#person" },
-  ...(project.startedAt ? { dateCreated: project.startedAt } : {}),
+  ...(jsonLdDateCreated ? { dateCreated: jsonLdDateCreated } : {}),
   ...(project.shippedAt && slug !== SMS_PILOT_SLUG
     ? { datePublished: project.shippedAt }
     : {}),

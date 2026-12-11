@@ -1,0 +1,284 @@
+---
+// Explorable/EvidenceFunnel.astro: five-stage measured evidence funnel paired
+// with an adversarial challenge side branch attached at the pre-draft
+// transition (beside steps 3 and 4 on desktop; between steps 4 and 5 in
+// reading order and phone layout). Pure HTML/CSS, zero client JS, no motion.
+
+import type { ChallengeBranch, FunnelStep } from "../../lib/explorable";
+
+interface Props {
+  steps: readonly FunnelStep[];
+  branch: ChallengeBranch;
+}
+
+const { steps, branch } = Astro.props;
+
+if (steps.length !== 5) {
+  throw new Error("EvidenceFunnel: pass five measured steps.");
+}
+
+const earlySteps = steps.slice(0, 2);
+const checkedSteps = steps.slice(2, 4);
+const finalStep = steps[4];
+---
+
+<div class="ef">
+  <ol class="ef-steps ef-steps--early" start="1">
+    {
+      earlySteps.map((step, i) => (
+        <li class="ef-step" data-stage={i + 1}>
+          <div class="ef-step-head">
+            <span class="ef-step-num" aria-hidden="true">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <strong class="ef-step-heading">{step.heading}</strong>
+          </div>
+          <p class="ef-step-detail">{step.detail}</p>
+          <p class="ef-step-gate">{step.gate}</p>
+        </li>
+      ))
+    }
+  </ol>
+
+  <ol class="ef-steps ef-steps--checked" start="3">
+    {
+      checkedSteps.map((step, i) => (
+        <li class="ef-step" data-stage={i + 3}>
+          <div class="ef-step-head">
+            <span class="ef-step-num" aria-hidden="true">
+              {String(i + 3).padStart(2, "0")}
+            </span>
+            <strong class="ef-step-heading">{step.heading}</strong>
+          </div>
+          <p class="ef-step-detail">{step.detail}</p>
+          <p class="ef-step-gate">{step.gate}</p>
+        </li>
+      ))
+    }
+  </ol>
+
+  <aside class="ef-branch" aria-labelledby="ef-branch-heading">
+    <h3 class="ef-branch-heading" id="ef-branch-heading">{branch.heading}</h3>
+    <ul class="ef-branch-items">
+      {branch.items.map((item) => <li>{item}</li>)}
+    </ul>
+    <p class="ef-branch-note">{branch.note}</p>
+  </aside>
+
+  <ol class="ef-steps ef-steps--final" start="5">
+    <li class="ef-step" data-stage="5" data-final>
+      <div class="ef-step-head">
+        <span class="ef-step-num" aria-hidden="true">05</span>
+        <strong class="ef-step-heading">{finalStep.heading}</strong>
+      </div>
+      <p class="ef-step-detail">{finalStep.detail}</p>
+      <p class="ef-step-gate">{finalStep.gate}</p>
+    </li>
+  </ol>
+</div>
+
+<style>
+  .ef {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.95fr);
+    column-gap: var(--s-5);
+    row-gap: var(--s-3);
+    align-items: start;
+  }
+
+  .ef-steps--early {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .ef-steps--checked {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  /* Aligned directly beside steps 3 and 4 (row 2) on desktop. */
+  .ef-branch {
+    position: relative;
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+    padding: var(--s-4);
+    border: 1px solid var(--rule);
+    border-left: 2px solid var(--signal);
+    background: var(--paper-2);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  .ef-steps--final {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  /* Doubled selector beats the case-study .prose list rules cleanly. */
+  .ef .ef-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  .ef .ef-steps--checked {
+    display: grid;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+
+  .ef .ef-steps .ef-step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    padding: var(--s-3) var(--s-4);
+    border: 1px solid var(--rule);
+    background: var(--paper-2);
+  }
+
+  .ef .ef-steps .ef-step[data-final] {
+    border-left: 2px solid var(--signal);
+  }
+
+  .ef .ef-steps .ef-step:not([data-final])::after {
+    content: "";
+    position: absolute;
+    left: 23px;
+    bottom: calc(-1 * var(--s-3) - 1px);
+    width: 1px;
+    height: var(--s-3);
+    background: var(--ink-mute);
+  }
+
+  .ef-step-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-2);
+  }
+
+  .ef-step-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    color: var(--signal);
+    flex: none;
+  }
+
+  .ef-step-heading {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  .ef .ef-step-detail {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  .ef .ef-step-gate {
+    margin: var(--s-1) 0 0;
+    padding-left: var(--s-3);
+    border-left: 2px solid var(--rule);
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+
+  /* Horizontal dashed connector attaching the challenge check to steps 3-4. */
+  .ef-branch::before {
+    content: "";
+    position: absolute;
+    left: calc(-1 * (100cqw - 100% - 23px));
+    top: 50%;
+    width: calc(100cqw - 100% - 23px);
+    border-top: 1px dashed var(--signal);
+  }
+
+  .ef-branch-heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
+  .ef .ef-branch-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+  }
+
+  .ef .ef-branch-items li {
+    padding: var(--s-1) 0;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .ef .ef-branch-items li:last-child {
+    border-bottom: 0;
+  }
+
+  .ef .ef-branch-note {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 680px) {
+    .ef {
+      grid-template-columns: 1fr;
+    }
+
+    .ef-steps--early,
+    .ef-steps--checked,
+    .ef-branch,
+    .ef-steps--final {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    .ef .ef-steps--checked {
+      display: flex;
+    }
+
+    /* Keep the challenge branch visibly attached between step 4 and step 5. */
+    .ef-branch {
+      align-self: stretch;
+      margin-left: var(--s-4);
+    }
+
+    .ef-branch::before {
+      left: calc(23px - var(--s-4));
+      top: calc(-1 * var(--s-3) - 1px);
+      width: 0;
+      height: var(--s-3);
+      border-top: 0;
+      border-left: 1px dashed var(--signal);
+    }
+
+    .ef .ef-steps .ef-step[data-stage="4"]::after {
+      content: none;
+    }
+  }
+</style>

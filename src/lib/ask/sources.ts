@@ -89,6 +89,7 @@ export function noteDocument(note: NoteInput): CorpusDocument {
 export interface ProjectInput {
   project: ProjectSummary;
   body: readonly TextBlock[];
+  spanOverride?: string;
 }
 
 export function projectLedgerDocument(
@@ -121,8 +122,9 @@ export function projectLedgerDocument(
 export function projectDocument({
   project,
   body,
+  spanOverride,
 }: ProjectInput): CorpusDocument {
-  const span = formatSpan(project.startedAt, project.shippedAt);
+  const span = spanOverride ?? formatSpan(project.startedAt, project.shippedAt);
   const facts = [
     present(project.role) ? `Role: ${clean(project.role)}.` : "",
     present(project.team) ? `Team: ${clean(project.team)}.` : "",
