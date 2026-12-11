@@ -5,6 +5,7 @@
 
 import {
   CX_STRATEGY_SLUG,
+  cxStrategyFigureBlocks,
   formatCxStrategySpan,
 } from "../../components/CxStrategyStory/data";
 import {
@@ -100,6 +101,7 @@ export async function buildSiteCorpus(): Promise<CorpusArtifact> {
         ...(project.slug === SMS_PILOT_SLUG && project.category === "work"
           ? smsPilotFigureBlocks()
           : []),
+        ...(isCxStrategy ? cxStrategyFigureBlocks() : []),
       ],
     });
     routes.add(doc.route);

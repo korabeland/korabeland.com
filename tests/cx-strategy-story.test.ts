@@ -3,6 +3,10 @@ import { describe, expect, it } from "vitest";
 import { buildSiteCorpus } from "@/lib/ask/site";
 import { mapMetrics, readProject } from "@/lib/projects";
 
+const FIGURE_ONE_TITLE =
+  "Step through how 4,363 data points became a cited report.";
+const FIGURE_TWO_TITLE = "How many of the 17 functions raised each problem.";
+
 describe("CX strategy case study published contract and emitted corpus", () => {
   it("exposes the approved frontmatter, outcome metrics, and nextProject loop via project readers", async () => {
     const project = await readProject("cx-strategy");
@@ -35,7 +39,7 @@ describe("CX strategy case study published contract and emitted corpus", () => {
     ]);
   });
 
-  it("emits the CX strategy date span in the live Ask corpus without invented day precision", async () => {
+  it("emits measured CX strategy facts in Ask without figure anchors or illustrative placeholders", async () => {
     const { passages } = await buildSiteCorpus();
     const cxPassages = passages.filter(
       (passage) => passage.route === "/work/cx-strategy",
@@ -43,7 +47,87 @@ describe("CX strategy case study published contract and emitted corpus", () => {
     expect(cxPassages.length).toBeGreaterThan(0);
 
     const cxText = cxPassages.map((passage) => passage.text).join("\n");
+    const figureOnePassages = cxPassages.filter(
+      (passage) => passage.sectionTitle === FIGURE_ONE_TITLE,
+    );
+    const figureTwoPassages = cxPassages.filter(
+      (passage) => passage.sectionTitle === FIGURE_TWO_TITLE,
+    );
+    const figureOneText = figureOnePassages
+      .map((passage) => passage.text)
+      .join("\n");
+    const figureTwoText = figureTwoPassages
+      .map((passage) => passage.text)
+      .join("\n");
     expect(cxText).toContain("Span: May to July 2026.");
+    expect(figureOnePassages.length).toBeGreaterThan(0);
+    expect(figureTwoPassages.length).toBeGreaterThan(0);
+    for (const passage of [...figureOnePassages, ...figureTwoPassages]) {
+      expect(passage.route).toBe("/work/cx-strategy");
+      expect(passage.anchor).toBe("");
+    }
+    expect(figureOneText.indexOf("39 opportunities")).toBeLessThan(
+      figureOneText.indexOf("Challenge check before drafting"),
+    );
+    expect(
+      figureOneText.indexOf("Challenge check before drafting"),
+    ).toBeLessThan(figureOneText.indexOf("About 19,000-word report"));
+    for (const fact of [
+      "4,363 data points",
+      "2,575 spoken contributions",
+      "1,455 Miro sticky notes",
+      "333 structured note rows",
+      "209,500 spoken words",
+      "17 syntheses, one per function",
+      "21 workshops with 57 staff",
+      "69 attendances",
+      "26.2 recorded hours",
+      "27 themes in 7 groups",
+      "43 sources",
+      "39 opportunities",
+      "8 quick wins",
+      "5 strategic bets",
+      "About 19,000-word report",
+    ]) {
+      expect(figureOneText).toContain(fact);
+    }
+    for (const fact of [
+      "Challenge check before drafting",
+      "8 contradictions",
+      "12 thin themes",
+      "15 unverified figures",
+      "8 blind spots",
+    ]) {
+      expect(figureOneText).toContain(fact);
+    }
+    for (const fact of [
+      "No single view of the student (15 / 17)",
+      "Cold handovers between teams (12 / 17)",
+      "Decisions on anecdote over evidence (12 / 17)",
+      "Feedback loops never close (12 / 17)",
+      "Manual workarounds (11 / 17)",
+      "Approvals and silos block tests (11 / 17)",
+      "Segment-led campaigns work when tried (7 / 17)",
+      "Frontline human connection (6 / 17)",
+    ]) {
+      expect(figureTwoText).toContain(fact);
+    }
+
     expect(cxText).not.toContain("2026-05-01");
+    for (const placeholder of [
+      "Finding A",
+      "Finding B",
+      "Synthesis 03",
+      "Synthesis 09",
+      "Function 3",
+      "Function 9",
+      "Workshop 12",
+      "Workshop 05",
+      "Question 2",
+      "Question 4",
+      "Placeholder",
+    ]) {
+      expect(cxText).not.toContain(placeholder);
+    }
   });
 });
