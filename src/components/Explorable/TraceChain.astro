@@ -117,10 +117,6 @@ if (chains.length !== 2) {
         }
       }
       const selectedTab = tabs[safeIndex];
-      selectedTab.scrollIntoView({
-        block: "nearest",
-        inline: "nearest",
-      });
       if (moveFocus) {
         selectedTab.focus();
       }
