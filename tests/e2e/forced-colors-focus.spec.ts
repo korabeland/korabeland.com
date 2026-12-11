@@ -1,9 +1,4 @@
-import {
-  expect,
-  type ElementHandle,
-  type Page,
-  test,
-} from "@playwright/test";
+import { type ElementHandle, expect, type Page, test } from "@playwright/test";
 
 // Forced-colors (Windows High Contrast) strips box-shadow, which is the site's
 // only focus indicator (src/styles/global.css). Every keyboard stop inside the
@@ -42,9 +37,10 @@ async function readFocusIndicator(page: Page): Promise<Stop> {
     const wrapper = isRadio ? el?.closest("label") : null;
     return {
       tag: el?.tagName ?? "",
-      label: `${isRadio ? (el as HTMLInputElement).name : ""} ${wrapper?.textContent || el?.getAttribute("aria-label") || el?.textContent || el?.id || ""}`
-        .trim()
-        .slice(0, 40),
+      label:
+        `${isRadio ? (el as HTMLInputElement).name : ""} ${wrapper?.textContent || el?.getAttribute("aria-label") || el?.textContent || el?.id || ""}`
+          .trim()
+          .slice(0, 40),
       visible: isRadio ? hasOutline(wrapper ?? null) : hasOutline(el),
     };
   });
@@ -53,7 +49,9 @@ async function readFocusIndicator(page: Page): Promise<Stop> {
 async function hasOutline(node: ElementHandle): Promise<boolean> {
   return node.evaluate((element) => {
     const style = getComputedStyle(element);
-    return style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) > 0;
+    return (
+      style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) > 0
+    );
   });
 }
 
@@ -84,7 +82,9 @@ for (const route of ROUTES) {
         const legendOffsets = await page.evaluate(() => {
           const focused = document.activeElement;
           if (!focused?.matches(".pm-bucket")) return null;
-          const rows = [...focused.parentElement!.querySelectorAll(".pm-bucket")];
+          const parent = focused.parentElement;
+          if (!parent) throw new Error("Matrix legend row has no parent");
+          const rows = [...parent.querySelectorAll(".pm-bucket")];
           return {
             focused: getComputedStyle(focused).outlineOffset,
             siblings: rows
@@ -111,19 +111,23 @@ for (const route of ROUTES) {
             .locator("xpath=..")
             .elementHandle();
           expect(previousCard).not.toBeNull();
+          if (!previousCard)
+            throw new Error("Focused radio card was not found");
           await page.keyboard.press("ArrowRight");
           const nextStop = await readFocusIndicator(page);
           expect(nextStop.label).not.toBe(stop.label);
           expect(nextStop.visible).toBe(true);
-          expect(await hasOutline(previousCard!)).toBe(false);
+          expect(await hasOutline(previousCard)).toBe(false);
           figureStops.push(nextStop);
           const selectedCard = await page
             .locator('input[type="radio"]:focus-visible')
             .locator("xpath=..")
             .elementHandle();
           expect(selectedCard).not.toBeNull();
+          if (!selectedCard)
+            throw new Error("Selected radio card was not found");
           await page.keyboard.press("Tab");
-          expect(await hasOutline(selectedCard!)).toBe(false);
+          expect(await hasOutline(selectedCard)).toBe(false);
           await page.keyboard.press("Shift+Tab");
         }
       }
@@ -132,8 +136,12 @@ for (const route of ROUTES) {
     expect(figureStops.length).toBeGreaterThan(0);
     expect(figureStops.filter((s) => !s.visible)).toEqual([]);
     if (route === "/work/ai-chatbot") {
-      expect(figureStops.some((s) => s.label.startsWith("channel-stage "))).toBe(true);
-      expect(figureStops.some((s) => s.label.startsWith("route-stage "))).toBe(true);
+      expect(
+        figureStops.some((s) => s.label.startsWith("channel-stage ")),
+      ).toBe(true);
+      expect(figureStops.some((s) => s.label.startsWith("route-stage "))).toBe(
+        true,
+      );
     }
   });
 }
