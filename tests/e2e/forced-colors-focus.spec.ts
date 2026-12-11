@@ -66,7 +66,23 @@ for (const route of ROUTES) {
       const inFigure = await page.evaluate(() =>
         Boolean(document.activeElement?.closest("figure")),
       );
-      if (inFigure) figureStops.push(await readFocusIndicator(page));
+      if (inFigure) {
+        const stop = await readFocusIndicator(page);
+        figureStops.push(stop);
+        const isFigureRadio = await page.evaluate(() =>
+          Boolean(
+            document.activeElement?.matches('input[type="radio"]') &&
+              document.activeElement.closest("figure"),
+          ),
+        );
+        if (isFigureRadio) {
+          await page.keyboard.press("ArrowRight");
+          const nextStop = await readFocusIndicator(page);
+          expect(nextStop.label).not.toBe(stop.label);
+          expect(nextStop.visible).toBe(true);
+          figureStops.push(nextStop);
+        }
+      }
     }
 
     expect(figureStops.length).toBeGreaterThan(0);

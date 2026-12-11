@@ -477,6 +477,11 @@ const level = (index: number) =>
   .pm-bucket:focus-visible {
     box-shadow: none;
   }
+  @media (forced-colors: active) {
+    .pm .pm-bucket:focus-visible {
+      outline-color: Highlight !important;
+    }
+  }
   /* ─── Bidirectional tier group outline (hover-only + real keyboard focus) ─
      Hover always replaces keyboard focus so strictly one tier group is ever
      outlined at any moment. Touch screens show :active briefly and never stick. */
