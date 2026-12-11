@@ -1,4 +1,9 @@
-import { expect, type Page, test } from "@playwright/test";
+import {
+  expect,
+  type ElementHandle,
+  type Page,
+  test,
+} from "@playwright/test";
 
 // Forced-colors (Windows High Contrast) strips box-shadow, which is the site's
 // only focus indicator (src/styles/global.css). Every keyboard stop inside the
@@ -45,6 +50,13 @@ async function readFocusIndicator(page: Page): Promise<Stop> {
   });
 }
 
+async function hasOutline(node: ElementHandle): Promise<boolean> {
+  return node.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) > 0;
+  });
+}
+
 for (const route of ROUTES) {
   test(`figure controls show a focus outline in forced colors on ${route}`, async ({
     page,
@@ -69,6 +81,24 @@ for (const route of ROUTES) {
       if (inFigure) {
         const stop = await readFocusIndicator(page);
         figureStops.push(stop);
+        const legendOffsets = await page.evaluate(() => {
+          const focused = document.activeElement;
+          if (!focused?.matches(".pm-bucket")) return null;
+          const rows = [...focused.parentElement!.querySelectorAll(".pm-bucket")];
+          return {
+            focused: getComputedStyle(focused).outlineOffset,
+            siblings: rows
+              .filter((row) => row !== focused)
+              .map((row) => getComputedStyle(row).outlineOffset),
+          };
+        });
+        if (legendOffsets) {
+          expect(
+            legendOffsets.siblings.every(
+              (offset) => offset !== legendOffsets.focused,
+            ),
+          ).toBe(true);
+        }
         const isFigureRadio = await page.evaluate(() =>
           Boolean(
             document.activeElement?.matches('input[type="radio"]') &&
@@ -76,11 +106,25 @@ for (const route of ROUTES) {
           ),
         );
         if (isFigureRadio) {
+          const previousCard = await page
+            .locator('input[type="radio"]:focus-visible')
+            .locator("xpath=..")
+            .elementHandle();
+          expect(previousCard).not.toBeNull();
           await page.keyboard.press("ArrowRight");
           const nextStop = await readFocusIndicator(page);
           expect(nextStop.label).not.toBe(stop.label);
           expect(nextStop.visible).toBe(true);
+          expect(await hasOutline(previousCard!)).toBe(false);
           figureStops.push(nextStop);
+          const selectedCard = await page
+            .locator('input[type="radio"]:focus-visible')
+            .locator("xpath=..")
+            .elementHandle();
+          expect(selectedCard).not.toBeNull();
+          await page.keyboard.press("Tab");
+          expect(await hasOutline(selectedCard!)).toBe(false);
+          await page.keyboard.press("Shift+Tab");
         }
       }
     }
