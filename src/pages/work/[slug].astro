@@ -10,7 +10,7 @@ import CallTieringStory from "../../components/CallTieringStory/index.astro";
 import CaseStudy from "../../components/CaseStudy/index.astro";
 import {
   CX_STRATEGY_SLUG,
-  CX_STRATEGY_SPAN,
+  formatCxStrategySpan,
 } from "../../components/CxStrategyStory/data";
 import CxStrategyStory from "../../components/CxStrategyStory/index.astro";
 import LeadScoringStory from "../../components/LeadScoringStory/index.astro";
@@ -56,6 +56,11 @@ const seriesLabel =
     : undefined;
 
 const span = formatSpan(project.startedAt, project.shippedAt);
+const cxSpan =
+  slug === CX_STRATEGY_SLUG
+    ? formatCxStrategySpan(project.startedAt)
+    : undefined;
+const factSpan = slug === CX_STRATEGY_SLUG ? cxSpan : span;
 const smsPilotStart = project.startedAt
   ? new Intl.DateTimeFormat("en-GB", {
       month: "long",
@@ -79,11 +84,7 @@ const facts =
           { label: "role", value: project.role || "—" },
           { label: "team", value: project.team || "—" },
           { label: "stack", value: project.stack || "—" },
-          ...(slug === CX_STRATEGY_SLUG
-            ? [{ label: "span", value: CX_STRATEGY_SPAN }]
-            : span
-              ? [{ label: "span", value: span }]
-              : []),
+          ...(factSpan ? [{ label: "span", value: factSpan }] : []),
         ];
 
 const outcomeMetrics = mapMetrics(slug, project.outcomeMetrics);

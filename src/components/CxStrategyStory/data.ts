@@ -6,7 +6,27 @@ import type {
 } from "../../lib/explorable";
 
 export const CX_STRATEGY_SLUG = "cx-strategy";
-export const CX_STRATEGY_SPAN = "May to July 2026";
+export const CX_STRATEGY_END_AT = "2026-07";
+
+const monthYear = (month: string) =>
+  new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${month}-01T00:00:00Z`));
+
+export function formatCxStrategySpan(
+  startedAt: string | null,
+): string | undefined {
+  if (!startedAt) return undefined;
+  const start = monthYear(startedAt.slice(0, 7));
+  const end = monthYear(CX_STRATEGY_END_AT);
+  const [startMonth, startYear] = start.split(" ");
+  const [endMonth, endYear] = end.split(" ");
+  return startYear === endYear
+    ? `${startMonth} to ${endMonth} ${endYear}`
+    : `${startMonth} ${startYear} to ${endMonth} ${endYear}`;
+}
 
 export const EVIDENCE_FUNNEL_FIGURE = {
   id: "figure-evidence-funnel",

@@ -3,6 +3,11 @@ import { describe, expect, it } from "vitest";
 import { buildSiteCorpus } from "@/lib/ask/site";
 import { mapMetrics, readProject } from "@/lib/projects";
 
+const FIGURE_ONE_TITLE =
+  "Step through how 4,363 data points became a cited report.";
+const FIGURE_TWO_TITLE =
+  "How many of the 17 functions raised each problem.";
+
 describe("CX strategy case study published contract and emitted corpus", () => {
   it("exposes the approved frontmatter, outcome metrics, and nextProject loop via project readers", async () => {
     const project = await readProject("cx-strategy");
@@ -43,7 +48,17 @@ describe("CX strategy case study published contract and emitted corpus", () => {
     expect(cxPassages.length).toBeGreaterThan(0);
 
     const cxText = cxPassages.map((passage) => passage.text).join("\n");
+    const figureOneText = cxPassages
+      .filter((passage) => passage.sectionTitle === FIGURE_ONE_TITLE)
+      .map((passage) => passage.text)
+      .join("\n");
+    const figureTwoText = cxPassages
+      .filter((passage) => passage.sectionTitle === FIGURE_TWO_TITLE)
+      .map((passage) => passage.text)
+      .join("\n");
     expect(cxText).toContain("Span: May to July 2026.");
+    expect(figureOneText).not.toBe("");
+    expect(figureTwoText).not.toBe("");
     for (const fact of [
       "4,363 data points",
       "2,575 spoken contributions",
@@ -60,11 +75,19 @@ describe("CX strategy case study published contract and emitted corpus", () => {
       "8 quick wins",
       "5 strategic bets",
       "About 19,000-word report",
+    ]) {
+      expect(figureOneText).toContain(fact);
+    }
+    for (const fact of [
       "Challenge check before drafting",
       "8 contradictions",
       "12 thin themes",
       "15 unverified figures",
       "8 blind spots",
+    ]) {
+      expect(figureOneText).toContain(fact);
+    }
+    for (const fact of [
       "No single view of the student (15 / 17)",
       "Cold handovers between teams (12 / 17)",
       "Decisions on anecdote over evidence (12 / 17)",
@@ -74,13 +97,24 @@ describe("CX strategy case study published contract and emitted corpus", () => {
       "Segment-led campaigns work when tried (7 / 17)",
       "Frontline human connection (6 / 17)",
     ]) {
-      expect(cxText).toContain(fact);
+      expect(figureTwoText).toContain(fact);
     }
 
     expect(cxText).not.toContain("2026-05-01");
-    expect(cxText).not.toContain("Finding A");
-    expect(cxText).not.toContain("Finding B");
-    expect(cxText).not.toContain("Workshop 12");
-    expect(cxText).not.toContain("Workshop 05");
+    for (const placeholder of [
+      "Finding A",
+      "Finding B",
+      "Synthesis 03",
+      "Synthesis 09",
+      "Function 3",
+      "Function 9",
+      "Workshop 12",
+      "Workshop 05",
+      "Question 2",
+      "Question 4",
+      "Placeholder",
+    ]) {
+      expect(cxText).not.toContain(placeholder);
+    }
   });
 });

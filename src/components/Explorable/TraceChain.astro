@@ -47,7 +47,6 @@ if (chains.length !== 2) {
             aria-controls={`${id}-panel-${chain.key}`}
             aria-selected={i === 0 ? "true" : "false"}
             tabindex={i === 0 ? "0" : "-1"}
-            data-tc-tab={i}
           >
             {chain.label}
           </button>
@@ -66,7 +65,6 @@ if (chains.length !== 2) {
           aria-labelledby={`${id}-tab-${chain.key}`}
           tabindex={i === 0 ? "0" : undefined}
           hidden={i === 0 ? undefined : true}
-          data-tc-panel={i}
         >
           <div class="tc-panel-inner">
             <ol class="tc-chain">

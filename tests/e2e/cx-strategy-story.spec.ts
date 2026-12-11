@@ -144,6 +144,21 @@ for (const shift of SHIFTS) {
             expect(branchBox.y + branchBox.height).toBeLessThanOrEqual(
               step5Box.y + 1,
             );
+            const phoneConnectors = await funnel.evaluate((root) => {
+              const branch = root.querySelector(".ef-branch");
+              const step4 = root.querySelector('.ef-step[data-stage="4"]');
+              if (!branch || !step4) return null;
+              const line = getComputedStyle(branch, "::before");
+              return {
+                lineAboveBranch: Number.parseFloat(line.top) < 0,
+                step4ContinuesToBranch:
+                  getComputedStyle(step4, "::after").content !== "none",
+              };
+            });
+            expect(phoneConnectors).toEqual({
+              lineAboveBranch: true,
+              step4ContinuesToBranch: false,
+            });
           } else {
             // On desktop, Challenge check sits beside steps 3 and 4, above step 5.
             expect(branchBox.x).toBeGreaterThanOrEqual(
@@ -153,6 +168,38 @@ for (const shift of SHIFTS) {
             expect(branchBox.y + branchBox.height).toBeLessThanOrEqual(
               step4Box.y + step4Box.height + 4,
             );
+            const desktopConnector = await funnel.evaluate((root) => {
+              const branch = root.querySelector(".ef-branch");
+              const step3 = root.querySelector('.ef-step[data-stage="3"]');
+              const step4 = root.querySelector('.ef-step[data-stage="4"]');
+              if (!branch || !step3 || !step4) return null;
+              const branchBox = branch.getBoundingClientRect();
+              const step3Box = step3.getBoundingClientRect();
+              const step4Box = step4.getBoundingClientRect();
+              const line = getComputedStyle(branch, "::before");
+              const borderLeft = Number.parseFloat(
+                getComputedStyle(branch).borderLeftWidth,
+              );
+              const lineStart =
+                branchBox.left + borderLeft + Number.parseFloat(line.left);
+              const lineEnd = lineStart + Number.parseFloat(line.width);
+              const lineY = branchBox.top + Number.parseFloat(line.top);
+              return {
+                reachesTransitionSpine:
+                  Math.abs(lineStart - (step3Box.left + 23)) <= 2,
+                endsAtBranch:
+                  Math.abs(lineEnd - (branchBox.left + borderLeft)) <= 2,
+                reachesStepTransition:
+                  Math.abs(
+                    lineY - (step3Box.bottom + step4Box.top) / 2,
+                  ) <= 2,
+              };
+            });
+            expect(desktopConnector).toEqual({
+              reachesTransitionSpine: true,
+              endsAtBranch: true,
+              reachesStepTransition: true,
+            });
           }
         }
 
@@ -167,31 +214,24 @@ for (const shift of SHIFTS) {
           "Syntheses supporting each finding (out of 17)",
           "Strengths",
         ]);
-        await expect(support.locator(".rp-row")).toHaveCount(8);
-        await expect(support.locator(".rp-value")).toHaveText([
-          "15 / 17",
-          "12 / 17",
-          "12 / 17",
-          "12 / 17",
-          "11 / 17",
-          "11 / 17",
-          "7 / 17",
-          "6 / 17",
-        ]);
-        const supportRows = await support.locator(".rp-row").evaluateAll(
-          (rows) =>
+        const problems = support.locator(".rp").nth(0);
+        const strengths = support.locator(".rp").nth(1);
+        const rowsFor = (group: typeof problems) =>
+          group.locator(".rp-row").evaluateAll((rows) =>
             rows.map((row) => [
               row.querySelector("dt")?.textContent,
               row.querySelector(".rp-value")?.textContent,
             ]),
-        );
-        expect(supportRows).toEqual([
+          );
+        expect(await rowsFor(problems)).toEqual([
           ["No single view of the student", "15 / 17"],
           ["Cold handovers between teams", "12 / 17"],
           ["Decisions on anecdote over evidence", "12 / 17"],
           ["Feedback loops never close", "12 / 17"],
           ["Manual workarounds", "11 / 17"],
           ["Approvals and silos block tests", "11 / 17"],
+        ]);
+        expect(await rowsFor(strengths)).toEqual([
           ["Segment-led campaigns work when tried", "7 / 17"],
           ["Frontline human connection", "6 / 17"],
         ]);
@@ -324,6 +364,20 @@ test("trace a finding interactive figure switches two generic chains by click an
   await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
   await expect(activePanel).toContainText("Finding B");
   await expect(activePanel).toContainText("Workshop 05");
+  await expect(activePanel.locator(".tc-stage")).toHaveText([
+    "Finding",
+    "Synthesis",
+    "Function",
+    "Workshop",
+    "Question",
+  ]);
+  await expect(activePanel.locator(".tc-value")).toHaveText([
+    "Finding B",
+    "Synthesis 09",
+    "Function 9",
+    "Workshop 05",
+    "Question 4",
+  ]);
   await expect(activePanel.locator(".tc-note")).toHaveText([
     "Placeholder finding label.",
     "Placeholder synthesis entry linked to this finding.",

@@ -5,8 +5,8 @@
 
 import {
   CX_STRATEGY_SLUG,
-  CX_STRATEGY_SPAN,
   cxStrategyFigureBlocks,
+  formatCxStrategySpan,
 } from "../../components/CxStrategyStory/data";
 import {
   SMS_PILOT_SLUG,
@@ -92,7 +92,7 @@ export async function buildSiteCorpus(): Promise<CorpusArtifact> {
       project,
       spanOverride:
         project.slug === CX_STRATEGY_SLUG && project.category === "work"
-          ? CX_STRATEGY_SPAN
+          ? formatCxStrategySpan(project.startedAt)
           : undefined,
       body: [
         ...blocksFromMarkdoc(await entry.content()),
