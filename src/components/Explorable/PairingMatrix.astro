@@ -362,12 +362,6 @@ const level = (index: number) =>
     box-shadow: var(--focus-ring);
     z-index: 1;
   }
-  @media (forced-colors: active) {
-    .pm-opt:has(input:focus-visible) {
-      outline: 2px solid Highlight;
-      outline-offset: 2px;
-    }
-  }
   @media (hover: hover) {
     .pm-opt:hover {
       color: var(--ink);
