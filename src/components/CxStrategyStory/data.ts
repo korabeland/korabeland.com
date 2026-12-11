@@ -1,4 +1,3 @@
-import type { CorpusSection } from "../../lib/ask/types";
 import type {
   ChallengeBranch,
   FunnelStep,
@@ -207,35 +206,3 @@ export const TRACE_FINDING_CHAINS: readonly [
     ],
   },
 ];
-
-/** Measured figure facts for the Ask corpus (excludes illustrative placeholders). */
-export function cxStrategyFigureSections(): CorpusSection[] {
-  const preDraftSteps = FUNNEL_STEPS.slice(0, 4)
-    .map((step) => `${step.heading}: ${step.detail} ${step.gate}`)
-    .join(" ");
-  const reportStep = FUNNEL_STEPS[4];
-  const report = `${reportStep.heading}: ${reportStep.detail} ${reportStep.gate}`;
-  const challenge = `${CHALLENGE_BRANCH.heading}: ${CHALLENGE_BRANCH.items.join(", ")}. ${CHALLENGE_BRANCH.note}`;
-  const problemSummary = TEAM_SUPPORT_PROBLEMS.map(
-    (row) => `${row.label} (${teamSupportValue(row.amount)})`,
-  ).join("; ");
-  const strengthSummary = TEAM_SUPPORT_STRENGTHS.map(
-    (row) => `${row.label} (${teamSupportValue(row.amount)})`,
-  ).join("; ");
-  return [
-    {
-      key: EVIDENCE_FUNNEL_FIGURE.id,
-      heading: EVIDENCE_FUNNEL_FIGURE.title,
-      anchor: EVIDENCE_FUNNEL_FIGURE.id,
-      paragraphs: [preDraftSteps, challenge, report],
-    },
-    {
-      key: TEAM_SUPPORT_FIGURE.id,
-      heading: TEAM_SUPPORT_FIGURE.title,
-      anchor: TEAM_SUPPORT_FIGURE.id,
-      paragraphs: [
-        `${TEAM_SUPPORT_FIGURE.measure}: ${problemSummary}. ${TEAM_SUPPORT_FIGURE.strengthsMeasure}: ${strengthSummary}.`,
-      ],
-    },
-  ];
-}

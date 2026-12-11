@@ -5,10 +5,7 @@
 
 import {
   CX_STRATEGY_SLUG,
-  cxStrategyFigureSections,
-  EVIDENCE_FUNNEL_FIGURE,
   formatCxStrategySpan,
-  TEAM_SUPPORT_FIGURE,
 } from "../../components/CxStrategyStory/data";
 import {
   SMS_PILOT_SLUG,
@@ -104,7 +101,6 @@ export async function buildSiteCorpus(): Promise<CorpusArtifact> {
           ? smsPilotFigureBlocks()
           : []),
       ],
-      extraSections: isCxStrategy ? cxStrategyFigureSections() : undefined,
     });
     routes.add(doc.route);
     anchors.set(
@@ -113,9 +109,6 @@ export async function buildSiteCorpus(): Promise<CorpusArtifact> {
         ANCHORS.projectOutcome,
         ANCHORS.projectLog,
         ANCHORS.projectReflection,
-        ...(isCxStrategy
-          ? [EVIDENCE_FUNNEL_FIGURE.id, TEAM_SUPPORT_FIGURE.id]
-          : []),
       ]),
     );
     documents.push(doc);
