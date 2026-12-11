@@ -737,7 +737,7 @@ the source, not the call site.
 
 17 component files (12 top-level + 5 sub-components) + shell documented, plus
 the `Explorable` set, `LeadScoringStory` (added 2026-11-18), and
-`CallTieringStory`.
+`CallTieringStory` and `CxStrategyStory`.
 
 **Resolved:** the duplicate status chip in `CaseStudy/index.astro` was folded
 into `StatusChip` (styling was already byte-identical); the dead
