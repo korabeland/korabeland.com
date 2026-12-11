@@ -1,7 +1,3 @@
-# Accepted development-only residuals in the full-graph summary: tmp
-# (GHSA-ph9p-34f9-6g65) via @lhci/cli 0.16.0 and its inquirer/external-editor
-# chain. The dependency lockfile no longer includes extract-zip.
-# None of these dependencies ships to visitors.
 name: Dependency audit
 # Surfaces newly published advisories on a schedule, so they show up here
 # instead of blocking an unrelated pull request in CI's `verify-all` job.
