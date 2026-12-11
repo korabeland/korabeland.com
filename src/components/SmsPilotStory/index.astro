@@ -138,10 +138,13 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
   const sampleButton = sampleFigure?.querySelector<HTMLButtonElement>(".sample-play");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let samplePlaying = false;
+  let sampleStartedAt = 0;
+  const SAMPLE_LENGTH_MS = 15000;
 
   if (sampleStill && sampleAnimation && sampleButton) {
     const stopSample = () => {
       samplePlaying = false;
+      sampleStartedAt = 0;
       sampleAnimation.hidden = true;
       sampleAnimation.removeAttribute("src");
       sampleStill.hidden = false;
@@ -150,6 +153,7 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
 
     sampleAnimation.addEventListener("load", () => {
       if (samplePlaying && !reducedMotion.matches) {
+        sampleStartedAt = performance.now();
         sampleAnimation.hidden = false;
         sampleStill.hidden = true;
       }
@@ -166,8 +170,13 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
 
     sampleButton.addEventListener("click", () => {
       if (samplePlaying) {
+        // The GIF plays once and has no end event. A click after its full
+        // length is a replay from the start; an earlier click is Stop.
+        const finished =
+          sampleStartedAt > 0 &&
+          performance.now() - sampleStartedAt >= SAMPLE_LENGTH_MS;
         stopSample();
-        return;
+        if (!finished) return;
       }
       samplePlaying = true;
       sampleAnimation.src = SAMPLE_CONVERSATION.gifSrc;

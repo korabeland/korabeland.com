@@ -549,3 +549,31 @@ test("the sample conversation is labelled illustrative and described", async ({
     ),
   ).toBe("/figures/ai-sms-pilot/sample-conversation-still.png");
 });
+
+test("a click after the sample conversation has played through replays it", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.install();
+  await page.goto("/work/ai-sms-pilot");
+  const figure = page.locator("#figure-sample-conversation");
+  const still = figure.locator(".sample-still");
+  const animation = figure.locator(".sample-animation");
+
+  await figure.getByRole("button", { name: "Play conversation" }).click();
+  await expect(animation).toBeVisible();
+
+  // Past the 15 second length, one click starts the conversation again.
+  await page.clock.fastForward(16_000);
+  await figure.getByRole("button", { name: "Stop conversation" }).click();
+  await expect(animation).toBeVisible();
+  await expect(still).toBeHidden();
+  await expect(
+    figure.getByRole("button", { name: "Stop conversation" }),
+  ).toBeVisible();
+
+  // A click before the end is still Stop.
+  await figure.getByRole("button", { name: "Stop conversation" }).click();
+  await expect(animation).toBeHidden();
+  await expect(still).toBeVisible();
+});
