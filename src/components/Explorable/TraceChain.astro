@@ -123,6 +123,8 @@ if (chains.length !== 2) {
       });
 
       tab.addEventListener("keydown", (event) => {
+        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)
+          return;
         if (event.key === "ArrowRight") {
           event.preventDefault();
           select(i + 1, true);

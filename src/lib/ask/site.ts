@@ -5,8 +5,10 @@
 
 import {
   CX_STRATEGY_SLUG,
-  cxStrategyFigureBlocks,
+  cxStrategyFigureSections,
+  EVIDENCE_FUNNEL_FIGURE,
   formatCxStrategySpan,
+  TEAM_SUPPORT_FIGURE,
 } from "../../components/CxStrategyStory/data";
 import {
   SMS_PILOT_SLUG,
@@ -88,22 +90,21 @@ export async function buildSiteCorpus(): Promise<CorpusArtifact> {
     const entry = await readProject(project.slug);
     if (!entry)
       throw new Error(`ask corpus: project "${project.slug}" has no entry`);
+    const isCxStrategy =
+      project.slug === CX_STRATEGY_SLUG && project.category === "work";
     const doc = projectDocument({
       project,
-      spanOverride:
-        project.slug === CX_STRATEGY_SLUG && project.category === "work"
-          ? formatCxStrategySpan(project.startedAt)
-          : undefined,
+      spanOverride: isCxStrategy
+        ? formatCxStrategySpan(project.startedAt)
+        : undefined,
       body: [
         ...blocksFromMarkdoc(await entry.content()),
         ...(project.slug === "evals" ? evalsEvidenceBlocks() : []),
         ...(project.slug === SMS_PILOT_SLUG && project.category === "work"
           ? smsPilotFigureBlocks()
           : []),
-        ...(project.slug === CX_STRATEGY_SLUG && project.category === "work"
-          ? cxStrategyFigureBlocks()
-          : []),
       ],
+      extraSections: isCxStrategy ? cxStrategyFigureSections() : undefined,
     });
     routes.add(doc.route);
     anchors.set(
@@ -112,6 +113,9 @@ export async function buildSiteCorpus(): Promise<CorpusArtifact> {
         ANCHORS.projectOutcome,
         ANCHORS.projectLog,
         ANCHORS.projectReflection,
+        ...(isCxStrategy
+          ? [EVIDENCE_FUNNEL_FIGURE.id, TEAM_SUPPORT_FIGURE.id]
+          : []),
       ]),
     );
     documents.push(doc);

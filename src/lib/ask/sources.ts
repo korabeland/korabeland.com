@@ -89,6 +89,7 @@ export function noteDocument(note: NoteInput): CorpusDocument {
 export interface ProjectInput {
   project: ProjectSummary;
   body: readonly TextBlock[];
+  extraSections?: readonly CorpusSection[];
   spanOverride?: string;
 }
 
@@ -122,6 +123,7 @@ export function projectLedgerDocument(
 export function projectDocument({
   project,
   body,
+  extraSections,
   spanOverride,
 }: ProjectInput): CorpusDocument {
   const span = spanOverride ?? formatSpan(project.startedAt, project.shippedAt);
@@ -148,6 +150,7 @@ export function projectDocument({
       ],
     },
     ...sectionsFromBlocks(body, project.title),
+    ...(extraSections ?? []),
   ];
 
   if (project.outcomeMetrics.length > 0) {

@@ -47,15 +47,27 @@ describe("CX strategy case study published contract and emitted corpus", () => {
     expect(cxPassages.length).toBeGreaterThan(0);
 
     const cxText = cxPassages.map((passage) => passage.text).join("\n");
-    const figureOneText = cxPassages
-      .filter((passage) => passage.sectionTitle === FIGURE_ONE_TITLE)
+    const figureOnePassages = cxPassages.filter(
+      (passage) => passage.sectionTitle === FIGURE_ONE_TITLE,
+    );
+    const figureTwoPassages = cxPassages.filter(
+      (passage) => passage.sectionTitle === FIGURE_TWO_TITLE,
+    );
+    const figureOneText = figureOnePassages
       .map((passage) => passage.text)
       .join("\n");
-    const figureTwoText = cxPassages
-      .filter((passage) => passage.sectionTitle === FIGURE_TWO_TITLE)
+    const figureTwoText = figureTwoPassages
       .map((passage) => passage.text)
       .join("\n");
     expect(cxText).toContain("Span: May to July 2026.");
+    expect(figureOnePassages.length).toBeGreaterThan(0);
+    expect(figureTwoPassages.length).toBeGreaterThan(0);
+    for (const passage of figureOnePassages) {
+      expect(passage.anchor).toBe("figure-evidence-funnel");
+    }
+    for (const passage of figureTwoPassages) {
+      expect(passage.anchor).toBe("figure-team-support");
+    }
     expect(figureOneText).not.toBe("");
     expect(figureTwoText).not.toBe("");
     expect(figureOneText.indexOf("39 opportunities")).toBeLessThan(

@@ -462,6 +462,11 @@ test("trace a finding interactive figure switches two generic chains by click an
   await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
   await expect(activePanel).toContainText("Function 9");
 
+  // Modifier-held shortcuts pass through without changing the selected finding.
+  await page.keyboard.press("Control+Home");
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(activePanel).toContainText("Finding B");
+
   await tabs.nth(0).click();
   await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
   await expect(activePanel).toContainText("Finding A");
