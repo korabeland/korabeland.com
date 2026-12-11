@@ -1,9 +1,9 @@
+import type { TextBlock } from "../../lib/ask/markdoc";
 import type {
   ChallengeBranch,
   FunnelStep,
   TraceFindingChain,
 } from "../../lib/explorable";
-import type { TextBlock } from "../../lib/ask/markdoc";
 
 export const CX_STRATEGY_SLUG = "cx-strategy";
 const CX_STRATEGY_END_AT = "2026-07";
