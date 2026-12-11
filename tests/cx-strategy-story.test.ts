@@ -5,8 +5,7 @@ import { mapMetrics, readProject } from "@/lib/projects";
 
 const FIGURE_ONE_TITLE =
   "Step through how 4,363 data points became a cited report.";
-const FIGURE_TWO_TITLE =
-  "How many of the 17 functions raised each problem.";
+const FIGURE_TWO_TITLE = "How many of the 17 functions raised each problem.";
 
 describe("CX strategy case study published contract and emitted corpus", () => {
   it("exposes the approved frontmatter, outcome metrics, and nextProject loop via project readers", async () => {
@@ -62,9 +61,9 @@ describe("CX strategy case study published contract and emitted corpus", () => {
     expect(figureOneText.indexOf("39 opportunities")).toBeLessThan(
       figureOneText.indexOf("Challenge check before drafting"),
     );
-    expect(figureOneText.indexOf("Challenge check before drafting")).toBeLessThan(
-      figureOneText.indexOf("About 19,000-word report"),
-    );
+    expect(
+      figureOneText.indexOf("Challenge check before drafting"),
+    ).toBeLessThan(figureOneText.indexOf("About 19,000-word report"));
     for (const fact of [
       "4,363 data points",
       "2,575 spoken contributions",

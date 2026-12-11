@@ -96,7 +96,7 @@ if (chains.length !== 2) {
     if (!controls || tabs.length === 0 || tabs.length !== panels.length)
       continue;
 
-    const select = (index: number, moveFocus: boolean) => {
+    const select = (index: number) => {
       const safeIndex = ((index % tabs.length) + tabs.length) % tabs.length;
       for (const [i, tab] of tabs.entries()) {
         const active = i === safeIndex;
@@ -112,30 +112,27 @@ if (chains.length !== 2) {
           panel.removeAttribute("tabindex");
         }
       }
-      const selectedTab = tabs[safeIndex];
-      if (moveFocus) {
-        selectedTab.focus();
-      }
+      tabs[safeIndex].focus();
     };
 
     for (const [i, tab] of tabs.entries()) {
       tab.addEventListener("click", () => {
-        select(i, false);
+        select(i);
       });
 
       tab.addEventListener("keydown", (event) => {
         if (event.key === "ArrowRight") {
           event.preventDefault();
-          select(i + 1, true);
+          select(i + 1);
         } else if (event.key === "ArrowLeft") {
           event.preventDefault();
-          select(i - 1, true);
+          select(i - 1);
         } else if (event.key === "Home") {
           event.preventDefault();
-          select(0, true);
+          select(0);
         } else if (event.key === "End") {
           event.preventDefault();
-          select(tabs.length - 1, true);
+          select(tabs.length - 1);
         }
       });
     }

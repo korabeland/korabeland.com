@@ -137,7 +137,7 @@ export const TRACE_FINDING_FIGURE = {
   label: "trace a finding",
   title: "Pick a finding to trace it back to the room it came from.",
   illustrative:
-    "The structure is real: every finding linked back through a synthesis, a function, a workshop, and the question that prompted the note. Every label and entry below is placeholder text; no real quotes, theme wording, or function names appear.",
+    "The structure is real: every finding linked back through a synthesis, a function, a workshop, and the question that prompted the note. Every label and entry in this chain is placeholder text. No real quotes, theme wording, or function names appear.",
 } as const;
 
 export const TRACE_FINDING_CHAINS: readonly [

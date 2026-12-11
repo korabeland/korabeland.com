@@ -80,12 +80,12 @@ const facts =
         { label: "started", value: smsPilotStart },
         { label: "shipped", value: "September 2026" },
       ]
-      : [
-          { label: "role", value: project.role || "—" },
-          { label: "team", value: project.team || "—" },
-          { label: "stack", value: project.stack || "—" },
-          ...(factSpan ? [{ label: "span", value: factSpan }] : []),
-        ];
+    : [
+        { label: "role", value: project.role || "—" },
+        { label: "team", value: project.team || "—" },
+        { label: "stack", value: project.stack || "—" },
+        ...(factSpan ? [{ label: "span", value: factSpan }] : []),
+      ];
 
 const outcomeMetrics = mapMetrics(slug, project.outcomeMetrics);
 const fieldLog = project.fieldLog.map((f) => ({
