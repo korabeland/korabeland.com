@@ -427,3 +427,125 @@ test("Figure 2 becomes static when a wide window narrows", async ({ page }) => {
   await expect(timeline.locator("[data-step='1']")).toHaveCSS("opacity", "1");
   await expect(timeline.locator("[data-step='2']")).toHaveCSS("opacity", "1");
 });
+
+function gifLoopExtensions(gif: Buffer) {
+  const extensions: string[] = [];
+  let offset = 6;
+  const screenFlags = gif[offset + 4];
+  offset += 7;
+  if (screenFlags & 0x80) offset += 3 * (1 << ((screenFlags & 0x07) + 1));
+
+  const skipSubBlocks = () => {
+    while (offset < gif.length) {
+      const size = gif[offset++];
+      if (size === 0) return;
+      offset += size;
+    }
+  };
+
+  while (offset < gif.length) {
+    const marker = gif[offset++];
+    if (marker === 0x3b) break;
+    if (marker === 0x21) {
+      const label = gif[offset++];
+      if (label === 0xff) {
+        const size = gif[offset++];
+        extensions.push(gif.subarray(offset, offset + size).toString("ascii"));
+        offset += size;
+      }
+      skipSubBlocks();
+      continue;
+    }
+    if (marker === 0x2c) {
+      offset += 8;
+      const imageFlags = gif[offset++];
+      if (imageFlags & 0x80) offset += 3 * (1 << ((imageFlags & 0x07) + 1));
+      offset++;
+      skipSubBlocks();
+      continue;
+    }
+    throw new Error(`Unexpected GIF block marker: ${marker}`);
+  }
+  return extensions;
+}
+
+test("the sample conversation is labelled illustrative and described", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  let releaseStillRequest!: () => void;
+  const stillRequestPending = new Promise<void>((resolve) => {
+    releaseStillRequest = resolve;
+  });
+  let releaseAnimationRequest!: () => void;
+  const animationRequestPending = new Promise<void>((resolve) => {
+    releaseAnimationRequest = resolve;
+  });
+  await page.route("**/sample-conversation-still.png", async (route) => {
+    await stillRequestPending;
+    await route.continue();
+  });
+  await page.route("**/sample-conversation.gif", async (route) => {
+    await animationRequestPending;
+    await route.continue();
+  });
+  await page.goto("/work/ai-sms-pilot", { waitUntil: "domcontentloaded" });
+  const figure = page.locator("#figure-sample-conversation");
+  await expect(figure.locator(".xf-chip")).toHaveText("Illustrative");
+  await expect(figure.locator(".xf-foot")).toContainText(
+    "It is not a real lead or a real message.",
+  );
+  const alt = await figure.locator(".sample-still").getAttribute("alt");
+  expect(alt).toContain("brochure");
+  expect(alt).toContain("advisor will call you");
+  expect(`${alt} ${await figure.innerText()}`).not.toContain("—");
+  const still = figure.locator(".sample-still");
+  const animation = figure.locator(".sample-animation");
+  const play = figure.getByRole("button", { name: "Play conversation" });
+  const gifResponse = await page.request.get(
+    "/figures/ai-sms-pilot/sample-conversation.gif",
+  );
+  expect(gifResponse.ok()).toBe(true);
+  const loopExtensions = gifLoopExtensions(await gifResponse.body());
+  expect(loopExtensions).not.toContain("NETSCAPE2.0");
+  expect(loopExtensions).not.toContain("ANIMEXTS1.0");
+  expect(await still.getAttribute("src")).toBe(
+    "/figures/ai-sms-pilot/sample-conversation-still.png",
+  );
+  await expect(play).toBeVisible();
+
+  await play.click();
+  await expect(still).toBeVisible();
+  await expect(animation).toBeHidden();
+  releaseAnimationRequest();
+  await page.unroute("**/sample-conversation.gif");
+  await animation.evaluate((node: HTMLImageElement) => node.decode());
+  expect(
+    await animation.evaluate(
+      (node: HTMLImageElement) => new URL(node.currentSrc).pathname,
+    ),
+  ).toBe("/figures/ai-sms-pilot/sample-conversation.gif");
+  await expect(animation).toBeVisible();
+  await expect(still).toBeHidden();
+  const stop = figure.getByRole("button", { name: "Stop conversation" });
+  const control = figure.locator(".sample-play");
+  await expect(stop).toBeVisible();
+  await stop.click();
+  await expect(animation).toBeHidden();
+  await expect(still).toBeVisible();
+  await play.click();
+  await animation.evaluate((node: HTMLImageElement) => node.decode());
+  await expect(animation).toBeVisible();
+  await expect(still).toBeHidden();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(control).toBeHidden();
+  await expect(animation).toBeHidden();
+  await expect(still).toBeVisible();
+  releaseStillRequest();
+  await still.evaluate((node: HTMLImageElement) => node.decode());
+  expect(
+    await still.evaluate(
+      (node: HTMLImageElement) => new URL(node.currentSrc).pathname,
+    ),
+  ).toBe("/figures/ai-sms-pilot/sample-conversation-still.png");
+});

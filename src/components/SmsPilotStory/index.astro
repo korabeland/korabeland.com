@@ -6,6 +6,7 @@ import {
   CHAPTERS,
   HOLDOUT_FIGURE,
   HOLDOUT_SPLIT,
+  SAMPLE_CONVERSATION,
   VENDOR_ROUTE_FIGURE,
 } from "./data";
 import FigureOne from "./FigureOne.astro";
@@ -102,9 +103,80 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
 
 <section class="story-section">
   <PostContent document={story.sections[4]} />
+  <Figure
+    id="figure-sample-conversation"
+    label="figure 03"
+    title={SAMPLE_CONVERSATION.title}
+    illustrative={SAMPLE_CONVERSATION.illustrative}
+  >
+    <div class="sample-phone">
+      <img
+        class="sample-still"
+        src={SAMPLE_CONVERSATION.stillSrc}
+        alt={SAMPLE_CONVERSATION.alt}
+        width="720"
+        height="1152"
+      />
+      <img
+        class="sample-animation"
+        alt={SAMPLE_CONVERSATION.alt}
+        width="720"
+        height="1152"
+        hidden
+      />
+      <button class="sample-play" type="button" hidden>Play conversation</button>
+    </div>
+  </Figure>
 </section>
 
 <script>
+  import { SAMPLE_CONVERSATION } from "./data";
+
+  const sampleFigure = document.querySelector<HTMLElement>("#figure-sample-conversation");
+  const sampleStill = sampleFigure?.querySelector<HTMLImageElement>(".sample-still");
+  const sampleAnimation = sampleFigure?.querySelector<HTMLImageElement>(".sample-animation");
+  const sampleButton = sampleFigure?.querySelector<HTMLButtonElement>(".sample-play");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let samplePlaying = false;
+
+  if (sampleStill && sampleAnimation && sampleButton) {
+    const stopSample = () => {
+      samplePlaying = false;
+      sampleAnimation.hidden = true;
+      sampleAnimation.removeAttribute("src");
+      sampleStill.hidden = false;
+      sampleButton.textContent = "Play conversation";
+    };
+
+    sampleAnimation.addEventListener("load", () => {
+      if (samplePlaying && !reducedMotion.matches) {
+        sampleAnimation.hidden = false;
+        sampleStill.hidden = true;
+      }
+    });
+
+    const syncSampleControl = () => {
+      if (reducedMotion.matches) {
+        stopSample();
+        sampleButton.hidden = true;
+      } else {
+        sampleButton.hidden = false;
+      }
+    };
+
+    sampleButton.addEventListener("click", () => {
+      if (samplePlaying) {
+        stopSample();
+        return;
+      }
+      samplePlaying = true;
+      sampleAnimation.src = SAMPLE_CONVERSATION.gifSrc;
+      sampleButton.textContent = "Stop conversation";
+    });
+    reducedMotion.addEventListener("change", syncSampleControl);
+    syncSampleControl();
+  }
+
   const finePointerMotion = window.matchMedia(
     "(pointer: fine) and (prefers-reduced-motion: no-preference)",
   );
@@ -165,6 +237,11 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
 </script>
 
 <style>
+  .sample-phone { display: grid; justify-items: center; gap: var(--s-3); width: min(100%, 360px); margin: 0 auto; }
+  .sample-phone img { display: block; grid-area: 1 / 1; width: 100%; height: auto; }
+  .sample-phone img[hidden] { display: none; }
+  .sample-play { min-height: 44px; padding: var(--s-2) var(--s-4); border: 1px solid var(--rule); background: var(--paper-2); color: var(--ink); font: inherit; cursor: pointer; }
+  .sample-play:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
   .story-chapter { scroll-margin-top: var(--s-8); }
   .figure-rail {
     display: grid;

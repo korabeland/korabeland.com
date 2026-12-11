@@ -46,6 +46,15 @@ export const HOLDOUT_FIGURE = {
   ],
 } as const;
 
+export const SAMPLE_CONVERSATION = {
+  title: "What a new lead received",
+  illustrative:
+    "A sample conversation written for this page in the style of the pilot's messages. It is not a real lead or a real message.",
+  gifSrc: "/figures/ai-sms-pilot/sample-conversation.gif",
+  stillSrc: "/figures/ai-sms-pilot/sample-conversation-still.png",
+  alt: "A phone showing a sample text conversation in three steps. First, a message to a new lead called Sam: thanks for downloading the course brochure, I can answer questions about the course, what would you like to know? Second, the lead replies: can I talk to someone about it? Third, the handover: yes, an advisor will call you to talk it through, and they can see this conversation, so you won't need to repeat yourself.",
+} as const;
+
 export const CHAPTERS = [
   {
     href: "#figure-holdout",
