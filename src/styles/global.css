@@ -261,8 +261,9 @@ body {
 /* Forced colors drops box-shadow. Keep the replacement inside case-study
    figures so unrelated page controls retain their existing focus style. */
 @media (forced-colors: active) {
-  .xf :focus-visible,
-  .xf label:has(input:focus-visible) {
+  .xf :focus-visible:not(input[type="radio"]),
+  .xf label:has(> input[type="radio"]:focus-visible),
+  .figure-rail a:focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 2px;
   }

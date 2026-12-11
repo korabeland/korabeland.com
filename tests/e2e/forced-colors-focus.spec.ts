@@ -5,7 +5,12 @@ import { expect, type Page, test } from "@playwright/test";
 // case-study figures must therefore show a real outline in that mode. A
 // normal-mode computed box-shadow proves nothing here.
 
-const ROUTES = ["/work/call-tiering", "/work/lead-scoring"] as const;
+const ROUTES = [
+  "/work/call-tiering",
+  "/work/lead-scoring",
+  "/work/ai-chatbot",
+  "/work/ai-sms-pilot",
+] as const;
 
 test.use({
   contextOptions: { forcedColors: "active", reducedMotion: "reduce" },
@@ -17,8 +22,8 @@ interface Stop {
   visible: boolean;
 }
 
-// A stop shows focus when the focused element, or the visible card that
-// wraps a transparent native input, carries a non-zero outline.
+// A stop shows focus when the focused element, or its visible radio card,
+// carries a non-zero outline.
 async function readFocusIndicator(page: Page): Promise<Stop> {
   return page.evaluate(() => {
     const el = document.activeElement as HTMLElement | null;
@@ -29,13 +34,14 @@ async function readFocusIndicator(page: Page): Promise<Stop> {
         cs.outlineStyle !== "none" && Number.parseFloat(cs.outlineWidth) > 0
       );
     };
-    const wrapper = el?.closest("label");
+    const isRadio = el?.matches('input[type="radio"]') ?? false;
+    const wrapper = isRadio ? el?.closest("label") : null;
     return {
       tag: el?.tagName ?? "",
-      label: (el?.getAttribute("aria-label") || el?.textContent || el?.id || "")
+      label: `${isRadio ? (el as HTMLInputElement).name : ""} ${wrapper?.textContent || el?.getAttribute("aria-label") || el?.textContent || el?.id || ""}`
         .trim()
         .slice(0, 40),
-      visible: hasOutline(el) || hasOutline(wrapper ?? null),
+      visible: isRadio ? hasOutline(wrapper ?? null) : hasOutline(el),
     };
   });
 }
@@ -50,6 +56,7 @@ for (const route of ROUTES) {
     ).toBe(true);
 
     const figureStops: Stop[] = [];
+    const figureRailStops: Stop[] = [];
     // Header and nav stops come first, so count every stop on the page.
     const total = await page
       .locator(
@@ -62,9 +69,24 @@ for (const route of ROUTES) {
         Boolean(document.activeElement?.closest("figure")),
       );
       if (inFigure) figureStops.push(await readFocusIndicator(page));
+      const inFigureRail = await page.evaluate(() =>
+        Boolean(document.activeElement?.matches(".figure-rail a")),
+      );
+      if (inFigureRail) figureRailStops.push(await readFocusIndicator(page));
     }
 
     expect(figureStops.length).toBeGreaterThan(0);
     expect(figureStops.filter((s) => !s.visible)).toEqual([]);
+    if (route === "/work/ai-chatbot") {
+      expect(figureStops.some((s) => s.label.startsWith("channel-stage "))).toBe(true);
+      expect(figureStops.some((s) => s.label.startsWith("route-stage "))).toBe(true);
+    }
+    if (route === "/work/ai-sms-pilot") {
+      expect(figureRailStops.map((s) => s.label)).toEqual([
+        "80/20 random holdout",
+        "4 contract protections",
+      ]);
+      expect(figureRailStops.filter((s) => !s.visible)).toEqual([]);
+    }
   });
 }
