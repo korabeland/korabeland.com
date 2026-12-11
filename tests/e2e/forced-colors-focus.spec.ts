@@ -9,7 +9,6 @@ const ROUTES = [
   "/work/call-tiering",
   "/work/lead-scoring",
   "/work/ai-chatbot",
-  "/work/ai-sms-pilot",
 ] as const;
 
 test.use({
@@ -56,7 +55,6 @@ for (const route of ROUTES) {
     ).toBe(true);
 
     const figureStops: Stop[] = [];
-    const figureRailStops: Stop[] = [];
     // Header and nav stops come first, so count every stop on the page.
     const total = await page
       .locator(
@@ -69,10 +67,6 @@ for (const route of ROUTES) {
         Boolean(document.activeElement?.closest("figure")),
       );
       if (inFigure) figureStops.push(await readFocusIndicator(page));
-      const inFigureRail = await page.evaluate(() =>
-        Boolean(document.activeElement?.matches(".figure-rail a")),
-      );
-      if (inFigureRail) figureRailStops.push(await readFocusIndicator(page));
     }
 
     expect(figureStops.length).toBeGreaterThan(0);
@@ -81,12 +75,35 @@ for (const route of ROUTES) {
       expect(figureStops.some((s) => s.label.startsWith("channel-stage "))).toBe(true);
       expect(figureStops.some((s) => s.label.startsWith("route-stage "))).toBe(true);
     }
-    if (route === "/work/ai-sms-pilot") {
-      expect(figureRailStops.map((s) => s.label)).toEqual([
-        "80/20 random holdout",
-        "4 contract protections",
-      ]);
-      expect(figureRailStops.filter((s) => !s.visible)).toEqual([]);
-    }
   });
 }
+
+test("SMS pilot chapter links show focus outlines in forced colors", async ({
+  page,
+}) => {
+  await page.goto("/work/ai-sms-pilot");
+  expect(
+    await page.evaluate(() => matchMedia("(forced-colors: active)").matches),
+  ).toBe(true);
+
+  const linkStops: Stop[] = [];
+  const total = await page
+    .locator("a[href], button, input, summary, [tabindex]:not([tabindex='-1'])")
+    .count();
+  for (let i = 0; i < total + 5; i++) {
+    await page.keyboard.press("Tab");
+    if (
+      await page.evaluate(() =>
+        Boolean(document.activeElement?.matches(".figure-rail a")),
+      )
+    ) {
+      linkStops.push(await readFocusIndicator(page));
+    }
+  }
+
+  expect(linkStops.map((s) => s.label)).toEqual([
+    "80/20 random holdout",
+    "4 contract protections",
+  ]);
+  expect(linkStops.filter((s) => !s.visible)).toEqual([]);
+});
