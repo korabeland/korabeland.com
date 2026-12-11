@@ -655,11 +655,11 @@ to place figures inside their own arcs. Call Tiering has five figures: a measure
 shift, the illustrative intent matrix, the sort order, an illustrative total
 call-volume strategy comparison, and the Before/After effort comparison with
 tier application rates in the closing section. Lead Scoring has one
-illustrative cutoff dial. AI SMS Pilot has a vendor comparison and randomised
-holdout. The pilot page omits its status field and chip. Each story renders its
-full copy and a useful static figure before scripts enhance the controls. The test suite checks
-source-backed figures, keyboard use, phone and desktop width, both shifts, and
-scripts off.
+illustrative cutoff dial. AI SMS Pilot has a vendor comparison, randomised
+holdout, and an illustrative sample conversation. The pilot page omits its
+status field and chip. Each story renders its full copy and a useful static
+figure before scripts enhance the controls. The test suite checks source-backed
+figures, keyboard use, phone and desktop width, both shifts, and scripts off.
 
 ---
 

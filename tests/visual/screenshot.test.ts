@@ -90,6 +90,12 @@ for (const route of ROUTES) {
         });
     }
 
+    if (route === "/work/ai-sms-pilot") {
+      await page
+        .locator("#figure-sample-conversation .sample-still")
+        .evaluate((image: HTMLImageElement) => image.decode());
+    }
+
     // In CI the pixelmatch baselines are untrustworthy — they're
     // macOS-generated and Linux renders differently, so a local diff there only
     // ever auto-seeds and passes (cost, no signal). Chromatic archives this same

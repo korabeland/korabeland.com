@@ -1,0 +1,151 @@
+<!doctype html>
+<!--
+  Source for public/figures/ai-sms-pilot/sample-conversation.gif and its still.
+  A generic phone mock-up (no device, carrier or brand marks) in the site's
+  night-shift tokens. The page drives one pure function, setT(seconds), so the
+  renderer can capture any frame. Edit the MESSAGES block, then run
+  `node docs/design/sms-sample-conversation/render.mjs`.
+  When editing MESSAGES, update SAMPLE_CONVERSATION.alt in
+  src/components/SmsPilotStory/data.ts to keep the accessible description in sync.
+  Everything here is illustrative. It is not a real lead or a real message.
+-->
+<html lang="en-AU">
+<head>
+<meta charset="utf-8" />
+<title>Sample conversation (illustrative)</title>
+<style>
+  @font-face {
+    font-family: "Schibsted Grotesk";
+    font-weight: 400;
+    src: url("../../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-400-normal.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "Schibsted Grotesk";
+    font-weight: 500;
+    src: url("../../../node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-500-normal.woff2") format("woff2");
+  }
+  :root {
+    /* Night-shift tokens from src/styles/tokens.css, as flat hex. */
+    --paper: #16181c;
+    --paper-2: #1d2026;
+    --ink: #e9e8e0;
+    --ink-soft: #a6a99c;
+    --rule: #2c3037;
+    --signal: #d99a3c;
+    --bubble: #2a2e36;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 360px; height: 576px; background: var(--paper-2); overflow: hidden; }
+  body { font-family: "Schibsted Grotesk", system-ui, sans-serif; color: var(--ink); position: relative; }
+
+  .phone {
+    position: absolute; top: 28px; left: 30px; width: 300px; height: 520px;
+    background: var(--paper); border: 2px solid var(--rule); border-radius: 30px;
+    overflow: hidden;
+  }
+  .phone-head {
+    height: 62px; padding: 20px 20px 0; border-bottom: 1px solid var(--rule);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--bubble); border: 1px solid var(--rule); }
+  .who { font-size: 13px; font-weight: 500; line-height: 1.2; }
+  .who small { display: block; font-size: 11px; font-weight: 400; color: var(--ink-soft); }
+
+  .thread { position: absolute; top: 62px; left: 0; right: 0; bottom: 62px; padding: 14px 14px 0; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 232px; padding: 9px 12px; font-size: 13.5px; line-height: 1.4; border-radius: 16px; display: none; }
+  .msg.in { align-self: flex-start; background: var(--bubble); border-bottom-left-radius: 5px; }
+  .msg.out { align-self: flex-end; background: var(--signal); color: var(--paper); border-bottom-right-radius: 5px; font-weight: 500; }
+  .msg.show { display: block; }
+  .dots { align-self: flex-start; background: var(--bubble); border-radius: 16px; border-bottom-left-radius: 5px; padding: 12px 14px; display: none; gap: 5px; }
+  .dots.show { display: flex; }
+  .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-soft); }
+  .dots i.hi { background: var(--ink); }
+
+  .composer { position: absolute; left: 12px; right: 12px; bottom: 14px; height: 36px; border: 1px solid var(--rule); border-radius: 18px; background: var(--paper-2); padding: 0 14px; display: flex; align-items: center; font-size: 13.5px; color: var(--ink-soft); }
+  .composer.typing { color: var(--ink); }
+  .caret { display: inline-block; width: 1px; height: 15px; background: var(--signal); margin-left: 1px; }
+</style>
+</head>
+<body>
+  <div class="phone">
+    <div class="phone-head">
+      <div class="avatar"></div>
+      <div class="who">Course enquiry<small>Text message</small></div>
+    </div>
+    <div class="thread" id="thread">
+      <div class="msg in" id="m1"></div>
+      <div class="msg out" id="m2"></div>
+      <div class="msg in" id="m3"></div>
+      <div class="dots" id="dots"><i></i><i></i><i></i></div>
+    </div>
+    <div class="composer" id="composer"><span id="typed">Text message</span></div>
+  </div>
+
+<script>
+  // MESSAGES: the whole visible copy. Illustrative, not a real lead. Keep each
+  // line consistent with what the case study already says about the pilot.
+  const MESSAGES = {
+    first:
+      "Hi Sam, thanks for downloading the course brochure. I can answer questions about the course. What would you like to know?",
+    reply: "Can I talk to someone about it?",
+    handover:
+      "Yes. An advisor will call you to talk it through. They can see this conversation, so you won't need to repeat yourself.",
+  };
+  // Timeline in seconds. Total playback is 15s.
+  const T = {
+    dots1: [0.8, 2.2], // typing dots, then message 1 lands
+    reply: [6.0, 7.8], // lead types in the composer, then sends at 7.8
+    dots2: [8.4, 10.0], // typing dots, then handover lands
+    end: 15,
+  };
+
+  const $ = (id) => document.getElementById(id);
+  function dots(t, a, b) {
+    const on = t >= a && t < b;
+    $("dots").classList.toggle("show", on);
+    const k = Math.floor(((t - a) * 3) % 3);
+    for (const [i, d] of [...$("dots").children].entries()) {
+      d.classList.toggle("hi", i === k);
+    }
+  }
+
+  window.setT = (t) => {
+    $("m1").textContent = MESSAGES.first;
+    $("m2").textContent = MESSAGES.reply;
+    $("m3").textContent = MESSAGES.handover;
+
+    const show1 = t >= T.dots1[1];
+    const show2 = t >= T.reply[1];
+    const show3 = t >= T.dots2[1];
+    $("m1").classList.toggle("show", show1);
+    $("m2").classList.toggle("show", show2);
+    $("m3").classList.toggle("show", show3);
+
+    // The dots always sit last in the thread, so they trail the newest message.
+    if (t < T.dots1[1]) dots(t, T.dots1[0], T.dots1[1]);
+    else if (t >= T.dots2[0] && t < T.dots2[1]) dots(t, T.dots2[0], T.dots2[1]);
+    else $("dots").classList.remove("show");
+
+    // Composer: placeholder, then the reply typing out, then empty again.
+    const c = $("composer");
+    const typed = $("typed");
+    if (t >= T.reply[0] && t < T.reply[1]) {
+      const frac = (t - T.reply[0]) / (T.reply[1] - T.reply[0] - 0.3);
+      const n = Math.max(1, Math.min(MESSAGES.reply.length, Math.round(frac * MESSAGES.reply.length)));
+      c.classList.add("typing");
+      typed.innerHTML = "";
+      typed.append(MESSAGES.reply.slice(0, n));
+      const caret = document.createElement("span");
+      caret.className = "caret";
+      typed.append(caret);
+    } else {
+      c.classList.remove("typing");
+      typed.textContent = "Text message";
+    }
+
+  };
+  window.TOTAL = T.end;
+  window.setT(0);
+</script>
+</body>
+</html>
