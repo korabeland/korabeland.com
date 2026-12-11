@@ -400,8 +400,6 @@ export interface FunnelStep {
   heading: string;
   detail: string;
   gate: string;
-  /** Decorative funnel bar width percent (narrowing top to bottom). */
-  widthPercent: number;
 }
 
 export interface ChallengeBranch {

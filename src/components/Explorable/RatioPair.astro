@@ -23,17 +23,9 @@ interface Props {
   /** Opt-in layout for multi-word row labels and wider values (e.g. "15 / 17"),
    *  stacking cleanly on phone widths without altering legacy callers. */
   wideLabels?: boolean;
-  /** Omits the top hairline divider when this RatioPair leads a Figure body. */
-  standalone?: boolean;
 }
 
-const {
-  measure,
-  rows,
-  scaleMax,
-  wideLabels = false,
-  standalone = false,
-} = Astro.props;
+const { measure, rows, scaleMax, wideLabels = false } = Astro.props;
 
 if (rows.length < 2) {
   throw new Error("RatioPair: pass at least two rows.");
@@ -54,11 +46,7 @@ const max = scaleMax ?? rowMax;
 const widthFor = (amount: number) => `${((amount / max) * 100).toFixed(3)}%`;
 ---
 
-<div
-  class="rp"
-  data-wide-labels={wideLabels ? "" : undefined}
-  data-standalone={standalone ? "" : undefined}
->
+<div class="rp" data-wide-labels={wideLabels ? "" : undefined}>
   <span class="t-label">{measure}</span>
   <dl class="rp-rows">
     {
@@ -135,12 +123,6 @@ const widthFor = (amount: number) => `${((amount / max) * 100).toFixed(3)}%`;
     letter-spacing: 0.02em;
     color: var(--ink);
     text-align: right;
-  }
-
-  .rp[data-standalone] {
-    padding-top: 0;
-    margin-top: 0;
-    border-top: 0;
   }
 
   .rp[data-wide-labels] .rp-rows {

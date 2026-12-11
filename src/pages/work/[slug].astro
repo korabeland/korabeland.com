@@ -11,6 +11,7 @@ import CaseStudy from "../../components/CaseStudy/index.astro";
 import {
   CX_STRATEGY_SLUG,
   CX_STRATEGY_SPAN,
+  CX_STRATEGY_STARTED_AT,
 } from "../../components/CxStrategyStory/data";
 import CxStrategyStory from "../../components/CxStrategyStory/index.astro";
 import LeadScoringStory from "../../components/LeadScoringStory/index.astro";
@@ -107,6 +108,9 @@ if (project.nextProject) {
   }
 }
 
+const jsonLdDateCreated =
+  slug === CX_STRATEGY_SLUG ? CX_STRATEGY_STARTED_AT : project.startedAt;
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
@@ -114,7 +118,7 @@ const jsonLd = {
   description: project.description,
   url: `https://korabeland.com/work/${slug}`,
   author: { "@id": "https://korabeland.com/#person" },
-  ...(project.startedAt ? { dateCreated: project.startedAt } : {}),
+  ...(jsonLdDateCreated ? { dateCreated: jsonLdDateCreated } : {}),
   ...(project.shippedAt && slug !== SMS_PILOT_SLUG
     ? { datePublished: project.shippedAt }
     : {}),

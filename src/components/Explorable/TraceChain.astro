@@ -4,10 +4,11 @@
 // synthesis, function, workshop, and question.
 //
 // Accessibility: WAI-ARIA tablist/tab/tabpanel with native <button type="button">
-// tabs, roving tabindex, selection-follows-focus on Arrow/Home/End keys,
-// hidden="until-found" + beforematch sync for Find-in-Page, non-color border
-// indicator on [aria-selected="true"] (forced-colors safe), 44px+ targets,
-// zero spatial motion, and SSR-rendered first chain as the no-script fallback.
+// tabs, aria-controls references, roving tabindex, selection-follows-focus on
+// Left/Right/Home/End keys, non-color border indicator on [aria-selected="true"]
+// (forced-colors safe), 44px+ targets, zero spatial motion, and progressive
+// enhancement: controls stay hidden until JS installs handlers so no-script
+// visitors see the complete first illustrative chain without dead buttons.
 
 import type { TraceFindingChain } from "../../lib/explorable";
 
@@ -28,28 +29,31 @@ if (chains.length < 2) {
 ---
 
 <div class="tc" data-trace-chain>
-  <span class="t-label" id={`${id}-prompt`}>{promptLabel}</span>
+  <div class="tc-controls" data-tc-controls hidden>
+    <span class="t-label" id={`${id}-prompt`}>{promptLabel}</span>
 
-  <div
-    class="tc-tablist"
-    role="tablist"
-    aria-labelledby={`${id}-prompt`}
-  >
-    {
-      chains.map((chain, i) => (
-        <button
-          type="button"
-          role="tab"
-          class="tc-tab"
-          id={`${id}-tab-${chain.key}`}
-          aria-selected={i === 0 ? "true" : "false"}
-          tabindex={i === 0 ? "0" : "-1"}
-          data-tc-tab={i}
-        >
-          {chain.label}
-        </button>
-      ))
-    }
+    <div
+      class="tc-tablist"
+      role="tablist"
+      aria-labelledby={`${id}-prompt`}
+    >
+      {
+        chains.map((chain, i) => (
+          <button
+            type="button"
+            role="tab"
+            class="tc-tab"
+            id={`${id}-tab-${chain.key}`}
+            aria-controls={`${id}-panel-${chain.key}`}
+            aria-selected={i === 0 ? "true" : "false"}
+            tabindex={i === 0 ? "0" : "-1"}
+            data-tc-tab={i}
+          >
+            {chain.label}
+          </button>
+        ))
+      }
+    </div>
   </div>
 
   <div class="tc-panels">
@@ -61,7 +65,7 @@ if (chains.length < 2) {
           id={`${id}-panel-${chain.key}`}
           aria-labelledby={`${id}-tab-${chain.key}`}
           tabindex={i === 0 ? "0" : undefined}
-          hidden={i === 0 ? undefined : "until-found"}
+          hidden={i === 0 ? undefined : true}
           data-tc-panel={i}
         >
           <div class="tc-panel-inner">
@@ -90,11 +94,13 @@ if (chains.length < 2) {
   for (const root of document.querySelectorAll<HTMLElement>(
     "[data-trace-chain]",
   )) {
+    const controls = root.querySelector<HTMLElement>("[data-tc-controls]");
     const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
     const panels = [
       ...root.querySelectorAll<HTMLElement>('[role="tabpanel"]'),
     ];
-    if (tabs.length === 0 || tabs.length !== panels.length) continue;
+    if (!controls || tabs.length === 0 || tabs.length !== panels.length)
+      continue;
 
     const select = (index: number, moveFocus: boolean) => {
       const safeIndex = ((index % tabs.length) + tabs.length) % tabs.length;
@@ -105,13 +111,10 @@ if (chains.length < 2) {
       }
       for (const [i, panel] of panels.entries()) {
         const active = i === safeIndex;
+        panel.hidden = !active;
         if (active) {
-          panel.removeAttribute("hidden");
           panel.tabIndex = 0;
         } else {
-          // hidden="until-found" keeps inactive chains searchable by Find-in-Page
-          // in supporting browsers and falls back to boolean hidden elsewhere.
-          panel.setAttribute("hidden", "until-found");
           panel.removeAttribute("tabindex");
         }
       }
@@ -131,10 +134,10 @@ if (chains.length < 2) {
       });
 
       tab.addEventListener("keydown", (event) => {
-        if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+        if (event.key === "ArrowRight") {
           event.preventDefault();
           select(i + 1, true);
-        } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+        } else if (event.key === "ArrowLeft") {
           event.preventDefault();
           select(i - 1, true);
         } else if (event.key === "Home") {
@@ -147,11 +150,7 @@ if (chains.length < 2) {
       });
     }
 
-    for (const [i, panel] of panels.entries()) {
-      panel.addEventListener("beforematch", () => {
-        select(i, false);
-      });
-    }
+    controls.hidden = false;
   }
 </script>
 
@@ -160,6 +159,16 @@ if (chains.length < 2) {
     display: flex;
     flex-direction: column;
     gap: var(--s-3);
+  }
+
+  .tc-controls {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  .tc-controls[hidden] {
+    display: none;
   }
 
   .tc-tablist {
@@ -221,8 +230,6 @@ if (chains.length < 2) {
     z-index: 1;
   }
 
-  /* Panels wrapper deliberately avoids gap so hidden="until-found" panels
-     never reserve empty space. Visual padding/border live on .tc-panel-inner. */
   .tc-panels {
     display: block;
   }

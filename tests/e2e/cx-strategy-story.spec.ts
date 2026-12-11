@@ -23,7 +23,7 @@ for (const shift of SHIFTS) {
         storageState: shiftState(shift),
       });
 
-      test("renders the approved copy, fact strip, metrics, and all three figures without overflow", async ({
+      test("renders the approved copy, fact strip, metrics, and all three figures in place without overflow", async ({
         page,
       }) => {
         await page.goto(ROUTE);
@@ -56,18 +56,57 @@ for (const shift of SHIFTS) {
           "May to July 2026",
         ]);
 
+        // Public JSON-LD metadata preserves month-only precision (no invented day).
+        const jsonLd = JSON.parse(
+          (await page
+            .locator('script[type="application/ld+json"]')
+            .textContent()) ?? "{}",
+        );
+        expect(jsonLd.dateCreated).toBe("2026-05");
+        expect(jsonLd.datePublished).toBeUndefined();
+
+        // Verify figures sit in their intended narrative positions.
+        const narrativeOrder = await page.evaluate(() => {
+          const prose = document.querySelector(".prose");
+          if (!prose) return [];
+          const nodes = Array.from(
+            prose.querySelectorAll("h2, p, figure[data-explorable]"),
+          );
+          const pick = (needle: string) =>
+            nodes.findIndex((el) =>
+              el.tagName === "FIGURE"
+                ? el.id === needle
+                : (el.textContent ?? "").includes(needle),
+            );
+          return [
+            pick("In all, the work took about 9 weeks"),
+            pick("figure-evidence-funnel"),
+            pick("That structure had one goal:"),
+            pick("figure-trace-finding"),
+            pick("What 17 functions agreed was broken"),
+            pick("The same gaps kept appearing across the 17 functions."),
+            pick("figure-team-support"),
+            pick("Workshops only show how staff see the operation"),
+          ];
+        });
+        expect(narrativeOrder.every((idx) => idx >= 0)).toBe(true);
+        for (let i = 1; i < narrativeOrder.length; i += 1) {
+          expect(narrativeOrder[i]).toBeGreaterThan(narrativeOrder[i - 1]);
+        }
+
         // Only the illustrative 'trace a finding' figure carries the Illustrative chip.
         const illustrativeChips = page.locator(".xf-chip");
         await expect(illustrativeChips).toHaveCount(1);
         await expect(illustrativeChips).toHaveText(["Illustrative"]);
 
-        // Figure 1: Evidence funnel + adversarial challenge branch.
+        // Figure 1: 5 measured steps (no unmeasured percentage bars) + challenge branch attached before step 5.
         const funnel = page.locator("#figure-evidence-funnel");
         await expect(funnel.locator(".xf-chip")).toHaveCount(0);
         await expect(funnel.locator(".xf-meta .t-label")).toHaveText(
           "figure 01 · evidence funnel",
         );
         await expect(funnel.locator(".ef-step")).toHaveCount(5);
+        await expect(funnel.locator(".ef-step-bar")).toHaveCount(0);
         await expect(funnel.locator(".ef-branch-heading")).toHaveText(
           "Challenge check before drafting",
         );
@@ -77,6 +116,38 @@ for (const shift of SHIFTS) {
           "15 unverified figures",
           "8 blind spots",
         ]);
+
+        const step3Box = await funnel
+          .locator('.ef-step[data-stage="3"]')
+          .boundingBox();
+        const step4Box = await funnel
+          .locator('.ef-step[data-stage="4"]')
+          .boundingBox();
+        const branchBox = await funnel.locator(".ef-branch").boundingBox();
+        const step5Box = await funnel
+          .locator('.ef-step[data-stage="5"]')
+          .boundingBox();
+        expect(step3Box && step4Box && branchBox && step5Box).toBeTruthy();
+        if (step3Box && step4Box && branchBox && step5Box) {
+          if (viewport.width <= 680) {
+            // On phone, Challenge check sits between step 4 and step 5.
+            expect(branchBox.y).toBeGreaterThanOrEqual(
+              step4Box.y + step4Box.height - 1,
+            );
+            expect(branchBox.y + branchBox.height).toBeLessThanOrEqual(
+              step5Box.y + 1,
+            );
+          } else {
+            // On desktop, Challenge check sits beside steps 3 and 4, above step 5.
+            expect(branchBox.x).toBeGreaterThanOrEqual(
+              step3Box.x + step3Box.width - 1,
+            );
+            expect(branchBox.y).toBeGreaterThanOrEqual(step3Box.y - 4);
+            expect(branchBox.y + branchBox.height).toBeLessThanOrEqual(
+              step4Box.y + step4Box.height + 4,
+            );
+          }
+        }
 
         // Figure 2: Team support problems + Strengths group.
         const support = page.locator("#figure-team-support");
@@ -90,6 +161,16 @@ for (const shift of SHIFTS) {
           "Strengths",
         ]);
         await expect(support.locator(".rp-row")).toHaveCount(8);
+        await expect(support.locator(".rp-value")).toHaveText([
+          "15 / 17",
+          "12 / 17",
+          "12 / 17",
+          "12 / 17",
+          "11 / 17",
+          "11 / 17",
+          "7 / 17",
+          "6 / 17",
+        ]);
 
         // Outcome metrics render in exact order without overlap.
         const metrics = page.locator(".outcome .metric-details");
@@ -144,17 +225,26 @@ for (const shift of SHIFTS) {
   }
 }
 
-test("trace a finding interactive figure switches chains by click and keyboard with 44px targets", async ({
+test("trace a finding interactive figure switches two generic chains by click and horizontal keyboard controls", async ({
   page,
 }) => {
   await page.goto(ROUTE);
   const figure = page.locator("#figure-trace-finding");
   await expect(figure.locator(".xf-chip")).toHaveText("Illustrative");
+  await expect(figure.locator("[data-tc-controls]")).toBeVisible();
 
   const tabs = figure.getByRole("tab");
-  await expect(tabs).toHaveCount(3);
+  await expect(tabs).toHaveCount(2);
   await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.nth(0)).toHaveAttribute(
+    "aria-controls",
+    "figure-trace-finding-panel-finding-a",
+  );
   await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "false");
+  await expect(tabs.nth(1)).toHaveAttribute(
+    "aria-controls",
+    "figure-trace-finding-panel-finding-b",
+  );
 
   for (const tab of await tabs.all()) {
     const box = await tab.boundingBox();
@@ -163,35 +253,60 @@ test("trace a finding interactive figure switches chains by click and keyboard w
 
   const activePanel = figure.locator('[role="tabpanel"]:not([hidden])');
   await expect(activePanel).toHaveCount(1);
+  await expect(activePanel.locator(".tc-stage")).toHaveText([
+    "Finding",
+    "Synthesis",
+    "Function",
+    "Workshop",
+    "Question",
+  ]);
   await expect(activePanel).toContainText("Finding A");
   await expect(activePanel).toContainText("Synthesis 03");
   await expect(activePanel).toContainText("Function 3");
   await expect(activePanel).toContainText("Workshop 12");
   await expect(activePanel).toContainText("Question 2");
 
-  // Keyboard navigation: selection follows focus via ArrowRight, End, Home, ArrowLeft.
+  // Placeholder chains contain no real counts, tools, or research wording.
+  const allChainText = (
+    await figure.locator(".tc-chain").allTextContents()
+  ).join(" ");
+  for (const forbidden of [
+    "one of 17",
+    "one of 21",
+    "Miro",
+    "No single view",
+    "Cold handovers",
+    "Frontline human connection",
+  ]) {
+    expect(allChainText).not.toContain(forbidden);
+  }
+
+  // ArrowDown does not switch horizontal tabs.
   await tabs.nth(0).focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(tabs.nth(0)).toBeFocused();
+  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
+
+  // Horizontal keyboard selection: ArrowRight, Home, End, ArrowLeft.
   await page.keyboard.press("ArrowRight");
   await expect(tabs.nth(1)).toBeFocused();
   await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
   await expect(activePanel).toContainText("Finding B");
   await expect(activePanel).toContainText("Workshop 05");
 
-  await page.keyboard.press("End");
-  await expect(tabs.nth(2)).toBeFocused();
-  await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
-  await expect(activePanel).toContainText("Finding C");
-  await expect(activePanel).toContainText("Workshop 18");
-
   await page.keyboard.press("Home");
   await expect(tabs.nth(0)).toBeFocused();
   await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
   await expect(activePanel).toContainText("Finding A");
 
-  // Mouse click works cleanly too.
-  await tabs.nth(1).click();
+  await page.keyboard.press("End");
+  await expect(tabs.nth(1)).toBeFocused();
   await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
   await expect(activePanel).toContainText("Function 9");
+
+  await tabs.nth(0).click();
+  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
+  await expect(activePanel).toContainText("Finding A");
 });
 
 test("work listing and ai-chatbot link to /work/cx-strategy", async ({
@@ -202,6 +317,9 @@ test("work listing and ai-chatbot link to /work/cx-strategy", async ({
   await expect(entry).toBeVisible();
   await expect(entry.locator(".ledger-name")).toHaveText(
     "CX Strategy: 21 Workshops, One Plan",
+  );
+  await expect(entry.locator(".ledger-datum")).toHaveText(
+    "21 workshops, 57 staff, 17 functions · strategy approved",
   );
 
   await page.goto("/work/ai-chatbot");
@@ -214,7 +332,7 @@ test("work listing and ai-chatbot link to /work/cx-strategy", async ({
 test.describe("with scripts off", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("all three figures keep complete static fallback content without JavaScript", async ({
+  test("hides the JS-only tab controls while keeping Finding A and static figures readable", async ({
     page,
   }) => {
     await page.goto(ROUTE);
@@ -222,6 +340,9 @@ test.describe("with scripts off", () => {
       5,
     );
     await expect(page.locator("#figure-team-support .rp-row")).toHaveCount(8);
+    await expect(
+      page.locator("#figure-trace-finding [data-tc-controls]"),
+    ).toBeHidden();
     const tracePanel = page.locator(
       '#figure-trace-finding [role="tabpanel"]:not([hidden])',
     );

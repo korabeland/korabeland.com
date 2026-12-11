@@ -7,6 +7,7 @@ import type {
 
 export const CX_STRATEGY_SLUG = "cx-strategy";
 export const CX_STRATEGY_SPAN = "May to July 2026";
+export const CX_STRATEGY_STARTED_AT = "2026-05";
 
 export const EVIDENCE_FUNNEL_FIGURE = {
   id: "figure-evidence-funnel",
@@ -22,35 +23,30 @@ export const FUNNEL_STEPS: readonly FunnelStep[] = [
     detail:
       "2,575 spoken contributions, 1,455 Miro sticky notes, and 333 structured note rows (about 209,500 spoken words).",
     gate: "Each transcript saved under a consistent file name; each contribution linked to the question that prompted it.",
-    widthPercent: 100,
   },
   {
     heading: "17 syntheses, one per function",
     detail:
       "Built from 21 workshops with 57 staff (69 attendances, 26.2 recorded hours).",
     gate: "One Claude agent per function; the CX team reviewed every synthesis. No agent read raw transcripts after this step.",
-    widthPercent: 78,
   },
   {
     heading: "27 themes in 7 groups",
     detail:
       "Ranked by how many of the 17 functions supported each, and cited to a register of 43 sources.",
     gate: "Ranked by agents reading across all 17 syntheses; approved on 7 July 2026.",
-    widthPercent: 60,
   },
   {
     heading: "39 opportunities",
     detail:
       "Sized from the ranked themes, including 8 quick wins and 5 strategic bets.",
     gate: "Approved with the themes on 7 July 2026, before drafting.",
-    widthPercent: 46,
   },
   {
     heading: "About 19,000-word report",
     detail:
       "Discovery report drafted section by section from the approved themes and opportunities.",
     gate: "Draft finished on 7 July 2026.",
-    widthPercent: 34,
   },
 ];
 
@@ -140,27 +136,27 @@ export const TRACE_FINDING_CHAINS: readonly TraceFindingChain[] = [
       {
         stage: "Finding",
         value: "Finding A",
-        note: "Placeholder theme entry in the consolidated register.",
+        note: "Placeholder finding label.",
       },
       {
         stage: "Synthesis",
         value: "Synthesis 03",
-        note: "Reviewed function synthesis cited by this finding.",
+        note: "Placeholder synthesis entry linked to this finding.",
       },
       {
         stage: "Function",
         value: "Function 3",
-        note: "Placeholder organisational function (one of 17).",
+        note: "Placeholder organisational function.",
       },
       {
         stage: "Workshop",
         value: "Workshop 12",
-        note: "Recorded workshop session and shared Miro board (one of 21).",
+        note: "Placeholder workshop record.",
       },
       {
         stage: "Question",
         value: "Question 2",
-        note: "Shared workshop prompt linked to the placeholder contribution.",
+        note: "Placeholder workshop question linked to the contribution.",
       },
     ],
   },
@@ -171,58 +167,27 @@ export const TRACE_FINDING_CHAINS: readonly TraceFindingChain[] = [
       {
         stage: "Finding",
         value: "Finding B",
-        note: "Placeholder theme entry in the consolidated register.",
+        note: "Placeholder finding label.",
       },
       {
         stage: "Synthesis",
         value: "Synthesis 09",
-        note: "Reviewed function synthesis cited by this finding.",
+        note: "Placeholder synthesis entry linked to this finding.",
       },
       {
         stage: "Function",
         value: "Function 9",
-        note: "Placeholder organisational function (one of 17).",
+        note: "Placeholder organisational function.",
       },
       {
         stage: "Workshop",
         value: "Workshop 05",
-        note: "Recorded workshop session and shared Miro board (one of 21).",
+        note: "Placeholder workshop record.",
       },
       {
         stage: "Question",
         value: "Question 4",
-        note: "Shared workshop prompt linked to the placeholder contribution.",
-      },
-    ],
-  },
-  {
-    key: "finding-c",
-    label: "Finding C",
-    steps: [
-      {
-        stage: "Finding",
-        value: "Finding C",
-        note: "Placeholder theme entry in the consolidated register.",
-      },
-      {
-        stage: "Synthesis",
-        value: "Synthesis 14",
-        note: "Reviewed function synthesis cited by this finding.",
-      },
-      {
-        stage: "Function",
-        value: "Function 14",
-        note: "Placeholder organisational function (one of 17).",
-      },
-      {
-        stage: "Workshop",
-        value: "Workshop 18",
-        note: "Recorded workshop session and shared Miro board (one of 21).",
-      },
-      {
-        stage: "Question",
-        value: "Question 1",
-        note: "Shared workshop prompt linked to the placeholder contribution.",
+        note: "Placeholder workshop question linked to the contribution.",
       },
     ],
   },
