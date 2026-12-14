@@ -3,56 +3,77 @@ slug: lead-scoring
 title: 'Precision Dialling via Predictive Modelling'
 listingTitle: 'Lead Scoring: Precision Dialling via Predictive Modelling'
 description: >-
-  I designed and documented an interpretable lead-scoring model that replaces
-  three intent tiers with individual probability scores and a cost-based rule
-  for stopping calls. I handed it to IT unlaunched in August 2026.
+  I built and checked a lead-scoring prototype with Claude. I worked with Claude
+  again to prepare 628,176 leads for a data scientist to build the next model.
+  I handed the 2026 work to IT in August. The model was still unlaunched.
 category: work
-role: Led strategy and evidence
+role: Prototype modelling, data analysis, and strategy
 team: Admissions, marketing, paid media, data engineering
-stack: SQL · CRM · ML pipeline
-outcome: About 600k leads · decile model designed and handed over
+stack: Python · Claude Code · SQL · CRM
+outcome: 628,176 leads prepared · 2026 model work handed over
 startedAt: 2026-01-28
 tags:
+  - ai
   - ml
   - evidence
   - operations
 outcomeMetrics:
-  - value: about 600k leads
-    label: Dataset assembled for model build
+  - value: 98.6%
+    label: Leads the prototype would skip who did not apply
     provenance: >-
-      Approximate row count of leads with point-in-time features, pulled by the
-      analysis query I wrote to scope the model build.
+      I ran the prototype on leads set aside for testing in April 2026. At the
+      cutoff I tested, it would have skipped 19.7% of those leads. That group
+      included 4.5% of all applicants in the test set.
+  - value: 628,176 leads
+    label: Two years of leads as they stood at enquiry
+    provenance: >-
+      In May 2026, I pulled 120 columns for each lead after checking which fields
+      were available at enquiry and fixing duplicate rows.
   - value: 6 stakeholders
-    label: Alignment sessions across four functions
+    label: Requirements gathered across four functions
     provenance: >-
-      Six stakeholders across admissions, marketing, paid media and data
-      engineering. Senior leaders endorsed the model.
+      I brought requirements from admissions, marketing, paid media and data
+      engineering to senior leaders. They backed the design in 2026.
 fieldLog: []
 reflection: ''
 nextProject: ai-sms-pilot
 ---
-In [Call Tiering](/work/call-tiering), I used intent signals and past conversion rates to set a call order. Call effort on low-intent leads fell from **about 30%** to **less than 1%**, and those leads kept applying on their own. Tier 1 hit its highest application rate on record without adding headcount.
+In [Call Tiering](/work/call-tiering), I used two questions on the enquiry form to sort leads into three groups by intent and set the call order. Leads in the lowest tier kept applying with very little calling.
 
-Then the capacity problem came back. A staffing shortfall absorbed the effort we had freed, so I looked at what would happen the next time capacity tightened and three tiers were no longer precise enough.
+Then a staffing shortfall absorbed the time we had freed. When the queue tightened again, the tiers were too broad to tell me where to stop calling.
 
-I designed and documented a decile model that gave each lead its own expected conversion score. It did not launch, so I had no model results to report.
+In September 2025, I worked with Claude Code to build a prototype that learned from past enquiries which leads were likely to apply. That gave me a way to test a finer cutoff for the call queue.
 
-## A cutoff the evidence can support
+## Testing where to stop calling
 
-I ran alignment sessions with six stakeholders across admissions, marketing, paid media and data engineering, then brought their shared requirements to senior leaders, who endorsed the model.
+I started with about **30,000 leads** from our customer records system (CRM). My goal was to find a cutoff that would leave at most **5% of eventual applicants** out of the call queue. I limited the inputs to what we knew when a lead first enquired.
 
-I audited what signals were available and wrote the analysis query myself. It assembled **about 600k leads** with point-in-time features, meaning each lead's details as they stood at enquiry.
+An early result looked promising. I flagged target leakage, which meant the model had learnt from answers it was supposed to predict. We had calculated past application rates by channel using the whole dataset, including leads we needed for an independent test.
 
-The model had to be interpretable, a requirement two stakeholders raised independently in April 2026. Each score needed to show the context behind it alongside the decile number.
+Claude rebuilt the process from my review. We set the test leads aside first and calculated group application rates using only the leads the model was learning from. We also calibrated the scores so the chances the model gave would match how often leads actually applied.
 
-The dial below shows how a cutoff moves one decile at a time. Its bar heights and positions are illustrative only: they do not predict conversion or show how much call effort is safe to cut.
+I ran the revised prototype in April 2026. Logistic regression, which estimates a chance by weighting each input, ranked leads better than XGBoost, which combines a series of decision trees built from yes-or-no questions. On leads set aside for testing, the two models scored 0.7264 and 0.6843 respectively on ROC-AUC, a measure of how well scores rank applicants above other leads.
 
-For each decile, the stopping rule counts only extra applications caused by calls. It uses the application-to-start rate to work out calls per additional student, then prices those calls. Calling stops at the first decile where the cost per additional student exceeds the ceiling: lifetime value divided by the target value-to-cost ratio.
+In the test set, the cutoff would have kept **19.7% of leads** out of the call queue. Of that group, 98.6% did not apply. The group accounted for **4.5% of all applicants** in the test set.
 
-Tier 3 gave the team a concrete example: **290** call attempts per application while those leads applied anyway, which meant the calls added very few extra applications. Ten deciles let the team draw that stopping line more precisely than three tiers could.
+The early business case assumed about 300,000 leads a year and about 45 minutes of sales time per lead. It projected about **AUD 1.22 million to 1.43 million a year** in savings from fewer calls. The higher estimate came from the version before I fixed the leakage.
+
+I gathered requirements from six people across admissions, marketing, paid media and data engineering. Senior leaders backed a design that sorted leads into ten deciles, equal groups ranked by their chance of applying. Advisers needed to see what drove each score, such as the lead's recent activity or signs they intended to apply.
+
+I gave Claude the warehouse schema, a map of 57 tables and 1,492 columns. We checked which fields we could use and wrote the SQL query, the instructions for pulling the records. The lead score already in the CRM held random values. I also had to fix a date filter that kept the query from finishing.
+
+One lead could show up as many as 18 times when it matched several records of where the enquiry came from. I removed those duplicates and used historical records to recover each lead's details as they stood at enquiry.
+
+As the data engineering team moved to a new data platform and improved how the data was organised, I updated my records and the query whenever new data became available. By May 2026, I had pulled **628,176 distinct leads** over two years, with 120 columns for each lead.
+
+Claude helped me write a script that used SHA256 hashing, which turned values in six identifying columns into codes. We could train the model using that copy with the original values in those columns removed.
+
+The dial below shows how the call queue changes as the cutoff moves from one decile to the next.
+
+I designed the stopping rule to count the extra applications that calls would cause in each decile. The rule used the share of applicants who went on to start to estimate how many calls would add one student, then priced those calls. I set the ceiling by dividing a student's value over their time with us by the target ratio of value to cost. The design called for stopping at the first decile where the cost passed that ceiling.
 
 ## Designed, documented, and handed over
 
-I designed the model, documented it end to end, and handed it to IT unlaunched in August 2026. I built the work to run without me.
+A data scientist used the dataset to build and test a model for the call queue. In **August 2026**, I handed IT the brief, design, SQL reference, dataset and the data scientist's deck from the 2026 work. The model was still unlaunched.
 
-The design builds on [Call Tiering](/work/call-tiering) to make the next call decision more precise, though setting a safe cutoff still needs measured results after launch.
+Setting a safe cutoff would take one more measurement after launch. We needed to know how many extra applications the calls actually produced.
