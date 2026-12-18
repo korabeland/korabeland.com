@@ -17,6 +17,18 @@ for (const [route, result] of cases) {
     await page.goto(route);
     if (route.startsWith("/lab/")) {
       await expect(page.locator(".strip")).toHaveCount(0);
+      const borderTop = await page
+        .locator(".results-strip")
+        .evaluate((el) => getComputedStyle(el).borderTopWidth);
+      expect(borderTop).toBe("1px");
+      const subtitleBox = await page.locator(".head-subtitle").boundingBox();
+      const stripBox = await page.locator(".results-strip").boundingBox();
+      expect(subtitleBox).not.toBeNull();
+      expect(stripBox).not.toBeNull();
+      expect(
+        (stripBox?.y ?? 0) -
+          ((subtitleBox?.y ?? 0) + (subtitleBox?.height ?? 0)),
+      ).toBeLessThanOrEqual(40);
     } else {
       await expect(page.locator(".strip .fact-label")).toHaveText([
         "role",
@@ -59,6 +71,13 @@ test("Lab evaluation suite omits the work case-study fact strip", async ({
   await page.goto("/lab/evals");
   await expect(page.locator(".strip")).toHaveCount(0);
   await expect(page.locator(".results-strip")).toHaveCount(0);
+  const subtitleBox = await page.locator(".head-subtitle").boundingBox();
+  const diagramBox = await page.locator(".diagram-frame").boundingBox();
+  expect(subtitleBox).not.toBeNull();
+  expect(diagramBox).not.toBeNull();
+  expect(
+    (diagramBox?.y ?? 0) - ((subtitleBox?.y ?? 0) + (subtitleBox?.height ?? 0)),
+  ).toBeLessThanOrEqual(40);
 });
 
 test("Call Tiering headings fit without splitting words at phone and desktop widths", async ({
