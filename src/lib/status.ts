@@ -2,7 +2,7 @@
 // authorization, and nationality.
 //
 // Every surface that states these facts derives from HERE:
-//   - the home hero readout            (src/pages/index.astro)
+//   - the home hero intro              (src/pages/index.astro)
 //   - the JSON-LD Person node          (src/pages/index.astro)
 //   - the about-page authorization line (src/pages/about.astro)
 //   - public/llms.txt                  (hand-written; guarded by a test)
@@ -32,7 +32,7 @@ export const STATUS = {
   authorization,
 
   // Derived display strings — composed from the atoms above, never duplicated.
-  /** Home hero: current base, console style. */
+  /** Console-style base readout (kept for status-sync; no longer rendered in the home hero). */
   heroReadout: `⌖ ${baseConsole}`,
   /** About-page portrait caption: current base, console style. */
   baseReadout: `⌖ ${baseConsole}`,
