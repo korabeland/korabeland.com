@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-// KOC-12: each case study puts a uniform fact strip and existing results before its story.
 const cases = [
   ["/work/call-tiering", "about 30% → less than 1%"],
   ["/work/lead-scoring", "about 600k leads"],
@@ -35,35 +34,52 @@ for (const [route, result] of cases) {
   });
 }
 
-test("KOC-12: Call Tiering phone headings fit without splitting words", async ({
+for (const route of ["/work/ai-sms-pilot", "/lab/evals"]) {
+  test(`${route} retains all four fact labels without em dashes`, async ({
+    page,
+  }) => {
+    await page.goto(route);
+    await expect(page.locator(".strip .fact-label")).toHaveText([
+      "role",
+      "team",
+      "span",
+      "result",
+    ]);
+    await expect(page.locator(".strip")).not.toContainText("—");
+  });
+}
+
+test("Call Tiering headings fit without splitting words at phone and desktop widths", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/work/call-tiering");
-  const headings = page.locator("#figure-tier-matrix th[scope=col]");
-  await expect(headings).toHaveText([
-    "Ready to enroll",
-    "Gathering information",
-    "Just browsing",
-  ]);
-  for (const heading of await headings.all()) {
-    const fits = await heading.evaluate((element) => {
-      const range = document.createRange();
-      const text = element.firstChild;
-      if (!text) return false;
-      const words = (text.textContent ?? "").matchAll(/\S+/g);
-      for (const word of words) {
-        range.setStart(text, word.index ?? 0);
-        range.setEnd(text, (word.index ?? 0) + word[0].length);
-        if (range.getClientRects().length !== 1) return false;
-      }
-      return element.scrollWidth <= element.clientWidth;
-    });
-    expect(fits).toBe(true);
+  for (const width of [375, 768, 1280]) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto("/work/call-tiering");
+    const headings = page.locator("#figure-tier-matrix th[scope=col]");
+    await expect(headings).toHaveText([
+      "Ready to enroll",
+      "Gathering information",
+      "Just browsing",
+    ]);
+    for (const heading of await headings.all()) {
+      const fits = await heading.evaluate((element) => {
+        const range = document.createRange();
+        const text = element.firstChild;
+        if (!text) return false;
+        const words = (text.textContent ?? "").matchAll(/\S+/g);
+        for (const word of words) {
+          range.setStart(text, word.index ?? 0);
+          range.setEnd(text, (word.index ?? 0) + word[0].length);
+          if (range.getClientRects().length !== 1) return false;
+        }
+        return element.scrollWidth <= element.clientWidth;
+      });
+      expect(fits).toBe(true);
+    }
   }
 });
 
-test("KOC-12: relocation diagrams select phone artwork in each shift", async ({
+test("Relocation diagrams select phone artwork in each shift", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
@@ -73,12 +89,12 @@ test("KOC-12: relocation diagrams select phone artwork in each shift", async ({
     await expect(images).toHaveCount(5);
     for (const image of await images.all()) {
       await expect(image).toBeVisible();
-      expect(
-        await image.evaluate((img: HTMLImageElement) => img.currentSrc),
-      ).toContain(`-phone-${shift}.gen.680.`);
-      expect(
-        await image.evaluate((img: HTMLImageElement) => img.naturalWidth),
-      ).toBeGreaterThan(0);
+      await expect
+        .poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc))
+        .toContain(`-phone-${shift}.gen.680.`);
+      await expect
+        .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBeGreaterThan(0);
     }
   }
 });

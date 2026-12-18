@@ -70,7 +70,7 @@ const imageSrcset = (shift: (typeof shifts)[number], format: string) =>
     {caption}
   </figcaption>
 
-  <div class="diagram-image-stack">
+  <div class="diagram-image-stack" style={`--phone-aspect: ${phoneWidth} / ${phoneHeight}`}>
     {
       shifts.map((shift) => (
         <picture class:list={["diagram-picture", `diagram-${shift}`]} data-shift={shift}>
@@ -187,6 +187,10 @@ const imageSrcset = (shift: (typeof shifts)[number], format: string) =>
     display: block;
     width: 100%;
     height: auto;
+  }
+
+  @media (max-width: 680px) {
+    .diagram-picture img { aspect-ratio: var(--phone-aspect); }
   }
 
   .diagram-picture img:not([src]) {

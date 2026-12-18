@@ -187,7 +187,12 @@ const HERO_SIZES = "(max-width: 960px) 100vw, 960px";
     padding: 0;
   }
   .results-inner li { display: flex; flex-direction: column; gap: var(--s-1); }
-  .results-inner strong { color: var(--signal); }
+  .results-inner strong {
+    color: var(--signal);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
   .results-inner span { color: var(--ink-soft); }
 
   /* ─── Motion moment 3 of 3: reading progress ──────────────────────────

@@ -42,10 +42,13 @@ const status = project.shippedAt ? "complete" : "in flight";
 const span = formatSpan(project.startedAt, project.shippedAt);
 
 const facts = [
-  { label: "role", value: project.role || "—" },
-  { label: "team", value: project.team || "—" },
-  { label: "span", value: span || "—" },
-  { label: "result", value: project.outcome || "—" },
+  { label: "role", value: project.role || "Not specified" },
+  { label: "team", value: project.team || "Not specified" },
+  {
+    label: "span",
+    value: span || project.shippedAt?.slice(0, 4) || "Not specified",
+  },
+  { label: "result", value: project.outcome || "Not specified" },
 ];
 
 const relocationStoryParts =

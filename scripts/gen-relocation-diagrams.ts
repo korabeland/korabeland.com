@@ -48,7 +48,7 @@ async function main(): Promise<void> {
       for (const layout of ["", "-phone"] as const) {
         const basename = `${diagram}${layout}-${shift}`;
         const source = resolve(sourceDir, `${basename}.png`);
-        for (const width of widths) {
+        for (const width of layout ? [680] : widths) {
           for (const format of ["avif", "webp"] as const) {
             const bytes = await encode(source, width, format);
             const output = resolve(

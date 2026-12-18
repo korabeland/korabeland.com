@@ -343,7 +343,9 @@ are documented in the [PR 2 decision](../decisions/2026-10-14-ask-search-and-dai
 
 `components/CaseStudy/index.astro` — the case-study page layout (console skin).
 Composes three sub-components below. Consumers: `work/[slug].astro`,
-`lab/[slug].astro`. Body content arrives via `<slot>`.
+`lab/[slug].astro`. Body content arrives via `<slot>`. A short results strip
+follows the fact strip when outcome metrics exist; the full outcome remains
+after the story.
 
 **Props**
 
@@ -371,7 +373,7 @@ track is `aria-hidden`. Prose targets generic `<p>/<h2>/<ul>/<blockquote>`.
 **Sub-components** (not used standalone):
 
 - **FactStrip** (`CaseStudy/FactStrip.astro`) — bordered mono grid, `facts:
-  { label, value }[]`. 5 columns → 2 columns under 800px. Values use `.t-label`
+  { label, value }[]`. Role, Team, Span and Result use 4 columns → 2 columns under 800px. Values use `.t-label`
   + `.t-mono`.
 - **OutcomeMetrics** (`CaseStudy/OutcomeMetrics.astro`) — bordered rows,
   `metrics: { value, label, provenance }[]`. **JS enhancement:** clean numeric
