@@ -15,9 +15,11 @@ describe("CX strategy case study published contract and emitted corpus", () => {
     if (!project) return;
 
     expect(project.title).toBe(
-      "CX Strategy: From 21 Workshops to One Traceable Plan",
+      "CX Strategy: from 21 workshops to one traceable plan",
     );
-    expect(project.listingTitle).toBe("CX Strategy: 21 Workshops, One Plan");
+    expect(project.listingTitle).toBe(
+      "CX Strategy: from 21 workshops to one traceable plan",
+    );
     expect(project.category).toBe("work");
     expect(project.statusLabel).toBe("");
     expect(project.role).toBe("Led discovery and definition");
@@ -26,7 +28,7 @@ describe("CX strategy case study published contract and emitted corpus", () => {
       "Claude · Miro · Juno · Microsoft Teams · Microsoft SharePoint",
     );
     expect(project.outcome).toBe(
-      "21 workshops, 57 staff, 17 functions · strategy approved",
+      "57 staff across 17 functions; strategy approved.",
     );
     expect(project.nextProject).toBe("call-tiering");
     expect(chatbot?.nextProject).toBe("cx-strategy");

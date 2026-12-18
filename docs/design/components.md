@@ -240,10 +240,12 @@ case-study bodies).
 
 ### ProjectLedger
 
-`components/ProjectLedger/index.astro` — the outcome-ledger list (`title · mono
-outcome · optional status chip`). One component serving the homepage bands,
-`/work`, and `/lab` (previously hand-duplicated). Route-agnostic: the caller
-supplies `href`.
+`components/ProjectLedger/index.astro` — the outcome-ledger list (`title ·
+body-size outcome with signal-coloured headline metric · optional status chip`).
+One component serving the homepage bands, `/work`, and `/lab` (previously
+hand-duplicated). Leading numeric tokens are split via `format-outcome.ts` so
+rows with a headline number highlight it in `--signal` while nonnumeric
+outcomes render unhighlighted. Route-agnostic: the caller supplies `href`.
 
 **Use when** rendering a scannable list of case studies or projects with an
 outcome datum. Provide a status only when that surface needs a chip, as `/lab`
