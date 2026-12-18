@@ -1,8 +1,8 @@
 ---
 // /work — case-study index. Renders the shared ProjectLedger (also used by
-// the homepage outcome ledger and the /lab index): title / body-size outcome
-// datum with signal-coloured headline metric. Work-category slice only; /lab
-// renders the side projects through the same component. See docs/plans/2026-07-03-console-mvp.md.
+// the homepage outcome ledger and the /lab index): title / mono outcome
+// datum. Work-category slice only; /lab renders the side
+// projects through the same component. See docs/plans/2026-07-03-console-mvp.md.
 
 import ProjectLedger from "../../components/ProjectLedger/index.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -45,8 +45,7 @@ const jsonLd = {
 
   <div class="work">
     <section class="work-head">
-      <p class="t-label work-eyebrow">work · case studies</p>
-      <h1 class="t-display work-title">Case studies.</h1>
+      <h1 class="t-label work-eyebrow">work · case studies</h1>
       <p class="work-intro">
         The evidence behind the outcomes. Each entry is a real project, with the decisions
         and the numbers that came out of it.
@@ -78,11 +77,6 @@ const jsonLd = {
   }
 
   .work-eyebrow {
-    margin: 0;
-  }
-
-  .work-title {
-    font-size: clamp(28px, 4vw, 40px);
     margin: 0;
   }
 
