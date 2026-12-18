@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "@chromatic-com/playwright";
+import { expect } from "@playwright/test";
 import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
 import {
@@ -94,6 +95,51 @@ for (const route of ROUTES) {
       await page
         .locator("#figure-sample-conversation .sample-still")
         .evaluate((image: HTMLImageElement) => image.decode());
+    }
+
+    if (route === "/notes/pascals-nebula") {
+      const video = page.locator("video.hero-video");
+      await video.waitFor({ state: "visible" });
+      await page.waitForFunction(() => {
+        const el = document.querySelector<HTMLVideoElement>("video.hero-video");
+        if (!el?.poster) return false;
+        const posterUrl = new URL(el.poster, document.baseURI).href;
+        return performance
+          .getEntriesByType("resource")
+          .some(
+            (entry) =>
+              entry instanceof PerformanceResourceTiming &&
+              entry.name === posterUrl &&
+              entry.responseEnd > 0,
+          );
+      });
+      await video.evaluate(async (el: HTMLVideoElement) => {
+        const posterUrl = new URL(el.poster, document.baseURI).href;
+        const image = new Image();
+        image.src = posterUrl;
+        await image.decode();
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        );
+      });
+      // Chromium's native media controls animate a loading indicator inside a
+      // closed UA shadow root after `preload="none"` resource selection settles.
+      // Neither `document.getAnimations()` nor `animations: "disabled"` reaches
+      // it, so wait until two consecutive captures of the video box match.
+      let previousFrame: Buffer | null = null;
+      await expect
+        .poll(
+          async () => {
+            const currentFrame = await video.screenshot();
+            const settled =
+              previousFrame !== null &&
+              Buffer.compare(previousFrame, currentFrame) === 0;
+            previousFrame = currentFrame;
+            return settled;
+          },
+          { intervals: [150], timeout: 10_000 },
+        )
+        .toBe(true);
     }
 
     // In CI the pixelmatch baselines are untrustworthy — they're
