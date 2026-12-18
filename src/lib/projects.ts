@@ -160,3 +160,20 @@ export function formatSpan(
   const yearStr = sy === ey ? String(sy) : `${sy}–${ey}`;
   return `${yearStr} · ${months} month${months === 1 ? "" : "s"}`;
 }
+
+/** Month-and-year range string for fact strips whose dates are recorded by month. */
+export function formatMonthSpan(
+  startISO: string | null,
+  shipISO: string | null,
+): string {
+  return [startISO, shipISO]
+    .filter((date): date is string => Boolean(date))
+    .map((date) =>
+      new Intl.DateTimeFormat("en-GB", {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(new Date(`${date}T00:00:00Z`)),
+    )
+    .join(" to ");
+}

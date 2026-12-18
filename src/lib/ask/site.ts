@@ -16,7 +16,12 @@ import { ABOUT_NARRATIVE } from "../about";
 import { evalsEvidenceBlocks } from "../evals-evidence";
 import { listExperience } from "../experience";
 import { formatNoteDate, listPosts, readPost } from "../posts";
-import { listProjects, projectHref, readProject } from "../projects";
+import {
+  formatMonthSpan,
+  listProjects,
+  projectHref,
+  readProject,
+} from "../projects";
 import { readSkills } from "../skills";
 import { STATUS } from "../status";
 import {
@@ -94,7 +99,9 @@ export async function buildSiteCorpus(): Promise<CorpusArtifact> {
       project,
       spanOverride: isCxStrategy
         ? formatCxStrategySpan(project.startedAt)
-        : undefined,
+        : project.slug === "ai-chatbot" && project.category === "work"
+          ? formatMonthSpan(project.startedAt, project.shippedAt)
+          : undefined,
       body: [
         ...blocksFromMarkdoc(await entry.content()),
         ...(project.slug === "evals" ? evalsEvidenceBlocks() : []),

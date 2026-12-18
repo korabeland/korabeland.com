@@ -36,6 +36,12 @@ for (const [route, result] of cases) {
         "span",
         "result",
       ]);
+      await expect(page.locator(".strip")).not.toContainText("Not specified");
+      if (route === "/work/ai-chatbot") {
+        await expect(page.locator(".strip .fact-value").nth(2)).toHaveText(
+          "October 2025 to August 2026",
+        );
+      }
     }
     await expect(page.locator(".results-strip li").first()).toContainText(
       result,

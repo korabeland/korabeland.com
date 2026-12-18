@@ -20,6 +20,7 @@ import SmsPilotStory from "../../components/SmsPilotStory/index.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { serializeJsonLd } from "../../lib/json-ld";
 import {
+  formatMonthSpan,
   formatSpan,
   listProjects,
   mapMetrics,
@@ -63,17 +64,8 @@ const cxSpan =
 const factSpan =
   slug === CX_STRATEGY_SLUG
     ? cxSpan
-    : slug === SMS_PILOT_SLUG
-      ? [project.startedAt, project.shippedAt]
-          .filter((date): date is string => Boolean(date))
-          .map((date) =>
-            new Intl.DateTimeFormat("en-GB", {
-              month: "long",
-              year: "numeric",
-              timeZone: "UTC",
-            }).format(new Date(`${date}T00:00:00Z`)),
-          )
-          .join(" to ")
+    : slug === SMS_PILOT_SLUG || slug === "ai-chatbot"
+      ? formatMonthSpan(project.startedAt, project.shippedAt)
       : span;
 const facts = [
   { label: "role", value: project.role || "Not specified" },
@@ -104,9 +96,11 @@ if (project.nextProject) {
 }
 
 const jsonLdDateCreated =
-  slug === CX_STRATEGY_SLUG
+  slug === CX_STRATEGY_SLUG || slug === "ai-chatbot"
     ? project.startedAt?.slice(0, 7)
     : project.startedAt;
+const jsonLdDatePublished =
+  slug === "ai-chatbot" ? project.shippedAt?.slice(0, 7) : project.shippedAt;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -116,8 +110,8 @@ const jsonLd = {
   url: `https://korabeland.com/work/${slug}`,
   author: { "@id": "https://korabeland.com/#person" },
   ...(jsonLdDateCreated ? { dateCreated: jsonLdDateCreated } : {}),
-  ...(project.shippedAt && slug !== SMS_PILOT_SLUG
-    ? { datePublished: project.shippedAt }
+  ...(jsonLdDatePublished && slug !== SMS_PILOT_SLUG
+    ? { datePublished: jsonLdDatePublished }
     : {}),
 };
 ---
