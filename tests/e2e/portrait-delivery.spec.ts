@@ -167,18 +167,25 @@ for (const route of ["/", "/about"]) {
       test("a toggle after the hidden palette has loaded but before it has decoded keeps the old portrait", async ({
         page,
       }) => {
-        // Decoding is slow, so the warmed palette is fetched but not yet ready
-        // to paint when the visitor toggles.
-        await page.addInitScript(() => {
+        // The warmed palette is fetched but its decode stays pending until the
+        // test releases it. A timed delay would start at the image's load, so a
+        // slow runner could outlast it before sampling ends and fail a correct
+        // swap.
+        await page.addInitScript((incoming) => {
           const decode = HTMLImageElement.prototype.decode;
+          let release!: () => void;
+          const decodeGate = new Promise<void>((resolve) => {
+            release = resolve;
+          });
+          Object.assign(window, { releasePortraitDecode: release });
           HTMLImageElement.prototype.decode = function (
             this: HTMLImageElement,
           ) {
-            return new Promise<void>((resolve) =>
-              setTimeout(resolve, 1500),
-            ).then(() => decode.call(this));
+            if (!this.closest(`.portrait-${incoming}`))
+              return decode.call(this);
+            return decodeGate.then(() => decode.call(this));
           };
-        });
+        }, other(shift));
         await page.goto(`${route}?shift=${shift}`, { waitUntil: "load" });
         await expect.poll(() => hiddenIsReady(page, other(shift))).toBe(true);
         await page.locator(".shift-toggle").click();
@@ -189,6 +196,15 @@ for (const route of ["/", "/about"]) {
         for (const frame of await sampleFrames(page, 30)) {
           expect(frame).toEqual({ shown: [shift], ready: true });
         }
+        await expect(page.locator(".portrait-stack")).toHaveAttribute(
+          "data-hold",
+          shift,
+        );
+        await page.evaluate(() =>
+          (
+            window as unknown as { releasePortraitDecode: () => void }
+          ).releasePortraitDecode(),
+        );
         await expect(page.locator(".portrait-stack")).not.toHaveAttribute(
           "data-hold",
           /.*/,
