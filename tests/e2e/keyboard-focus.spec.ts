@@ -1,9 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 
-// WCAG 2.4.11 (Focus Not Obscured) — the sticky .chrome header must never
-// cover the focused element after using "skip to content" or while tabbing
-// forward (Tab) and backward (Shift+Tab) through main content at phone and
-// desktop widths.
+// WCAG 2.4.11 (Focus Not Obscured) — focus remains visible after the skip
+// link and while tabbing through main content, with a scrolling phone header
+// and a sticky desktop header.
 
 const ROUTES = [
   "/notes/pascals-nebula",
@@ -119,10 +118,10 @@ for (const viewport of VIEWPORTS) {
   }
 }
 
-test("Shift+Tab scrolls a focusable link out from behind the sticky header at 390px", async ({
+test("Shift+Tab scrolls a focusable link out from behind the sticky header at 1280px", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 812 });
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/notes/cognitive-debt");
   await page.locator("main#main").waitFor({ state: "visible" });
 

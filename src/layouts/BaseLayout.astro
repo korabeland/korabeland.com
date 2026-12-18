@@ -530,6 +530,12 @@ const NAV_LINKS: readonly NavLink[] = [
       min-height: 44px;
       box-sizing: border-box;
     }
+    .chrome-nav a.is-active {
+      border-bottom-color: transparent;
+      text-decoration: underline;
+      text-decoration-color: var(--signal);
+      text-underline-offset: 3px;
+    }
     .chrome-nav a::after {
       content: none;
     }

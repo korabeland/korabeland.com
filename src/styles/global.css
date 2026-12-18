@@ -461,13 +461,21 @@ body {
   height: max(100%, 44px);
 }
 
+@media not all and (pointer: coarse) {
+  .hero-social-link::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: max(100%, 26px);
+    height: max(100%, 44px);
+  }
+}
+
 @media (pointer: coarse) {
   .hero-portrait-cap {
     flex-wrap: wrap;
-  }
-
-  .hero-portrait-cap .hero-social {
-    gap: 0;
   }
 
   .hero-social-link {
