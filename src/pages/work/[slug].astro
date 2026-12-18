@@ -60,32 +60,27 @@ const cxSpan =
   slug === CX_STRATEGY_SLUG
     ? formatCxStrategySpan(project.startedAt)
     : undefined;
-const factSpan = slug === CX_STRATEGY_SLUG ? cxSpan : span;
-const smsPilotStart = project.startedAt
-  ? new Intl.DateTimeFormat("en-GB", {
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC",
-    }).format(new Date(`${project.startedAt}T00:00:00Z`))
-  : "";
-
-// Fact strip: Role / Team / Stack / Span.
-const facts =
-  slug === SMS_PILOT_SLUG
-    ? [
-        { label: "role", value: project.role || "—" },
-        { label: "team", value: project.team || "—" },
-        { label: "stack", value: project.stack || "—" },
-        { label: "outcome", value: project.outcome || "—" },
-        { label: "started", value: smsPilotStart },
-        { label: "shipped", value: "September 2026" },
-      ]
-    : [
-        { label: "role", value: project.role || "—" },
-        { label: "team", value: project.team || "—" },
-        { label: "stack", value: project.stack || "—" },
-        ...(factSpan ? [{ label: "span", value: factSpan }] : []),
-      ];
+const factSpan =
+  slug === CX_STRATEGY_SLUG
+    ? cxSpan
+    : slug === SMS_PILOT_SLUG
+      ? [project.startedAt, project.shippedAt]
+          .filter((date): date is string => Boolean(date))
+          .map((date) =>
+            new Intl.DateTimeFormat("en-GB", {
+              month: "long",
+              year: "numeric",
+              timeZone: "UTC",
+            }).format(new Date(`${date}T00:00:00Z`)),
+          )
+          .join(" to ")
+      : span;
+const facts = [
+  { label: "role", value: project.role || "—" },
+  { label: "team", value: project.team || "—" },
+  { label: "span", value: factSpan || "—" },
+  { label: "result", value: project.outcome || "—" },
+];
 
 const outcomeMetrics = mapMetrics(slug, project.outcomeMetrics);
 const fieldLog = project.fieldLog.map((f) => ({

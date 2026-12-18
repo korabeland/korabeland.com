@@ -247,14 +247,16 @@ test("/lab/relocation-playbook renders the five inline diagrams without overflow
     }
   }
   await expect(page.locator(".strip .fact-label")).toHaveText([
-    "stack",
+    "role",
+    "team",
     "span",
-    "status",
+    "result",
   ]);
   await expect(page.locator(".strip .fact-value")).toHaveText([
-    "Markdown files · Claude Code · Notion · Calendar",
+    "Solo design + build",
+    "Solo project",
     "2026 · 6 months",
-    "complete",
+    "reusable plain-file kit · process case study",
   ]);
   await expect(page.locator(".head-meta .statuschip")).toHaveText("complete");
   await expect(

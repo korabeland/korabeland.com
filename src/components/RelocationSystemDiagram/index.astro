@@ -10,6 +10,10 @@ interface Props {
 
 const { variant = "system-overview" } = Astro.props;
 const captionId = `reloc-diagram-caption-${variant}`;
+const phoneWidth =
+  variant === "system-overview" || variant === "weekly-agenda" ? 941 : 1024;
+const phoneHeight =
+  variant === "system-overview" || variant === "weekly-agenda" ? 1672 : 1536;
 
 const diagrams: Record<
   RelocationDiagramVariant,
@@ -49,6 +53,8 @@ const imagePath = (
   format: string,
 ) =>
   `/lab/relocation-playbook/diagrams/${variant}-${shift}.gen.${width}.${format}`;
+const phoneImagePath = (shift: (typeof shifts)[number], format: string) =>
+  `/lab/relocation-playbook/diagrams/${variant}-phone-${shift}.gen.680.${format}`;
 const imageSrcset = (shift: (typeof shifts)[number], format: string) =>
   widths
     .map((width) => `${imagePath(shift, width, format)} ${width}w`)
@@ -68,6 +74,20 @@ const imageSrcset = (shift: (typeof shifts)[number], format: string) =>
     {
       shifts.map((shift) => (
         <picture class:list={["diagram-picture", `diagram-${shift}`]} data-shift={shift}>
+          <source
+            media="(max-width: 680px)"
+            type="image/avif"
+            data-srcset={phoneImagePath(shift, "avif")}
+            width={phoneWidth}
+            height={phoneHeight}
+          />
+          <source
+            media="(max-width: 680px)"
+            type="image/webp"
+            data-srcset={phoneImagePath(shift, "webp")}
+            width={phoneWidth}
+            height={phoneHeight}
+          />
           <source
             type="image/avif"
             data-srcset={imageSrcset(shift, "avif")}
@@ -92,13 +112,16 @@ const imageSrcset = (shift: (typeof shifts)[number], format: string) =>
     }
   </div>
   <noscript>
-    <img
-      class="diagram-noscript-image"
-      src={imagePath("night", 680, "webp")}
-      alt={alt}
-      width="1536"
-      height="1024"
-    />
+    <picture>
+      <source media="(max-width: 680px)" srcset={phoneImagePath("night", "webp")} width={phoneWidth} height={phoneHeight} />
+      <img
+        class="diagram-noscript-image"
+        src={imagePath("night", 680, "webp")}
+        alt={alt}
+        width="1536"
+        height="1024"
+      />
+    </picture>
   </noscript>
 </figure>
 

@@ -41,11 +41,11 @@ const status = project.shippedAt ? "complete" : "in flight";
 
 const span = formatSpan(project.startedAt, project.shippedAt);
 
-// Fact strip on /lab detail pages: Stack / Span / Status (Role and Team are omitted).
 const facts = [
-  { label: "stack", value: project.stack || "—" },
-  ...(slug === "evals" ? [] : [{ label: "span", value: span || "—" }]),
-  { label: "status", value: status },
+  { label: "role", value: project.role || "—" },
+  { label: "team", value: project.team || "—" },
+  { label: "span", value: span || "—" },
+  { label: "result", value: project.outcome || "—" },
 ];
 
 const relocationStoryParts =

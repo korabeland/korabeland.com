@@ -46,14 +46,14 @@ for (const shift of SHIFTS) {
         await expect(page.locator(".strip .fact-label")).toHaveText([
           "role",
           "team",
-          "stack",
           "span",
+          "result",
         ]);
         await expect(page.locator(".strip .fact-value")).toHaveText([
           "Led discovery and definition",
           "CX team, with staff from 17 functions",
-          "Claude · Miro · Juno · Microsoft Teams · Microsoft SharePoint",
           "May to July 2026",
+          "21 workshops, 57 staff, 17 functions · strategy approved",
         ]);
 
         // Public JSON-LD metadata preserves month-only precision (no invented day).
