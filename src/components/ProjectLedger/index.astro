@@ -1,14 +1,14 @@
 ---
-// ProjectLedger — the outcome ledger list (title / mono outcome datum /
-// optional status chip). Shared by the homepage's "work · outcome ledger" section and
-// /work's "all case studies" index — previously hand-duplicated across both
-// pages with identical grammar. Surface differences are parameters: heading
-// copy, the home-only "all case studies →" link, the empty-state copy
-// (differs per page — preserved verbatim), and the home-only per-row
+// ProjectLedger — the outcome ledger list (title / body-size outcome datum with
+// signal-coloured headline metric / optional status chip). Shared by the
+// homepage's "work · outcome ledger" section, /work, and /lab. Surface
+// differences are parameters: heading copy, optional more-link, empty-state
+// copy (differs per page — preserved verbatim), and the home-only per-row
 // stagger-in reveal.
 
 import SectionHead from "../SectionHead.astro";
 import StatusChip from "../StatusChip/StatusChip.astro";
+import { splitOutcomeHighlight } from "./format-outcome";
 
 interface LedgerItem {
   slug: string;
@@ -47,6 +47,8 @@ const {
   emptyMessage,
   stagger = false,
 } = Astro.props;
+
+const hasStatus = items.some((item) => Boolean(item.status));
 ---
 
 <section class="ledger-section" aria-labelledby={headingId}>
@@ -55,21 +57,28 @@ const {
   {
     items.length > 0 ? (
       <ol class="ledger">
-        {items.map((item, i) => (
-          <li
-            class="ledger-row"
-            style={stagger ? `--row: ${i}` : undefined}
-            data-stagger={stagger ? "" : undefined}
-          >
-            <a class="ledger-link" href={item.href}>
-              <span class="ledger-name">{item.title}</span>
-              <span class="t-mono ledger-datum">{item.outcome}</span>
-              {item.status && (
-                <StatusChip status={item.status} variant="chip" label={item.statusLabel} wrapLabel />
-              )}
-            </a>
-          </li>
-        ))}
+        {items.map((item, i) => {
+          const { metric, rest } = splitOutcomeHighlight(item.outcome);
+          return (
+            <li
+              class="ledger-row"
+              style={stagger ? `--row: ${i}` : undefined}
+              data-stagger={stagger ? "" : undefined}
+            >
+              <a class:list={["ledger-link", hasStatus && "ledger-link--with-status"]} href={item.href}>
+                <span class="ledger-name">{item.title}</span>
+                <span class="ledger-datum">
+                  {metric && <span class="ledger-metric">{metric}</span>}
+                  {metric && rest ? " " : ""}
+                  {rest}
+                </span>
+                {item.status && (
+                  <StatusChip status={item.status} variant="chip" label={item.statusLabel} wrapLabel />
+                )}
+              </a>
+            </li>
+          );
+        })}
       </ol>
     ) : (
       <p class="t-mono ledger-empty">{emptyMessage}</p>
@@ -96,12 +105,16 @@ const {
 
   .ledger-link {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     align-items: baseline;
     gap: var(--s-5);
     padding: var(--s-4) var(--s-2);
     text-decoration: none;
     transition: background 150ms ease;
+  }
+
+  .ledger-link--with-status {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(88px, auto);
   }
 
   .ledger-link > :last-child {
@@ -123,9 +136,16 @@ const {
   }
 
   .ledger-datum {
-    text-transform: none;
-    letter-spacing: 0.02em;
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.4;
     color: var(--ink-soft);
+  }
+
+  .ledger-metric {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--signal);
   }
 
   .ledger .statuschip--chip {
@@ -139,7 +159,12 @@ const {
 
   @media (max-width: 680px) {
     .ledger-link {
+      grid-template-columns: 1fr;
+      gap: var(--s-2);
+    }
+    .ledger-link--with-status {
       grid-template-columns: 1fr auto;
+      gap: var(--s-2) var(--s-4);
     }
     .ledger-datum {
       grid-column: 1 / -1;

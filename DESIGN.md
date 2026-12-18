@@ -223,7 +223,7 @@ Two things the format does not do, and this file therefore still owns. It has no
 
 1. **Proof over polish.** Case studies with outcomes are the product; the design frames them.
 2. **Every number real.** No fabricated stats, ever. Numbers derive from content collections or approved case-study facts.
-3. **One signal accent.** `--signal` marks what matters (status, active, focus) — amber by night, indigo/periwinkle by day (a cool complement drawn from the portrait). Green appears only as a semantic "shipped/positive" state. Nothing else competes.
+3. **One signal accent.** `--signal` marks what matters (status, active, focus, and ledger headline metrics) — amber by night, indigo/periwinkle by day (a cool complement drawn from the portrait). Green appears only as a semantic "shipped/positive" state. Nothing else competes.
 4. **Scanned, not read.** Status rail, ledgers, fact strips. Prose earns its place after the data.
 5. **Understated confidence.** No banner, no hype, no exclamation marks. (The old availability strip is gone — visible open-to-work copy was removed wholesale in PR #30; job-seeking context stays LLM-facing only.)
 
@@ -239,7 +239,7 @@ Default (no attribute) is **night** — the console. `[data-time="day"]` is the 
 | `--ink-soft` | `oklch(0.72 0.01 110)` ≈ #a6a99c | `oklch(0.43 0.01 250)` ≈ #565a62 | Secondary text |
 | `--ink-mute` | `oklch(0.62 0.01 110)` ≈ #8a8d81 | `oklch(0.52 0.01 250)` ≈ #6d717a | Recessive meta |
 | `--rule` | `oklch(0.31 0.012 250)` ≈ #2c3037 | `oklch(0.88 0.008 100)` ≈ #dbd9cf | Hairlines |
-| `--signal` | `oklch(0.75 0.12 70)` ≈ #d99a3c (amber) | `oklch(0.48 0.15 268)` ≈ #3a55b1 (indigo) | **The signal** — status, active, focus. Night amber, day indigo (the portrait's complement) |
+| `--signal` | `oklch(0.75 0.12 70)` ≈ #d99a3c (amber) | `oklch(0.48 0.15 268)` ≈ #3a55b1 (indigo) | **The signal** — status, active, focus, ledger headline metrics. Night amber, day indigo (the portrait's complement) |
 | `--moss` | `oklch(0.62 0.06 145)` ≈ #6a8f6a | `oklch(0.48 0.06 145)` ≈ #4a6f4d | Semantic "shipped/positive" only |
 | `--moss-soft` | `oklch(0.40 0.04 145)` | `oklch(0.78 0.04 145)` | Shipped fill/halo |
 
@@ -260,7 +260,7 @@ Measured against paper (2026-07-29, from the hex approximations): `--ink` 14.46:
 ## 4. Layout grammar
 
 - **Status rail** — the site chrome is a readout: wordmark · shift toggle · nav (mono labels) · contact CTA. Active nav = signal underline.
-- **Outcome ledger** — homepage work index: rows of `name · datum · status chip`, hairline-separated, tabular numerals. Status chips: signal = in flight, moss = shipped.
+- **Outcome ledger** — home, `/work`, and `/lab` project lists: rows of `name · body-size datum (leading headline number in --signal) · optional status chip`, hairline-separated, tabular numerals. Status chips: signal = in flight, moss = shipped.
 - **Fact strip** — top of every case study: Role / Scope / Span / Status in a bordered mono grid.
 - **Metrics block** — bordered rows of `metric label · mono value`, placed before or immediately after the first prose block.
 - **Section head** — the recurring section grammar: mono t-label heading over a 1px `--ink` underline, optional mono more-link on the right. One component (`src/components/SectionHead.astro`), never re-implemented per page.

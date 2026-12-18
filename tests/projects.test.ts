@@ -198,20 +198,24 @@ describe("project listing titles", () => {
 
     expect(bySlug.get("call-tiering")).toMatchObject({
       title: "From Coverage to Intent-based Dialling",
-      listingTitle: "Call Tiering: From Coverage to Intent-based Dialling",
+      listingTitle: "Call Tiering: cutting calls to low-intent leads",
     });
     expect(bySlug.get("lead-scoring")).toMatchObject({
       title: "Precision Dialling via Predictive Modelling",
-      listingTitle: "Lead Scoring: Precision Dialling via Predictive Modelling",
+      listingTitle: "Lead Scoring: designing a score for each lead",
+    });
+    expect(bySlug.get("ai-sms-pilot")).toMatchObject({
+      title: "AI SMS Pilot: running a pilot from end to end",
+      listingTitle: "AI SMS Pilot: launching custom texting agents",
     });
   });
 
-  it("uses the case-study title when no listing title is set", async () => {
+  it("uses the project title when no listing title is set", async () => {
     const projects = await listProjects();
-    const project = projects.find((entry) => entry.slug === "ai-sms-pilot");
+    const project = projects.find((entry) => entry.slug === "perian");
     expect(project).toBeDefined();
     if (!project) {
-      throw new Error('Expected "ai-sms-pilot" project fixture to exist');
+      throw new Error('Expected "perian" project fixture to exist');
     }
     expect(project.listingTitle).toBe(project.title);
   });

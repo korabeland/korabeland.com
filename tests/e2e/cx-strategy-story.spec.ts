@@ -37,7 +37,7 @@ for (const shift of SHIFTS) {
         expect(overflow).toBeLessThanOrEqual(0);
 
         await expect(page.locator("h1.head-title")).toHaveText(
-          "CX Strategy: From 21 Workshops to One Traceable Plan",
+          "CX Strategy: from 21 workshops to one traceable plan",
         );
         await expect(page.locator(".head-subtitle")).toHaveText(
           "I led discovery and definition for a customer experience strategy across 21 workshops, 57 staff, and 17 functions, with every finding traced back to what staff said. Leadership approved the strategy, with design sprints planned next.",
@@ -479,10 +479,11 @@ test("work listing and ai-chatbot link to /work/cx-strategy", async ({
   const entry = page.locator('.ledger a[href="/work/cx-strategy"]');
   await expect(entry).toBeVisible();
   await expect(entry.locator(".ledger-name")).toHaveText(
-    "CX Strategy: 21 Workshops, One Plan",
+    "CX Strategy: from 21 workshops to one traceable plan",
   );
+  await expect(entry.locator(".ledger-metric")).toHaveText("57");
   await expect(entry.locator(".ledger-datum")).toHaveText(
-    "21 workshops, 57 staff, 17 functions · strategy approved",
+    "57 staff across 17 functions; strategy approved.",
   );
 
   await page.goto("/work/ai-chatbot");

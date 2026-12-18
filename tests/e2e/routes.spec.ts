@@ -45,6 +45,8 @@ test("/ renders the operator's console home", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
   await expect(page.locator("h1#hero-heading")).toContainText("scale");
+  const heroText = (await page.locator(".hero-text").textContent()) ?? "";
+  expect(heroText.match(/washington,?\s*dc/gi) ?? []).toHaveLength(1);
   await expect(page.locator("#ledger-heading")).toContainText("outcome ledger");
   // U8 curation: home features exactly three case studies. Scoped to the work
   // ledger section — the separate lab band below renders its own .ledger-row
@@ -59,14 +61,21 @@ test("/ renders the operator's console home", async ({ page }) => {
     "href",
     "/work/call-tiering",
   );
+  await expect(homeRows.nth(0).locator(".ledger-metric")).toHaveText(
+    "Less than 1%",
+  );
   await expect(homeRows.nth(1).locator("a")).toHaveAttribute(
     "href",
     "/work/lead-scoring",
+  );
+  await expect(homeRows.nth(1).locator(".ledger-metric")).toHaveText(
+    "About 600k",
   );
   await expect(homeRows.nth(2).locator("a")).toHaveAttribute(
     "href",
     "/work/ai-sms-pilot",
   );
+  await expect(homeRows.nth(2).locator(".ledger-metric")).toHaveCount(0);
   await expect(homeRows.locator(".statuschip")).toHaveCount(0);
   await expect(page.locator('a.section-more[href="/work"]')).toBeVisible();
   // Lab band: a separate section, one row per side project, its own more-link
@@ -78,6 +87,18 @@ test("/ renders the operator's console home", async ({ page }) => {
     page.locator('section[aria-labelledby="lab-heading"] .statuschip').first(),
   ).toBeVisible();
   await expect(page.locator('a.section-more[href="/lab"]')).toBeVisible();
+  // Approved KOC-12 shift_log placement: activity grid sits below Lab and Notes.
+  const sectionOrder = await page
+    .locator(".home > section")
+    .evaluateAll((nodes) =>
+      nodes.map((node) => node.getAttribute("aria-labelledby")),
+    );
+  expect(sectionOrder.indexOf("shift-heading")).toBeGreaterThan(
+    sectionOrder.indexOf("lab-heading"),
+  );
+  expect(sectionOrder.indexOf("shift-heading")).toBeGreaterThan(
+    sectionOrder.indexOf("notes-heading"),
+  );
   await expect(page.locator("#close-heading")).toContainText(
     "the short version",
   );
@@ -166,6 +187,7 @@ test("/work renders the case-study index", async ({ page }) => {
   await expect(page.locator(".work-eyebrow")).toContainText(
     "work · case studies",
   );
+  await expect(page.locator("h1.work-title")).toHaveText("Case studies.");
   await expect(page.locator('a[href="/work/lead-scoring"]')).toBeVisible();
   await expect(
     page.locator('.ledger a[href="/work/call-tiering"]'),
@@ -191,6 +213,7 @@ test("/lab renders the tinkering index, work case studies absent", async ({
   await expect(page.locator(".work-eyebrow")).toContainText(
     "lab · AI code tinkering",
   );
+  await expect(page.locator("h1.work-title")).toHaveText("Side projects.");
   // Every side project gets a row; the count is the lab slice, not all projects.
   await expect(page.locator(".ledger-row")).toHaveCount(
     labProjectRoutes.length,
