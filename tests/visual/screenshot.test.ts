@@ -140,6 +140,16 @@ for (const route of ROUTES) {
           { intervals: [150], timeout: 10_000 },
         )
         .toBe(true);
+      // `locator.screenshot()` scrolls the video into view when it extends past
+      // the fold (e.g. 1280×800); return to the top so the sticky header stays
+      // anchored at y=0 in the full-page capture.
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) => {
+            window.scrollTo(0, 0);
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+          }),
+      );
     }
 
     // In CI the pixelmatch baselines are untrustworthy — they're
