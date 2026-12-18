@@ -1,6 +1,6 @@
 ---
 // CaseStudy/index.astro — case-study page layout, console skin. Fact strip
-// (Role/Team/Span/Result) and a short results strip up top. The complete
+// (Role/Team/Span/Result) for work and a short results strip up top. The complete
 // outcome metrics remain after the story, followed by field log and reflection.
 // Motion moment 3 of 3: reading-progress meter, CSS scroll-driven, guarded
 // by @supports + prefers-reduced-motion. See DESIGN.md §4 and §9.
@@ -32,7 +32,7 @@ interface Props {
   subtitle?: string;
   /** Optional status shown for lab projects. Work pages omit it. */
   status?: string;
-  facts: Fact[];
+  facts?: Fact[];
   heroImage?: string;
   heroImageAlt?: string;
   fieldLog?: LogEntry[];
@@ -49,7 +49,7 @@ const {
   title,
   subtitle,
   status,
-  facts,
+  facts = [],
   heroImage,
   heroImageAlt = "",
   fieldLog = [],
@@ -117,7 +117,7 @@ const HERO_SIZES = "(max-width: 960px) 100vw, 960px";
 </section>
 
 {/* Fact strip: Role / Team / Span / Result */}
-<FactStrip facts={facts} />
+{facts.length > 0 && <FactStrip facts={facts} />}
 
 {outcomeMetrics.length > 0 && (
   <section class="results-strip" aria-labelledby="results-heading">

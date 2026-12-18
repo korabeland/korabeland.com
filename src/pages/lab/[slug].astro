@@ -13,7 +13,6 @@ import { buildRelocationStoryParts } from "../../components/RelocationSystemDiag
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { serializeJsonLd } from "../../lib/json-ld";
 import {
-  formatSpan,
   listProjects,
   mapMetrics,
   projectHref,
@@ -38,18 +37,6 @@ const content = await project.content();
 // Status derives from shippedAt: "complete" on /lab detail pages when shipped,
 // "in flight" otherwise (/work keeps "shipped").
 const status = project.shippedAt ? "complete" : "in flight";
-
-const span = formatSpan(project.startedAt, project.shippedAt);
-
-const facts = [
-  { label: "role", value: project.role || "Not specified" },
-  { label: "team", value: project.team || "Not specified" },
-  {
-    label: "span",
-    value: span || project.shippedAt?.slice(0, 4) || "Not specified",
-  },
-  { label: "result", value: project.outcome || "Not specified" },
-];
 
 const relocationStoryParts =
   slug === "relocation-playbook" ? buildRelocationStoryParts(content) : null;
@@ -95,7 +82,6 @@ const jsonLd = {
     title={project.title}
     subtitle={project.description}
     status={status}
-    facts={facts}
     heroImage={project.heroImage ?? undefined}
     heroImageAlt={`${project.title} hero`}
     outcomeMetrics={outcomeMetrics}

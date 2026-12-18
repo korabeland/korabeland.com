@@ -15,12 +15,16 @@ for (const [route, result] of cases) {
     page,
   }) => {
     await page.goto(route);
-    await expect(page.locator(".strip .fact-label")).toHaveText([
-      "role",
-      "team",
-      "span",
-      "result",
-    ]);
+    if (route.startsWith("/lab/")) {
+      await expect(page.locator(".strip")).toHaveCount(0);
+    } else {
+      await expect(page.locator(".strip .fact-label")).toHaveText([
+        "role",
+        "team",
+        "span",
+        "result",
+      ]);
+    }
     await expect(page.locator(".results-strip li").first()).toContainText(
       result,
     );
@@ -34,7 +38,7 @@ for (const [route, result] of cases) {
   });
 }
 
-for (const route of ["/work/ai-sms-pilot", "/lab/evals"]) {
+for (const route of ["/work/ai-sms-pilot"]) {
   test(`${route} retains all four fact labels without em dashes`, async ({
     page,
   }) => {
@@ -48,6 +52,14 @@ for (const route of ["/work/ai-sms-pilot", "/lab/evals"]) {
     await expect(page.locator(".strip")).not.toContainText("—");
   });
 }
+
+test("Lab evaluation suite omits the work case-study fact strip", async ({
+  page,
+}) => {
+  await page.goto("/lab/evals");
+  await expect(page.locator(".strip")).toHaveCount(0);
+  await expect(page.locator(".results-strip")).toHaveCount(0);
+});
 
 test("Call Tiering headings fit without splitting words at phone and desktop widths", async ({
   page,
