@@ -53,7 +53,7 @@ for (const shift of SHIFTS) {
           "Led discovery and definition",
           "CX team, with staff from 17 functions",
           "May to July 2026",
-          "21 workshops, 57 staff, 17 functions · strategy approved",
+          "57 staff across 17 functions; strategy approved.",
         ]);
 
         // Public JSON-LD metadata preserves month-only precision (no invented day).
