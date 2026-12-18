@@ -76,6 +76,19 @@ test("Call Tiering headings fit without splitting words at phone and desktop wid
       });
       expect(fits).toBe(true);
     }
+    const gaps = await headings.evaluateAll((elements) =>
+      elements.slice(0, -1).map((element, index) => {
+        const last = document.createRange();
+        const next = document.createRange();
+        last.selectNodeContents(element);
+        next.selectNodeContents(elements[index + 1]);
+        return (
+          Math.min(...Array.from(next.getClientRects(), (rect) => rect.left)) -
+          Math.max(...Array.from(last.getClientRects(), (rect) => rect.right))
+        );
+      }),
+    );
+    expect(gaps.every((gap) => gap >= 8)).toBe(true);
   }
 });
 
