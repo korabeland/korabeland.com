@@ -82,7 +82,6 @@ const NAV_LINKS: readonly NavLink[] = [
     ariaLabel: "field notes",
   },
   { key: "about", href: "/about", label: "about" },
-  { key: "colophon", href: "/colophon", label: "colophon" },
 ] as const;
 ---
 
@@ -286,15 +285,17 @@ const NAV_LINKS: readonly NavLink[] = [
       const chrome = document.querySelector<HTMLElement>("header.chrome");
       if (chrome) {
         const syncChromeHeight = () => {
-          const height = Math.ceil(chrome.getBoundingClientRect().height);
-          if (height > 0) {
-            document.documentElement.style.setProperty(
-              "--chrome-height",
-              `${height}px`,
-            );
-          }
+          const height =
+            getComputedStyle(chrome).position === "sticky"
+              ? Math.ceil(chrome.getBoundingClientRect().height)
+              : 0;
+          document.documentElement.style.setProperty(
+            "--chrome-height",
+            `${height}px`,
+          );
         };
         syncChromeHeight();
+        window.addEventListener("resize", syncChromeHeight);
         if (typeof ResizeObserver !== "undefined") {
           new ResizeObserver(syncChromeHeight).observe(chrome);
         }
@@ -487,30 +488,50 @@ const NAV_LINKS: readonly NavLink[] = [
   }
 
   @media (max-width: 680px) {
+    .chrome {
+      position: static;
+    }
     .chrome-inner {
-      grid-template-columns: 1fr;
-      row-gap: var(--s-3);
+      grid-template-columns: 1fr auto;
+      gap: 0 var(--s-2);
+      padding: var(--s-2) var(--s-4);
+    }
+    .chrome-left {
+      gap: var(--s-2);
+    }
+    .chrome-brand-text {
+      font-size: 16px;
     }
     .chrome-nav-row {
-      flex-wrap: wrap;
-      justify-content: flex-start;
-      gap: var(--s-3);
+      display: contents;
     }
-    /* Nav takes the full first line so no label is clipped; the toggle wraps
-       to its own line below rather than squeezing the nav. */
+    .chrome-cta {
+      grid-column: 2;
+      grid-row: 1;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      box-sizing: border-box;
+      padding-inline: var(--s-2);
+    }
     .chrome-nav {
-      flex: 1 1 100%;
-      overflow-x: auto;
-      /* overflow-x forces overflow-y to auto, which would clip the 44px
-         hit-area pads (global.css) at the scroll box. Padding gives the
-         pads room inside the clip box; the negative margin cancels the
-         layout shift, so nothing moves visually. */
-      padding-block: 14px;
-      margin-block: -14px;
+      grid-column: 1 / -1;
+      grid-row: 2;
     }
     .chrome-nav ul {
-      justify-content: flex-start;
-      gap: var(--s-4);
+      justify-content: space-between;
+      gap: 0;
+    }
+    .chrome-nav a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      box-sizing: border-box;
+    }
+    .chrome-nav a::after {
+      content: none;
     }
   }
 </style>
