@@ -485,7 +485,19 @@ test("header shows the contact CTA and shift toggle", async ({ page }) => {
   await page.goto("/work");
   const cta = page.locator(".chrome-cta");
   await expect(cta).toBeVisible();
-  await expect(cta).toHaveAttribute("href", "mailto:hello@korabeland.com");
+  await cta.click();
+  const panel = page.locator(".chrome-contact-panel");
+  await expect(panel).toBeVisible();
+  await expect(
+    panel.getByRole("link", { name: "hello@korabeland.com" }),
+  ).toHaveAttribute("href", "mailto:hello@korabeland.com");
+  await expect(
+    panel.getByRole("button", { name: "copy address" }),
+  ).toBeVisible();
+  await expect(panel.getByRole("link", { name: "linkedin" })).toHaveAttribute(
+    "href",
+    "https://www.linkedin.com/in/korabeland",
+  );
   await expect(page.locator(".chrome-left .shift-toggle")).toBeVisible();
 });
 
