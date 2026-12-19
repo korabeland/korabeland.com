@@ -7,6 +7,13 @@ import {
 } from "@/lib/story-segments";
 
 const body = (md: string) => Markdoc.parse(md);
+const blockText = (node: ReturnType<typeof body>) =>
+  node.children.map((block) =>
+    Array.from(block.walk())
+      .filter((child) => child.type === "text")
+      .map((child) => child.attributes.content)
+      .join(""),
+  );
 
 describe("splitStorySections: ordinary h2 boundaries", () => {
   it("splits on every h2 heading and keeps the intro separate", () => {
@@ -67,15 +74,12 @@ describe("buildStoryParts: figure placement rules", () => {
     );
     expect(parts.chapters).toHaveLength(1);
     expect(parts.chapters[0].title).toBe("A");
-    const text = (node: (typeof parts.chapters)[number]["before"]) =>
-      node.children.map((block) =>
-        Array.from(block.walk())
-          .filter((child) => child.type === "text")
-          .map((child) => child.attributes.content)
-          .join(""),
-      );
-    expect(text(parts.chapters[0].before)).toEqual(["A", "One."]);
-    expect(text(parts.chapters[0].after)).toEqual(["Two.", "Three.", "Four."]);
+    expect(blockText(parts.chapters[0].before)).toEqual(["A", "One."]);
+    expect(blockText(parts.chapters[0].after)).toEqual([
+      "Two.",
+      "Three.",
+      "Four.",
+    ]);
     expect(parts.closing.children[0].type).toBe("heading");
   });
 
@@ -114,8 +118,8 @@ describe("splitSectionAt: block slicing", () => {
       [2],
     );
     const split = splitSectionAt(parts.chapters[0].after, 2, "chapter after");
-    expect(split.before.children).toHaveLength(2);
-    expect(split.after.children).toHaveLength(1);
+    expect(blockText(split.before)).toEqual(["Two.", "Three."]);
+    expect(blockText(split.after)).toEqual(["Four."]);
   });
 
   it("throws when the count falls outside the section", () => {
