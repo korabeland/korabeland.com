@@ -323,6 +323,13 @@ const NAV_LINKS: readonly NavLink[] = [
             contactDisclosure.open = false;
           }
         });
+        contactDisclosure.addEventListener("focusout", (event) => {
+          if (!contactDisclosure.open) return;
+          const next = event.relatedTarget;
+          if (next instanceof Node && !contactDisclosure.contains(next)) {
+            contactDisclosure.open = false;
+          }
+        });
       }
     </script>
   </body>

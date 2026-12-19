@@ -54,14 +54,21 @@ const {
   const RESET_DELAY_MS = 2000;
   const timers = new WeakMap<HTMLButtonElement, number>();
 
-  function fallbackCopy(text: string): boolean {
+  function fallbackCopy(text: string, owner?: HTMLElement | null): boolean {
+    const previousFocus =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     const textarea = document.createElement("textarea");
     textarea.value = text;
     textarea.setAttribute("readonly", "");
     textarea.style.position = "fixed";
     textarea.style.top = "-9999px";
     textarea.style.opacity = "0";
-    document.body.appendChild(textarea);
+    // Keep the temporary element inside the control's container so focusout
+    // listeners on enclosing disclosures (like the header popover) do not
+    // close while the legacy fallback selects the text.
+    (owner ?? document.body).appendChild(textarea);
     textarea.select();
     let ok = false;
     try {
@@ -70,29 +77,34 @@ const {
       ok = false;
     } finally {
       textarea.remove();
+      if (previousFocus?.isConnected) {
+        previousFocus.focus({ preventScroll: true });
+      }
     }
     return ok;
   }
 
-  async function copyEmail(text: string): Promise<boolean> {
+  async function copyEmail(
+    text: string,
+    owner?: HTMLElement | null,
+  ): Promise<boolean> {
     if (navigator.clipboard?.writeText) {
       try {
         await navigator.clipboard.writeText(text);
         return true;
       } catch {
-        return fallbackCopy(text);
+        return fallbackCopy(text, owner);
       }
     }
-    return fallbackCopy(text);
+    return fallbackCopy(text, owner);
   }
 
   for (const button of document.querySelectorAll<HTMLButtonElement>(
     "button[data-copy-email]",
   )) {
     const defaultLabel = button.textContent?.trim() || "copy address";
-    const status = button
-      .closest(".contact-links")
-      ?.querySelector<HTMLElement>("[data-copy-status]");
+    const container = button.closest<HTMLElement>(".contact-links");
+    const status = container?.querySelector<HTMLElement>("[data-copy-status]");
 
     button.hidden = false;
 
@@ -103,7 +115,7 @@ const {
       const existing = timers.get(button);
       if (existing !== undefined) window.clearTimeout(existing);
 
-      const ok = await copyEmail(email);
+      const ok = await copyEmail(email, container);
       button.textContent = ok ? "copied" : "copy failed";
       button.dataset.copyState = ok ? "copied" : "failed";
       if (status) {

@@ -115,3 +115,48 @@ test("header contact disclosure keeps mailto and LinkedIn usable without JavaScr
 
   await context.close();
 });
+
+test("phone contact disclosure closes when Shift+Tab moves focus to nav", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/work");
+
+  const disclosure = page.locator("details[data-chrome-contact]");
+  const summary = disclosure.locator("summary.chrome-cta");
+  const panel = disclosure.locator(".chrome-contact-panel");
+  const aboutLink = page
+    .getByRole("navigation", { name: "Primary" })
+    .getByRole("link", { name: "about" });
+
+  await summary.focus();
+  await page.keyboard.press("Enter");
+  await expect(panel).toBeVisible();
+
+  await page.keyboard.press("Shift+Tab");
+  await expect(aboutLink).toBeFocused();
+  await expect(panel).toBeHidden();
+});
+
+test("clipboard fallback restores focus to copy address button when writeText rejects", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: () =>
+          Promise.reject(new DOMException("Denied", "NotAllowedError")),
+      },
+      configurable: true,
+    });
+  });
+
+  await page.goto("/work");
+  const disclosure = page.locator("details[data-chrome-contact]");
+  await disclosure.locator("summary.chrome-cta").click();
+  const copyBtn = disclosure.locator("button[data-copy-email]");
+  await copyBtn.focus();
+  await page.keyboard.press("Enter");
+  await expect(copyBtn).toHaveAttribute("data-copy-state", /copied|failed/);
+  await expect(copyBtn).toBeFocused();
+});
