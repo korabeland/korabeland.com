@@ -62,14 +62,15 @@
       "tmp@<0.2.6": "^0.2.6",
       "uuid@^8": "^11.1.1",
       "zod@^4": "^4.6.6",
-      "undici@^8": "^8.12.2"
+      "undici@^8": "^8.12.2",
+      "@napi-rs/wasm-runtime@1.2.4>@emnapi/runtime": "1.11.3"
     }
   },
   "dependencies": {
-    "@astrojs/mdx": "^8.1.0",
-    "@astrojs/react": "^7.1.0",
-    "@astrojs/sitemap": "^3.7.4",
-    "@astrojs/vercel": "^11.0.16",
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/react": "^7.1.10",
+    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/vercel": "^12.0.1",
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/schibsted-grotesk": "^5.3.0",
     "@keystatic/astro": "^6.0.0",
@@ -78,7 +79,7 @@
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "^4.3.3",
     "@vercel/analytics": "^2.0.1",
-    "astro": "^7.4.7",
+    "astro": "^7.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "satori": "^0.33.5",
