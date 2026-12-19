@@ -20,6 +20,7 @@ import SmsPilotStory from "../../components/SmsPilotStory/index.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { serializeJsonLd } from "../../lib/json-ld";
 import {
+  formatMonthSpan,
   formatSpan,
   listProjects,
   mapMetrics,
@@ -60,32 +61,21 @@ const cxSpan =
   slug === CX_STRATEGY_SLUG
     ? formatCxStrategySpan(project.startedAt)
     : undefined;
-const factSpan = slug === CX_STRATEGY_SLUG ? cxSpan : span;
-const smsPilotStart = project.startedAt
-  ? new Intl.DateTimeFormat("en-GB", {
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC",
-    }).format(new Date(`${project.startedAt}T00:00:00Z`))
-  : "";
-
-// Fact strip: Role / Team / Stack / Span.
-const facts =
-  slug === SMS_PILOT_SLUG
-    ? [
-        { label: "role", value: project.role || "—" },
-        { label: "team", value: project.team || "—" },
-        { label: "stack", value: project.stack || "—" },
-        { label: "outcome", value: project.outcome || "—" },
-        { label: "started", value: smsPilotStart },
-        { label: "shipped", value: "September 2026" },
-      ]
-    : [
-        { label: "role", value: project.role || "—" },
-        { label: "team", value: project.team || "—" },
-        { label: "stack", value: project.stack || "—" },
-        ...(factSpan ? [{ label: "span", value: factSpan }] : []),
-      ];
+const factSpan =
+  slug === CX_STRATEGY_SLUG
+    ? cxSpan
+    : slug === SMS_PILOT_SLUG || slug === "ai-chatbot"
+      ? formatMonthSpan(project.startedAt, project.shippedAt)
+      : span;
+const facts = [
+  { label: "role", value: project.role || "Not specified" },
+  { label: "team", value: project.team || "Not specified" },
+  {
+    label: "span",
+    value: factSpan || project.shippedAt?.slice(0, 4) || "Not specified",
+  },
+  { label: "result", value: project.outcome || "Not specified" },
+];
 
 const outcomeMetrics = mapMetrics(slug, project.outcomeMetrics);
 const fieldLog = project.fieldLog.map((f) => ({
@@ -106,7 +96,7 @@ if (project.nextProject) {
 }
 
 const jsonLdDateCreated =
-  slug === CX_STRATEGY_SLUG
+  slug === CX_STRATEGY_SLUG || slug === "ai-chatbot"
     ? project.startedAt?.slice(0, 7)
     : project.startedAt;
 
@@ -118,7 +108,7 @@ const jsonLd = {
   url: `https://korabeland.com/work/${slug}`,
   author: { "@id": "https://korabeland.com/#person" },
   ...(jsonLdDateCreated ? { dateCreated: jsonLdDateCreated } : {}),
-  ...(project.shippedAt && slug !== SMS_PILOT_SLUG
+  ...(project.shippedAt && slug !== SMS_PILOT_SLUG && slug !== "ai-chatbot"
     ? { datePublished: project.shippedAt }
     : {}),
 };

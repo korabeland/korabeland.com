@@ -45,19 +45,21 @@ async function main(): Promise<void> {
   mkdirSync(outputDir, { recursive: true });
   for (const diagram of diagrams) {
     for (const shift of shifts) {
-      const basename = `${diagram}-${shift}`;
-      const source = resolve(sourceDir, `${basename}.png`);
-      for (const width of widths) {
-        for (const format of ["avif", "webp"] as const) {
-          const bytes = await encode(source, width, format);
-          const output = resolve(
-            outputDir,
-            `${basename}.gen.${width}.${format}`,
-          );
-          writeFileSync(output, bytes);
-          console.log(
-            `gen-relocation-diagrams: ${basename} ${width}w.${format} ${(bytes.byteLength / 1024).toFixed(1)}KB`,
-          );
+      for (const layout of ["", "-phone"] as const) {
+        const basename = `${diagram}${layout}-${shift}`;
+        const source = resolve(sourceDir, `${basename}.png`);
+        for (const width of layout ? [680] : widths) {
+          for (const format of ["avif", "webp"] as const) {
+            const bytes = await encode(source, width, format);
+            const output = resolve(
+              outputDir,
+              `${basename}.gen.${width}.${format}`,
+            );
+            writeFileSync(output, bytes);
+            console.log(
+              `gen-relocation-diagrams: ${basename} ${width}w.${format} ${(bytes.byteLength / 1024).toFixed(1)}KB`,
+            );
+          }
         }
       }
     }

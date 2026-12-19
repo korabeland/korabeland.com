@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatMonthSpan,
   formatSpan,
   listProjects,
   mapMetrics,
@@ -170,6 +171,15 @@ describe("formatSpan — fact-strip duration", () => {
     // in a negative-offset zone would pull these into the prior day/year.
     expect(formatSpan("2026-01-01", null)).toBe("2026");
     expect(formatSpan("2025-12-15", "2026-01-01")).toBe("2025–2026 · 1 month");
+  });
+
+  it("formats month-and-year ranges in UTC", () => {
+    expect(formatMonthSpan("2025-10-01", "2026-08-01")).toBe(
+      "October 2025 to August 2026",
+    );
+    expect(formatMonthSpan("2026-01-12", "2026-09-01")).toBe(
+      "January 2026 to September 2026",
+    );
   });
 });
 

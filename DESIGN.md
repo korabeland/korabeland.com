@@ -261,12 +261,12 @@ Measured against paper (2026-07-29, from the hex approximations): `--ink` 14.46:
 
 - **Status rail** — the site chrome is a readout: wordmark · shift toggle · nav (mono labels) · contact CTA. Active nav = signal underline.
 - **Outcome ledger** — home, `/work`, and `/lab` project lists: rows of `name · body-size datum (leading headline number in --signal) · optional status chip`, hairline-separated, tabular numerals. Status chips: signal = in flight, moss = shipped.
-- **Fact strip** — top of every case study: Role / Scope / Span / Status in a bordered mono grid.
-- **Metrics block** — bordered rows of `metric label · mono value`, placed before or immediately after the first prose block.
+- **Fact strip** — top of each work case study: Role / Team / Span / Result in a bordered mono grid. Lab projects omit it.
+- **Results strip** — a short selection of outcome metrics follows the intro and, on work case studies, the fact strip. The full metrics block remains after the story, with bordered rows of `metric label · mono value` and measurement details.
 - **Section head** — the recurring section grammar: mono t-label heading over a 1px `--ink` underline, optional mono more-link on the right. One component (`src/components/SectionHead.astro`), never re-implemented per page.
 - Sharp radii (0 default), 1px hairlines, left-aligned everything.
 - **Three content widths, tokenised** (`--w-prose` 680px · `--w-shell` 960px · `--w-page` 1280px in `src/styles/tokens.css`). Prose pages and case-study body copy sit on `--w-prose`; index shells (home, /work, /lab, /notes) and the case-study header/fact strip on `--w-shell`; outer chrome (header, page-main, footer, reading room) on `--w-page`. No other container max-widths — `ch`-based caps on individual text blocks are fine. (Consolidated 2026-07-12 from eight ad-hoc widths: 620/680/760/820/960/1000/1280/1320.)
-- **One mobile stacking breakpoint: 680px**, matching the prose measure (CSS custom properties cannot reach `@media`, so the value is repeated literally — it is documented here and in `tokens.css`). Sidebar collapses (reading room, 1200px) are a different job. Deliberate exception: the fact strip's 5→2 column collapse at 800px is a grid-density call — five mono facts don't fit between 680 and 800.
+- **One mobile stacking breakpoint: 680px**, matching the prose measure (CSS custom properties cannot reach `@media`, so the value is repeated literally — it is documented here and in `tokens.css`). Sidebar collapses (reading room, 1200px) are a different job. Deliberate exception: the fact strip's 4→2 column collapse at 800px is a grid-density call — four mono facts don't fit between 680 and 800.
 
 ## 5. Elevation & depth
 

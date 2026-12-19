@@ -246,16 +246,7 @@ test("/lab/relocation-playbook renders the five inline diagrams without overflow
       }
     }
   }
-  await expect(page.locator(".strip .fact-label")).toHaveText([
-    "stack",
-    "span",
-    "status",
-  ]);
-  await expect(page.locator(".strip .fact-value")).toHaveText([
-    "Markdown files · Claude Code · Notion · Calendar",
-    "2026 · 6 months",
-    "complete",
-  ]);
+  await expect(page.locator(".strip")).toHaveCount(0);
   await expect(page.locator(".head-meta .statuschip")).toHaveText("complete");
   await expect(
     page.locator('a[href="https://github.com/korabeland/relocation-playbook"]'),

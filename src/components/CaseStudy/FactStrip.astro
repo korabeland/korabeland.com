@@ -1,5 +1,5 @@
 ---
-// FactStrip.astro — bordered mono grid: Role / Team / Stack / Span / Status.
+// FactStrip.astro — bordered mono grid: Role / Team / Span / Result.
 
 interface Fact {
   label: string;
@@ -55,7 +55,7 @@ const { facts } = Astro.props;
     color: var(--ink);
     font-size: 12.5px;
   }
-  /* 800px, not the site's 680px stacking breakpoint: five mono facts
+  /* 800px, not the site's 680px stacking breakpoint: four mono facts
      don't fit between 680 and 800 — a grid-density call, documented as
      the one exception in DESIGN.md §4. */
   @media (max-width: 800px) {

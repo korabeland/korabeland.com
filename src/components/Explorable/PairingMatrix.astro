@@ -391,9 +391,9 @@ const level = (index: number) =>
     text-transform: uppercase;
     color: var(--ink-soft);
     text-align: left;
-    padding: var(--s-2);
+    padding: 2px;
     vertical-align: bottom;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
     transition: color 150ms ease;
   }
   .pm-table th[scope="row"] {
@@ -405,7 +405,7 @@ const level = (index: number) =>
     font-weight: 500;
   }
   .pm-corner {
-    width: 34%;
+    width: 20%;
   }
 
   .pm-cell {
@@ -658,8 +658,13 @@ const level = (index: number) =>
     .pm-grid {
       grid-template-columns: 1fr;
     }
+    .pm-table th {
+      padding: 2px;
+      font-size: 9px;
+      letter-spacing: 0;
+    }
     .pm-corner {
-      width: 38%;
+      width: 20%;
     }
   }
 </style>

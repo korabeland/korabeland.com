@@ -77,7 +77,7 @@
   /* Mobile stacking breakpoint: 680px (= --w-prose). Custom properties can't
      be used inside @media, so the value is repeated literally at each stacking
      query — keep them in lockstep with this note and DESIGN.md §4. The fact
-     strip's 800px 5→2 column collapse is a documented density exception. */
+     strip's 800px 4→2 column collapse is a documented density exception. */
 
   /* Radii — the system is intentionally sharp. 0 is the default. */
   --r-0: 0px; /* hairline boxes, cards, buttons — default */
