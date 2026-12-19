@@ -67,8 +67,15 @@ describe("buildStoryParts: figure placement rules", () => {
     );
     expect(parts.chapters).toHaveLength(1);
     expect(parts.chapters[0].title).toBe("A");
-    expect(parts.chapters[0].before.children).toHaveLength(2);
-    expect(parts.chapters[0].after.children).toHaveLength(3);
+    const text = (node: (typeof parts.chapters)[number]["before"]) =>
+      node.children.map((block) =>
+        Array.from(block.walk())
+          .filter((child) => child.type === "text")
+          .map((child) => child.attributes.content)
+          .join(""),
+      );
+    expect(text(parts.chapters[0].before)).toEqual(["A", "One."]);
+    expect(text(parts.chapters[0].after)).toEqual(["Two.", "Three.", "Four."]);
     expect(parts.closing.children[0].type).toBe("heading");
   });
 
