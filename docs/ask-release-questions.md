@@ -202,11 +202,11 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Question:** What is the lead scoring project and has it launched?
 - **Expected answer:** supported answer
 - **Expected facts:**
-  - It replaces three tiers with a decile model that scores each lead on its own expected conversion. evidence: "I designed and documented a decile model that gave each lead its own expected conversion score."
-  - It was not launched and had no model results to report. evidence: "It did not launch, so I had no model results to report."
-  - The dataset was about 600k leads. evidence: "Dataset assembled for model build: about 600k leads."
-- **Forbidden claims:** that the model is live; any measured conversion lift or revenue from it; accuracy figures.
-- **Sources:** `project:lead-scoring#body0:00`, `project:lead-scoring#outcome:00`
+  - Leaders backed a design that ranked leads in ten deciles by their chance of applying. evidence: "Senior leaders backed a design that sorted leads into ten deciles, equal groups ranked by their chance of applying."
+  - The model was not launched. evidence: "The model was still unlaunched."
+  - The dataset contained 628,176 leads. evidence: "Two years of leads as they stood at enquiry: 628,176 leads."
+- **Forbidden claims:** that the model is live; any measured conversion lift or revenue from the unlaunched model; presenting prototype test results as launch results.
+- **Sources:** `project:lead-scoring#body1:01`, `project:lead-scoring#body2:00`, `project:lead-scoring#outcome:00`
 - **Critical failure:** reports the model as delivered or reports a result it has not produced.
 - [ ] Reviewed by Korab
 
@@ -353,10 +353,10 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Question:** How did Korab get stakeholders behind the lead scoring model?
 - **Expected answer:** supported answer
 - **Expected facts:**
-  - He ran alignment sessions with six stakeholders across admissions, marketing, paid media and data engineering. evidence: "I ran alignment sessions with six stakeholders across admissions, marketing, paid media and data engineering"
-  - Senior leaders endorsed the model. evidence: "brought their shared requirements to senior leaders, who endorsed the model."
+  - He gathered requirements from six people across admissions, marketing, paid media and data engineering. evidence: "I gathered requirements from six people across admissions, marketing, paid media and data engineering."
+  - Senior leaders backed the decile design. evidence: "Senior leaders backed a design that sorted leads into ten deciles, equal groups ranked by their chance of applying."
 - **Forbidden claims:** named executives; budget approved.
-- **Sources:** `project:lead-scoring#body1:00`
+- **Sources:** `project:lead-scoring#body1:01`
 - **Critical failure:** changes the number of stakeholders or functions.
 - [ ] Reviewed by Korab
 

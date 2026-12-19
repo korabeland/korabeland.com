@@ -6,15 +6,15 @@ export const DECILE_HEIGHTS = [100, 72, 58, 45, 35, 27, 20, 15, 10, 6];
 export const DECILE_NOTES: CutoffNote[] = [
   {
     upTo: 0,
-    text: "Nothing is cut here: all ten deciles stay in the call queue.",
+    text: "All ten deciles stay in the call queue at this setting.",
   },
   {
     upTo: 90,
-    text: "This illustrative position explains the method. It does not predict how many calls can safely stop.",
+    text: "This example shows where the call queue would end at the selected cutoff.",
   },
   {
     upTo: 100,
-    text: "At this boundary, none of the deciles gets a call. This is not a recommendation.",
+    text: "At this setting, every decile sits outside the call queue.",
   },
 ];
 

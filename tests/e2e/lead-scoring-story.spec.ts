@@ -8,8 +8,27 @@ const VIEWPORTS = [
   { name: "desktop", width: 1280, height: 800 },
 ] as const;
 const SHIFTS = ["night", "day"] as const;
+// KOC-4's saved rewrite adds the prototype and warehouse measurements below.
 const SOURCE_NUMBER_TOKENS = new Set([
+  "000",
+  "0.6843",
+  "0.7264",
   "0.8",
+  "1.22",
+  "1.43",
+  "4.5",
+  "5",
+  "18",
+  "19.7",
+  "45",
+  "57",
+  "98.6",
+  "120",
+  "176",
+  "256",
+  "300",
+  "492",
+  "628",
   "1",
   "2",
   "2.5",
@@ -433,16 +452,21 @@ test("rendered flagship copy keeps supported numbers and clean punctuation", asy
   }
   await page.goto(LEAD);
   await expect(page.locator(".head-subtitle")).toContainText(
-    "handed it to IT unlaunched in August 2026",
+    "I handed the 2026 work to IT in August. The model was still unlaunched.",
   );
   const leadCopy = page.locator(".prose");
-  await expect(leadCopy).toContainText("six stakeholders");
+  await expect(leadCopy).toContainText("requirements from six people");
+  await expect(leadCopy).toContainText("Senior leaders backed a design");
+  await expect(leadCopy).toContainText("628,176 distinct leads");
   await expect(leadCopy).toContainText(
-    "senior leaders, who endorsed the model",
+    "The lead score already in the CRM held random values.",
   );
-  await expect(leadCopy).toContainText("about 600k leads");
-  await expect(leadCopy).toContainText("point-in-time features");
-  await expect(leadCopy).toContainText("290 call attempts per application");
+  await expect(leadCopy).toContainText(
+    "One lead could show up as many as 18 times",
+  );
+  await expect(leadCopy).toContainText(
+    "The higher estimate came from the version before I fixed the leakage.",
+  );
   await expect(
     page.getByRole("link", { name: "Call Tiering" }).first(),
   ).toHaveAttribute("href", CALL);
@@ -707,7 +731,7 @@ test("the decile cutoff explores a method without implying a result", async ({
     "All 10 deciles remain in the call queue.",
   );
   await expect(readout).toContainText(
-    "Nothing is cut here: all ten deciles stay in the call queue.",
+    "All ten deciles stay in the call queue at this setting.",
   );
   await expectRenderedCopy(page, 10);
 
@@ -717,18 +741,19 @@ test("the decile cutoff explores a method without implying a result", async ({
   await expect(readout).toContainText(
     "The bottom decile sits below the cutoff.",
   );
-  await expect(readout).toContainText("This illustrative position");
-  await expect(figure.locator(".cd-bar[data-cut]")).toHaveCount(1);
   await expect(readout).toContainText(
-    "does not predict how many calls can safely stop",
+    "This example shows where the call queue would end at the selected cutoff.",
   );
+  await expect(figure.locator(".cd-bar[data-cut]")).toHaveCount(1);
 
   for (let step = 0; step < 9; step += 1) {
     await page.keyboard.press("ArrowLeft");
     await expectRenderedCopy(page, 8 - step);
   }
   await expect(readout).toContainText("No calls go to any of the 10 deciles.");
-  await expect(readout).toContainText("This is not a recommendation");
+  await expect(readout).toContainText(
+    "At this setting, every decile sits outside the call queue.",
+  );
 });
 
 test("the two case studies link in both directions and the work listing includes both", async ({

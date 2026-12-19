@@ -92,19 +92,17 @@ describe("the linked case studies use the approved figures", () => {
     const values = mapMetrics("lead-scoring", project.outcomeMetrics).map(
       (metric) => metric.value,
     );
-    expect(values).toContain("about 600k leads");
+    expect(values).toEqual(["98.6%", "628,176 leads", "6 stakeholders"]);
     expect(leadScoring.DECILE_HEIGHTS).toHaveLength(10);
     expect(project.outcomeMetrics).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          value: "about 600k leads",
-          provenance: expect.stringContaining("point-in-time features"),
+          value: "628,176 leads",
+          provenance: expect.stringContaining("120 columns"),
         }),
         expect.objectContaining({
           value: "6 stakeholders",
-          provenance: expect.stringContaining(
-            "Senior leaders endorsed the model",
-          ),
+          provenance: expect.stringContaining("They backed the design in 2026"),
         }),
       ]),
     );
@@ -185,9 +183,9 @@ describe("buildStoryParts: figure placements remain attached to the copy", () =>
   });
 
   it("splits Lead Scoring into one figure chapter and a close", () => {
-    const parts = buildStoryParts(Markdoc.parse(leadBody), [5]);
+    const parts = buildStoryParts(Markdoc.parse(leadBody), [13]);
     expect(parts.chapters).toHaveLength(1);
-    expect(parts.chapters[0].before.children).toHaveLength(5);
+    expect(parts.chapters[0].before.children).toHaveLength(13);
     expect(parts.chapters[0].after.children.length).toBeGreaterThan(0);
     expect(parts.closing.children[0].type).toBe("heading");
   });
