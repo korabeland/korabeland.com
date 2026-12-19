@@ -494,15 +494,22 @@ const NAV_ACTIVE_CASES = [
   { path: "/lab", href: "/lab" },
   { path: "/notes", href: "/notes" },
   { path: "/about", href: "/about" },
-  { path: "/colophon", href: "/colophon" },
+  { path: "/colophon", href: null },
 ] as const;
 
 for (const { path, href } of NAV_ACTIVE_CASES) {
   test(`nav active state: ${path}`, async ({ page }) => {
     await page.goto(path);
-    const activeLink = page.locator(`.chrome-nav a[href="${href}"]`);
-    await expect(activeLink).toHaveClass(/is-active/);
-    await expect(activeLink).toHaveAttribute("aria-current", "page");
+    if (href === null) {
+      await expect(
+        page.locator('.chrome-nav a[aria-current="page"]'),
+      ).toHaveCount(0);
+      await expect(page.locator('footer a[href="/colophon"]')).toBeVisible();
+    } else {
+      const activeLink = page.locator(`.chrome-nav a[href="${href}"]`);
+      await expect(activeLink).toHaveClass(/is-active/);
+      await expect(activeLink).toHaveAttribute("aria-current", "page");
+    }
   });
 }
 

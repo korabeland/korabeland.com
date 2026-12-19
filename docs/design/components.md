@@ -676,14 +676,14 @@ compose, but the contract every page renders inside.
 |---|---|---|---|
 | `title` | `string` | — (required) | `<title>` + `og:title` |
 | `description` | `string` | site default | Meta + OG description |
-| `active` | `"home" \| "notes" \| "projects" \| "work" \| "lab" \| "about" \| "colophon"` | — | Which nav item gets the signal underline + `aria-current="page"` |
+| `active` | `"home" \| "notes" \| "projects" \| "work" \| "lab" \| "about" \| "colophon"` | — | Matching primary nav items get the signal underline + `aria-current="page"`; other values leave the nav unmarked |
 | `ogImage` / `ogType` | `string` | `"/og.png"` / `"website"` | Default share image for every page, with a `summary_large_image` Twitter card; pages may override the image |
 | `noindex` | `boolean` | — | Utility/preview routes |
 | `fullBleed` | `boolean` | `false` | `<main>` edge-to-edge (home kiosk owns its containers) |
 | `hideFooter` | `boolean` | `false` | Home renders its own closing strip |
 
-**Provides** — skip link (`#main`), sticky chrome (wordmark · mono nav ·
-`ShiftToggle` · signal-filled `get in touch` CTA), `<main class="page-main">`
+**Provides** — skip link (`#main`), chrome sticky above 680 px and scrolling at
+680 px and below (wordmark · mono nav · `ShiftToggle` · signal-filled `get in touch` CTA), `<main class="page-main">`
 (max-width 1280, or full-bleed), and the default footer with the availability
 echo. Slots: `head`, `jsonld`.
 
@@ -694,8 +694,8 @@ echo. Slots: `head`, `jsonld`.
 `src/lib/shift.ts` `resolveShift` exactly; the copies are kept in lockstep by
 `tests/shift-parity.test.ts` (do not edit one without the other).
 
-**Nav** — the `NAV_LINKS` array (`work · lab · notes · about · colophon`) is the
-single source; add routes there.
+**Nav** — the `NAV_LINKS` array (`work · lab · notes · about`) is the
+single source; Colophon is linked in the footer.
 
 ---
 

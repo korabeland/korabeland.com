@@ -1,25 +1,17 @@
 import { expect, test } from "@playwright/test";
 
-// The chrome controls get 44px tap targets via invisible centred ::after pads
-// (global.css "Expanded hit areas"). Two invariants keep that mechanism safe:
-//
-// 1. A tap just outside a control's visible box still activates that control
-//    (the pad works).
-// 2. Adjacent controls' pads never overlap — an overlapping pad would let a
-//    tap near one control activate its neighbour. Touching edges are fine:
-//    the pads then split the gap at its midpoint.
-//
-// Pad geometry mirrors the CSS: width max(100%, minW), height max(100%, 44),
-// centred on the control's box.
-
-function padOverlaps(selector: string, minWidth: number) {
+// Expanded hit areas must not steal taps from adjacent controls. Phone nav
+// links have full-size boxes; desktop links can use centred pseudo-elements.
+function padOverlaps(selector: string) {
   return `(() => {
     const pads = [...document.querySelectorAll(${JSON.stringify(selector)})]
       .filter((el) => el.getBoundingClientRect().width > 0)
       .map((el) => {
         const r = el.getBoundingClientRect();
-        const w = Math.max(r.width, ${minWidth});
-        const h = Math.max(r.height, 44);
+        const pseudo = getComputedStyle(el, '::after');
+        const hasPad = pseudo.content !== 'none' && pseudo.content !== 'normal';
+        const w = hasPad ? Math.max(r.width, parseFloat(pseudo.width) || 0) : r.width;
+        const h = hasPad ? Math.max(r.height, parseFloat(pseudo.height) || 0) : r.height;
         const cx = r.left + r.width / 2;
         const cy = r.top + r.height / 2;
         return {
@@ -54,14 +46,12 @@ for (const viewport of [
     await page.goto("/");
     await page.locator("main#main").waitFor({ state: "visible" });
 
-    for (const [selector, minWidth] of [
-      [".chrome-nav a", 44],
-      [".site-footer a", 44],
-      [".hero-social-link", 26],
-    ] as const) {
-      const overlaps = (await page.evaluate(
-        padOverlaps(selector, minWidth),
-      )) as string[];
+    for (const selector of [
+      ".chrome-nav a",
+      ".site-footer a",
+      ".hero-social-link",
+    ]) {
+      const overlaps = (await page.evaluate(padOverlaps(selector))) as string[];
       expect(overlaps, `${selector} pads overlap`).toEqual([]);
     }
   });
@@ -71,7 +61,7 @@ for (const viewport of [
   { width: 375, height: 812 },
   { width: 1280, height: 800 },
 ]) {
-  test(`a tap above a nav link still activates it at ${viewport.width}px`, async ({
+  test(`a tap near the top of a nav target activates it at ${viewport.width}px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
@@ -82,8 +72,9 @@ for (const viewport of [
       const link = document.querySelector(".chrome-nav a");
       if (!link) return "no-link";
       const r = link.getBoundingClientRect();
-      const above = document.elementFromPoint(r.left + r.width / 2, r.top - 8);
-      return above === link || link.contains(above) ? "hit" : "miss";
+      const y = r.height >= 44 ? r.top + 1 : r.top - 8;
+      const hit = document.elementFromPoint(r.left + r.width / 2, y);
+      return hit === link || link.contains(hit) ? "hit" : "miss";
     });
     expect(hit).toBe("hit");
   });
