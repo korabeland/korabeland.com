@@ -99,8 +99,6 @@ const jsonLdDateCreated =
   slug === CX_STRATEGY_SLUG || slug === "ai-chatbot"
     ? project.startedAt?.slice(0, 7)
     : project.startedAt;
-const jsonLdDatePublished =
-  slug === "ai-chatbot" ? project.shippedAt?.slice(0, 7) : project.shippedAt;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -110,8 +108,8 @@ const jsonLd = {
   url: `https://korabeland.com/work/${slug}`,
   author: { "@id": "https://korabeland.com/#person" },
   ...(jsonLdDateCreated ? { dateCreated: jsonLdDateCreated } : {}),
-  ...(jsonLdDatePublished && slug !== SMS_PILOT_SLUG
-    ? { datePublished: jsonLdDatePublished }
+  ...(project.shippedAt && slug !== SMS_PILOT_SLUG && slug !== "ai-chatbot"
+    ? { datePublished: project.shippedAt }
     : {}),
 };
 ---
