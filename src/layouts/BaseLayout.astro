@@ -5,6 +5,7 @@
 // rail — wordmark + mono nav labels, plus a small portrait badge on
 // interior pages (the "logged-in operator").
 
+import ContactLinks from "../components/ContactLinks/ContactLinks.astro";
 import ShiftToggle from "../components/ShiftToggle/ShiftToggle.astro";
 import "../styles/global.css";
 // Critical font files, preloaded so first paint already has them (CLS).
@@ -240,7 +241,12 @@ const NAV_LINKS: readonly NavLink[] = [
               ))}
             </ul>
           </nav>
-          <a class="chrome-cta" href="mailto:hello@korabeland.com">get in touch</a>
+          <details class="chrome-contact" data-chrome-contact>
+            <summary class="chrome-cta">get in touch</summary>
+            <div class="chrome-contact-panel">
+              <ContactLinks stacked />
+            </div>
+          </details>
         </div>
 
       </div>
@@ -255,8 +261,7 @@ const NAV_LINKS: readonly NavLink[] = [
         <div class="site-footer-inner">
           <span class="site-footer-brand">korab eland</span>
           <span class="t-mono site-footer-links">
-            <a href="mailto:hello@korabeland.com">email</a> ·{" "}
-            <a href="https://www.linkedin.com/in/korabeland" rel="me">linkedin</a> ·{" "}
+            <ContactLinks emailLabel="email" compact /> ·{" "}
             <a href="/colophon">colophon</a> · © {year}
           </span>
         </div>
@@ -299,6 +304,25 @@ const NAV_LINKS: readonly NavLink[] = [
         if (typeof ResizeObserver !== "undefined") {
           new ResizeObserver(syncChromeHeight).observe(chrome);
         }
+      }
+
+      const contactDisclosure = document.querySelector<HTMLDetailsElement>(
+        "details[data-chrome-contact]",
+      );
+      if (contactDisclosure) {
+        const summary = contactDisclosure.querySelector("summary");
+        document.addEventListener("keydown", (event) => {
+          if (event.key !== "Escape" || !contactDisclosure.open) return;
+          contactDisclosure.open = false;
+          summary?.focus();
+        });
+        document.addEventListener("click", (event) => {
+          if (!contactDisclosure.open) return;
+          const target = event.target;
+          if (target instanceof Node && !contactDisclosure.contains(target)) {
+            contactDisclosure.open = false;
+          }
+        });
       }
     </script>
   </body>
@@ -412,7 +436,13 @@ const NAV_LINKS: readonly NavLink[] = [
   /* Primary contact CTA — the one signal-filled control in the chrome. It
      carries --paper as its text (paper flips with the shift, so it stays the
      correct inverse of --signal in both day and night). Hover hollows it out. */
+  .chrome-contact {
+    position: relative;
+  }
+
   .chrome-cta {
+    list-style: none;
+    cursor: pointer;
     font-family: var(--font-mono);
     font-size: 11px;
     letter-spacing: 0.12em;
@@ -428,10 +458,30 @@ const NAV_LINKS: readonly NavLink[] = [
       color 200ms ease;
   }
 
+  .chrome-cta::-webkit-details-marker {
+    display: none;
+  }
+
   .chrome-cta:hover,
-  .chrome-cta:focus-visible {
+  .chrome-cta:focus-visible,
+  .chrome-contact[open] > .chrome-cta {
     background: transparent;
     color: var(--signal);
+  }
+
+  .chrome-contact-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + var(--s-2));
+    z-index: 20;
+    min-width: 220px;
+    padding: var(--s-3) var(--s-4);
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-transform: none;
+    letter-spacing: 0.02em;
   }
 
   .page-main {
@@ -508,9 +558,11 @@ const NAV_LINKS: readonly NavLink[] = [
     .chrome-nav-row {
       display: contents;
     }
-    .chrome-cta {
+    .chrome-contact {
       grid-column: 2;
       grid-row: 1;
+    }
+    .chrome-cta {
       min-height: 44px;
       display: inline-flex;
       align-items: center;

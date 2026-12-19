@@ -1,0 +1,231 @@
+---
+// ContactLinks — shared contact pattern for visitors with or without a mail app.
+//
+// Always renders the mailto link and LinkedIn beside it. The copy-address
+// button starts `hidden` so no-JS visitors never see a dead control (same
+// progressive-enhancement contract as ShiftToggle); when JS runs, it reveals
+// the button and copies the email address with live status feedback.
+
+export const CONTACT_EMAIL = "hello@korabeland.com";
+export const CONTACT_LINKEDIN = "https://www.linkedin.com/in/korabeland";
+
+interface Props {
+  emailLabel?: string;
+  linkedinLabel?: string;
+  stacked?: boolean;
+  compact?: boolean;
+  class?: string;
+}
+
+const {
+  emailLabel = CONTACT_EMAIL,
+  linkedinLabel = "linkedin",
+  stacked = false,
+  compact = false,
+  class: className,
+} = Astro.props;
+---
+
+<span
+  class:list={[
+    "contact-links",
+    {
+      "contact-links--stacked": stacked,
+      "contact-links--compact": compact,
+    },
+    className,
+  ]}
+>
+  <a class="contact-link" href={`mailto:${CONTACT_EMAIL}`}>{emailLabel}</a>
+  <button
+    type="button"
+    class="contact-copy"
+    data-copy-email={CONTACT_EMAIL}
+    hidden
+  >
+    copy address
+  </button>
+  {!stacked && <span class="contact-sep" aria-hidden="true">·</span>}
+  <a class="contact-link" href={CONTACT_LINKEDIN} rel="me">{linkedinLabel}</a>
+  <span class="sr-only" aria-live="polite" aria-atomic="true" data-copy-status></span>
+</span>
+
+<script>
+  const RESET_DELAY_MS = 2000;
+  const timers = new WeakMap<HTMLButtonElement, number>();
+
+  function fallbackCopy(text: string): boolean {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.top = "-9999px";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    } finally {
+      textarea.remove();
+    }
+    return ok;
+  }
+
+  async function copyEmail(text: string): Promise<boolean> {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        return fallbackCopy(text);
+      }
+    }
+    return fallbackCopy(text);
+  }
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    "button[data-copy-email]",
+  )) {
+    const defaultLabel = button.textContent?.trim() || "copy address";
+    const status = button
+      .closest(".contact-links")
+      ?.querySelector<HTMLElement>("[data-copy-status]");
+
+    button.hidden = false;
+
+    button.addEventListener("click", async () => {
+      const email = button.dataset.copyEmail;
+      if (!email) return;
+
+      const existing = timers.get(button);
+      if (existing !== undefined) window.clearTimeout(existing);
+
+      const ok = await copyEmail(email);
+      button.textContent = ok ? "copied" : "copy failed";
+      button.dataset.copyState = ok ? "copied" : "failed";
+      if (status) {
+        status.textContent = ok
+          ? `${email} copied to clipboard`
+          : `Could not copy ${email}`;
+      }
+
+      const timer = window.setTimeout(() => {
+        button.textContent = defaultLabel;
+        delete button.dataset.copyState;
+        if (status) status.textContent = "";
+        timers.delete(button);
+      }, RESET_DELAY_MS);
+      timers.set(button, timer);
+    });
+  }
+</script>
+
+<style>
+  .contact-links {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-2) var(--s-3);
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+
+  .contact-links--compact {
+    gap: var(--s-1) var(--s-2);
+    text-transform: inherit;
+    letter-spacing: inherit;
+  }
+
+  .contact-links--stacked {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-2);
+  }
+
+  .contact-link {
+    color: var(--ink-soft);
+    text-decoration: none;
+    border-bottom: 1px solid var(--rule);
+    transition: color 150ms ease, border-color 150ms ease;
+  }
+
+  .contact-link:hover,
+  .contact-link:focus-visible {
+    color: var(--signal);
+    border-bottom-color: var(--signal);
+  }
+
+  .contact-links--compact .contact-link {
+    border-bottom-color: transparent;
+  }
+
+  .contact-links--compact .contact-link:hover,
+  .contact-links--compact .contact-link:focus-visible {
+    color: var(--ink);
+    border-bottom-color: var(--signal);
+  }
+
+  .contact-copy {
+    position: relative;
+    appearance: none;
+    background: transparent;
+    color: var(--ink-soft);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-0);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    text-transform: none;
+    padding: 3px 8px;
+    cursor: pointer;
+    transition: color 150ms ease, border-color 150ms ease;
+  }
+
+  .contact-links--compact .contact-copy {
+    text-transform: inherit;
+    letter-spacing: inherit;
+  }
+
+  .contact-copy:hover,
+  .contact-copy:focus-visible {
+    color: var(--signal);
+    border-color: var(--signal);
+  }
+
+  .contact-copy[data-copy-state="copied"] {
+    color: var(--moss);
+    border-color: var(--moss);
+  }
+
+  .contact-sep {
+    color: var(--ink-soft);
+  }
+
+  .contact-links--stacked .contact-link,
+  .contact-links--stacked .contact-copy {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  @media (max-width: 680px) {
+    .contact-links--stacked .contact-link,
+    .contact-links--stacked .contact-copy {
+      min-height: 44px;
+    }
+
+    .contact-copy {
+      min-height: 32px;
+      padding: 4px 10px;
+    }
+
+    .contact-links:not(.contact-links--compact) .contact-sep {
+      display: none;
+    }
+  }
+</style>

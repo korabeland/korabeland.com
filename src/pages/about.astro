@@ -6,6 +6,7 @@
 // anything beyond it still needs sign-off.
 
 import AskSection from "../components/AskPanel/AskSection.astro";
+import ContactLinks from "../components/ContactLinks/ContactLinks.astro";
 import ExperienceLedger from "../components/ExperienceLedger/ExperienceLedger.astro";
 import Portrait from "../components/Portrait/index.astro";
 import PortraitPreload from "../components/Portrait/PortraitPreload.astro";
@@ -65,6 +66,24 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
       {ABOUT_NARRATIVE.map((paragraph) => <p>{paragraph}</p>)}
     </section>
 
+    <section class="about-hiring" aria-labelledby={ABOUT_ANCHORS.hiring}>
+      <h2 id={ABOUT_ANCHORS.hiring} class="t-label">hiring details</h2>
+      <dl class="about-hiring-list">
+        {ABOUT_HIRING.map((item) => (
+          <div class="about-hiring-row">
+            <dt class="t-mono">{item.label}</dt>
+            <dd>
+              {item.label === "Contact" ? (
+                <ContactLinks class="t-mono about-contact-inline" />
+              ) : (
+                item.value
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
     <AskSection />
 
     <section class="about-operate" aria-labelledby={ABOUT_ANCHORS.operate}>
@@ -80,24 +99,11 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
 
     {skills && <SkillsSection data={skills} />}
 
-    <section class="about-hiring" aria-labelledby={ABOUT_ANCHORS.hiring}>
-      <h2 id={ABOUT_ANCHORS.hiring} class="t-label">hiring details</h2>
-      <dl class="about-hiring-list">
-        {ABOUT_HIRING.map((item) => (
-          <div class="about-hiring-row">
-            <dt class="t-mono">{item.label}</dt>
-            <dd>{item.value}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-
     <section class="about-close" aria-labelledby={ABOUT_ANCHORS.close}>
       <h2 id={ABOUT_ANCHORS.close} class="sr-only">Contact</h2>
       <p class="t-mono about-authorization">{STATUS.aboutLine}</p>
       <p class="t-mono about-links">
-        <a href="mailto:hello@korabeland.com">email</a> ·{" "}
-        <a href="https://www.linkedin.com/in/korabeland" rel="me">linkedin</a>
+        <ContactLinks />
       </p>
     </section>
   </article>
