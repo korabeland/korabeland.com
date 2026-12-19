@@ -50,6 +50,7 @@ test("approved phone touch targets have independent 44px hit areas", async ({
   const page = await context.newPage();
   await page.goto("/");
   for (const selector of [
+    ".chrome-brand",
     ".chrome-nav a",
     ".shift-toggle",
     ".hero-social-link",
