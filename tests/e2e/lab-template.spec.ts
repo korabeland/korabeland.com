@@ -34,13 +34,13 @@ test("the initial example renders without JavaScript", async ({ browser }) => {
   await context.close();
 });
 
-test("the lab hides empty tools and the preview renders a tool entry", async ({
+test("the lab lists the calculator and the preview renders a tool entry", async ({
   page,
 }) => {
   await page.goto("/lab");
   await expect(
-    page.getByRole("heading", { name: "Tools", exact: true }),
-  ).toHaveCount(0);
+    page.getByRole("link", { name: "Escalation break-even calculator" }),
+  ).toHaveAttribute("href", "/lab/escalation-break-even");
   await page.goto("/dev/lab-template-preview");
   const tools = page.getByRole("region", { name: "Tools" });
   await expect(
