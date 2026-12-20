@@ -1,0 +1,44 @@
+---
+import Control from "./Control.astro";
+import { budget } from "./data";
+import { budgetVerdict } from "./logic";
+import ReadoutRow from "./ReadoutRow.astro";
+---
+<figure class="budget-demo" data-budget-demo>
+  <figcaption>
+    <h2>Job budget</h2>
+    <p>An example job has a ${budget.limit} budget. Move the slider to compare its cost.</p>
+  </figcaption>
+  <Control min={budget.min} max={budget.max} step={budget.step} value={budget.cost} />
+  <ReadoutRow cost={budget.cost} verdict={budgetVerdict(budget.cost)} />
+  <p data-static-note>The example above shows the starting cost. Turn on JavaScript to change it.</p>
+</figure>
+<script>
+  import { budgetVerdict } from "./logic";
+
+  for (const demo of document.querySelectorAll<HTMLElement>("[data-budget-demo]")) {
+    const slider = demo.querySelector<HTMLInputElement>("[data-job-cost]");
+    const cost = demo.querySelector<HTMLElement>("[data-cost]");
+    const verdict = demo.querySelector<HTMLElement>("[data-verdict]");
+    if (slider && cost && verdict) {
+      slider.disabled = false;
+      demo.querySelector("[data-static-note]")?.remove();
+      slider.addEventListener("input", () => {
+        cost.textContent = `$${slider.value}`;
+        verdict.textContent = budgetVerdict(Number(slider.value));
+      });
+    }
+  }
+</script>
+<style>
+  .budget-demo {
+    margin: 0;
+    padding: var(--s-5);
+    border: 1px solid var(--ink-soft);
+    display: grid;
+    gap: var(--s-4);
+  }
+  .budget-demo h2, .budget-demo p { margin: 0; }
+  .budget-demo figcaption { display: grid; gap: var(--s-2); }
+  .budget-demo :global(input) { width: 100%; accent-color: var(--signal); }
+</style>

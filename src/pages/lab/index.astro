@@ -4,9 +4,11 @@
 // and the homepage bands). A fully separate route so personal projects never
 // interleave with professional case studies. See docs/plans/2026-07-03-console-mvp.md.
 
+import LabTools from "../../components/LabTemplate/LabTools.astro";
 import ProjectLedger from "../../components/ProjectLedger/index.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { serializeJsonLd } from "../../lib/json-ld";
+import { labTools } from "../../lib/lab-tools";
 import { listProjects, projectHref, projectStatus } from "../../lib/projects";
 
 const projects = (await listProjects()).filter((p) => p.category === "side");
@@ -46,6 +48,8 @@ const jsonLd = {
         systems behave, broken and rebuilt along the way.
       </p>
     </section>
+
+    <LabTools tools={labTools} />
 
     <ProjectLedger
       items={ledgerItems}
