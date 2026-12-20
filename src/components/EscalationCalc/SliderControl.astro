@@ -1,0 +1,25 @@
+---
+import { sliderBounds } from "./data";
+
+interface Props {
+  id: string;
+  label: string;
+  unit: string;
+  value: number;
+  boundKey: keyof typeof sliderBounds;
+}
+
+const { id, label, unit, value, boundKey } = Astro.props;
+const bounds = sliderBounds[boundKey];
+---
+
+<label for={id}>{label} <span>({unit})</span></label>
+<input
+  id={id}
+  data-slider-control
+  type="range"
+  min={bounds.min}
+  max={bounds.max}
+  step={bounds.step}
+  value={value}
+/>
