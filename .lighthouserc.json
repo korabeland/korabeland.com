@@ -8,7 +8,7 @@
         "http://localhost:4321/notes/system-designer-personal-os?shift=night",
         "http://localhost:4321/notes/pascals-nebula?shift=night"
       ],
-      "startServerCommand": "DEV_PORT=4321 node scripts/static-preview.mjs",
+      "startServerCommand": "node -e \"process.env.DEV_PORT='4321'; import('./scripts/static-preview.mjs')\"",
       "startServerReadyPattern": "static-preview:",
       "settings": {
         "preset": "desktop"
