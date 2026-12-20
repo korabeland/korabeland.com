@@ -8,7 +8,6 @@ const VIEWPORTS = [
   { name: "desktop", width: 1280, height: 800 },
 ] as const;
 const SHIFTS = ["night", "day"] as const;
-// KOC-4's saved rewrite adds the prototype and warehouse measurements below.
 const SOURCE_NUMBER_TOKENS = new Set([
   "000",
   "0.6843",
