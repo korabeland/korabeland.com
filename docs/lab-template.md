@@ -12,7 +12,7 @@ Copy the file matching each bounded job:
 - `tests/lab-template.test.ts`: pure logic checks with worked expectations.
 - `tests/e2e/lab-template.spec.ts`: rendered interaction, themes and accessibility checks.
 
-A cloud owner creates the route and adds a published tool to `src/lib/lab-tools.ts`. The lab index hides the tools section while the list is empty. Preview this example at `/dev/lab-template-preview`; the route returns 404 in production.
+A cloud owner creates the route and adds a published tool to `src/lib/lab-tools.ts`. `LabTools.astro` renders the shared list on the lab index and the dev-only fixture. The lab index hides the tools section while the list is empty. Preview this example at `/dev/lab-template-preview`; the route returns 404 in production.
 
 Checks:
 

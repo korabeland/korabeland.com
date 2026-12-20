@@ -7,7 +7,7 @@ import ReadoutRow from "./ReadoutRow.astro";
 <figure class="budget-demo" data-budget-demo>
   <figcaption>
     <h2>Job budget</h2>
-    <p>An example job has a $5 budget. Move the slider to compare its cost.</p>
+    <p>An example job has a ${budget.limit} budget. Move the slider to compare its cost.</p>
   </figcaption>
   <Control min={budget.min} max={budget.max} step={budget.step} value={budget.cost} />
   <ReadoutRow cost={budget.cost} verdict={budgetVerdict(budget.cost)} />

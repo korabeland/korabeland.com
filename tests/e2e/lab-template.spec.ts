@@ -33,3 +33,20 @@ test("the initial example renders without JavaScript", async ({ browser }) => {
   ).toBeVisible();
   await context.close();
 });
+
+test("the lab hides empty tools and the preview renders a tool entry", async ({
+  page,
+}) => {
+  await page.goto("/lab");
+  await expect(
+    page.getByRole("heading", { name: "Tools", exact: true }),
+  ).toHaveCount(0);
+  await page.goto("/dev/lab-template-preview");
+  const tools = page.getByRole("region", { name: "Tools" });
+  await expect(
+    tools.getByRole("link", { name: "Job budget example" }),
+  ).toHaveAttribute("href", "/dev/lab-template-preview");
+  await expect(
+    tools.getByText("Compare a job cost with a sample budget."),
+  ).toBeVisible();
+});
