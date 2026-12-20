@@ -12,7 +12,9 @@ import ShareShift from "../Explorable/ShareShift.astro";
 import SortIndex from "../Explorable/SortIndex.astro";
 import StackedShift from "../Explorable/StackedShift.astro";
 import { PostContent } from "../PostContent";
+import DashboardSketch from "./DashboardSketch.astro";
 import {
+  DASHBOARD_SKETCH_ROWS,
   EFFORT_SEGMENTS,
   EFFORT_STATES,
   HEADLINE_SHIFT_ROWS,
@@ -33,7 +35,7 @@ interface Props {
 }
 
 const { document } = Astro.props;
-const parts = buildStoryParts(document, [4, 2]);
+const parts = buildStoryParts(document, [4, 2, 3], "call-tiering");
 const chapter2After = splitSectionAt(
   parts.chapters[1].after,
   3,
@@ -115,6 +117,21 @@ const closing = splitSectionAt(parts.closing, 2, "closing section");
   </Figure>
   {chapter2After.after.children.length > 0 && (
     <PostContent document={chapter2After.after} />
+  )}
+</section>
+
+<section class="story-section" id="daily-call-efficiency-dashboard">
+  <PostContent document={parts.chapters[2].before} />
+  <Figure
+    id="figure-efficiency-dashboard"
+    label="daily efficiency"
+    title="Daily call efficiency dashboard layout by tier."
+    illustrative="This layout is drawn to show what the daily dashboard tracked for outbound sales teams: capacity used and whether leads were reached within the goal time. Every bar is hatched and no value is real."
+  >
+    <DashboardSketch rows={DASHBOARD_SKETCH_ROWS} />
+  </Figure>
+  {parts.chapters[2].after.children.length > 0 && (
+    <PostContent document={parts.chapters[2].after} />
   )}
 </section>
 

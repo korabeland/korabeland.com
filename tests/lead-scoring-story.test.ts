@@ -118,9 +118,9 @@ describe("the linked case studies use the approved figures", () => {
 });
 
 describe("buildStoryParts: figure placements remain attached to the copy", () => {
-  it("splits Call Tiering into two figure chapters and a split closing section", () => {
-    const parts = buildStoryParts(Markdoc.parse(callBody), [4, 2]);
-    expect(parts.chapters).toHaveLength(2);
+  it("splits Call Tiering into three figure sections and a split closing section", () => {
+    const parts = buildStoryParts(Markdoc.parse(callBody), [4, 2, 3]);
+    expect(parts.chapters).toHaveLength(3);
     expect(parts.intro.children.length).toBeGreaterThan(0);
     expect(parts.chapters[0].before.children).toHaveLength(4);
     expect(parts.chapters[0].after.children).toHaveLength(0);
@@ -133,10 +133,23 @@ describe("buildStoryParts: figure placements remain attached to the copy", () =>
     );
     expect(chapter2After.before.children).toHaveLength(3);
     expect(chapter2After.after.children).toHaveLength(1);
+    expect(parts.chapters[2].title).toBe("Daily call efficiency dashboard");
+    expect(parts.chapters[2].before.children).toHaveLength(3);
+    expect(parts.chapters[2].after.children).toHaveLength(1);
     expect(parts.closing.children[0].type).toBe("heading");
     const closing = splitSectionAt(parts.closing, 2, "closing section");
     expect(closing.before.children).toHaveLength(2);
     expect(closing.after.children).toHaveLength(2);
+    expect(callTiering.TRANSCRIPT_NUMBER_TOKENS).toEqual([
+      "2017",
+      "2019",
+      "2021",
+    ]);
+    expect(callTiering.DASHBOARD_SKETCH_ROWS.map((r) => r.tier)).toEqual([
+      "Tier 1",
+      "Tier 2",
+      "Tier 3",
+    ]);
     expect(callTiering.HEADLINE_TIERS.map((t) => t.label)).toEqual([
       "Tier 1",
       "Tier 2",
