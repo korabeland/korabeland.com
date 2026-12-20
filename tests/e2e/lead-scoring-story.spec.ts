@@ -439,6 +439,12 @@ test("rendered flagship copy keeps supported numbers and clean punctuation", asy
   for (const bar of await dashboard.locator(".db-bar").all()) {
     await expect(bar).toHaveText("");
   }
+  await expect(dashboard.locator(".db-rows")).toMatchAriaSnapshot(`
+    - list:
+      - listitem: Tier 1 Capacity used Reached within goal time
+      - listitem: Tier 2 Capacity used Reached within goal time
+      - listitem: Tier 3 Capacity used Reached within goal time
+  `);
   await expect(page.locator(".story-closing article strong")).toHaveCount(0);
   await expect(
     page.locator(".story-closing #figure-call-effort .xf-meta .t-label"),
