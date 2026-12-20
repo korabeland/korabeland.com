@@ -1,0 +1,40 @@
+---
+import { cloudCost, hybridCost } from "./logic";
+
+interface Props {
+  jobSizeKTokens: number;
+  cloudPricePerK: number;
+  localPricePerK: number;
+  monitorCost: number;
+  takeoverRate: number;
+}
+
+const {
+  jobSizeKTokens,
+  cloudPricePerK,
+  localPricePerK,
+  monitorCost,
+  takeoverRate,
+} = Astro.props;
+
+const cloud = cloudCost(jobSizeKTokens, cloudPricePerK);
+const hybrid = hybridCost(
+  jobSizeKTokens,
+  cloudPricePerK,
+  localPricePerK,
+  monitorCost,
+  takeoverRate,
+);
+
+const fmt = (n: number) => `$${n.toFixed(2)}`;
+const verdict =
+  hybrid < cloud
+    ? `local plus monitor wins by ${fmt(cloud - hybrid)}`
+    : "send it to the cloud";
+---
+
+<div class="readout" aria-live="polite" aria-atomic="true">
+  <p>Cloud: <strong data-cloud-cost>{fmt(cloud)}</strong></p>
+  <p>Local + monitor: <strong data-hybrid-cost>{fmt(hybrid)}</strong></p>
+  <p data-verdict>{verdict}</p>
+</div>
