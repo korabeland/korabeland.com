@@ -8,6 +8,7 @@ for (const width of [375, 1280]) {
     }) => {
       await page.setViewportSize({ width, height: 812 });
       await page.goto(`/dev/lab-template-preview?shift=${shift}`);
+      await expect(page.locator("html")).toHaveAttribute("data-time", shift);
       const figure = page.locator("[data-budget-demo]");
       await expect(figure.getByText("Within the $5 budget")).toBeVisible();
       await figure.getByLabel("Job cost (dollars)").fill("6");
