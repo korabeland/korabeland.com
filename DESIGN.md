@@ -245,7 +245,7 @@ Default (no attribute) is **night** — the console. `[data-time="day"]` is the 
 
 Contrast rules (WCAG AA, carried from the previous system): small mono text (≤13px) sits on `--ink-soft`, never `--ink-mute`; `--ink-mute` is reserved for larger recessive meta, bordered chips, and non-text glyphs. Every pairing must pass in both shifts. Focus ring: `0 0 0 2px var(--paper), 0 0 0 4px var(--signal)`.
 
-Measured against paper (2026-07-29, from the hex approximations): `--ink` 14.46:1 night / 14.92:1 day · `--ink-soft` 7.43:1 night / 6.11:1 day · `--ink-mute` 5.25:1 night / 4.32:1 day · `--signal` 7.31:1 night / 5.96:1 day · `--moss` 4.87:1 night / 5.05:1 day. The `--ink-mute` rule above is a hierarchy decision, not a contrast rescue — night actually clears AA and day misses it only narrowly. (A comment in `src/styles/global.css` still cites 3.33:1 for `--ink-mute`; that figure predates this palette and is wrong.)
+Measured against paper (2026-07-29, from the hex approximations): `--ink` 14.46:1 night / 14.92:1 day · `--ink-soft` 7.43:1 night / 6.11:1 day · `--ink-mute` 5.25:1 night / 4.32:1 day · `--signal` 7.31:1 night / 5.96:1 day · `--moss` 4.87:1 night / 5.05:1 day. The `--ink-mute` rule above is a hierarchy decision, not a contrast rescue — night actually clears AA and day misses it only narrowly.
 
 **Why the day signal is cool, not amber.** Bright amber cannot clear AA on cream paper — the darkest passable amber is a muddy ochre (~4.5:1 ceiling). Day mode instead takes indigo/periwinkle, the true complement of the illustrated portrait's orange field (the same hue already in the glasses and eyes). It clears AA with headroom (5.9:1 on day paper) and gives day its own identity rather than reading as a dimmed night. Night keeps amber (the field's warm counterpart). One signal *role* (`--signal`), two shift-specific hues — analogous to how `--paper`/`--ink` swap per shift.
 
@@ -286,6 +286,8 @@ Component props, variants, states, and a11y notes live in `docs/design/component
 
 The token block pins eighteen component styles across both shifts. Most are colour pairings that carry a WCAG obligation (headings, body text, mono meta, signal on paper and on panel, shipped chips). Three are structural rather than textual: the 1px hairline, the status-pulse halo, and the shift-toggle destination icons.
 
+**Component selection policy (approved 2026-12-20).** Native HTML controls and site tokens come first, keeping pages fast and zero-JS by default. Copy-in shadcn/ui layouts are used selectively where a boxed layout or pattern helps, styled with Operator's Console tokens and adding no extra runtime packages. Before building a new UI component, check suitable public component libraries for accessibility, licence, dependencies, and fit with this system; shortlist candidates for selection before adopting them. The eight approved selections for the four `/lab` tools (seven native/site patterns plus the shadcn/ui boxed Alert layout for the calculator verdict) are recorded in `docs/design/components.md#lab-component-selection`.
+
 ## 8. Do's and don'ts
 
 - **Do** use `--signal` for one thing per view — status, active, or focus. It is a role, not a decoration.
@@ -294,6 +296,10 @@ The token block pins eighteen component styles across both shifts. Most are colo
 - **Don't** add a container max-width. There are three, they are tokenised, and any fourth is drift.
 - **Do** check both shifts before shipping anything that touches colour. A pairing that passes at night can fail by day.
 - **Don't** reach for a shadow. See §5.
+- **Do** keep the two-colour rule (`--signal` plus a clear label). No separate alert/terracotta token is added for over-limit or tripwire states.
+- **Do** keep sharp `0px` corners, `--paper-2` panel tint, and a 2px left `--signal` bar on verdicts.
+- **Do** keep the console uppercase mono rhythm (10.5 to 11px uppercase mono labels, 16px/24px spacing).
+- **Do** default to native HTML controls and site tokens before reaching for copy-in shadcn/ui layouts (no extra runtime packages).
 - **Do** run `npx @google/design.md lint DESIGN.md` after editing tokens. Zero errors, zero warnings is the bar.
 - **Don't** hand-edit `src/styles/tokens.css` to introduce a value. Change it here first, then carry it across.
 
@@ -313,11 +319,13 @@ The token block pins eighteen component styles across both shifts. Most are colo
    - **Resolved-state guarantee.** The layers are additive: the shipped portrait assets are unchanged, and the resting layers reproduce the painted eye so the visible resolved state is the static portrait. Image delivery follows the [Portrait contract](docs/design/components.md#portrait). The rig adds nothing to the LCP path before load. Because the screenshotted path is reduced-motion, the rig never engages there, so it does not affect visual baselines or LCP.
 8. Call-effort comparison figure flips once from Before to After when it passes mid-viewport (Call Tiering case study; manual click locks the choice, self-disables under `prefers-reduced-motion`, zero-JS CSS toggle fallback).
 
-Nothing else animates beyond 150–200ms hover/focus transitions. Moments 1–3 respect the global CSS reduced-motion guard; 4–8 are JS enhancements that server-render their static end-state and self-disable under `matchMedia("(prefers-reduced-motion: reduce)")` (the CSS guard can't stop scripted mutation). Amended from three to five in the experience-ledger plan (2026-07-04), to six for the shift-log torch, to seven for the portrait gaze rig (2026-07-11), and to eight for the Call Tiering effort flip (2026-11). The hero headline rotation was removed on 2026-11-29 and temporarily restored on 2026-11-30. The portrait gaze rig was rebuilt as a layered fixation rig (v2) on 2026-07-12. (A plotted-portrait draw-in was explored alongside the gaze and parked, unbuilt and unretired, so this moment is worded for gaze only.)
+Existing hover/focus transitions stay at 150 to 200ms. **New data bars and scroll-in panels (`expressive-micro`, approved 2026-12-20):** gentle eased transitions of **200 to 350ms** are allowed on new data bars and scroll-in panels in upcoming interactive tools and pages. No new auto-loops are permitted. Every transition and animation must respect `prefers-reduced-motion`: CSS motion is zeroed (duration and delay) by the global guard in `src/styles/global.css`, and any JS-driven animation must server-render its static end state and self-disable under `matchMedia("(prefers-reduced-motion: reduce)")`. Because Playwright visual baselines run with `reducedMotion: "reduce"`, new animated surfaces must render deterministically at rest.
+
+Moments 1–3 respect the global CSS reduced-motion guard; 4–8 are JS enhancements that server-render their static end-state and self-disable under `matchMedia("(prefers-reduced-motion: reduce)")` (the CSS guard can't stop scripted mutation). Amended from three to five in the experience-ledger plan (2026-07-04), to six for the shift-log torch, to seven for the portrait gaze rig (2026-07-11), and to eight for the Call Tiering effort flip (2026-11). The hero headline rotation was removed on 2026-11-29 and temporarily restored on 2026-11-30. The portrait gaze rig was rebuilt as a layered fixation rig (v2) on 2026-07-12. (A plotted-portrait draw-in was explored alongside the gaze and parked, unbuilt and unretired, so this moment is worded for gaze only.)
 
 ## 10. Voice
 
-All copy follows `Personal_Brand/.claude/skills/voice/SKILL.md`: no em dashes, Australian spelling, insight-first openings, short sentences, no hype. Case-study facts are disclosure-cleared and immutable (see `docs/plans/2026-07-03-console-mvp.md` §Disclosure).
+All copy follows the `Personal_Brand` root `VOICE.md`, `STYLE.md`, and `AUDIENCE.md` (`identity/writing-voice.md` is historical input only): plain English, no em dashes (use a comma, colon, or two sentences instead), understated confidence, honest limits, insight-first openings, short sentences, and no hype. Case-study facts are disclosure-cleared and immutable (see `docs/plans/2026-07-03-console-mvp.md` §Disclosure).
 
 ## 11. Accessibility
 
@@ -325,4 +333,4 @@ Carried over intact: WCAG AA contrast discipline, skip link, visible focus ring,
 
 ---
 
-*History: v1 Inter/amber "calm front door" (2026-03) → trail-map system (2026-04) → park-map precision pass approved then superseded same day (2026-07-03) → Operator's Console (this spec). Spec relocated from `Personal_Brand/DESIGN.md` into this repo 2026-07-11. Converted to the DESIGN.md format (token frontmatter, §5 Elevation, §6 Shapes, §7 Components, §8 Do's and don'ts; motion/voice/accessibility renumbered to §9–11) 2026-07-29.*
+*History: v1 Inter/amber "calm front door" (2026-03) → trail-map system (2026-04) → park-map precision pass approved then superseded same day (2026-07-03) → Operator's Console (this spec). Spec relocated from `Personal_Brand/DESIGN.md` into this repo 2026-07-11. Converted to the DESIGN.md format (token frontmatter, §5 Elevation, §6 Shapes, §7 Components, §8 Do's and don'ts; motion/voice/accessibility renumbered to §9–11) 2026-07-29. Updated 2026-12-20 with approved visual style guide selections: two-colour palette, sharp 0px hairlines, console uppercase mono rhythm, native-first component policy, `expressive-micro` motion rule (200 to 350ms eased transitions on new data bars and scroll-in panels), and corrected voice reference.*
