@@ -287,7 +287,7 @@ test("/work/lead-scoring renders the case study detail", async ({ page }) => {
   );
   await expect(page.locator(".statuschip")).toHaveCount(0);
   await expect(page.locator(".prose")).toContainText(
-    "handed it to IT unlaunched in August 2026",
+    "handed IT the brief, design, SQL reference, dataset and the data scientist's deck",
   );
 });
 

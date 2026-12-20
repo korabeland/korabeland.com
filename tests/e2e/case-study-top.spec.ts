@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const cases = [
   ["/work/call-tiering", "about 30% → less than 1%"],
-  ["/work/lead-scoring", "about 600k leads"],
+  ["/work/lead-scoring", "98.6%"],
   ["/work/cx-strategy", "57 staff, 17 functions"],
   ["/work/ai-chatbot", "0"],
   ["/lab/relocation-playbook", "8 workflows"],
