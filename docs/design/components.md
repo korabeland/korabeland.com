@@ -7,7 +7,7 @@ truth:
 
 | Layer | Source of truth | This file's relationship |
 |---|---|---|
-| Design decisions (colour, type, motion, a11y) | `DESIGN.md` §1–7 (repo root) | Cites it; never contradicts it |
+| Design decisions (colour, type, motion, a11y) | `DESIGN.md` §1–11 (repo root) | Cites it; never contradicts it |
 | Machine tokens | `src/styles/tokens.css` | Names the tokens components read |
 | **Components** (variants, props, states, a11y) | **this file** | The catalogue |
 
@@ -72,7 +72,7 @@ column collapse is the one documented exception.
 label, status, eyebrow; `tabular-nums`).
 **Focus** — `--focus-ring` = `0 0 0 2px var(--paper), 0 0 0 4px var(--signal)`,
 applied globally to `:focus-visible`.
-**Motion** — see the site-wide contract in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget--eight-moments).
+**Motion** — see the site-wide contract in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget--eight-moments) (eight existing moments, 150 to 200ms hover/focus transitions, and the approved `expressive-micro` rule allowing 200 to 350ms eased transitions on new data bars and scroll-in panels).
 The global reduced-motion guard lives in `global.css`.
 
 ---
@@ -102,9 +102,9 @@ Utility classes from `src/styles/global.css`. No import; use directly in markup.
 | `.sr-only` | Visually hidden, announced to AT | The one site-wide definition — never redeclare per component |
 | `.tag` | Mono 10px pill, `--rule` border, `--ink-soft` | Static; the neutral cousin of `StatusChip --chip` |
 | `.fig` | Diagonal-hatch figure placeholder | Content stand-in |
-| `.pullquote` | Display italic 24px, `--moss` left border | In-article pull quote |
-| `.mnote` | Mono 11px margin note; `sup` is `--moss` | Powers `ReadingRoom` RightSidebar |
-| `.fn` | Superscript `--moss` footnote anchor | Inline reference marker |
+| `.pullquote` | Display italic 24px, `--signal` left border | In-article pull quote |
+| `.mnote` | Mono 11px margin note; `sup` is `--signal` | Powers `ReadingRoom` RightSidebar |
+| `.fn` | Superscript `--signal` footnote anchor | Inline reference marker |
 | `.rule-soft` | 1px `--rule` horizontal divider | Section breaks |
 
 > **`.tag` vs `StatusChip`** — two pill-shaped things, different jobs. `.tag` =
@@ -442,14 +442,10 @@ legend reuses the swatches.
 grid untouched. Cell centres are cached from layout-derived `offset*` (scroll-
 and transform-immune); the bloom is cleared on `mouseleave`.
 
-> **Motion-budget note:** `DESIGN.md` §5 enumerates *five* motion moments and does
-> not yet list this torch (added later, in R9). Real behaviour, six moving parts;
-> the spec's list is stale here. Flagged, not invented — reconcile in `DESIGN.md`
-> §5 when it is next touched.
-
 **Accessibility** — the mono summary line *is* the accessible representation; the
 grid, ticks, and legend are `aria-hidden` decoration on top of it. Small mono
-uses `--ink-soft` for AA in both shifts.
+uses `--ink-soft` for AA in both shifts. (The cursor torch is documented as
+motion budget moment #6 in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget--eight-moments).)
 
 ---
 
@@ -506,6 +502,60 @@ composited eye's visual record is the pose grid at `/dev/gaze-v2-poses` (PROD
 **Do / Don't** — pass a real per-surface `sizes`; regenerate variants via the
 scripts, never hand-place files; edit rig geometry in the `portrait-gaze.ts`
 SSOT and regenerate, never nudge the generated layers or meta by hand.
+
+---
+
+### LabTemplate
+
+`components/LabTemplate/`: reusable starter pattern for interactive `/lab`
+tools. Renders a server-side starting state with a disabled control and static
+note, then enables the native range input on the client and updates the live
+readout as the slider moves.
+
+**Files**
+
+| File | Role |
+|---|---|
+| `LabTemplate.astro` | Outer `<figure class="budget-demo" data-budget-demo>` container, caption, control, readout, and progressive-enhancement script |
+| `Control.astro` | Native `<input type="range">` with bound `<label>`; starts `disabled` until JS hydrates |
+| `ReadoutRow.astro` | Polite live region (`aria-live="polite" aria-atomic="true"`) showing cost and verdict |
+| `LabTools.astro` | Index list linking available lab tools (`tools: LabTool[]` from `src/lib/lab-tools.ts`) |
+| `data.ts` | Example budget bounds and starting value (`min`, `max`, `step`, `cost`, `limit`) |
+| `logic.ts` | Pure `budgetVerdict()` helper split out for unit testing |
+
+**States**
+
+| State | Behaviour |
+|---|---|
+| No-JS / initial SSR | Displays starting cost, verdict, disabled slider, and explanatory static note |
+| JS ready | Enables slider, removes static note, updates cost and verdict on `input` |
+
+**Accessibility:** explicit `<label for="job-cost">` binding, `aria-live="polite"` with `aria-atomic="true"` on the readout, `accent-color: var(--signal)` on the native range input, and `1px solid var(--ink-soft)` hairline frame (0px corners, flat panel).
+
+---
+
+### Lab component selection
+
+Policy (approved 2026-12-20): native HTML controls and site tokens come first;
+copy-in shadcn/ui layouts are used selectively when a boxed layout or pattern
+helps, styled with Operator's Console tokens and adding no extra runtime
+packages. When a new UI component is needed, shortlist public options after
+checking accessibility, licence, dependencies, and design fit so the right
+component is chosen deliberately.
+
+Saved component picks for the four planned `/lab` tools (seven native/site
+patterns, one shadcn/ui boxed Alert layout):
+
+| Lab tool | Control or visual | Approved pick | Basis |
+|---|---|---|---|
+| Escalation break-even calculator | Sliders | Lab template range (`template-range`) | Site pattern |
+| Escalation break-even calculator | Verdict | shadcn/ui Alert (`shadcn-alert`) | Copy-in boxed layout, site tokens |
+| A day in my agent fleet | Timeline and job rows | Site lanes and job rows (`site-lanes`) | Site pattern |
+| A day in my agent fleet | Model filter | Site-style native checkboxes (`native-checkbox`) | Site pattern |
+| Why agents loop | Scenario picker, stepper and step card | Site select, buttons and step card (`site-step`) | Site pattern |
+| Why agents loop | Tripwire meter | Native meter and segmented marks (`native-meter`) | Site pattern |
+| Will it fit on my Mac? | Model, precision and context pickers | Native selects and lab range (`site-pickers`) | Site pattern |
+| Will it fit on my Mac? | Memory budget bar and breakdown | Site stacked bar (`site-stack`) | Site pattern |
 
 ---
 
@@ -717,16 +767,18 @@ that must differ per shift toggles off `:global(html[data-time="day"])` in CSS �
 never a second render (`Portrait`, `ShiftToggle` are the reference idiom). The
 pre-paint head script guarantees no flash.
 
-**Semantic colour (`DESIGN.md` §2–3).** `--signal` is the *only* accent —
+**Semantic colour (`DESIGN.md` §2).** `--signal` is the *only* accent —
 status, active, focus. `--moss` means "shipped/positive" and nothing else. Don't
 introduce a third accent or recolour for decoration.
 
 **Motion budget (`DESIGN.md` §9).** The site-wide motion contract lives in
-[`DESIGN.md`](../../DESIGN.md#9-motion-budget--eight-moments). Reduced motion:
-CSS moments respect the global guard (which zeroes duration *and* delay); JS
-moments self-disable via `matchMedia`.
+[`DESIGN.md`](../../DESIGN.md#9-motion-budget--eight-moments) (eight existing
+moments, 150 to 200ms hover/focus transitions, and the approved
+`expressive-micro` rule allowing 200 to 350ms eased transitions on new data bars
+and scroll-in panels). Reduced motion: CSS moments respect the global guard
+(which zeroes duration *and* delay); JS moments self-disable via `matchMedia`.
 
-**Accessibility baseline (`DESIGN.md` §7).** WCAG AA in *both* shifts (axe +
+**Accessibility baseline (`DESIGN.md` §11).** WCAG AA in *both* shifts (axe +
 manual before release), skip link, visible `--focus-ring`, semantic HTML,
 decorative layers `aria-hidden` with the meaning in adjacent text. Small mono
 (≤13px) sits on `--ink-soft`, never `--ink-mute`.
@@ -741,8 +793,9 @@ the source, not the call site.
 ## Coverage & gaps
 
 17 component files (12 top-level + 5 sub-components) + shell documented, plus
-the `Explorable` set, `LeadScoringStory` (added 2026-11-18), and
-`CallTieringStory` and `CxStrategyStory`.
+the `Explorable` set, `LabTemplate` and the approved lab component selections
+(2026-12-20), `LeadScoringStory` (added 2026-11-18), and `CallTieringStory` and
+`CxStrategyStory`.
 
 **Resolved:** the duplicate status chip in `CaseStudy/index.astro` was folded
 into `StatusChip` (styling was already byte-identical); the dead
@@ -751,7 +804,10 @@ the section-head pattern (six near-verbatim copies) was extracted into
 `SectionHead`, `.sr-only` (three copies, two implementations) into a global
 utility, and the eight ad-hoc container widths + split 640/680px stacking
 breakpoint consolidated onto `--w-prose`/`--w-shell`/`--w-page` + a single
-680px breakpoint (2026-07-12). `DESIGN.md` §5 now lists all six motion moments.
+680px breakpoint (2026-07-12). `DESIGN.md` §9 now lists all eight motion moments
+plus the `expressive-micro` rule for new data bars and scroll-in panels, and
+the `.pullquote`, `.mnote`, and `.fn` rows above now match `global.css`
+(`--signal`, not `--moss`).
 
 Remaining — not code bugs, worth a future tidy:
 
