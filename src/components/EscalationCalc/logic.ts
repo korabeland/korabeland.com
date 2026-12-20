@@ -51,3 +51,10 @@ export function breakEvenMonitor(
     takeoverRate * cloudCost(jobSizeKTokens, cloudPricePerK)
   );
 }
+
+// Guard against IEEE-754 rounding pushing an exact tie (e.g. 0.6 vs
+// 0.6000000000000001) across the break-even boundary.
+export function isHybridWinner(hybrid: number, cloud: number): boolean {
+  const tolerance = 1e-9 * Math.max(1, Math.abs(cloud), Math.abs(hybrid));
+  return hybrid - cloud <= tolerance;
+}

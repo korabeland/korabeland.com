@@ -1,5 +1,5 @@
 ---
-import { cloudCost, hybridCost } from "./logic";
+import { cloudCost, hybridCost, isHybridWinner } from "./logic";
 
 interface Props {
   jobSizeKTokens: number;
@@ -27,9 +27,9 @@ const hybrid = hybridCost(
 );
 
 const fmt = (n: number) => `$${n.toFixed(2)}`;
-const hybridWins = hybrid <= cloud;
+const hybridWins = isHybridWinner(hybrid, cloud);
 const verdict = hybridWins
-  ? `local plus monitor wins by ${fmt(cloud - hybrid)}`
+  ? `local plus monitor wins by ${fmt(Math.max(0, cloud - hybrid))}`
   : "send it to the cloud";
 
 const maxCost = Math.max(cloud, hybrid, 0.01);

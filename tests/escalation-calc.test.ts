@@ -4,6 +4,7 @@ import {
   breakEvenTakeover,
   cloudCost,
   hybridCost,
+  isHybridWinner,
   localCost,
 } from "../src/components/EscalationCalc/logic";
 
@@ -140,6 +141,22 @@ describe("Escalation break-even calculator", () => {
       const highTakeover = breakEvenMonitor(100, 0.006, 0.0002, 0.9);
 
       expect(highTakeover).toBeLessThan(lowTakeover);
+    });
+  });
+
+  describe("isHybridWinner", () => {
+    it("treats the exact break-even tie at $0.40 monitor as a hybrid win despite float rounding", () => {
+      const cloud = cloudCost(100, 0.006);
+      const hybrid = hybridCost(100, 0.006, 0.0002, 0.4, 0.3);
+      expect(cloud).toBe(0.6);
+      expect(hybrid).toBeGreaterThan(cloud);
+      expect(isHybridWinner(hybrid, cloud)).toBe(true);
+    });
+
+    it("returns false when cloud genuinely costs less than hybrid", () => {
+      const cloud = cloudCost(100, 0.006);
+      const hybrid = hybridCost(100, 0.006, 0.0002, 0.41, 0.3);
+      expect(isHybridWinner(hybrid, cloud)).toBe(false);
     });
   });
 });
