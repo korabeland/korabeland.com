@@ -1,0 +1,206 @@
+---
+import EscalationCalc from "../../components/EscalationCalc/EscalationCalc.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { serializeJsonLd } from "../../lib/json-ld";
+
+const title = "Escalation break-even calculator";
+const description =
+  "Move the sliders to see when a local model plus a cheap monitor still beats sending the job straight to the cloud.";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: title,
+  description,
+  url: "https://korabeland.com/lab/escalation-break-even",
+  author: { "@id": "https://korabeland.com/#person" },
+};
+---
+
+<BaseLayout
+  title={`${title} · lab · korab eland`}
+  description={description}
+  active="lab"
+  ogType="article"
+>
+  <script is:inline type="application/ld+json" slot="jsonld" set:html={serializeJsonLd(jsonLd)} />
+
+  <article class="tool-page">
+    <a class="t-label back-link" href="/lab">← all tinkering</a>
+
+    <header class="tool-head">
+      <p class="t-label tool-eyebrow">lab · interactive tool</p>
+      <h1 class="t-display tool-title">{title}</h1>
+      <p class="tool-lead">
+        Running a local AI model looks free until it gets stuck in a loop and
+        needs a cloud model to bail it out. Move the sliders below to see when a
+        local model plus a cheap monitor still beats sending the job straight to
+        the cloud.
+      </p>
+    </header>
+
+    <EscalationCalc />
+
+    <figure class="routing-diagram" aria-labelledby="routing-caption">
+      <figcaption id="routing-caption" class="t-label routing-caption">
+        routing flow · one job, local model, cheap monitor, two outcomes
+      </figcaption>
+      <div class="routing-stack">
+        <picture class="routing-picture routing-day">
+          <source
+            type="image/avif"
+            srcset="/lab/escalation-break-even/routing-day-680.avif 680w, /lab/escalation-break-even/routing-day-1248.avif 1248w"
+            sizes="(max-width: 680px) 100vw, 680px"
+          />
+          <source
+            type="image/webp"
+            srcset="/lab/escalation-break-even/routing-day-680.webp 680w, /lab/escalation-break-even/routing-day-1248.webp 1248w"
+            sizes="(max-width: 680px) 100vw, 680px"
+          />
+          <img
+            src="/lab/escalation-break-even/routing-day-680.webp"
+            alt="Flow diagram showing a job with a given token size running first on a local model with low compute cost, then checked by a cheap monitor for loops or failures. On pass, it finishes locally with local plus monitor cost only. When flagged, it escalates to the cloud and adds the full cloud takeover cost."
+            width="1248"
+            height="832"
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
+        <picture class="routing-picture routing-night">
+          <source
+            type="image/avif"
+            srcset="/lab/escalation-break-even/routing-night-680.avif 680w, /lab/escalation-break-even/routing-night-1248.avif 1248w"
+            sizes="(max-width: 680px) 100vw, 680px"
+          />
+          <source
+            type="image/webp"
+            srcset="/lab/escalation-break-even/routing-night-680.webp 680w, /lab/escalation-break-even/routing-night-1248.webp 1248w"
+            sizes="(max-width: 680px) 100vw, 680px"
+          />
+          <img
+            src="/lab/escalation-break-even/routing-night-680.webp"
+            alt="Flow diagram showing a job with a given token size running first on a local model with low compute cost, then checked by a cheap monitor for loops or failures. On pass, it finishes locally with local plus monitor cost only. When flagged, it escalates to the cloud and adds the full cloud takeover cost."
+            width="1248"
+            height="832"
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
+      </div>
+    </figure>
+
+    <section class="tool-prose" aria-labelledby="how-heading">
+      <h2 id="how-heading">How the numbers work</h2>
+      <p>
+        I split every job into two prices. Sending it straight to the cloud
+        costs the job size times the cloud token rate. Trying it locally first
+        costs a small local rate, plus a cheap monitor (a fast, low-cost model
+        that watches for loops or repeated failures), plus the cloud price
+        whenever the monitor has to hand the job over.
+      </p>
+      <p>
+        That second path is cheaper only when the monitor cost and the takeover
+        rate stay low enough. A monitor that flags every third job can still
+        save real money. A monitor that flags nine out of ten jobs usually costs
+        more than skipping local altogether, because you paid twice.
+      </p>
+      <p>
+        The default preset models a single test file at 100 thousand tokens, a
+        $0.05 monitor check, and a 30% takeover rate. At those illustrative
+        rates, the hybrid path costs $0.25 instead of $0.60. Push the takeover
+        rate up to 90% and the verdict flips to the cloud.
+      </p>
+    </section>
+
+    <section class="tool-prose" aria-labelledby="limits-heading">
+      <h2 id="limits-heading">What this calculator leaves out</h2>
+      <p>
+        Token bills are only part of the cost. It does not price your time
+        waiting on a slower local run, the cost of hardware you already bought,
+        or the privacy value of keeping a file on your own machine. Treat the
+        verdict as a starting gut-check before you measure a real week of jobs.
+      </p>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .tool-page {
+    max-width: var(--w-prose);
+    margin-inline: auto;
+    padding: var(--s-7) var(--s-4) var(--s-8);
+    display: grid;
+    gap: var(--s-6);
+  }
+  .back-link {
+    color: var(--ink-soft);
+    text-decoration: none;
+    justify-self: start;
+  }
+  .back-link:hover {
+    color: var(--ink);
+  }
+  .back-link:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+  .tool-head {
+    display: grid;
+    gap: var(--s-3);
+  }
+  .tool-eyebrow {
+    margin: 0;
+  }
+  .tool-title {
+    margin: 0;
+    font-size: clamp(28px, 4vw, 40px);
+  }
+  .tool-lead {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+  .tool-prose {
+    display: grid;
+    gap: var(--s-3);
+  }
+  .tool-prose h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+  .tool-prose p {
+    margin: 0;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+  .routing-diagram {
+    margin: 0;
+    display: grid;
+    gap: var(--s-3);
+  }
+  .routing-caption {
+    margin: 0;
+  }
+  .routing-stack {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    background: var(--paper-2);
+  }
+  .routing-picture {
+    display: none;
+  }
+  :global(html[data-time="day"]) .routing-night {
+    display: none;
+  }
+  :global(html[data-time="day"]) .routing-day,
+  :global(html:not([data-time="day"])) .routing-night {
+    display: block;
+  }
+  .routing-picture img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>
