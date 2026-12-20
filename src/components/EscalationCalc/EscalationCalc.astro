@@ -4,6 +4,7 @@ import SliderControl from "./SliderControl.astro";
 import Verdict from "./Verdict.astro";
 
 const preset = presets.find((p) => p.id === defaultPresetId) ?? presets[0];
+const presetLabel = (label: string) => label.replace(/\s*\(default\)$/, "");
 ---
 <figure
   class="escalation-calc"
@@ -14,31 +15,53 @@ const preset = presets.find((p) => p.id === defaultPresetId) ?? presets[0];
   <figcaption>
     <h2>Escalation break-even</h2>
     <p>
-      Move the sliders to see when a local model plus a cheap monitor beats
-      sending the job straight to the cloud.
+      All numbers below are illustrative until measured against real bills and
+      local power draw.
     </p>
   </figcaption>
-  <SliderControl
-    id="monitor-cost"
-    label="Monitor cost per job"
-    unit="$"
-    value={preset.monitorCost}
-    boundKey="monitorCost"
-  />
-  <SliderControl
-    id="takeover-rate"
-    label="Takeover rate"
-    unit="0-1"
-    value={preset.takeoverRate}
-    boundKey="takeoverRate"
-  />
-  <SliderControl
-    id="job-size"
-    label="Job size"
-    unit="k tokens"
-    value={preset.jobSizeKTokens}
-    boundKey="jobSizeKTokens"
-  />
+
+  <div class="preset-group" role="group" aria-label="Job presets">
+    {presets.map((p) => (
+      <button
+        type="button"
+        class="preset-btn"
+        data-preset={p.id}
+        data-monitor={p.monitorCost}
+        data-takeover={p.takeoverRate}
+        data-job-size={p.jobSizeKTokens}
+        data-cloud-price={p.cloudPricePerK}
+        data-local-price={p.localPricePerK}
+        aria-pressed={p.id === defaultPresetId ? "true" : "false"}
+      >
+        {presetLabel(p.label)}
+      </button>
+    ))}
+  </div>
+
+  <div class="sliders">
+    <SliderControl
+      id="monitor-cost"
+      label="Monitor cost per job"
+      unit="$"
+      value={preset.monitorCost}
+      boundKey="monitorCost"
+    />
+    <SliderControl
+      id="takeover-rate"
+      label="Takeover rate"
+      unit="0-1"
+      value={preset.takeoverRate}
+      boundKey="takeoverRate"
+    />
+    <SliderControl
+      id="job-size"
+      label="Job size"
+      unit="k tokens"
+      value={preset.jobSizeKTokens}
+      boundKey="jobSizeKTokens"
+    />
+  </div>
+
   <Verdict
     jobSizeKTokens={preset.jobSizeKTokens}
     cloudPricePerK={preset.cloudPricePerK}
@@ -46,10 +69,12 @@ const preset = presets.find((p) => p.id === defaultPresetId) ?? presets[0];
     monitorCost={preset.monitorCost}
     takeoverRate={preset.takeoverRate}
   />
-  <p data-static-note>
+
+  <p class="static-note" data-static-note>
     The example above shows the starting cost. Turn on JavaScript to change it.
   </p>
 </figure>
+
 <script>
   import { cloudCost, hybridCost } from "./logic";
 
@@ -64,9 +89,25 @@ const preset = presets.find((p) => p.id === defaultPresetId) ?? presets[0];
     const jobSizeSlider = calc.querySelector<HTMLInputElement>("#job-size");
     const cloudEl = calc.querySelector<HTMLElement>("[data-cloud-cost]");
     const hybridEl = calc.querySelector<HTMLElement>("[data-hybrid-cost]");
+    const cloudBar = calc.querySelector<HTMLElement>("[data-cloud-bar]");
+    const hybridBar = calc.querySelector<HTMLElement>("[data-hybrid-bar]");
+    const alertEl = calc.querySelector<HTMLElement>("[data-verdict-alert]");
     const verdictEl = calc.querySelector<HTMLElement>("[data-verdict]");
-    const cloudPricePerK = Number(calc.dataset.cloudPrice);
-    const localPricePerK = Number(calc.dataset.localPrice);
+    const monitorOut = calc.querySelector<HTMLElement>(
+      '[data-slider-value="monitor-cost"]',
+    );
+    const takeoverOut = calc.querySelector<HTMLElement>(
+      '[data-slider-value="takeover-rate"]',
+    );
+    const jobSizeOut = calc.querySelector<HTMLElement>(
+      '[data-slider-value="job-size"]',
+    );
+    const presetButtons = Array.from(
+      calc.querySelectorAll<HTMLButtonElement>("[data-preset]"),
+    );
+
+    let cloudPricePerK = Number(calc.dataset.cloudPrice);
+    let localPricePerK = Number(calc.dataset.localPrice);
 
     if (
       !monitorSlider ||
@@ -95,25 +136,69 @@ const preset = presets.find((p) => p.id === defaultPresetId) ?? presets[0];
         monitorCost,
         takeoverRate,
       );
+      const hybridWins = hybrid <= cloud;
+      const state = hybridWins ? "hybrid" : "cloud";
+      const maxCost = Math.max(cloud, hybrid, 0.01);
+
+      if (monitorOut) monitorOut.textContent = fmt(monitorCost);
+      if (takeoverOut) takeoverOut.textContent = `${Math.round(takeoverRate * 100)}%`;
+      if (jobSizeOut) jobSizeOut.textContent = `${jobSizeKTokens} k`;
 
       cloudEl.textContent = fmt(cloud);
       hybridEl.textContent = fmt(hybrid);
-      verdictEl.textContent =
-        hybrid < cloud
-          ? `local plus monitor wins by ${fmt(cloud - hybrid)}`
-          : "send it to the cloud";
+      if (cloudBar) cloudBar.style.width = `${Math.round((cloud / maxCost) * 100)}%`;
+      if (hybridBar) {
+        hybridBar.style.width = `${Math.round((hybrid / maxCost) * 100)}%`;
+        hybridBar.dataset.state = state;
+      }
+      if (alertEl) alertEl.dataset.state = state;
+      verdictEl.textContent = hybridWins
+        ? `local plus monitor wins by ${fmt(cloud - hybrid)}`
+        : "send it to the cloud";
     };
 
+    const syncPresetState = () => {
+      for (const btn of presetButtons) {
+        const matches =
+          Number(btn.dataset.monitor) === Number(monitorSlider.value) &&
+          Number(btn.dataset.takeover) === Number(takeoverSlider.value) &&
+          Number(btn.dataset.jobSize) === Number(jobSizeSlider.value) &&
+          Number(btn.dataset.cloudPrice) === cloudPricePerK &&
+          Number(btn.dataset.localPrice) === localPricePerK;
+        btn.setAttribute("aria-pressed", matches ? "true" : "false");
+      }
+    };
+
+    for (const btn of presetButtons) {
+      btn.addEventListener("click", () => {
+        const nextCloud = Number(btn.dataset.cloudPrice);
+        const nextLocal = Number(btn.dataset.localPrice);
+        if (!Number.isFinite(nextCloud) || !Number.isFinite(nextLocal)) return;
+        cloudPricePerK = nextCloud;
+        localPricePerK = nextLocal;
+        monitorSlider.value = btn.dataset.monitor ?? monitorSlider.value;
+        takeoverSlider.value = btn.dataset.takeover ?? takeoverSlider.value;
+        jobSizeSlider.value = btn.dataset.jobSize ?? jobSizeSlider.value;
+        update();
+        syncPresetState();
+      });
+    }
+
     for (const slider of [monitorSlider, takeoverSlider, jobSizeSlider]) {
-      slider.addEventListener("input", update);
+      slider.addEventListener("input", () => {
+        update();
+        syncPresetState();
+      });
     }
   }
 </script>
+
 <style>
   .escalation-calc {
     margin: 0;
     padding: var(--s-5);
-    border: 1px solid var(--ink-soft);
+    border: 1px solid var(--rule);
+    background: var(--paper);
     display: grid;
     gap: var(--s-4);
   }
@@ -125,8 +210,49 @@ const preset = presets.find((p) => p.id === defaultPresetId) ?? presets[0];
     display: grid;
     gap: var(--s-2);
   }
-  .escalation-calc :global(input) {
+  .escalation-calc figcaption p {
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+  }
+  .preset-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .preset-btn {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    padding: var(--s-2) var(--s-2);
+    border: 1px solid var(--rule);
+    background: var(--paper-2);
+    color: var(--ink);
+    cursor: pointer;
+    min-height: 36px;
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
+  .preset-btn:hover {
+    border-color: var(--ink-soft);
+  }
+  .preset-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+  .preset-btn[aria-pressed="true"] {
+    border-color: var(--signal);
+    background: var(--signal);
+    color: var(--paper);
+  }
+  .sliders {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .escalation-calc :global(input[type="range"]) {
     width: 100%;
     accent-color: var(--signal);
+  }
+  .static-note {
+    color: var(--ink-soft);
+    font-size: 0.875rem;
   }
 </style>

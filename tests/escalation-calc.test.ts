@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  cloudCost,
-  localCost,
-  hybridCost,
-  breakEvenTakeover,
   breakEvenMonitor,
+  breakEvenTakeover,
+  cloudCost,
+  hybridCost,
+  localCost,
 } from "../src/components/EscalationCalc/logic";
 
 describe("Escalation break-even calculator", () => {
@@ -50,7 +50,13 @@ describe("Escalation break-even calculator", () => {
       const monitorCost = 0.05;
       const takeoverRate = 0;
 
-      const hybrid = hybridCost(jobSizeKTokens, cloudPricePerK, localPricePerK, monitorCost, takeoverRate);
+      const hybrid = hybridCost(
+        jobSizeKTokens,
+        cloudPricePerK,
+        localPricePerK,
+        monitorCost,
+        takeoverRate,
+      );
       const local = localCost(jobSizeKTokens, localPricePerK);
 
       expect(hybrid).toBeCloseTo(local + monitorCost, 4);
@@ -64,7 +70,13 @@ describe("Escalation break-even calculator", () => {
       const monitorCost = 0.05;
       const takeoverRate = 1;
 
-      const hybrid = hybridCost(jobSizeKTokens, cloudPricePerK, localPricePerK, monitorCost, takeoverRate);
+      const hybrid = hybridCost(
+        jobSizeKTokens,
+        cloudPricePerK,
+        localPricePerK,
+        monitorCost,
+        takeoverRate,
+      );
       // Expected: 0.02 + 0.05 + 0.6 = 0.67
       expect(hybrid).toBeCloseTo(0.67, 4);
     });
@@ -77,7 +89,13 @@ describe("Escalation break-even calculator", () => {
       const monitorCost = 1.0; // $1 per takeover check
       const takeoverRate = 0.3;
 
-      const hybrid = hybridCost(jobSizeKTokens, cloudPricePerK, localPricePerK, monitorCost, takeoverRate);
+      const hybrid = hybridCost(
+        jobSizeKTokens,
+        cloudPricePerK,
+        localPricePerK,
+        monitorCost,
+        takeoverRate,
+      );
       const cloud = cloudCost(jobSizeKTokens, cloudPricePerK);
 
       expect(hybrid).toBeGreaterThan(cloud);
@@ -87,7 +105,10 @@ describe("Escalation break-even calculator", () => {
   describe("breakEvenTakeover", () => {
     it("computes break-even takeover rate correctly for default preset", () => {
       // jobSizeKTokens=100, cloudPricePerK=0.006, localPricePerK=0.0002, monitorCost=0.05
-      expect(breakEvenTakeover(100, 0.006, 0.0002, 0.05)).toBeCloseTo(0.8833, 4);
+      expect(breakEvenTakeover(100, 0.006, 0.0002, 0.05)).toBeCloseTo(
+        0.8833,
+        4,
+      );
     });
 
     it("returns zero when cloud cost is zero", () => {

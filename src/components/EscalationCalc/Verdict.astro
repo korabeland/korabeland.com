@@ -27,14 +27,126 @@ const hybrid = hybridCost(
 );
 
 const fmt = (n: number) => `$${n.toFixed(2)}`;
-const verdict =
-  hybrid < cloud
-    ? `local plus monitor wins by ${fmt(cloud - hybrid)}`
-    : "send it to the cloud";
+const hybridWins = hybrid <= cloud;
+const verdict = hybridWins
+  ? `local plus monitor wins by ${fmt(cloud - hybrid)}`
+  : "send it to the cloud";
+
+const maxCost = Math.max(cloud, hybrid, 0.01);
+const cloudPct = Math.round((cloud / maxCost) * 100);
+const hybridPct = Math.round((hybrid / maxCost) * 100);
 ---
 
-<div class="readout" aria-live="polite" aria-atomic="true">
-  <p>Cloud: <strong data-cloud-cost>{fmt(cloud)}</strong></p>
-  <p>Local + monitor: <strong data-hybrid-cost>{fmt(hybrid)}</strong></p>
-  <p data-verdict>{verdict}</p>
+<div class="comparison-bars" aria-label="Cost comparison per job">
+  <div class="bar-row">
+    <div class="bar-meta">
+      <span>Cloud only</span>
+      <strong data-cloud-cost>{fmt(cloud)}</strong>
+    </div>
+    <div class="bar-track" aria-hidden="true">
+      <div
+        class="bar-fill bar-cloud"
+        data-cloud-bar
+        style={`width: ${cloudPct}%`}
+      ></div>
+    </div>
+  </div>
+  <div class="bar-row">
+    <div class="bar-meta">
+      <span>Local + monitor + takeovers</span>
+      <strong data-hybrid-cost>{fmt(hybrid)}</strong>
+    </div>
+    <div class="bar-track" aria-hidden="true">
+      <div
+        class="bar-fill bar-hybrid"
+        data-hybrid-bar
+        data-state={hybridWins ? "hybrid" : "cloud"}
+        style={`width: ${hybridPct}%`}
+      ></div>
+    </div>
+  </div>
 </div>
+
+<div
+  class="alert-verdict"
+  role="status"
+  aria-live="polite"
+  aria-atomic="true"
+  data-verdict-alert
+  data-state={hybridWins ? "hybrid" : "cloud"}
+>
+  <p class="alert-title">Verdict</p>
+  <p class="alert-body" data-verdict>{verdict}</p>
+</div>
+
+<style>
+  .comparison-bars {
+    display: grid;
+    gap: var(--s-3);
+    padding-top: var(--s-2);
+    border-top: 1px solid var(--rule);
+  }
+  .bar-row {
+    display: grid;
+    gap: var(--s-1);
+  }
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-3);
+    font-size: 0.9375rem;
+  }
+  .bar-meta strong {
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+  .bar-track {
+    height: 12px;
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    transition: width 150ms ease;
+  }
+  .bar-cloud {
+    background: var(--ink-soft);
+  }
+  .bar-hybrid[data-state="hybrid"] {
+    background: var(--moss);
+  }
+  .bar-hybrid[data-state="cloud"] {
+    background: var(--signal);
+  }
+  .alert-verdict {
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--moss);
+    background: var(--paper-2);
+    padding: var(--s-3) var(--s-4);
+    display: grid;
+    gap: var(--s-1);
+  }
+  .alert-verdict[data-state="cloud"] {
+    border-left-color: var(--signal);
+  }
+  .alert-title {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+  }
+  .alert-body {
+    margin: 0;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar-fill {
+      transition: none;
+    }
+  }
+</style>

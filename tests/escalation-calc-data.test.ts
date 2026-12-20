@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { presets, defaultPresetId, sliderBounds } from "../src/components/EscalationCalc/data";
+import {
+  defaultPresetId,
+  presets,
+  sliderBounds,
+} from "../src/components/EscalationCalc/data";
 
 describe("Escalation break-even calculator data", () => {
   describe("presets", () => {
@@ -32,67 +36,87 @@ describe("Escalation break-even calculator data", () => {
 
     it("each preset's jobSizeKTokens is within slider bounds", () => {
       for (const preset of presets) {
-        expect(preset.jobSizeKTokens).toBeGreaterThanOrEqual(sliderBounds.jobSizeKTokens.min);
-        expect(preset.jobSizeKTokens).toBeLessThanOrEqual(sliderBounds.jobSizeKTokens.max);
+        expect(preset.jobSizeKTokens).toBeGreaterThanOrEqual(
+          sliderBounds.jobSizeKTokens.min,
+        );
+        expect(preset.jobSizeKTokens).toBeLessThanOrEqual(
+          sliderBounds.jobSizeKTokens.max,
+        );
       }
     });
 
     it("each preset's cloudPricePerK is within slider bounds", () => {
       for (const preset of presets) {
-        expect(preset.cloudPricePerK).toBeGreaterThanOrEqual(sliderBounds.cloudPricePerK.min);
-        expect(preset.cloudPricePerK).toBeLessThanOrEqual(sliderBounds.cloudPricePerK.max);
+        expect(preset.cloudPricePerK).toBeGreaterThanOrEqual(
+          sliderBounds.cloudPricePerK.min,
+        );
+        expect(preset.cloudPricePerK).toBeLessThanOrEqual(
+          sliderBounds.cloudPricePerK.max,
+        );
       }
     });
 
     it("each preset's localPricePerK is within slider bounds", () => {
       for (const preset of presets) {
-        expect(preset.localPricePerK).toBeGreaterThanOrEqual(sliderBounds.localPricePerK.min);
-        expect(preset.localPricePerK).toBeLessThanOrEqual(sliderBounds.localPricePerK.max);
+        expect(preset.localPricePerK).toBeGreaterThanOrEqual(
+          sliderBounds.localPricePerK.min,
+        );
+        expect(preset.localPricePerK).toBeLessThanOrEqual(
+          sliderBounds.localPricePerK.max,
+        );
       }
     });
 
     it("each preset's monitorCost is within slider bounds", () => {
       for (const preset of presets) {
-        expect(preset.monitorCost).toBeGreaterThanOrEqual(sliderBounds.monitorCost.min);
-        expect(preset.monitorCost).toBeLessThanOrEqual(sliderBounds.monitorCost.max);
+        expect(preset.monitorCost).toBeGreaterThanOrEqual(
+          sliderBounds.monitorCost.min,
+        );
+        expect(preset.monitorCost).toBeLessThanOrEqual(
+          sliderBounds.monitorCost.max,
+        );
       }
     });
 
     it("each preset's takeoverRate is within slider bounds", () => {
       for (const preset of presets) {
-        expect(preset.takeoverRate).toBeGreaterThanOrEqual(sliderBounds.takeoverRate.min);
-        expect(preset.takeoverRate).toBeLessThanOrEqual(sliderBounds.takeoverRate.max);
+        expect(preset.takeoverRate).toBeGreaterThanOrEqual(
+          sliderBounds.takeoverRate.min,
+        );
+        expect(preset.takeoverRate).toBeLessThanOrEqual(
+          sliderBounds.takeoverRate.max,
+        );
       }
     });
 
     it("small-fix preset has expected values", () => {
       const smallFix = presets.find((p) => p.id === "small-fix");
       expect(smallFix).toBeDefined();
-      expect(smallFix!.jobSizeKTokens).toBe(20);
-      expect(smallFix!.cloudPricePerK).toBe(0.006);
-      expect(smallFix!.localPricePerK).toBe(0.0002);
-      expect(smallFix!.monitorCost).toBe(0.04);
-      expect(smallFix!.takeoverRate).toBe(0.15);
+      expect(smallFix?.jobSizeKTokens).toBe(20);
+      expect(smallFix?.cloudPricePerK).toBe(0.006);
+      expect(smallFix?.localPricePerK).toBe(0.0002);
+      expect(smallFix?.monitorCost).toBe(0.04);
+      expect(smallFix?.takeoverRate).toBe(0.15);
     });
 
     it("test-file preset has expected values", () => {
       const testFile = presets.find((p) => p.id === "test-file");
       expect(testFile).toBeDefined();
-      expect(testFile!.jobSizeKTokens).toBe(100);
-      expect(testFile!.cloudPricePerK).toBe(0.006);
-      expect(testFile!.localPricePerK).toBe(0.0002);
-      expect(testFile!.monitorCost).toBe(0.05);
-      expect(testFile!.takeoverRate).toBe(0.3);
+      expect(testFile?.jobSizeKTokens).toBe(100);
+      expect(testFile?.cloudPricePerK).toBe(0.006);
+      expect(testFile?.localPricePerK).toBe(0.0002);
+      expect(testFile?.monitorCost).toBe(0.05);
+      expect(testFile?.takeoverRate).toBe(0.3);
     });
 
     it("refactor preset has expected values", () => {
       const refactor = presets.find((p) => p.id === "refactor");
       expect(refactor).toBeDefined();
-      expect(refactor!.jobSizeKTokens).toBe(250);
-      expect(refactor!.cloudPricePerK).toBe(0.006);
-      expect(refactor!.localPricePerK).toBe(0.0002);
-      expect(refactor!.monitorCost).toBe(0.08);
-      expect(refactor!.takeoverRate).toBe(0.55);
+      expect(refactor?.jobSizeKTokens).toBe(250);
+      expect(refactor?.cloudPricePerK).toBe(0.006);
+      expect(refactor?.localPricePerK).toBe(0.0002);
+      expect(refactor?.monitorCost).toBe(0.08);
+      expect(refactor?.takeoverRate).toBe(0.55);
     });
   });
 
@@ -128,14 +152,18 @@ describe("Escalation break-even calculator data", () => {
     });
 
     it("all min values are less than max values", () => {
-      for (const key of Object.keys(sliderBounds) as Array<keyof typeof sliderBounds>) {
+      for (const key of Object.keys(sliderBounds) as Array<
+        keyof typeof sliderBounds
+      >) {
         const bounds = sliderBounds[key];
         expect(bounds.min).toBeLessThan(bounds.max);
       }
     });
 
     it("all step values are positive", () => {
-      for (const key of Object.keys(sliderBounds) as Array<keyof typeof sliderBounds>) {
+      for (const key of Object.keys(sliderBounds) as Array<
+        keyof typeof sliderBounds
+      >) {
         const bounds = sliderBounds[key];
         expect(bounds.step).toBeGreaterThan(0);
       }

@@ -11,15 +11,47 @@ interface Props {
 
 const { id, label, unit, value, boundKey } = Astro.props;
 const bounds = sliderBounds[boundKey];
+const displayValue =
+  boundKey === "monitorCost"
+    ? `$${value.toFixed(2)}`
+    : boundKey === "takeoverRate"
+      ? `${Math.round(value * 100)}%`
+      : `${value} k`;
 ---
 
-<label for={id}>{label} <span>({unit})</span></label>
-<input
-  id={id}
-  data-slider-control
-  type="range"
-  min={bounds.min}
-  max={bounds.max}
-  step={bounds.step}
-  value={value}
-/>
+<div class="slider-field">
+  <div class="slider-head">
+    <label for={id}>{label} <span class="slider-unit">({unit})</span></label>
+    <output for={id} data-slider-value={id}>{displayValue}</output>
+  </div>
+  <input
+    id={id}
+    data-slider-control
+    type="range"
+    min={bounds.min}
+    max={bounds.max}
+    step={bounds.step}
+    value={value}
+  />
+</div>
+<style>
+  .slider-field {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-3);
+  }
+  .slider-unit {
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+  }
+  output {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--ink);
+  }
+</style>
