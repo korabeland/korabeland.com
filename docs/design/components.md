@@ -655,9 +655,10 @@ Consumer: `work/[slug].astro`, for the `call-tiering`, `lead-scoring`, and
 **Props** — `document` (the entry's Markdoc body).
 
 **Structure** — all three stories use the shared `lib/story-segments.ts` helper
-to place figures inside their own arcs. Call Tiering has five figures: a measured headline effort
+to place figures inside their own arcs. Call Tiering has six figures: a measured headline effort
 shift, the illustrative intent matrix, the sort order, an illustrative total
-call-volume strategy comparison, and the Before/After effort comparison with
+call-volume strategy comparison, a static illustrative daily call efficiency
+dashboard layout sketch, and the Before/After effort comparison with
 tier application rates in the closing section. Lead Scoring has one
 illustrative cutoff dial. AI SMS Pilot has a vendor comparison, randomised
 holdout, and an illustrative sample conversation. The pilot page omits its

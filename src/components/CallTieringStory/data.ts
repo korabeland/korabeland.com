@@ -14,6 +14,27 @@ import {
 
 export const CALL_TIERING_SLUG = "call-tiering";
 
+// Years introduced in the 2017-2019 lead-backlog origin story and 2021 daily
+// call efficiency dashboard section. Sourced from inventory-notes.md
+// (Marketing Manager May 2017 to Feb 2019; CX Manager from 2021).
+export const TRANSCRIPT_NUMBER_TOKENS = ["2017", "2019", "2021"] as const;
+
+export interface DashboardSketchRow {
+  readonly tier: string;
+  readonly tone: "high" | "mid" | "focus";
+  /** Illustrative bar widths (percent of track) only; never printed as numbers. */
+  readonly capacityWidth: number;
+  readonly goalTimeWidth: number;
+}
+
+// Static layout sketch for the daily call efficiency dashboard. Widths are
+// purely illustrative proportions to show the two daily readings per tier.
+export const DASHBOARD_SKETCH_ROWS: readonly DashboardSketchRow[] = [
+  { tier: "Tier 1", tone: "high", capacityWidth: 78, goalTimeWidth: 58 },
+  { tier: "Tier 2", tone: "mid", capacityWidth: 62, goalTimeWidth: 68 },
+  { tier: "Tier 3", tone: "focus", capacityWidth: 54, goalTimeWidth: 42 },
+];
+
 export const HEADLINE_TIERS: readonly StackedTier[] = [
   { key: "t1", label: "Tier 1", tone: "high" },
   { key: "t2", label: "Tier 2", tone: "mid" },

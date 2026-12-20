@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { TRANSCRIPT_NUMBER_TOKENS } from "../../src/components/CallTieringStory/data";
 import { ORIGIN } from "../helpers/port";
 
 const CALL = "/work/call-tiering";
@@ -52,6 +53,7 @@ const SOURCE_NUMBER_TOKENS = new Set([
   "600",
   "2025",
   "2026",
+  ...TRANSCRIPT_NUMBER_TOKENS,
 ]);
 
 const shiftState = (shift: (typeof SHIFTS)[number]) => ({
@@ -141,7 +143,7 @@ for (const shift of SHIFTS) {
           );
           expect(overflow, route).toBeLessThanOrEqual(0);
           const illustrative = page.locator(".xf-chip");
-          const expectedChips = route === CALL ? 4 : 1;
+          const expectedChips = route === CALL ? 5 : 1;
           await expect(illustrative).toHaveCount(expectedChips);
           await expect(illustrative).toHaveText(
             Array.from({ length: expectedChips }, () => "Illustrative"),
@@ -414,17 +416,35 @@ test("rendered flagship copy keeps supported numbers and clean punctuation", asy
   const callCopy = page.locator(".prose");
   for (const fact of [
     "Keypath's calling operation was built for coverage",
+    "Between 2017 and 2019, while I was a Marketing Manager leading one of the largest partnerships",
+    "a backlog of leads began to form.",
+    "lead prioritisation and staggered call strategy",
     "I used SQL to pull 3 years of lead data",
     "sorted leads by tier, age and call attempt count",
     "The second challenge was getting leadership to prioritise the work in the IT team's backlog.",
     "staggering the total number of call attempts made to each lead based on its tier, with Tier 1 leads receiving the maximum (6), and dropping calls for Tier 2 (4) and Tier 3 (2).",
     "Testing was completed on a single university partner, before eventually being scaled across all teams.",
+    "From 2021, in my role as CX Manager, I built a daily call efficiency dashboard for the outbound sales teams.",
+    "The gap was initially anecdotal feedback, and the dashboard helped prove out that it was real.",
     "My analysis showed it took 290 call attempts to produce a single Tier 3 application.",
     "Our tiering approach was effective, in part, because it was simple.",
     "That is where my work on lead scoring began, with a score for each lead that leveraged machine learning across multiple data points.",
   ]) {
     await expect(callCopy).toContainText(fact);
   }
+  const dashboard = page.locator("#figure-efficiency-dashboard");
+  await expect(dashboard.locator(".xf-chip")).toHaveText("Illustrative");
+  await expect(dashboard.locator(".db-row")).toHaveCount(3);
+  await expect(dashboard.locator(".db-bar")).toHaveCount(6);
+  for (const bar of await dashboard.locator(".db-bar").all()) {
+    await expect(bar).toHaveText("");
+  }
+  await expect(dashboard.locator(".db-rows")).toMatchAriaSnapshot(`
+    - list:
+      - listitem: Tier 1 Capacity used Reached within goal time
+      - listitem: Tier 2 Capacity used Reached within goal time
+      - listitem: Tier 3 Capacity used Reached within goal time
+  `);
   await expect(page.locator(".story-closing article strong")).toHaveCount(0);
   await expect(
     page.locator(".story-closing #figure-call-effort .xf-meta .t-label"),
@@ -834,6 +854,10 @@ test.describe("with scripts off", () => {
       .getByRole("radio", { name: "Staggered by tier (6, 4, 2)" })
       .check();
     await expect(volume.locator(".cv-num:visible")).toHaveText("4,500");
+
+    const dashboard = page.locator("#figure-efficiency-dashboard");
+    await expect(dashboard.locator(".xf-chip")).toHaveText("Illustrative");
+    await expect(dashboard.locator(".db-row")).toHaveCount(3);
 
     const effort = page.locator("#figure-call-effort");
     await effort.getByRole("radio", { name: /After/ }).check();

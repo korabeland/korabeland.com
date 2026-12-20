@@ -1,0 +1,180 @@
+---
+// CallTieringStory/DashboardSketch.astro: static illustrative sketch of the
+// daily call efficiency dashboard layout. Three tier rows, two hatched readings
+// per row (capacity used and reached within goal time), zero printed numbers,
+// zero client JS, and no motion. Stacks cleanly at 680px and below.
+
+import type { DashboardSketchRow } from "./data";
+
+interface Props {
+  rows: readonly DashboardSketchRow[];
+}
+
+const { rows } = Astro.props;
+---
+
+<div class="db-sketch" data-dashboard-sketch>
+  <div class="db-head" aria-hidden="true">
+    <span class="db-col-label">Tier</span>
+    <span class="db-col-label">Capacity used</span>
+    <span class="db-col-label">Reached within goal time</span>
+  </div>
+
+  <ul class="db-rows">
+    {
+      rows.map((row) => (
+        <li class="db-row" data-tone={row.tone}>
+          <span class="db-tier">{row.tier}</span>
+
+          <div class="db-metric">
+            <span class="db-metric-label">Capacity used</span>
+            <div class="db-track" aria-hidden="true">
+              <span
+                class="db-bar"
+                data-tone={row.tone}
+                style={`--w: ${row.capacityWidth}%`}
+              />
+            </div>
+          </div>
+
+          <div class="db-metric">
+            <span class="db-metric-label">Reached within goal time</span>
+            <div class="db-track" aria-hidden="true">
+              <span
+                class="db-bar"
+                data-tone={row.tone}
+                style={`--w: ${row.goalTimeWidth}%`}
+              />
+            </div>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .db-sketch {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  .db-head {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-4);
+    padding-bottom: var(--s-2);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .db-col-label,
+  .db-metric-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .db-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .db-row {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-4);
+    padding: var(--s-3) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .db-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .db-tier {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .db-metric {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    min-width: 0;
+  }
+
+  /* Visually hidden on desktop so screen readers still announce both readings per tier. */
+  .db-metric-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .db-track {
+    height: 24px;
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    display: flex;
+    align-items: stretch;
+  }
+
+  /* Hatched fill marks illustrative proportions per Figure.astro convention. */
+  .db-bar {
+    width: var(--w);
+    height: 100%;
+    border-right: 1px dashed var(--ink-soft);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      color-mix(in oklab, var(--ink-soft) 28%, transparent) 0 4px,
+      transparent 4px 8px
+    );
+  }
+
+  .db-bar[data-tone="high"] {
+    border-right-color: var(--signal);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      color-mix(in oklab, var(--signal) 42%, transparent) 0 4px,
+      transparent 4px 8px
+    );
+  }
+
+  @media (max-width: 680px) {
+    .db-head {
+      display: none;
+    }
+
+    .db-row {
+      grid-template-columns: 1fr;
+      gap: var(--s-3);
+      padding: var(--s-4) 0;
+    }
+
+    .db-metric-label {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+  }
+</style>
