@@ -1,0 +1,132 @@
+---
+import { defaultPresetId, presets } from "./data";
+import SliderControl from "./SliderControl.astro";
+import Verdict from "./Verdict.astro";
+
+const preset = presets.find((p) => p.id === defaultPresetId) ?? presets[0];
+---
+<figure
+  class="escalation-calc"
+  data-escalation-calc
+  data-cloud-price={preset.cloudPricePerK}
+  data-local-price={preset.localPricePerK}
+>
+  <figcaption>
+    <h2>Escalation break-even</h2>
+    <p>
+      Move the sliders to see when a local model plus a cheap monitor beats
+      sending the job straight to the cloud.
+    </p>
+  </figcaption>
+  <SliderControl
+    id="monitor-cost"
+    label="Monitor cost per job"
+    unit="$"
+    value={preset.monitorCost}
+    boundKey="monitorCost"
+  />
+  <SliderControl
+    id="takeover-rate"
+    label="Takeover rate"
+    unit="0-1"
+    value={preset.takeoverRate}
+    boundKey="takeoverRate"
+  />
+  <SliderControl
+    id="job-size"
+    label="Job size"
+    unit="k tokens"
+    value={preset.jobSizeKTokens}
+    boundKey="jobSizeKTokens"
+  />
+  <Verdict
+    jobSizeKTokens={preset.jobSizeKTokens}
+    cloudPricePerK={preset.cloudPricePerK}
+    localPricePerK={preset.localPricePerK}
+    monitorCost={preset.monitorCost}
+    takeoverRate={preset.takeoverRate}
+  />
+  <p data-static-note>
+    The example above shows the starting cost. Turn on JavaScript to change it.
+  </p>
+</figure>
+<script>
+  import { cloudCost, hybridCost } from "./logic";
+
+  const fmt = (n: number) => `$${n.toFixed(2)}`;
+
+  for (const calc of document.querySelectorAll<HTMLElement>(
+    "[data-escalation-calc]",
+  )) {
+    const monitorSlider = calc.querySelector<HTMLInputElement>("#monitor-cost");
+    const takeoverSlider =
+      calc.querySelector<HTMLInputElement>("#takeover-rate");
+    const jobSizeSlider = calc.querySelector<HTMLInputElement>("#job-size");
+    const cloudEl = calc.querySelector<HTMLElement>("[data-cloud-cost]");
+    const hybridEl = calc.querySelector<HTMLElement>("[data-hybrid-cost]");
+    const verdictEl = calc.querySelector<HTMLElement>("[data-verdict]");
+    const cloudPricePerK = Number(calc.dataset.cloudPrice);
+    const localPricePerK = Number(calc.dataset.localPrice);
+
+    if (
+      !monitorSlider ||
+      !takeoverSlider ||
+      !jobSizeSlider ||
+      !cloudEl ||
+      !hybridEl ||
+      !verdictEl ||
+      !Number.isFinite(cloudPricePerK) ||
+      !Number.isFinite(localPricePerK)
+    ) {
+      continue;
+    }
+
+    calc.querySelector("[data-static-note]")?.remove();
+
+    const update = () => {
+      const monitorCost = Number(monitorSlider.value);
+      const takeoverRate = Number(takeoverSlider.value);
+      const jobSizeKTokens = Number(jobSizeSlider.value);
+      const cloud = cloudCost(jobSizeKTokens, cloudPricePerK);
+      const hybrid = hybridCost(
+        jobSizeKTokens,
+        cloudPricePerK,
+        localPricePerK,
+        monitorCost,
+        takeoverRate,
+      );
+
+      cloudEl.textContent = fmt(cloud);
+      hybridEl.textContent = fmt(hybrid);
+      verdictEl.textContent =
+        hybrid < cloud
+          ? `local plus monitor wins by ${fmt(cloud - hybrid)}`
+          : "send it to the cloud";
+    };
+
+    for (const slider of [monitorSlider, takeoverSlider, jobSizeSlider]) {
+      slider.addEventListener("input", update);
+    }
+  }
+</script>
+<style>
+  .escalation-calc {
+    margin: 0;
+    padding: var(--s-5);
+    border: 1px solid var(--ink-soft);
+    display: grid;
+    gap: var(--s-4);
+  }
+  .escalation-calc h2,
+  .escalation-calc p {
+    margin: 0;
+  }
+  .escalation-calc figcaption {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .escalation-calc :global(input) {
+    width: 100%;
+    accent-color: var(--signal);
+  }
+</style>
