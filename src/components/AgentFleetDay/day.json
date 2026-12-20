@@ -21,7 +21,7 @@
       "model": "gpt",
       "startMinute": 597,
       "endMinute": 602,
-      "handoff": "cloud",
+      "handoff": "done",
       "merged": false
     },
     {
@@ -53,7 +53,7 @@
       "model": "gpt",
       "startMinute": 612,
       "endMinute": 624,
-      "handoff": "cloud",
+      "handoff": "done",
       "merged": false
     },
     {
@@ -69,7 +69,7 @@
       "model": "gpt",
       "startMinute": 774,
       "endMinute": 778,
-      "handoff": "cloud",
+      "handoff": "steer",
       "merged": false
     },
     {
@@ -85,7 +85,7 @@
       "model": "gpt",
       "startMinute": 787,
       "endMinute": 798,
-      "handoff": "cloud",
+      "handoff": "done",
       "merged": false
     },
     {
@@ -101,7 +101,7 @@
       "model": "gpt",
       "startMinute": 803,
       "endMinute": 805,
-      "handoff": "cloud",
+      "handoff": "done",
       "merged": false
     },
     {
