@@ -1,0 +1,140 @@
+{
+  "events": [
+    {
+      "label": "test job",
+      "model": "gpt",
+      "startMinute": 543,
+      "endMinute": 595,
+      "handoff": "merge",
+      "merged": true
+    },
+    {
+      "label": "test job",
+      "model": "qwen",
+      "startMinute": 597,
+      "endMinute": 611,
+      "handoff": "merge",
+      "merged": true
+    },
+    {
+      "label": "monitor job",
+      "model": "gpt",
+      "startMinute": 597,
+      "endMinute": 602,
+      "handoff": "cloud",
+      "merged": false
+    },
+    {
+      "label": "dependency fix",
+      "model": "gpt",
+      "startMinute": 600,
+      "endMinute": 797,
+      "handoff": "merge",
+      "merged": true
+    },
+    {
+      "label": "docs link",
+      "model": "gpt",
+      "startMinute": 603,
+      "endMinute": 606,
+      "handoff": "merge",
+      "merged": true
+    },
+    {
+      "label": "test job",
+      "model": "gpt",
+      "startMinute": 612,
+      "endMinute": 774,
+      "handoff": "merge",
+      "merged": true
+    },
+    {
+      "label": "monitor job",
+      "model": "gpt",
+      "startMinute": 612,
+      "endMinute": 624,
+      "handoff": "cloud",
+      "merged": false
+    },
+    {
+      "label": "test job",
+      "model": "gpt",
+      "startMinute": 774,
+      "endMinute": 855,
+      "handoff": "merge",
+      "merged": true
+    },
+    {
+      "label": "monitor job",
+      "model": "gpt",
+      "startMinute": 774,
+      "endMinute": 778,
+      "handoff": "cloud",
+      "merged": false
+    },
+    {
+      "label": "test job",
+      "model": "gpt",
+      "startMinute": 786,
+      "endMinute": 854,
+      "handoff": "merge",
+      "merged": true
+    },
+    {
+      "label": "monitor job",
+      "model": "gpt",
+      "startMinute": 787,
+      "endMinute": 798,
+      "handoff": "cloud",
+      "merged": false
+    },
+    {
+      "label": "docs template",
+      "model": "gpt",
+      "startMinute": 803,
+      "endMinute": 809,
+      "handoff": "merge",
+      "merged": true
+    },
+    {
+      "label": "monitor job",
+      "model": "gpt",
+      "startMinute": 803,
+      "endMinute": 805,
+      "handoff": "cloud",
+      "merged": false
+    },
+    {
+      "label": "case study update",
+      "model": "gpt",
+      "startMinute": 1103,
+      "endMinute": 1242,
+      "handoff": "merge",
+      "merged": true
+    },
+    {
+      "label": "ci fix",
+      "model": "gpt",
+      "startMinute": 1122,
+      "endMinute": 1167,
+      "handoff": "merge",
+      "merged": true
+    },
+    {
+      "label": "plan critique",
+      "model": "gpt",
+      "startMinute": 1124,
+      "endMinute": 1125,
+      "handoff": "done",
+      "merged": false
+    },
+    {
+      "label": "local comparison",
+      "model": "gpt",
+      "startMinute": 1126,
+      "endMinute": 1133,
+      "handoff": "done",
+      "merged": false
+    }
+  ]
+}
