@@ -1,0 +1,11 @@
+---
+interface Props {
+  cost: number;
+  verdict: string;
+}
+const { cost, verdict } = Astro.props;
+---
+<div class="readout" aria-live="polite" aria-atomic="true">
+  <p>Job cost: <strong data-cost>${cost}</strong></p>
+  <p data-verdict>{verdict}</p>
+</div>

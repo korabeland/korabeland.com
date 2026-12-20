@@ -1,0 +1,11 @@
+---
+interface Props {
+  min: number;
+  max: number;
+  step: number;
+  value: number;
+}
+const { min, max, step, value } = Astro.props;
+---
+<label for="job-cost">Job cost <span>(dollars)</span></label>
+<input id="job-cost" data-job-cost type="range" disabled {min} {max} {step} {value} />

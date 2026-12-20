@@ -7,6 +7,7 @@
 import ProjectLedger from "../../components/ProjectLedger/index.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { serializeJsonLd } from "../../lib/json-ld";
+import { labTools } from "../../lib/lab-tools";
 import { listProjects, projectHref, projectStatus } from "../../lib/projects";
 
 const projects = (await listProjects()).filter((p) => p.category === "side");
@@ -46,6 +47,17 @@ const jsonLd = {
         systems behave, broken and rebuilt along the way.
       </p>
     </section>
+
+    {labTools.length > 0 && (
+      <section aria-labelledby="tools-heading">
+        <h2 id="tools-heading">Tools</h2>
+        <ul>
+          {labTools.map((tool) => (
+            <li><a href={tool.href}>{tool.title}</a><p>{tool.description}</p></li>
+          ))}
+        </ul>
+      </section>
+    )}
 
     <ProjectLedger
       items={ledgerItems}
