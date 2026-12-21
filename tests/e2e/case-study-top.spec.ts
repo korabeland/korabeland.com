@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test";
 
 const cases = [
   ["/work/call-tiering", "about 30% → less than 1%"],
-  ["/work/lead-scoring", "98.6%"],
   ["/work/cx-strategy", "57 staff, 17 functions"],
   ["/work/ai-chatbot", "0"],
   ["/lab/relocation-playbook", "8 workflows"],
@@ -55,6 +54,13 @@ for (const [route, result] of cases) {
     expect(order).toEqual(["results-strip", "prose", "outcome"]);
   });
 }
+
+test("Lead Scoring omits both results sections as requested", async ({ page }) => {
+  await page.goto("/work/lead-scoring");
+  await expect(page.locator(".results-strip")).toHaveCount(0);
+  await expect(page.locator(".outcome")).toHaveCount(0);
+  await expect(page.locator(".prose")).toBeVisible();
+});
 
 for (const route of ["/work/ai-sms-pilot"]) {
   test(`${route} retains all four fact labels without em dashes`, async ({

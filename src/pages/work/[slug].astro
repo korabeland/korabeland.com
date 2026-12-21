@@ -128,7 +128,7 @@ const jsonLd = {
     facts={facts}
     heroImage={project.heroImage ?? undefined}
     heroImageAlt={`${project.title} hero`}
-    outcomeMetrics={outcomeMetrics}
+    outcomeMetrics={slug === "lead-scoring" ? [] : outcomeMetrics}
     fieldLog={fieldLog}
     reflection={project.reflection}
     nextProject={nextProject}

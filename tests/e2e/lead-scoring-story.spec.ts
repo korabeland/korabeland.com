@@ -15,6 +15,7 @@ const SOURCE_NUMBER_TOKENS = new Set([
   "0.7264",
   "0.8",
   "1.22",
+  "1.4",
   "1.43",
   "4.5",
   "5",
@@ -875,7 +876,7 @@ test.describe("with scripts off", () => {
     await expect(cutoff.getByRole("slider")).toHaveCount(0);
     await expect(
       page.getByRole("heading", {
-        name: "Designed, documented, and handed over",
+        name: "Conclusion and next step",
       }),
     ).toBeVisible();
   });

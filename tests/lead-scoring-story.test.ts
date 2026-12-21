@@ -102,7 +102,9 @@ describe("the linked case studies use the approved figures", () => {
         }),
         expect.objectContaining({
           value: "6 stakeholders",
-          provenance: expect.stringContaining("They backed the design in 2026"),
+          provenance: expect.stringContaining(
+            "Senior leaders backed the design in 2026",
+          ),
         }),
       ]),
     );

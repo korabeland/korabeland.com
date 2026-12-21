@@ -3,14 +3,13 @@ slug: lead-scoring
 title: 'Precision Dialling via Predictive Modelling'
 listingTitle: 'Lead Scoring: designing a score for each lead'
 description: >-
-  I built and checked a lead-scoring prototype with Claude. I worked with Claude
-  again to prepare 628,176 leads for a data scientist to build the next model.
-  I handed the 2026 work to IT in August. The model was still unlaunched.
+  Predictive lead scoring can help sales teams focus their calls where they are
+  most useful, rather than spending time on leads unlikely to convert.
 category: work
 role: Prototype modelling, data analysis, and strategy
 team: Admissions, marketing, paid media, data engineering
 stack: Python · Claude Code · SQL · CRM
-outcome: About 600k leads in the dataset; handed to IT unlaunched.
+outcome: Prepared a dataset of about 600k leads for a tested scoring model.
 startedAt: 2026-01-28
 tags:
   - ai
@@ -21,59 +20,57 @@ outcomeMetrics:
   - value: 98.6%
     label: Leads the prototype would skip who did not apply
     provenance: >-
-      I ran the prototype on leads set aside for testing in April 2026. At the
-      cutoff I tested, it would have skipped 19.7% of those leads. That group
-      included 4.5% of all applicants in the test set.
+      In an April 2026 test on leads set aside for evaluation, the cutoff would
+      have skipped 19.7% of leads. That group included 4.5% of all applicants
+      in the test set.
   - value: 628,176 leads
     label: Two years of leads as they stood at enquiry
     provenance: >-
-      In May 2026, I pulled 120 columns for each lead after checking which fields
-      were available at enquiry and fixing duplicate rows.
+      The May 2026 dataset included 120 columns per lead, using fields available
+      at enquiry and removing duplicate rows.
   - value: 6 stakeholders
     label: Requirements gathered across four functions
     provenance: >-
-      I brought requirements from admissions, marketing, paid media and data
-      engineering to senior leaders. They backed the design in 2026.
+      Senior leaders backed the design in 2026 after requirements were gathered
+      across admissions, marketing, paid media and data engineering.
 fieldLog: []
 reflection: ''
 nextProject: ai-sms-pilot
 ---
-In [Call Tiering](/work/call-tiering), I used two questions on the enquiry form to sort leads into three groups by intent and set the call order. Leads in the lowest tier kept applying with very little calling.
+[Call Tiering](/work/call-tiering) used two enquiry questions to sort leads into three intent groups and set the call order. Analysis of the lowest tier showed 290 call attempts per application. Those leads kept applying with very little calling, but a staffing shortfall absorbed the time we had freed. The three tiers were too broad to tell us where to stop calling when the queue tightened again.
 
-Then a staffing shortfall absorbed the time we had freed. When the queue tightened again, the tiers were too broad to tell me where to stop calling.
-
-In September 2025, I worked with Claude Code to build a prototype that learned from past enquiries which leads were likely to apply. That gave me a way to test a finer cutoff for the call queue.
+In September 2025, I built a prototype with Claude Code to score each lead's likelihood of applying using past enquiries. This gave us a way to test a more precise cutoff for the call queue.
 
 ## Testing where to stop calling
 
-I started with about **30,000 leads** from our customer records system (CRM). My goal was to find a cutoff that would leave at most **5% of eventual applicants** out of the call queue. I limited the inputs to what we knew when a lead first enquired.
+Using about **30,000 leads** from our customer records system (CRM), I set out to find a cutoff that would leave at most **5% of eventual applicants** out of the call queue. The model used only information available when a lead first enquired, in line with the moment a lead score would be applied.
 
-An early result looked promising. I flagged target leakage, which meant the model had learnt from answers it was supposed to predict. We had calculated past application rates by channel using the whole dataset, including leads we needed for an independent test.
+An early result looked promising, but I identified target leakage: the first build calculated channel application rates across the full dataset, including leads reserved for an independent test. Claude rebuilt the process after my review, separating the test leads before calculating those rates. We also calibrated the scores so predicted chances matched actual application rates.
 
-Claude rebuilt the process from my review. We set the test leads aside first and calculated group application rates using only the leads the model was learning from. We also calibrated the scores so the chances the model gave would match how often leads actually applied.
+In April 2026, I tested the revised prototype. Logistic regression ranked applicants above non-applicants better than XGBoost, scoring 0.7264 versus 0.6843 on ROC-AUC, a measure of how well scores make that ranking.
 
-I ran the revised prototype in April 2026. Logistic regression, which estimates a chance by weighting each input, ranked leads better than XGBoost, which combines a series of decision trees built from yes-or-no questions. On leads set aside for testing, the two models scored 0.7264 and 0.6843 respectively on ROC-AUC, a measure of how well scores rank applicants above other leads.
-
-In the test set, the cutoff would have kept **19.7% of leads** out of the call queue. Of that group, 98.6% did not apply. The group accounted for **4.5% of all applicants** in the test set.
+In the test set, the cutoff would have kept **19.7% of leads** out of the call queue. Only **1.4%** of that group applied. The group accounted for **4.5% of all applicants** in the test set.
 
 The early business case assumed about 300,000 leads a year and about 45 minutes of sales time per lead. It projected about **AUD 1.22 million to 1.43 million a year** in savings from fewer calls. The higher estimate came from the version before I fixed the leakage.
 
-I gathered requirements from six people across admissions, marketing, paid media and data engineering. Senior leaders backed a design that sorted leads into ten deciles, equal groups ranked by their chance of applying. Advisers needed to see what drove each score, such as the lead's recent activity or signs they intended to apply.
+### Aligning the design and building the dataset
 
-I gave Claude the warehouse schema, a map of 57 tables and 1,492 columns. We checked which fields we could use and wrote the SQL query, the instructions for pulling the records. The lead score already in the CRM held random values. I also had to fix a date filter that kept the query from finishing.
+I gathered requirements from six people across admissions, marketing, paid media and data engineering. Senior leaders backed a design that ranked leads in ten deciles, equal groups ordered by their chance of applying. Advisers also needed to see what drove each score, such as recent activity or signs of intent.
 
-One lead could show up as many as 18 times when it matched several records of where the enquiry came from. I removed those duplicates and used historical records to recover each lead's details as they stood at enquiry.
+With Claude, I checked the warehouse schema and wrote a SQL query to extract the records, remove duplicates and used historical records to reconstruct each lead's details as they stood at enquiry.
 
-As the data engineering team moved to a new data platform and improved how the data was organised, I updated my records and the query whenever new data became available. By May 2026, I had pulled **628,176 distinct leads** over two years, with 120 columns for each lead.
+I removed duplicates and used historical records to reconstruct each lead's details as they stood at enquiry.
 
-Claude helped me write a script that used SHA256 hashing, which turned values in six identifying columns into codes. We could train the model using that copy with the original values in those columns removed.
+Through a data platform migration, I kept the query and records current as new data became available. With Claude, I wrote a script that replaced values in six identifying columns with SHA256 codes. By May 2026, the dataset held **628,176 distinct leads** over two years, with 120 columns per lead.
+
+### Turning scores into a stopping rule
 
 The dial below shows how the call queue changes as the cutoff moves from one decile to the next.
 
-I designed the stopping rule to count the extra applications that calls would cause in each decile. The rule used the share of applicants who went on to start to estimate how many calls would add one student, then priced those calls. I set the ceiling by dividing a student's value over their time with us by the target ratio of value to cost. The design called for stopping at the first decile where the cost passed that ceiling.
+I designed a stopping rule around the extra applications calls would cause in each decile. It used the share of applicants who went on to start to estimate the calls and cost needed to add one student. The cost ceiling was a student's value over their time with us divided by the target value-to-cost ratio. The design called for stopping at the first decile where cost passed that ceiling.
 
-## Designed, documented, and handed over
+## Conclusion and next step
 
-A data scientist used the dataset to build and test a model for the call queue. In **August 2026**, I handed IT the brief, design, SQL reference, dataset and the data scientist's deck from the 2026 work. The model was still unlaunched.
+A data scientist used the dataset to build and test a model for the call queue. In **August 2026**, I handed IT the brief, design, SQL reference, dataset and the data scientist's deck.
 
-Setting a safe cutoff would take one more measurement after launch. We needed to know how many extra applications the calls actually produced.
+The next step is to measure how many extra applications calls actually produce after launch. That measurement would let the team set a safe cutoff.
