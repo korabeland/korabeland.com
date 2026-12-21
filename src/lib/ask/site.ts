@@ -118,9 +118,6 @@ export async function buildSiteCorpus(): Promise<CorpusArtifact> {
         ANCHORS.projectOutcome,
         ANCHORS.projectLog,
         ANCHORS.projectReflection,
-        ...(project.slug === "lead-scoring" && project.category === "work"
-          ? ["cutoff-method"]
-          : []),
       ]),
     );
     documents.push(doc);
