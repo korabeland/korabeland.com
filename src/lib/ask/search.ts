@@ -23,7 +23,7 @@ const STOPWORDS = new Set(
     "just me my of on or our so than that the their them then there these they this to us was we were what when " +
     "where which who whom why will with would you your yours about tell please give show find any some korab " +
     "eland his he him she her not no yes also very more most much many other such only own same too s t " +
-    "ive im id youre whats hows whos need needs want wants get got"
+    "ive im id youre whats hows whos need needs want wants get got hold holds today"
   ).split(" "),
 );
 
@@ -349,7 +349,8 @@ export function search(index: SearchIndex, query: string): SearchOutcome {
       score += groupScore;
     }
     const coverage = groupsMatched / groups.length;
-    if (score > 0 && coverage >= MIN_COVERAGE) {
+    const minMatched = Math.min(2, groups.length);
+    if (score > 0 && groupsMatched >= minMatched && coverage >= MIN_COVERAGE) {
       scored.push({ doc, score: score * coverage, matched });
     }
   }
