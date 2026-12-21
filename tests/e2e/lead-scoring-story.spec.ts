@@ -490,11 +490,7 @@ test("rendered flagship copy keeps supported numbers and clean punctuation", asy
   await expect(
     page.getByRole("link", { name: "Call Tiering" }).first(),
   ).toHaveAttribute("href", CALL);
-  for (const metric of await page.locator(".outcome .metric-details").all()) {
-    await metric.locator("summary").click();
-    await expect(metric.locator(".metric-provenance")).toBeVisible();
-    await expect(metric.locator(".metric-provenance")).not.toContainText("—");
-  }
+  await expect(page.locator(".outcome")).toHaveCount(0);
 });
 
 test("the headline stacked chart shows measured before and after shares across all three tiers", async ({
