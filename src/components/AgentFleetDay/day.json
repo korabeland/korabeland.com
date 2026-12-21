@@ -1,140 +1,54 @@
 {
+  "illustrative": true,
+  "note": "Illustrative example: how one plain-English goal splits across three basic subscriptions (with a small Qwen local Mac note) before human review and merge.",
   "events": [
     {
-      "label": "test job",
-      "model": "gpt",
-      "startMinute": 543,
+      "label": "Frame goal and interview",
+      "model": "you",
+      "startMinute": 540,
+      "endMinute": 550,
+      "handoff": "claude",
+      "merged": false
+    },
+    {
+      "label": "Plan and code",
+      "model": "claude",
+      "startMinute": 550,
+      "endMinute": 565,
+      "handoff": "codex",
+      "merged": false
+    },
+    {
+      "label": "Second look and build",
+      "model": "codex",
+      "startMinute": 565,
+      "endMinute": 580,
+      "handoff": "gemini",
+      "merged": false
+    },
+    {
+      "label": "Docs and visuals",
+      "model": "gemini",
+      "startMinute": 565,
+      "endMinute": 580,
+      "handoff": "you",
+      "merged": false
+    },
+    {
+      "label": "Small tests (local Mac)",
+      "model": "qwen",
+      "startMinute": 570,
+      "endMinute": 580,
+      "handoff": "you",
+      "merged": false
+    },
+    {
+      "label": "Review and merge",
+      "model": "you",
+      "startMinute": 580,
       "endMinute": 595,
       "handoff": "merge",
       "merged": true
-    },
-    {
-      "label": "test job",
-      "model": "qwen",
-      "startMinute": 597,
-      "endMinute": 611,
-      "handoff": "merge",
-      "merged": true
-    },
-    {
-      "label": "monitor job",
-      "model": "gpt",
-      "startMinute": 597,
-      "endMinute": 602,
-      "handoff": "done",
-      "merged": false
-    },
-    {
-      "label": "dependency fix",
-      "model": "gpt",
-      "startMinute": 600,
-      "endMinute": 797,
-      "handoff": "merge",
-      "merged": true
-    },
-    {
-      "label": "docs link",
-      "model": "gpt",
-      "startMinute": 603,
-      "endMinute": 606,
-      "handoff": "merge",
-      "merged": true
-    },
-    {
-      "label": "test job",
-      "model": "gpt",
-      "startMinute": 612,
-      "endMinute": 774,
-      "handoff": "merge",
-      "merged": true
-    },
-    {
-      "label": "monitor job",
-      "model": "gpt",
-      "startMinute": 612,
-      "endMinute": 624,
-      "handoff": "done",
-      "merged": false
-    },
-    {
-      "label": "test job",
-      "model": "gpt",
-      "startMinute": 774,
-      "endMinute": 855,
-      "handoff": "merge",
-      "merged": true
-    },
-    {
-      "label": "monitor job",
-      "model": "gpt",
-      "startMinute": 774,
-      "endMinute": 778,
-      "handoff": "steer",
-      "merged": false
-    },
-    {
-      "label": "test job",
-      "model": "gpt",
-      "startMinute": 786,
-      "endMinute": 854,
-      "handoff": "merge",
-      "merged": true
-    },
-    {
-      "label": "monitor job",
-      "model": "gpt",
-      "startMinute": 787,
-      "endMinute": 798,
-      "handoff": "done",
-      "merged": false
-    },
-    {
-      "label": "docs template",
-      "model": "gpt",
-      "startMinute": 803,
-      "endMinute": 809,
-      "handoff": "merge",
-      "merged": true
-    },
-    {
-      "label": "monitor job",
-      "model": "gpt",
-      "startMinute": 803,
-      "endMinute": 805,
-      "handoff": "done",
-      "merged": false
-    },
-    {
-      "label": "case study update",
-      "model": "gpt",
-      "startMinute": 1103,
-      "endMinute": 1242,
-      "handoff": "merge",
-      "merged": true
-    },
-    {
-      "label": "ci fix",
-      "model": "gpt",
-      "startMinute": 1122,
-      "endMinute": 1167,
-      "handoff": "merge",
-      "merged": true
-    },
-    {
-      "label": "plan critique",
-      "model": "gpt",
-      "startMinute": 1124,
-      "endMinute": 1125,
-      "handoff": "done",
-      "merged": false
-    },
-    {
-      "label": "local comparison",
-      "model": "gpt",
-      "startMinute": 1126,
-      "endMinute": 1133,
-      "handoff": "done",
-      "merged": false
     }
   ]
 }
