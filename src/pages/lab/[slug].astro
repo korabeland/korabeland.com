@@ -10,6 +10,7 @@ import EvalsRunFlow from "../../components/EvalsRunFlow/EvalsRunFlow.astro";
 import { PostContent } from "../../components/PostContent";
 import RelocationSystemDiagram from "../../components/RelocationSystemDiagram/index.astro";
 import { buildRelocationStoryParts } from "../../components/RelocationSystemDiagram/segments";
+import SailCastFlowDiagram from "../../components/SailCastFlowDiagram/index.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { serializeJsonLd } from "../../lib/json-ld";
 import {
@@ -34,9 +35,10 @@ if (!project) throw new Error(`Project not found: ${slug}`);
 
 const content = await project.content();
 
-// Status derives from shippedAt: "complete" on /lab detail pages when shipped,
-// "in flight" otherwise (/work keeps "shipped").
-const status = project.shippedAt ? "complete" : "in flight";
+// Status derives from statusLabel when set, otherwise shippedAt: "complete"
+// on /lab detail pages when shipped, "in flight" otherwise (/work keeps "shipped").
+const status =
+  project.statusLabel?.trim() || (project.shippedAt ? "complete" : "in flight");
 
 const relocationStoryParts =
   slug === "relocation-playbook" ? buildRelocationStoryParts(content) : null;
@@ -93,6 +95,7 @@ const jsonLd = {
     eyebrowLabel="project"
   >
     {slug === "evals" && <EvalsRunFlow />}
+    {slug === "sailcast" && <SailCastFlowDiagram />}
     {relocationStoryParts ? (
       relocationStoryParts.map((part) => (
         <>

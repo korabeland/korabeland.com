@@ -1,0 +1,44 @@
+---
+slug: sailcast
+title: 'SailCast: a live sailing forecast for Port Phillip Bay'
+description: >-
+  A friend and I built it with Claude Code. It taught me what changes when AI
+  coding becomes a two-person job.
+category: side
+role: Collaborator (scoring, alerts, caching, analytics)
+team: 2 people (with Collin)
+stack: Astro · Svelte · Vercel · Supabase · Open-Meteo · Claude
+outcome: >-
+  Live at sailcast.co, built with Collin as an ongoing side project to sharpen
+  our AI development skills.
+statusLabel: Live
+startedAt: 2026-02-27
+shippedAt: 2026-04-08
+tags:
+  - ai
+  - product
+  - collaboration
+  - web
+outcomeMetrics: []
+fieldLog: []
+reflection: >-
+  Solo tinkering with AI rewards speed. Building with someone else rewards
+  restraint, clear communication, and the willingness to adapt the moment real
+  use proves your plan wrong.
+nextProject: relocation-playbook
+---
+When I build with Claude Code on my own, I hold the whole plan in my head. I try an idea, throw it out if it misses, and move on. A second person changes that. Once two people can build almost anything quickly, writing code stops being the hard part. The hard part is agreeing on what matters, who owns what, and keeping us both pointed at the same plan.
+
+I was lucky to find someone just as curious, and willing to learn the hard way alongside me on [SailCast](https://sailcast.co). I had seen what AI made possible and challenged my friend Collin to build something with Claude. He had recently bought a sailboat with a group of friends, and he didn't love the forecasting apps for Port Phillip Bay in Melbourne. They gave him raw wind and wave graphs and left him to work out whether to rig the boat. He wanted a forecast personalised to his boat, his skill level and his launch spot, so he could decide whether to go out or stay ashore. He built a first prototype in February 2026 and was hooked. It's the kind of small personal tool Robin Sloan calls a [home-cooked app](https://www.robinsloan.com/notes/home-cooked-app/): made for a few people with a real need.
+
+Once the prototype worked, we kept going as an ongoing side project, to make it properly useful and to sharpen our AI development skills outside our day jobs. We created a shared repo in GitHub, hosted the site with Vercel, and used Supabase as the backend database. Splitting the work forced clear roles. Collin owned the sailing judgment, the core interface choices and the final merges to production. I took the scoring engine, morning alerts, caching and analytics.
+
+That split got tested fast. Claude Code lets both of us ship ideas quickly, so going too broad was the constant trap. Early on, I built a separate landing page that reduced each day to a traffic light: GO, BE CAREFUL or DON'T GO. Collin pushed back. The main forecast page already answered "should I go?" through its Best Windows card, and two pages split the user's attention. He was right. I deleted about 300 lines and kept the forecast as the only front page.
+
+From there the app grew in small steps around real weeks on the water. Together we expanded the forecast to **28 launch spots** on the bay, using weather and ocean data from Open-Meteo, and ranked the three best windows of the week. I added emailed-link login through Supabase, and daily morning push notifications with an email backup. I also built a rarity check that compares today's forecast against past bay conditions, so an alert flags an unusually good day rather than an ordinary afternoon. When Open-Meteo started refusing requests from the app, I put a 30-minute Supabase cache in front of it.
+
+Working as two also changed how we directed our AI agents. We set up a separate staging site (a private test copy) so I could try changes before Collin merged them to `sailcast.co`. In the repository's `CLAUDE.md` file, which holds standing instructions for Claude Code, we told it to write every pull request (a proposed change) in plain English, under "What this does" and "How to verify", with no file paths or code jargon. Neither of us had to read raw code changes to review one. Researcher Margaret-Anne Storey calls the risk we were guarding against [cognitive debt](https://margaretstorey.com/blog/2026/02/09/cognitive-debt/): code arriving faster than a team's shared understanding of it. Plain summaries and a staging review were how we stayed in the loop.
+
+Having a real sailor on the live app also caught failures my local testing missed. In April, Collin opened SailCast on his phone and saw forecasts from March. Tracing it turned up three faults stacked on top of each other. Email links still pointed to an old Vercel address. A browser cache I had added to stop a startup flicker had no expiry time. The best-window check still counted hours that had already passed. Fixing them meant auditing every caching layer in the app, because patching the one symptom would have left the others.
+
+I've kept the same habits on other multi-agent projects since: clear ownership, a staging gate, plain-English instructions for agents, and cutting features that dilute focus.

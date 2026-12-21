@@ -91,6 +91,26 @@ for (const route of ROUTES) {
         });
     }
 
+    if (route === "/lab/sailcast") {
+      await page.waitForFunction(() => {
+        const shift =
+          document.documentElement.dataset.time === "day" ? "day" : "night";
+        const image = document.querySelector<HTMLImageElement>(
+          `figure[data-diagram="forecast-to-alert"] .diagram-${shift} img`,
+        );
+        return Boolean(image?.complete && image.naturalWidth > 0);
+      });
+      await page
+        .locator('figure[data-diagram="forecast-to-alert"]')
+        .evaluate(async (figure) => {
+          const shift =
+            document.documentElement.dataset.time === "day" ? "day" : "night";
+          await figure
+            .querySelector<HTMLImageElement>(`.diagram-${shift} img`)
+            ?.decode();
+        });
+    }
+
     if (route === "/work/ai-sms-pilot") {
       await page
         .locator("#figure-sample-conversation .sample-still")

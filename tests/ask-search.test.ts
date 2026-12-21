@@ -130,6 +130,7 @@ describe("search over the live corpus", () => {
     ["What results did the lead scoring project get?", "/work/lead-scoring"],
     ["What is the decile model?", "/work/lead-scoring"],
     ["What is Perian?", "/lab/perian"],
+    ["What is SailCast?", "/lab/sailcast"],
     ["What citizenship do you hold?", "/about#close"],
     ["Which certifications do you hold?", "/about#skills-heading"],
     ["What did you do at Plattform Education?", "/about#experience-heading"],
@@ -141,7 +142,9 @@ describe("search over the live corpus", () => {
 
   it.each([
     "What is your favourite pizza topping?",
-    "What is the weather in Paris today?",
+    // SailCast adds weather/forecast copy to the corpus, so a non-weather
+    // off-topic query keeps this fallback check honest.
+    "What is the population of Paris?",
     "Write me a poem about cats",
   ])("offers reading or contact instead of a weak match for %s", async (q) => {
     const { passages } = await buildSiteCorpus();

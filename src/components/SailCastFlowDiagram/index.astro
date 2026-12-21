@@ -1,0 +1,135 @@
+---
+// SailCast forecast-to-alert flow diagram. Responsive day/night images carry
+// the artwork with an accessible figure label and alt text.
+
+const alt =
+  "Flow from Open-Meteo hourly weather and marine forecasts through a 30-minute Supabase cache that stops rate limits, into the SailCast scoring engine across 28 launch spots adjusted for boat and skill, branching to the top 3 best windows with a Claude verdict and to morning push and email alerts on rare days.";
+
+const shifts = ["night", "day"] as const;
+const widths = [680, 1360] as const;
+const imagePath = (
+  shift: (typeof shifts)[number],
+  width: number,
+  format: string,
+) => `/lab/sailcast/diagrams/forecast-to-alert-${shift}.gen.${width}.${format}`;
+const imageSrcset = (shift: (typeof shifts)[number], format: string) =>
+  widths
+    .map((width) => `${imagePath(shift, width, format)} ${width}w`)
+    .join(", ");
+---
+
+<figure
+  class="sailcast-diagram"
+  data-diagram="forecast-to-alert"
+  aria-label="SailCast forecast-to-alert flow diagram"
+>
+  <div class="diagram-image-stack">
+    {
+      shifts.map((shift) => (
+        <picture
+          class:list={["diagram-picture", `diagram-${shift}`]}
+          data-shift={shift}
+        >
+          <source
+            type="image/avif"
+            data-srcset={imageSrcset(shift, "avif")}
+            sizes="(max-width: 680px) 100vw, 680px"
+          />
+          <source
+            type="image/webp"
+            data-srcset={imageSrcset(shift, "webp")}
+            sizes="(max-width: 680px) 100vw, 680px"
+          />
+          <img
+            data-src={imagePath(shift, 680, "webp")}
+            alt={alt}
+            width="1536"
+            height="626"
+            loading="eager"
+            decoding="async"
+            sizes="(max-width: 680px) 100vw, 680px"
+          />
+        </picture>
+      ))
+    }
+  </div>
+  <noscript>
+    <picture>
+      <img
+        class="diagram-noscript-image"
+        src={imagePath("night", 680, "webp")}
+        alt={alt}
+        width="1536"
+        height="626"
+      />
+    </picture>
+  </noscript>
+</figure>
+
+<script>
+  const root = document.documentElement;
+  const stacks = Array.from(
+    document.querySelectorAll<HTMLElement>(
+      ".sailcast-diagram .diagram-image-stack",
+    ),
+  );
+  const activeShift = () => (root.dataset.time === "day" ? "day" : "night");
+
+  const loadShift = (stack: HTMLElement, shift: string) => {
+    const picture = stack.querySelector<HTMLPictureElement>(
+      `.diagram-${shift}`,
+    );
+    const image = picture?.querySelector<HTMLImageElement>("img");
+    if (!picture || !image || image.hasAttribute("src")) return;
+
+    for (const source of picture.querySelectorAll<HTMLSourceElement>(
+      "source",
+    )) {
+      source.srcset = source.dataset.srcset ?? "";
+    }
+    image.src = image.dataset.src ?? "";
+  };
+
+  for (const stack of stacks) loadShift(stack, activeShift());
+
+  new MutationObserver(() => {
+    for (const stack of stacks) loadShift(stack, activeShift());
+  }).observe(root, { attributes: true, attributeFilter: ["data-time"] });
+</script>
+
+<style>
+  .sailcast-diagram {
+    margin: 0 0 var(--s-5);
+    padding: 0;
+  }
+
+  .diagram-image-stack {
+    width: 100%;
+    overflow: hidden;
+    background: var(--paper-2);
+  }
+
+  .diagram-picture {
+    display: none;
+  }
+
+  :global(html[data-time="day"]) .diagram-night {
+    display: none;
+  }
+
+  :global(html[data-time="day"]) .diagram-day,
+  :global(html:not([data-time="day"])) .diagram-night {
+    display: block;
+  }
+
+  .diagram-picture img,
+  .diagram-noscript-image {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .diagram-picture img:not([src]) {
+    visibility: hidden;
+  }
+</style>
