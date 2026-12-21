@@ -85,27 +85,11 @@ describe("the linked case studies use the approved figures", () => {
     );
   });
 
-  it("keeps the decile figure illustrative and the real dataset size", async () => {
+  it("keeps the decile figure illustrative and omits the removed results", async () => {
     const project = await readProject("lead-scoring");
     expect(project).not.toBeNull();
-    if (!project) return;
-    const values = mapMetrics("lead-scoring", project.outcomeMetrics).map(
-      (metric) => metric.value,
-    );
-    expect(values).toEqual(["98.6%", "628,176 leads", "6 stakeholders"]);
+    expect(project?.outcomeMetrics).toEqual([]);
     expect(leadScoring.DECILE_HEIGHTS).toHaveLength(10);
-    expect(project.outcomeMetrics).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          value: "628,176 leads",
-          provenance: expect.stringContaining("120 columns"),
-        }),
-        expect.objectContaining({
-          value: "6 stakeholders",
-          provenance: expect.stringContaining("They backed the design in 2026"),
-        }),
-      ]),
-    );
   });
 
   it("links both studies and preserves their distinct completion states", async () => {

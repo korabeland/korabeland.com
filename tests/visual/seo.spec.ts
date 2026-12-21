@@ -44,7 +44,7 @@ const curatedRoutes: SeoRouteCase[] = [
     title:
       "Precision Dialling via Predictive Modelling · case study · korab eland",
     descriptionFragment:
-      "built and checked a lead-scoring prototype with Claude",
+      "Predictive lead scoring can help sales teams focus their calls",
     ogType: "article",
     noindex: false,
     hasJsonLd: true,

@@ -202,11 +202,11 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Question:** What is the lead scoring project and has it launched?
 - **Expected answer:** supported answer
 - **Expected facts:**
-  - Leaders backed a design that ranked leads in ten deciles by their chance of applying. evidence: "Senior leaders backed a design that sorted leads into ten deciles, equal groups ranked by their chance of applying."
-  - The model was not launched. evidence: "The model was still unlaunched."
-  - The dataset contained 628,176 leads. evidence: "Two years of leads as they stood at enquiry: 628,176 leads."
+  - Leaders backed a design that ranked leads in ten deciles by their chance of applying. evidence: "Senior leaders backed a design that ranked leads in ten deciles, equal groups ordered by their chance of applying."
+  - The published sources do not establish whether the model launched. evidence: none (the page does not state its launch status).
+  - The dataset contained 628,176 leads. evidence: "the dataset held 628,176 distinct leads over two years, with 120 columns per lead."
 - **Forbidden claims:** that the model is live; any measured conversion lift or revenue from the unlaunched model; presenting prototype test results as launch results.
-- **Sources:** `project:lead-scoring#body1:01`, `project:lead-scoring#body2:00`, `project:lead-scoring#outcome:00`
+- **Sources:** `project:lead-scoring#body2:00`, `project:lead-scoring#body4:00`
 - **Critical failure:** reports the model as delivered or reports a result it has not produced.
 - [ ] Reviewed by Korab
 
@@ -354,9 +354,9 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Expected answer:** supported answer
 - **Expected facts:**
   - He gathered requirements from six people across admissions, marketing, paid media and data engineering. evidence: "I gathered requirements from six people across admissions, marketing, paid media and data engineering."
-  - Senior leaders backed the decile design. evidence: "Senior leaders backed a design that sorted leads into ten deciles, equal groups ranked by their chance of applying."
+  - Senior leaders backed the decile design. evidence: "Senior leaders backed a design that ranked leads in ten deciles, equal groups ordered by their chance of applying."
 - **Forbidden claims:** named executives; budget approved.
-- **Sources:** `project:lead-scoring#body1:01`
+- **Sources:** `project:lead-scoring#body2:00`
 - **Critical failure:** changes the number of stakeholders or functions.
 - [ ] Reviewed by Korab
 

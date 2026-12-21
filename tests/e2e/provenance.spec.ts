@@ -10,7 +10,7 @@ import { expect, test } from "@playwright/test";
 test("activating a metric marker opens and closes the provenance disclosure", async ({
   page,
 }) => {
-  await page.goto("/work/lead-scoring");
+  await page.goto("/work/call-tiering");
 
   const details = page.locator(".metric-details").first();
   const summary = details.locator("summary.metric");
@@ -33,7 +33,7 @@ test("activating a metric marker opens and closes the provenance disclosure", as
 test("provenance trigger accessible name keeps the metric and adds the affordance", async ({
   page,
 }) => {
-  await page.goto("/work/lead-scoring");
+  await page.goto("/work/call-tiering");
 
   const summaries = page.locator("summary.metric");
   const count = await summaries.count();
@@ -57,7 +57,7 @@ test("provenance trigger accessible name keeps the metric and adds the affordanc
 test("keyboard: focusing a marker and pressing Enter drives the same disclosure flow", async ({
   page,
 }) => {
-  await page.goto("/work/lead-scoring");
+  await page.goto("/work/call-tiering");
 
   const details = page.locator(".metric-details").first();
   const summary = details.locator("summary.metric");
@@ -75,7 +75,7 @@ test("keyboard: focusing a marker and pressing Enter drives the same disclosure 
 test("every outcome metric on a case study carries its own provenance disclosure", async ({
   page,
 }) => {
-  await page.goto("/work/lead-scoring");
+  await page.goto("/work/call-tiering");
 
   const detailsCount = await page.locator(".metric-details").count();
   expect(detailsCount).toBeGreaterThan(0);

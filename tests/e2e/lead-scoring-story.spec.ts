@@ -15,6 +15,7 @@ const SOURCE_NUMBER_TOKENS = new Set([
   "0.7264",
   "0.8",
   "1.22",
+  "1.4",
   "1.43",
   "4.5",
   "5",
@@ -470,18 +471,18 @@ test("rendered flagship copy keeps supported numbers and clean punctuation", asy
     await expect(metric.locator(".metric-provenance")).not.toContainText("—");
   }
   await page.goto(LEAD);
-  await expect(page.locator(".head-subtitle")).toContainText(
-    "I handed the 2026 work to IT in August. The model was still unlaunched.",
+  await expect(page.locator(".head-subtitle")).toHaveText(
+    "Predictive lead scoring can help sales teams focus their calls where they are most useful, rather than spending time on leads unlikely to convert.",
   );
   const leadCopy = page.locator(".prose");
   await expect(leadCopy).toContainText("requirements from six people");
   await expect(leadCopy).toContainText("Senior leaders backed a design");
   await expect(leadCopy).toContainText("628,176 distinct leads");
   await expect(leadCopy).toContainText(
-    "The lead score already in the CRM held random values.",
+    "Analysis of the lowest tier showed 290 call attempts per application.",
   );
   await expect(leadCopy).toContainText(
-    "One lead could show up as many as 18 times",
+    "I handed IT the brief, design, SQL reference, dataset and the data scientist's deck.",
   );
   await expect(leadCopy).toContainText(
     "The higher estimate came from the version before I fixed the leakage.",
@@ -489,11 +490,7 @@ test("rendered flagship copy keeps supported numbers and clean punctuation", asy
   await expect(
     page.getByRole("link", { name: "Call Tiering" }).first(),
   ).toHaveAttribute("href", CALL);
-  for (const metric of await page.locator(".outcome .metric-details").all()) {
-    await metric.locator("summary").click();
-    await expect(metric.locator(".metric-provenance")).toBeVisible();
-    await expect(metric.locator(".metric-provenance")).not.toContainText("—");
-  }
+  await expect(page.locator(".outcome")).toHaveCount(0);
 });
 
 test("the headline stacked chart shows measured before and after shares across all three tiers", async ({
@@ -875,7 +872,7 @@ test.describe("with scripts off", () => {
     await expect(cutoff.getByRole("slider")).toHaveCount(0);
     await expect(
       page.getByRole("heading", {
-        name: "Designed, documented, and handed over",
+        name: "Conclusion and next step",
       }),
     ).toBeVisible();
   });

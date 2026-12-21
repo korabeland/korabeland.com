@@ -68,8 +68,8 @@ test("/ renders the operator's console home", async ({ page }) => {
     "href",
     "/work/lead-scoring",
   );
-  await expect(homeRows.nth(1).locator(".ledger-metric")).toHaveText(
-    "About 600k",
+  await expect(homeRows.nth(1).locator(".ledger-datum")).toHaveText(
+    "Prepared a dataset of about 600k leads for a tested scoring model.",
   );
   await expect(homeRows.nth(2).locator("a")).toHaveAttribute(
     "href",
