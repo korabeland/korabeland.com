@@ -55,7 +55,9 @@ for (const [route, result] of cases) {
   });
 }
 
-test("Lead Scoring omits both results sections as requested", async ({ page }) => {
+test("Lead Scoring omits both results sections as requested", async ({
+  page,
+}) => {
   await page.goto("/work/lead-scoring");
   await expect(page.locator(".results-strip")).toHaveCount(0);
   await expect(page.locator(".outcome")).toHaveCount(0);

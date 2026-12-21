@@ -154,7 +154,10 @@ export function projectDocument({
     sections.push({
       key: "outcome",
       heading: "Outcome",
-      anchor: ANCHORS.projectOutcome,
+      anchor:
+        project.slug === "lead-scoring" && project.category === "work"
+          ? "cutoff-method"
+          : ANCHORS.projectOutcome,
       paragraphs: project.outcomeMetrics.map(
         (m) =>
           `${clean(m.label)}: ${clean(m.value)}. Basis: ${clean(m.provenance)}`,
