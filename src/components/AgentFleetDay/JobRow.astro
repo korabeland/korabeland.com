@@ -7,6 +7,8 @@ interface Props {
 }
 
 const { event } = Astro.props;
+const handoffName =
+  event.handoff === "merge" ? "merge" : MODEL_DISPLAY_NAMES[event.handoff];
 ---
 
 <div class="job-row" data-model={event.model}>
@@ -15,7 +17,7 @@ const { event } = Astro.props;
   <p class="job-time">
     {formatMinute(event.startMinute)} to {formatMinute(event.endMinute)}
   </p>
-  <p class="job-handoff">Handoff: {event.handoff}</p>
+  <p class="job-handoff">Handoff: {handoffName}</p>
   <p class="job-merged">{event.merged ? "Merged" : "Not merged"}</p>
 </div>
 

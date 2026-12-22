@@ -7,7 +7,7 @@ const expectedRows = [
     label: "Frame goal and interview",
     lane: "You",
     time: "9:00 AM to 9:10 AM",
-    handoff: "Handoff: claude",
+    handoff: "Handoff: Claude Code",
     merged: "Not merged",
   },
   {
@@ -23,7 +23,7 @@ const expectedRows = [
     label: "Plan and code",
     lane: "Claude Code",
     time: "9:10 AM to 9:25 AM",
-    handoff: "Handoff: codex",
+    handoff: "Handoff: Codex",
     merged: "Not merged",
   },
   {
@@ -31,7 +31,7 @@ const expectedRows = [
     label: "Second look and build",
     lane: "Codex",
     time: "9:25 AM to 9:40 AM",
-    handoff: "Handoff: gemini",
+    handoff: "Handoff: Gemini",
     merged: "Not merged",
   },
   {
@@ -39,7 +39,7 @@ const expectedRows = [
     label: "Docs and visuals",
     lane: "Gemini",
     time: "9:25 AM to 9:40 AM",
-    handoff: "Handoff: you",
+    handoff: "Handoff: You",
     merged: "Not merged",
   },
   {
@@ -47,7 +47,7 @@ const expectedRows = [
     label: "Small tests (local Mac)",
     lane: "Qwen (local Mac)",
     time: "9:30 AM to 9:40 AM",
-    handoff: "Handoff: you",
+    handoff: "Handoff: You",
     merged: "Not merged",
   },
 ];
@@ -56,6 +56,10 @@ test("renders each agent fleet day job row with model data and no em dashes", as
   page,
 }) => {
   await page.goto("/dev/agent-fleet-day-preview");
+  // The approved page title in docs/lab/agent-fleet-day.md.
+  await expect(page.locator("[data-fleet-day-root] h2")).toHaveText(
+    "A day in my agent fleet",
+  );
   const rows = page.locator("[data-fleet-day-timeline] .job-row");
   await expect(rows).toHaveCount(expectedRows.length);
 

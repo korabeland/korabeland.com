@@ -1,6 +1,6 @@
 # A day in my agent fleet
 
-Status: Story Brief, Concept A Day/Night diagram direction, and final copy approved by the captain. Ready for downstream wiring and build once merged.
+Status: Story Brief, Concept A Day/Night diagram direction, and final copy approved by the captain. The page is built; it is not yet listed on the lab index.
 
 Route: `/lab/agent-fleet-day`
 Dev preview: `/dev/agent-fleet-day-preview` (returns 404 in production)
