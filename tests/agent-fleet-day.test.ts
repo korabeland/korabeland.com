@@ -81,7 +81,7 @@ describe("agent fleet day timeline", () => {
     expect(summary.handoffs).toEqual(expectedHandoffs);
   });
 
-  it("orders events by start time, then end time, preserving equal-range order", () => {
+  it("orders events by start time, preserving equal-range order", () => {
     const reversed = [...fleetDay.events].reverse();
     const sorted = orderEvents(reversed);
     expect(sorted.map((event) => event.label)).toEqual([
