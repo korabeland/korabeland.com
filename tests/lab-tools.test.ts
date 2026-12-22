@@ -44,6 +44,12 @@ describe("labTools", () => {
     expect(labTools.find((t) => t.title === title)?.href).toBe(href);
   });
 
+  // Source: KOC-76 plan part p2-finish, the day page gets its /lab index entry.
+  it("lists A day in my agent fleet at its page", () => {
+    const tool = labTools.find((t) => t.title === "A day in my agent fleet");
+    expect(tool?.href).toBe("/lab/agent-fleet-day");
+  });
+
   it("has a page file under src/pages for every on-site href", () => {
     const onSite = labTools.filter((tool) => !tool.href.startsWith("https://"));
     for (const tool of onSite) {
