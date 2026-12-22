@@ -1,0 +1,148 @@
+---
+// BudgetBar.astro: stacked memory bar for the will-it-fit calculator.
+// Segments, fit label and note come from docs/lab/will-it-fit.md (Visuals #1).
+// Zero client JS; server-rendered only.
+
+import type { FitStatus } from "./memory";
+
+interface Props {
+  totalRamGb: number;
+  reserveGb: number;
+  weightsGb: number;
+  cacheGb: number;
+  totalGb: number;
+  headroomGb: number;
+  fit: FitStatus;
+  modelName: string;
+}
+
+const {
+  totalRamGb,
+  reserveGb,
+  weightsGb,
+  cacheGb,
+  totalGb,
+  headroomGb,
+  fit,
+  modelName,
+} = Astro.props;
+
+// The track spans the device memory. When the model overflows it, the demand
+// scale is used instead so every segment stays visible.
+const scaleMax = Math.max(totalRamGb, totalGb);
+
+const segments = [
+  { label: "System room", gb: reserveGb },
+  { label: `Model (${modelName})`, gb: weightsGb },
+  { label: "Chat buffer (cache)", gb: cacheGb },
+];
+
+// Overflow only when the model needs more than the device holds.
+if (headroomGb < 0) {
+  segments.push({ label: "Overflow", gb: Math.abs(headroomGb) });
+}
+
+const pct = (gb: number) => ((gb / scaleMax) * 100).toFixed(2);
+const fmt = (gb: number) => gb.toFixed(1);
+---
+
+<div class="budget-bar">
+  <div class="bar-track" aria-hidden="true">
+    {
+      segments.map((seg) => (
+        <span
+          class="bar-segment"
+          data-overflow={headroomGb < 0 && seg.label === "Overflow" ? "true" : undefined}
+          style={`width: ${pct(seg.gb)}%`}
+        >
+          <span class="seg-label">{seg.label}</span>
+          <span class="seg-value">{fmt(seg.gb)} GB</span>
+        </span>
+      ))
+    }
+  </div>
+
+  <div class="readout" aria-live="polite" aria-atomic="true">
+    <p>
+      Total: <strong>{fmt(totalGb)} GB</strong> of {fmt(totalRamGb)} GB ·
+      Headroom: <strong>{fmt(headroomGb)} GB</strong> ·
+      Fit: <strong>{fit}</strong>
+    </p>
+  </div>
+
+  <p class="note">All figures are approximate estimates, not live measurements.</p>
+</div>
+
+<style>
+  .budget-bar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+
+  .bar-track {
+    display: flex;
+    height: 36px;
+    gap: 2px;
+    border: 1px solid var(--rule);
+    background: var(--paper-2);
+    overflow: hidden;
+  }
+
+  .bar-segment {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 var(--s-2);
+    min-width: 0;
+    background: var(--ink-mute);
+    border-right: 1px solid var(--rule);
+  }
+
+  .bar-segment:last-child {
+    border-right: none;
+  }
+
+  .bar-segment[data-overflow] {
+    background: var(--signal);
+  }
+
+  .seg-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--paper);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .seg-value {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--paper);
+    white-space: nowrap;
+  }
+
+  .readout {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-soft);
+  }
+
+  .readout strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .note {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+</style>
