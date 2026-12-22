@@ -581,5 +581,13 @@ const NAV_LINKS: readonly NavLink[] = [
     .chrome-nav a::after {
       content: none;
     }
+    /* The end links sit on the page gutter, so a dot beside them would touch the screen edge. */
+    .chrome-nav a.is-active::before {
+      left: 50%;
+      margin-left: -4.5px;
+      top: auto;
+      bottom: 1px;
+      margin-top: 0;
+    }
   }
 </style>
