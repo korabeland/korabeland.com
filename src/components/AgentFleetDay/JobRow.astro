@@ -1,0 +1,57 @@
+---
+import type { FleetEvent } from "./timeline";
+import { formatMinute, MODEL_DISPLAY_NAMES } from "./timeline";
+
+interface Props {
+  event: FleetEvent;
+}
+
+const { event } = Astro.props;
+---
+
+<div class="job-row" data-model={event.model}>
+  <p class="job-label">{event.label}</p>
+  <p class="job-lane">{MODEL_DISPLAY_NAMES[event.model]}</p>
+  <p class="job-time">
+    {formatMinute(event.startMinute)} to {formatMinute(event.endMinute)}
+  </p>
+  <p class="job-handoff">Handoff: {event.handoff}</p>
+  <p class="job-merged">{event.merged ? "Merged" : "Not merged"}</p>
+</div>
+
+<style>
+  .job-row {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--line-1, #e5e5e5);
+  }
+
+  .job-label {
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .job-lane {
+    color: var(--fg-2, #666);
+    margin: 0;
+  }
+
+  .job-time {
+    font-family: var(--font-mono, monospace);
+    font-size: 0.875rem;
+    margin: 0;
+  }
+
+  .job-handoff {
+    color: var(--fg-3, #999);
+    font-size: 0.875rem;
+    margin: 0;
+  }
+
+  .job-merged {
+    font-size: 0.875rem;
+    margin: 0;
+  }
+</style>
