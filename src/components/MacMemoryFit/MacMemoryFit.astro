@@ -82,7 +82,7 @@ const groups = ["best", "chat", "small"] as const;
       {
         deviceTypes.map((dt) => (
           <option value={dt.deviceType} selected={dt.deviceType === initialDeviceType}>
-            {dt.shortNote}
+            {dt.label}
           </option>
         ))
       }
@@ -170,6 +170,7 @@ const groups = ["best", "chat", "small"] as const;
                         disabled
                       />
                       <span class="model-name">{model.label}</span>
+                      <span class="model-speed">{model.speed}</span>
                       <span class="model-note">{model.note}</span>
                       <span class="model-memory">~{fit.total.toFixed(1)} GB</span>
                       <span class="model-fit" data-fit-label>{fit.fit}</span>
@@ -205,6 +206,14 @@ const groups = ["best", "chat", "small"] as const;
 
   if (!deviceSelect || !ramInput) throw new Error("Missing device or RAM input");
 
+  // The bar rebuilds its segments and legend on each update. Clone the
+  // server-rendered nodes: freshly created elements lose BudgetBar's scoped styles.
+  const barSegmentTemplate = section.querySelector<HTMLElement>(".bar-segment");
+  const legendItemTemplate = section.querySelector<HTMLElement>(".legend-item");
+  if (!barSegmentTemplate || !legendItemTemplate) throw new Error("Missing budget bar templates");
+  const segTemplate = barSegmentTemplate.cloneNode(false) as HTMLElement;
+  const legendTemplate = legendItemTemplate.cloneNode(true) as HTMLElement;
+
   // Enable all controls.
   deviceSelect.disabled = false;
   ramInput.disabled = false;
@@ -216,7 +225,7 @@ const groups = ["best", "chat", "small"] as const;
   noScriptNote?.remove();
 
   // Update the BudgetBar and every row's fit label live.
-  function updateFit() {
+  const updateFit = () => {
     const deviceType = deviceSelect.value as DeviceType;
     const ramGb = Number(ramInput.value);
     if (Number.isNaN(ramGb) || ramGb < 4 || ramGb > 512) return;
@@ -270,8 +279,7 @@ const groups = ["best", "chat", "small"] as const;
       if (track) {
         track.innerHTML = "";
         for (const seg of drawnSegments) {
-          const span = document.createElement("span");
-          span.className = "bar-segment";
+          const span = segTemplate.cloneNode(false) as HTMLElement;
           span.dataset.segment = seg.key;
           span.dataset.barGb = seg.barGb.toFixed(1);
           if (seg.key === "overflow") span.dataset.overflow = "true";
@@ -282,7 +290,10 @@ const groups = ["best", "chat", "small"] as const;
         // Add limit line if overflowing.
         if (isOverflow) {
           const limitPct = pct(Math.max(0, ramGb));
-          const limitLine = document.createElement("span");
+          const limitLine = segTemplate.cloneNode(false) as HTMLElement;
+          limitLine.removeAttribute("data-segment");
+          limitLine.removeAttribute("data-bar-gb");
+          limitLine.style.width = "";
           limitLine.className = "limit-line";
           limitLine.dataset.limitLine = "";
           limitLine.style.left = `${limitPct}%`;
@@ -295,26 +306,21 @@ const groups = ["best", "chat", "small"] as const;
       if (legend) {
         legend.innerHTML = "";
         for (const seg of segments) {
-          const item = document.createElement("div");
-          item.className = "legend-item";
+          const item = legendTemplate.cloneNode(true) as HTMLElement;
           item.dataset.legendSegment = seg.key;
           item.dataset.gb = seg.gb.toFixed(1);
 
-          const dt = document.createElement("dt");
-          dt.className = "legend-label";
-          const swatch = document.createElement("span");
-          swatch.className = "swatch";
-          swatch.dataset.swatch = seg.key;
-          swatch.setAttribute("aria-hidden", "true");
-          dt.appendChild(swatch);
-          dt.appendChild(document.createTextNode(seg.key === "system" ? "System room" : seg.key === "model" ? "Model (baseline)" : seg.key === "cache" ? "Chat buffer (cache)" : "Overflow"));
+          const swatch = item.querySelector<HTMLElement>(".swatch");
+          if (swatch) swatch.dataset.swatch = seg.key;
 
-          const dd = document.createElement("dd");
-          dd.className = "legend-value";
-          dd.textContent = `${fmt(seg.gb)} GB`;
+          const labelText = item.querySelector<HTMLElement>(".legend-label")?.lastChild;
+          if (labelText) {
+            labelText.textContent = seg.key === "system" ? "System room" : seg.key === "model" ? "Model (baseline)" : seg.key === "cache" ? "Chat buffer (cache)" : "Overflow";
+          }
 
-          item.appendChild(dt);
-          item.appendChild(dd);
+          const value = item.querySelector<HTMLElement>(".legend-value");
+          if (value) value.textContent = `${fmt(seg.gb)} GB`;
+
           legend.appendChild(item);
         }
       }
@@ -358,10 +364,20 @@ const groups = ["best", "chat", "small"] as const;
       const fitSpan = row.querySelector<HTMLElement>("[data-fit-label]");
       if (fitSpan) fitSpan.textContent = fit;
     }
-  }
+  };
+
+  // Show one tab's panel and mark its tab selected.
+  const showGroup = (group: string) => {
+    for (const other of tabButtons) {
+      other.setAttribute("aria-selected", other.getAttribute("aria-controls") === `panel-${group}` ? "true" : "false");
+    }
+    for (const panel of section.querySelectorAll<HTMLElement>('[role="tabpanel"]')) {
+      panel.hidden = panel.id !== `panel-${group}`;
+    }
+  };
 
   // When device or memory changes, select the first model in default order that is Comfortable, or else Tight.
-  function autoSelectModel() {
+  const autoSelectModel = () => {
     const deviceType = deviceSelect.value as DeviceType;
     const ramGb = Number(ramInput.value);
     if (Number.isNaN(ramGb) || ramGb < 4 || ramGb > 512) return;
@@ -410,8 +426,11 @@ const groups = ["best", "chat", "small"] as const;
     if (radio && !radio.checked) {
       radio.checked = true;
       updateFit();
+      // The pick may sit in a tab the reader is not on, so show its tab.
+      const category = models.find((m) => m.id === selectedId)?.category;
+      if (category) showGroup(category);
     }
-  }
+  };
 
   // Attach event listeners.
   deviceSelect.addEventListener("change", () => {
@@ -440,15 +459,7 @@ const groups = ["best", "chat", "small"] as const;
       const group = btn.getAttribute("aria-controls")?.replace("panel-", "");
       if (!group) return;
 
-      // Update tab selection.
-      for (const other of tabButtons) {
-        other.setAttribute("aria-selected", other === btn ? "true" : "false");
-      }
-
-      // Show the selected panel, hide others.
-      for (const panel of section.querySelectorAll<HTMLElement>('[role="tabpanel"]')) {
-        panel.hidden = panel.id !== `panel-${group}`;
-      }
+      showGroup(group);
     });
   });
 
@@ -458,8 +469,8 @@ const groups = ["best", "chat", "small"] as const;
     });
   });
 
-  // Initial fit on load.
-  autoSelectModel();
+  // No auto-select on load: the server-rendered model (initialModelId) stays
+  // until the device or memory changes.
   updateFit();
 </script>
 
@@ -634,6 +645,12 @@ const groups = ["best", "chat", "small"] as const;
     font-size: 14px;
     color: var(--ink);
     font-weight: 500;
+  }
+
+  .model-speed {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-soft);
   }
 
   .model-note {
