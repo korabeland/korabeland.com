@@ -1,0 +1,59 @@
+---
+import DaySummary from "./DaySummary.astro";
+import JobRow from "./JobRow.astro";
+import ModelFilter from "./ModelFilter.astro";
+import {
+  fleetDay,
+  MODEL_DISPLAY_NAMES,
+  MODEL_ORDER,
+  summarizeTimeline,
+} from "./timeline";
+
+const summary = summarizeTimeline(fleetDay.events);
+---
+
+<section class="fleet-day" data-fleet-day-root>
+  <header class="fleet-day-header">
+    <h2>A day in the agent fleet</h2>
+    {fleetDay.illustrative && (
+      <p class="fleet-day-note">{fleetDay.note}</p>
+    )}
+  </header>
+
+  <ModelFilter />
+
+  <div class="fleet-day-timeline" data-fleet-day-timeline>
+    {summary.events.map((event) => (
+      <JobRow event={event} />
+    ))}
+  </div>
+
+  <DaySummary summary={summary} />
+</section>
+
+<style>
+  .fleet-day {
+    display: grid;
+    gap: var(--s-4, 1rem);
+  }
+
+  .fleet-day-header {
+    display: grid;
+    gap: var(--s-2, 0.5rem);
+  }
+
+  .fleet-day-header h2 {
+    margin: 0;
+  }
+
+  .fleet-day-note {
+    margin: 0;
+    color: var(--fg-2, #666);
+    font-size: 0.875rem;
+  }
+
+  .fleet-day-timeline {
+    display: grid;
+    gap: 0;
+  }
+</style>
