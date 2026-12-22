@@ -13,7 +13,7 @@ All memory figures in this spec are **approximate estimates, not live measuremen
 - **Device first, not model first:** Readers choose their **device type** and enter their **memory in GB** first (default `48`, with quick-pick buttons for `8`, `16`, `24`, `32`, `48`, `64`, and `128`).
 - **Any device:** Supports Apple Silicon Macs (unified memory), Windows/Linux PCs with dedicated GPUs (VRAM), and CPU + system RAM setups.
 - **No "apps kept open" category picker:** Instead, reserve a clear slice for the operating system and other apps and remind readers to leave breathing room.
-- **Models as output cards:** Step 2 groups recommended models and tools by use case (`Coding & heavy work`, `Everyday writing & summaries`, `Small models & tools to explore`), automatically highlights a default pick that fits the entered memory, and lets readers click any card to inspect its stacked memory bar.
+- **Models as compact tabbed output rows:** Place the stacked memory bar and verdict **directly after the device inputs and before the model selector**, so changes stay visible without scrolling. Below the bar, group models into three compact tabs (`Coding & heavy work`, `Writing & summaries`, `Small & voice tools`) rendered as single-line selectable rows instead of a tall card grid. Automatically highlight a default pick that fits the entered memory.
 - **Speed vs dense accuracy:** Highlight why fast sparse (MoE) picks like `Qwen 4 35B A3B` feel snappy in tokens per second, while dense models like `Muse Glimmer 1.5` can score better on coding tasks at slower speed.
 - **Current open-weight models:** Include `Qwen 4 35B A3B`, `Qwen 3.8 28B`, `Gemma 4 26B A4B`, `Muse Glimmer 1.5`, `Gemma 4 31B`, `Gemma 4 12B`, `Qwen 3.5 9B`, `Qwen 3.5 4B`, and `NVIDIA Parakeet TDT 0.6B v3`. Include version numbers on every Qwen mention. Omit release dates in UI copy.
 - **Component picks (settled in `docs/design/components.md`):**
@@ -86,10 +86,10 @@ All weight and cache estimates below are **approximate** (`approximate: true`) f
 | `qwen4b` | `small` | `Qwen 3.5 4B (4-bit)` | `Very fast light tasks` | `Tested on smaller budgets` | `2.8` | `0.8` | `ollama run qwen3.5:4b` | 7 |
 | `parakeet` | `small` | `Parakeet TDT 0.6B v3` | `Voice-to-text (~2 GB)` | `25 languages · local dictation` | `2.0` | `0.4` | `Parakeet / Parrot / Eloquent` | 8 |
 
-Use-case group titles:
-- `best`: `Coding & heavy work (speed vs dense accuracy)`
-- `chat`: `Everyday writing & summaries`
-- `small`: `Small models & tools to explore`
+Use-case tab titles:
+- `best`: `Coding & heavy work`
+- `chat`: `Writing & summaries`
+- `small`: `Small & voice tools`
 
 ### 4. Worked test cases (`src/components/MacMemoryFit/memory.ts` / `tests/mac-memory-fit.test.ts`)
 
