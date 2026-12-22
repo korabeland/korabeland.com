@@ -32,7 +32,7 @@ export const STATUS = {
   authorization,
 
   // Derived display strings — composed from the atoms above, never duplicated.
-  /** Console-style base readout (kept for status-sync; no longer rendered in the home hero). */
+  /** Lower-case base readout (kept for status-sync; no longer rendered in the home hero). */
   heroReadout: `⌖ ${baseConsole}`,
   /** About-page portrait caption: current base. */
   baseReadout: `⌖ ${base}`,

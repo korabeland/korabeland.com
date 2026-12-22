@@ -1,6 +1,6 @@
 # korabeland.com
 
-Korab Eland's personal site — a small, fast "console" that says who he is and shows the work. Live at [korabeland.com](https://korabeland.com).
+Korab Eland's personal site — a small, fast portfolio that says who he is and shows the work. Live at [korabeland.com](https://korabeland.com).
 
 Requests to `www.korabeland.com` permanently redirect to `https://korabeland.com`, preserving the path and query string. The hosting rule lives in [`vercel.json`](vercel.json).
 
@@ -10,7 +10,7 @@ The site's own thesis appears in a temporarily rotating home-page headline. This
 
 ## What's on it
 
-The home page is the console: a hero readout, then a set of ledgers that fill in as the work does.
+The home page leads with who he is, then a set of ledgers that fill in as the work does.
 
 - **Home (`/`)** — the positioning line, a portrait whose gaze follows the cursor, and the outcome ledger of recent case studies. Below that: recent months of GitHub activity (the *shift log*), personal AI systems and experiments (the *lab*), and recent notes.
 - **Work (`/work`)** — case studies. Three priority studies appear on the home ledger; the full set lives here.
