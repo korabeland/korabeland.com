@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import {
   type DeviceOption,
   type DeviceType,
@@ -10,7 +10,6 @@ import {
 
 describe("device types", () => {
   it("exports exactly three device types in order", () => {
-    expect(deviceTypes).toHaveLength(3);
     const ids = deviceTypes.map((d) => d.deviceType);
     expect(ids).toEqual(["mac", "gpu", "cpu"]);
   });
@@ -47,17 +46,16 @@ describe("device types", () => {
     }
   });
 
-  it("exports the DeviceType union typed by hand", () => {
-    const mac: DeviceType = "mac";
-    const gpu: DeviceType = "gpu";
-    const cpu: DeviceType = "cpu";
-    expect([mac, gpu, cpu]).toEqual(["mac", "gpu", "cpu"]);
+  it("exports the exact DeviceType union", () => {
+    expectTypeOf<DeviceType>().toEqualTypeOf<"mac" | "gpu" | "cpu">();
   });
 
-  it("exports the DeviceOption type typed by hand", () => {
-    const option: DeviceOption = deviceTypes[0];
-    expect(option.deviceType).toBe("mac");
-    expect(option.illustrative).toBe(true);
+  it("exports the exact DeviceOption type", () => {
+    expectTypeOf<DeviceOption>().toEqualTypeOf<(typeof deviceTypes)[number]>();
+    expectTypeOf<DeviceOption["deviceType"]>().toEqualTypeOf<
+      "mac" | "gpu" | "cpu"
+    >();
+    expectTypeOf<DeviceOption["illustrative"]>().toEqualTypeOf<true>();
   });
 });
 
