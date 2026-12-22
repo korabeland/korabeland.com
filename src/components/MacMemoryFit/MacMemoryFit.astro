@@ -1,0 +1,695 @@
+---
+// MacMemoryFit.astro: the will-it-fit calculator shell.
+// Props, layout order and behaviour follow docs/lab/will-it-fit.md (Approved
+// product direction). The server render is the complete default state with
+// scripts off; a small script enables controls and updates live values.
+
+import BudgetBar from "./BudgetBar.astro";
+import { fitStatus, headroomGb, reserveGb, totalGb } from "./memory";
+import { models } from "./models";
+import {
+  type DeviceType,
+  defaultDevice,
+  deviceTypes,
+  memoryBounds,
+  quickPickRamGb,
+} from "./neighbours";
+
+interface Props {
+  initialDeviceType?: DeviceType;
+  initialRamGb?: number;
+  initialModelId?: string;
+}
+
+const {
+  initialDeviceType = defaultDevice.deviceType,
+  initialRamGb = defaultDevice.totalRamGb,
+  initialModelId = "qwen4_35b",
+} = Astro.props;
+
+// Compute the bar for the selected model at the given device and memory.
+function computeFit(deviceType: DeviceType, ramGb: number, modelId: string) {
+  const model = models.find((m) => m.id === modelId);
+  if (!model) return null;
+
+  const reserve = reserveGb(deviceType, ramGb);
+  const weights = model.weightsGb;
+  const cache = model.cacheGb;
+  const total = totalGb(reserve, weights, cache);
+  const headroom = headroomGb(ramGb, total);
+  const fit = fitStatus(headroom, ramGb);
+
+  return { reserve, weights, cache, total, headroom, fit };
+}
+
+const initialFit = computeFit(initialDeviceType, initialRamGb, initialModelId);
+if (!initialFit) {
+  throw new Error(`Unknown model id: ${initialModelId}`);
+}
+
+// Group models by category for the three tabs.
+const groupedModels = {
+  best: models.filter((m) => m.category === "best"),
+  chat: models.filter((m) => m.category === "chat"),
+  small: models.filter((m) => m.category === "small"),
+};
+
+const tabLabels = {
+  best: "Coding & heavy work",
+  chat: "Writing & summaries",
+  small: "Small & voice tools",
+} as const;
+
+const groups = ["best", "chat", "small"] as const;
+---
+
+<section class="mac-memory-fit" data-mac-memory-fit>
+  <div class="intro">
+    <p class="how-to-use">
+      Choose whether your computer shares memory (Apple Silicon Mac) or keeps graphics memory separate
+      (Windows or Linux PC). Then enter your memory in gigabytes (GB), or tap a quick pick. Your
+      recommendations update below, starting with a default pick.
+    </p>
+    <p class="estimate-note">
+      All figures are approximate estimates, not live measurements from your device. Real usage shifts
+      with your operating system, open apps, local runner, and model design.
+    </p>
+  </div>
+
+  <div class="device-inputs">
+    <label for="device-type">Device type</label>
+    <select id="device-type" name="deviceType" disabled>
+      {
+        deviceTypes.map((dt) => (
+          <option value={dt.deviceType} selected={dt.deviceType === initialDeviceType}>
+            {dt.shortNote}
+          </option>
+        ))
+      }
+    </select>
+
+    <label for="total-ram">Memory in GB</label>
+    <input
+      id="total-ram"
+      type="number"
+      name="totalRamGb"
+      min={memoryBounds.min}
+      max={memoryBounds.max}
+      step={memoryBounds.step}
+      value={initialRamGb}
+      disabled
+    />
+
+    <div class="quick-picks">
+      {
+        quickPickRamGb.map((gb) => (
+          <button type="button" data-ram-gb={gb} disabled>
+            {gb} GB
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <BudgetBar
+    totalRamGb={initialRamGb}
+    reserveGb={initialFit.reserve}
+    weightsGb={initialFit.weights}
+    cacheGb={initialFit.cache}
+    totalGb={initialFit.total}
+    headroomGb={initialFit.headroom}
+    fit={initialFit.fit}
+    modelName={models.find((m) => m.id === initialModelId)?.label ?? ""}
+  />
+
+  <p class="caveat">
+    Newer architectures with sliding-window attention, linear attention, or Mixture-of-Experts KV sharing
+    can use less cache than the standard full-attention formula predicts.
+  </p>
+
+  <div class="tabs">
+    <div class="tab-list" role="tablist" aria-label="Model categories">
+      {
+        groups.map((group) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${group}`}
+            aria-selected={group === "best"}
+            aria-controls={`panel-${group}`}
+            disabled
+          >
+            {tabLabels[group]}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="panels">
+      {
+        groups.map((group) => (
+          <div
+            role="tabpanel"
+            id={`panel-${group}`}
+            aria-labelledby={`tab-${group}`}
+            hidden={group !== "best"}
+          >
+            <ul class="model-list">
+              {groupedModels[group].map((model) => {
+                const fit = computeFit(initialDeviceType, initialRamGb, model.id);
+                if (!fit) return null;
+
+                return (
+                  <li>
+                    <label class="model-row">
+                      <input
+                        type="radio"
+                        name="selectedModel"
+                        value={model.id}
+                        checked={model.id === initialModelId}
+                        disabled
+                      />
+                      <span class="model-name">{model.label}</span>
+                      <span class="model-note">{model.note}</span>
+                      <span class="model-memory">~{fit.total.toFixed(1)} GB</span>
+                      <span class="model-fit" data-fit-label>{fit.fit}</span>
+                      <code class="model-command">{model.command}</code>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <p data-no-script-note>The calculator above shows the default state. Turn on JavaScript to change device, memory and model.</p>
+</section>
+
+<script>
+  import { fitStatus, headroomGb, reserveGb, totalGb } from "./memory";
+  import { models } from "./models";
+  import type { DeviceType } from "./neighbours";
+
+  const section = document.querySelector<HTMLElement>("[data-mac-memory-fit]");
+  if (!section) throw new Error("Missing [data-mac-memory-fit] section");
+
+  const deviceSelect = section.querySelector<HTMLSelectElement>("#device-type");
+  const ramInput = section.querySelector<HTMLInputElement>("#total-ram");
+  const quickPickButtons = section.querySelectorAll<HTMLButtonElement>(".quick-picks button");
+  const tabButtons = section.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+  const modelRows = section.querySelectorAll<HTMLInputElement>('input[name="selectedModel"]');
+  const noScriptNote = section.querySelector<HTMLElement>("[data-no-script-note]");
+
+  if (!deviceSelect || !ramInput) throw new Error("Missing device or RAM input");
+
+  // Enable all controls.
+  deviceSelect.disabled = false;
+  ramInput.disabled = false;
+  quickPickButtons.forEach((btn) => (btn.disabled = false));
+  tabButtons.forEach((btn) => (btn.disabled = false));
+  modelRows.forEach((radio) => (radio.disabled = false));
+
+  // Remove the no-script note.
+  noScriptNote?.remove();
+
+  // Update the BudgetBar and every row's fit label live.
+  function updateFit() {
+    const deviceType = deviceSelect.value as DeviceType;
+    const ramGb = Number(ramInput.value);
+    if (Number.isNaN(ramGb) || ramGb < 4 || ramGb > 512) return;
+
+    const selectedModelId = section.querySelector<HTMLInputElement>('input[name="selectedModel"]:checked')?.value;
+    if (!selectedModelId) return;
+
+    // Update BudgetBar.
+    const bar = section.querySelector<HTMLElement>("[data-budget-bar]");
+    if (bar) {
+      const model = models.find((m) => m.id === selectedModelId);
+      if (!model) return;
+
+      const reserve = reserveGb(deviceType, ramGb);
+      const weights = model.weightsGb;
+      const cache = model.cacheGb;
+      const total = totalGb(reserve, weights, cache);
+      const headroom = headroomGb(ramGb, total);
+      const fit = fitStatus(headroom, ramGb);
+
+      // Update the bar segments and readout.
+      const isOverflow = headroom < 0;
+      const overflowGb = isOverflow ? Math.abs(headroom) : 0;
+      const scaleMax = Math.max(ramGb, total, 1);
+
+      let remainingBudget = Math.max(0, ramGb);
+      const takeFit = (amount: number) => {
+        const safeAmount = Math.max(0, amount);
+        if (!isOverflow) return safeAmount;
+        const fitted = Math.min(safeAmount, remainingBudget);
+        remainingBudget -= fitted;
+        return fitted;
+      };
+
+      const segments = [
+        { key: "system", gb: Math.max(0, reserve), barGb: takeFit(reserve) },
+        { key: "model", gb: Math.max(0, weights), barGb: takeFit(weights) },
+        { key: "cache", gb: Math.max(0, cache), barGb: takeFit(cache) },
+      ];
+
+      if (isOverflow) {
+        segments.push({ key: "overflow", gb: overflowGb, barGb: overflowGb });
+      }
+
+      const drawnSegments = segments.filter((seg) => seg.barGb > 0);
+      const pct = (gb: number) => ((gb / scaleMax) * 100).toFixed(2);
+      const fmt = (gb: number) => gb.toFixed(1);
+
+      // Update the track.
+      const track = bar.querySelector<HTMLElement>(".bar-track");
+      if (track) {
+        track.innerHTML = "";
+        for (const seg of drawnSegments) {
+          const span = document.createElement("span");
+          span.className = "bar-segment";
+          span.dataset.segment = seg.key;
+          span.dataset.barGb = seg.barGb.toFixed(1);
+          if (seg.key === "overflow") span.dataset.overflow = "true";
+          span.style.width = `${pct(seg.barGb)}%`;
+          track.appendChild(span);
+        }
+
+        // Add limit line if overflowing.
+        if (isOverflow) {
+          const limitPct = pct(Math.max(0, ramGb));
+          const limitLine = document.createElement("span");
+          limitLine.className = "limit-line";
+          limitLine.dataset.limitLine = "";
+          limitLine.style.left = `${limitPct}%`;
+          track.appendChild(limitLine);
+        }
+      }
+
+      // Update the legend.
+      const legend = bar.querySelector<HTMLElement>(".legend");
+      if (legend) {
+        legend.innerHTML = "";
+        for (const seg of segments) {
+          const item = document.createElement("div");
+          item.className = "legend-item";
+          item.dataset.legendSegment = seg.key;
+          item.dataset.gb = seg.gb.toFixed(1);
+
+          const dt = document.createElement("dt");
+          dt.className = "legend-label";
+          const swatch = document.createElement("span");
+          swatch.className = "swatch";
+          swatch.dataset.swatch = seg.key;
+          swatch.setAttribute("aria-hidden", "true");
+          dt.appendChild(swatch);
+          dt.appendChild(document.createTextNode(seg.key === "system" ? "System room" : seg.key === "model" ? "Model (baseline)" : seg.key === "cache" ? "Chat buffer (cache)" : "Overflow"));
+
+          const dd = document.createElement("dd");
+          dd.className = "legend-value";
+          dd.textContent = `${fmt(seg.gb)} GB`;
+
+          item.appendChild(dt);
+          item.appendChild(dd);
+          legend.appendChild(item);
+        }
+      }
+
+      // Update the readout.
+      const readout = bar.querySelector<HTMLElement>(".readout p");
+      if (readout) {
+        readout.innerHTML = `Total: <strong>${fmt(total)} GB</strong> of ${fmt(ramGb)} GB · Headroom: <strong>${fmt(headroom)} GB</strong> · Fit: <strong>${fit}</strong>`;
+      }
+
+      // Update the model name and fit chip.
+      const modelName = bar.querySelector<HTMLElement>(".model-name");
+      if (modelName) modelName.textContent = model.label;
+
+      const fitChip = bar.querySelector<HTMLElement>("[data-fit-label]");
+      if (fitChip) {
+        fitChip.textContent = fit;
+        bar.dataset.fit = fit;
+      }
+    }
+
+    // Update every row's fit label.
+    for (const radio of modelRows) {
+      const modelId = radio.value;
+      const model = models.find((m) => m.id === modelId);
+      if (!model) continue;
+
+      const reserve = reserveGb(deviceType, ramGb);
+      const weights = model.weightsGb;
+      const cache = model.cacheGb;
+      const total = totalGb(reserve, weights, cache);
+      const headroom = headroomGb(ramGb, total);
+      const fit = fitStatus(headroom, ramGb);
+
+      const row = radio.closest(".model-row");
+      if (!row) continue;
+
+      const memorySpan = row.querySelector<HTMLElement>(".model-memory");
+      if (memorySpan) memorySpan.textContent = `~${total.toFixed(1)} GB`;
+
+      const fitSpan = row.querySelector<HTMLElement>("[data-fit-label]");
+      if (fitSpan) fitSpan.textContent = fit;
+    }
+  }
+
+  // When device or memory changes, select the first model in default order that is Comfortable, or else Tight.
+  function autoSelectModel() {
+    const deviceType = deviceSelect.value as DeviceType;
+    const ramGb = Number(ramInput.value);
+    if (Number.isNaN(ramGb) || ramGb < 4 || ramGb > 512) return;
+
+    // Sort models by priority (default order).
+    const sortedModels = [...models].sort((a, b) => {
+      if (a.priority === null) return 1;
+      if (b.priority === null) return -1;
+      return a.priority - b.priority;
+    });
+
+    let selectedId: string | null = null;
+
+    // First pass: find the first Comfortable model.
+    for (const model of sortedModels) {
+      const reserve = reserveGb(deviceType, ramGb);
+      const total = totalGb(reserve, model.weightsGb, model.cacheGb);
+      const headroom = headroomGb(ramGb, total);
+      const fit = fitStatus(headroom, ramGb);
+
+      if (fit === "Comfortable") {
+        selectedId = model.id;
+        break;
+      }
+    }
+
+    // Second pass: if no Comfortable, find the first Tight.
+    if (!selectedId) {
+      for (const model of sortedModels) {
+        const reserve = reserveGb(deviceType, ramGb);
+        const total = totalGb(reserve, model.weightsGb, model.cacheGb);
+        const headroom = headroomGb(ramGb, total);
+        const fit = fitStatus(headroom, ramGb);
+
+        if (fit === "Tight") {
+          selectedId = model.id;
+          break;
+        }
+      }
+    }
+
+    // If still nothing, leave the current selection.
+    if (!selectedId) return;
+
+    const radio = section.querySelector<HTMLInputElement>(`input[name="selectedModel"][value="${selectedId}"]`);
+    if (radio && !radio.checked) {
+      radio.checked = true;
+      updateFit();
+    }
+  }
+
+  // Attach event listeners.
+  deviceSelect.addEventListener("change", () => {
+    autoSelectModel();
+    updateFit();
+  });
+
+  ramInput.addEventListener("input", () => {
+    autoSelectModel();
+    updateFit();
+  });
+
+  quickPickButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const gb = Number(btn.dataset.ramGb);
+      if (!Number.isNaN(gb)) {
+        ramInput.value = String(gb);
+        autoSelectModel();
+        updateFit();
+      }
+    });
+  });
+
+  tabButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const group = btn.getAttribute("aria-controls")?.replace("panel-", "");
+      if (!group) return;
+
+      // Update tab selection.
+      for (const other of tabButtons) {
+        other.setAttribute("aria-selected", other === btn ? "true" : "false");
+      }
+
+      // Show the selected panel, hide others.
+      for (const panel of section.querySelectorAll<HTMLElement>('[role="tabpanel"]')) {
+        panel.hidden = panel.id !== `panel-${group}`;
+      }
+    });
+  });
+
+  modelRows.forEach((radio) => {
+    radio.addEventListener("change", () => {
+      if (radio.checked) updateFit();
+    });
+  });
+
+  // Initial fit on load.
+  autoSelectModel();
+  updateFit();
+</script>
+
+<style>
+  .mac-memory-fit {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-5);
+  }
+
+  .intro {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .how-to-use,
+  .estimate-note {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  .device-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  .device-inputs label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+  }
+
+  .device-inputs select,
+  .device-inputs input[type="number"] {
+    padding: var(--s-3);
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    min-height: 44px;
+  }
+
+  .device-inputs select:focus-visible,
+  .device-inputs input[type="number"]:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .quick-picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-top: var(--s-2);
+  }
+
+  .quick-picks button {
+    padding: var(--s-3) var(--s-4);
+    background: transparent;
+    border: 1px solid var(--ink-soft);
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    cursor: pointer;
+    min-height: 44px;
+    min-width: 60px;
+  }
+
+  .quick-picks button:hover:not(:disabled),
+  .quick-picks button:focus-visible {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  .quick-picks button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .caveat {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    padding: var(--s-3);
+    background: var(--paper-2);
+    border-left: 3px solid var(--rule);
+  }
+
+  .tabs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+
+  .tab-list {
+    display: flex;
+    gap: var(--s-2);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .tab-list button {
+    padding: var(--s-3) var(--s-5);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    cursor: pointer;
+    min-height: 44px;
+    transition: all 150ms ease;
+  }
+
+  .tab-list button[aria-selected="true"] {
+    color: var(--ink);
+    border-bottom-color: var(--signal);
+  }
+
+  .tab-list button:hover:not(:disabled),
+  .tab-list button:focus-visible {
+    color: var(--ink);
+  }
+
+  .tab-list button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .panels {
+    position: relative;
+  }
+
+  .model-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+  }
+
+  .model-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+    min-height: 44px;
+    padding: var(--s-3) var(--s-4);
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    cursor: pointer;
+    transition: all 150ms ease;
+  }
+
+  .model-row:hover {
+    border-color: var(--ink-soft);
+  }
+
+  .model-row input[type="radio"] {
+    margin: 0;
+  }
+
+  .model-name {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .model-note {
+    flex: 1 1 auto;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  .model-memory {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .model-fit {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+  }
+
+  .model-command {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-soft);
+    background: var(--paper);
+    padding: var(--s-1) var(--s-2);
+    border-radius: var(--r-1);
+  }
+
+  [data-no-script-note] {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-soft);
+    padding: var(--s-3);
+    background: var(--paper-2);
+    border-left: 3px solid var(--signal);
+  }
+
+  @media (max-width: 680px) {
+    .tab-list {
+      flex-direction: column;
+      border-bottom: none;
+    }
+
+    .tab-list button {
+      border-bottom: 1px solid var(--rule);
+      border-left: 2px solid transparent;
+      text-align: left;
+    }
+
+    .tab-list button[aria-selected="true"] {
+      border-left-color: var(--signal);
+      border-bottom-color: var(--rule);
+    }
+  }
+</style>
