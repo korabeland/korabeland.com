@@ -44,10 +44,10 @@ for (const shift of SHIFTS) {
         );
         await expect(page.locator(".statuschip")).toHaveCount(0);
         await expect(page.locator(".strip .fact-label")).toHaveText([
-          "role",
-          "team",
-          "span",
-          "result",
+          "Role",
+          "Team",
+          "Span",
+          "Result",
         ]);
         await expect(page.locator(".strip .fact-value")).toHaveText([
           "Led discovery and definition",
@@ -103,7 +103,7 @@ for (const shift of SHIFTS) {
         const funnel = page.locator("#figure-evidence-funnel");
         await expect(funnel.locator(".xf-chip")).toHaveCount(0);
         await expect(funnel.locator(".xf-meta .t-label")).toHaveText(
-          "figure 01 · evidence funnel",
+          "Figure 01 · evidence funnel",
         );
         await expect(funnel.locator(".ef-step")).toHaveCount(5);
         await expect(funnel.locator(".ef-step-heading")).toHaveText([
@@ -262,7 +262,7 @@ for (const shift of SHIFTS) {
         const support = page.locator("#figure-team-support");
         await expect(support.locator(".xf-chip")).toHaveCount(0);
         await expect(support.locator(".xf-meta .t-label")).toHaveText(
-          "figure 02 · team support",
+          "Figure 02 · team support",
         );
         await expect(support.locator(".rp")).toHaveCount(2);
         await expect(support.locator(".rp .t-label")).toHaveText([
@@ -362,7 +362,7 @@ test("trace a finding interactive figure switches two generic chains by click an
     "Pick a finding to trace it back to the room it came from.",
   );
   await expect(figure.locator("[data-tc-controls]")).not.toContainText(
-    "select an illustrative finding",
+    "Select an illustrative finding",
   );
   await expect(tabs).toHaveCount(2);
   await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");

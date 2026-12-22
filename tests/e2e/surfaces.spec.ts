@@ -118,7 +118,7 @@ test("colophon renders the 'Built with AI, decided by me' section with live stat
   );
 
   await expect(returned.locator(".ai-stat-title")).toHaveText(
-    "changes sent back",
+    "Changes sent back",
   );
   await expect(returned.locator(".ai-stat-value")).toContainText(
     /\d+ closed without merging/,
