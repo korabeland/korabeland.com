@@ -74,7 +74,7 @@ const jsonLd = {
         <li>
           <strong>Baseline memory (when loaded):</strong> the RAM it claims the
           moment you open it, plus a small buffer for the local app running it,
-          such as Ollama or LM Studio.
+          such as <a href="https://github.com/ollama/ollama">Ollama</a> or LM Studio.
         </li>
         <li>
           <strong>Growing cache (during a chat):</strong> the extra working
@@ -137,8 +137,9 @@ const jsonLd = {
       <h2 id="limits-heading">What this estimate leaves out</h2>
       <p>
         These estimates use a simple, standard formula for conversation memory
-        and typical compression ratios from llama.cpp benchmarks (a widely used
-        local model engine). Newer model designs can need less working memory
+        and typical compression ratios from <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>
+        benchmarks (a widely used open source local model engine, started by
+        Georgi Gerganov). Newer model designs can need less working memory
         than this formula predicts, and a browser page cannot inspect your
         hardware or measure live speed (tokens per second). If you want deeper
         checks after getting a quick starting point here, terminal tools like

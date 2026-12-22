@@ -96,7 +96,7 @@ Research backs that habit: at NeurIPS 2024, researchers showed that models can r
 
 **Tools I am trying**
 
-I rely on harnesses built by experienced engineers rather than maintaining custom tooling from scratch. A harness is the software layer around a model that lets it open files and run commands; Claude Code is one example. Alongside it, I am testing Infinitary, an orchestration app for coordinating agents across all three subscriptions. On my own Mac, I also run small experiments with Qwen through Ollama, a local runtime, scoped to narrow tasks such as test files.
+I rely on harnesses built by experienced engineers rather than maintaining custom tooling from scratch. A harness is the software layer around a model that lets it open files and run commands; Claude Code is one example. Alongside it, I am testing [Infinitary](https://github.com/infinitary-labs/infinitary-apps), Kun Chen's open source app for coordinating agents across all three subscriptions. On my own Mac, I also run small experiments with [Qwen](https://github.com/QwenLM/Qwen3.8), an open model from Alibaba, through [Ollama](https://github.com/ollama/ollama), an open source local runtime, scoped to narrow tasks such as test files.
 
 **What I take from it**
 

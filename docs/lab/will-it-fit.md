@@ -132,7 +132,7 @@ If you are on an Apple Silicon Mac, your chip shares one pool of unified memory 
 People often assume a 10 GB download needs 10 GB of memory. In practice, your computer pays in three stages:
 
 1. **The download (on disk):** the model file sitting in storage, like any app you install. Compressed versions (often called 4-bit models) shrink this file with only a small dip in accuracy.
-2. **Baseline memory (when loaded):** the RAM it claims the moment you open it, plus a small buffer for the local app running it, such as Ollama or LM Studio.
+2. **Baseline memory (when loaded):** the RAM it claims the moment you open it, plus a small buffer for the local app running it, such as [Ollama](https://github.com/ollama/ollama) or LM Studio.
 3. **Growing cache (during a chat):** the extra working memory added as a conversation gets longer or you paste large files in.
 
 Two simple choices keep those numbers under control: pick a compressed version and start fresh chats when you switch topics.
@@ -151,7 +151,7 @@ On 24 GB to 32 GB machines, Gemma 4 12B handles writing, summarising, and small 
 
 **What this estimate leaves out**
 
-These estimates use a simple, standard formula for conversation memory and typical compression ratios from llama.cpp benchmarks (a widely used local model engine). Newer model designs can need less working memory than this formula predicts, and a browser page cannot inspect your hardware or measure live speed (tokens per second). If you want deeper checks after getting a quick starting point here, terminal tools like llmfit and ModelFit detect your real machine and benchmark live speeds, while FitLLM tracks more model-specific attention designs.
+These estimates use a simple, standard formula for conversation memory and typical compression ratios from [llama.cpp](https://github.com/ggml-org/llama.cpp) benchmarks (a widely used open source local model engine, started by Georgi Gerganov). Newer model designs can need less working memory than this formula predicts, and a browser page cannot inspect your hardware or measure live speed (tokens per second). If you want deeper checks after getting a quick starting point here, terminal tools like llmfit and ModelFit detect your real machine and benchmark live speeds, while FitLLM tracks more model-specific attention designs.
 
 **Sources and tools**
 
