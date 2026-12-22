@@ -266,14 +266,6 @@ const jsonLd = {
     outline: none;
     box-shadow: var(--focus-ring);
   }
-  /* Forced colors drops box-shadow, so the ring above disappears there. */
-  @media (forced-colors: active) {
-    .back-link:focus-visible,
-    .tool-prose a:focus-visible {
-      outline: 2px solid CanvasText;
-      outline-offset: 2px;
-    }
-  }
   .fanout {
     margin: 0;
     display: grid;

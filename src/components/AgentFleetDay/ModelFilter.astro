@@ -49,12 +49,4 @@ const selectedSet = new Set<AgentFleetModel>(selected);
     min-height: 44px;
     font-size: 0.875rem;
   }
-
-  /* The site's focus ring is a shadow, which forced colors drops. */
-  @media (forced-colors: active) {
-    .model-option input:focus-visible {
-      outline: 2px solid CanvasText;
-      outline-offset: 2px;
-    }
-  }
 </style>

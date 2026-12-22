@@ -166,8 +166,9 @@ if (chains.length !== 2) {
     display: flex;
     overflow-x: auto;
     gap: var(--s-2);
-    padding: 2px;
-    margin: -2px;
+    /* Room for the 4px focus ring, which the scroll box would clip. */
+    padding: 4px;
+    margin: -4px;
   }
 
   .tc-tab {

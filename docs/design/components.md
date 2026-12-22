@@ -71,7 +71,9 @@ column collapse is the one documented exception.
 **Type** — Schibsted Grotesk (display + body), JetBrains Mono (every number,
 label, status, eyebrow; `tabular-nums`).
 **Focus** — `--focus-ring` = `0 0 0 2px var(--paper), 0 0 0 4px var(--signal)`,
-applied globally to `:focus-visible`.
+applied globally to `:focus-visible`. Forced colors (Windows high contrast) drops
+shadows, so one rule in `global.css` swaps in a `CanvasText` outline there; components
+add no forced-colors focus styles of their own.
 **Motion** — see the site-wide contract in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget--eight-moments) (eight existing moments, 150 to 200ms hover/focus transitions, and the approved `expressive-micro` rule allowing 200 to 350ms eased transitions on new data bars and scroll-in panels).
 The global reduced-motion guard lives in `global.css`.
 

@@ -258,14 +258,17 @@ body {
   box-shadow: var(--focus-ring);
 }
 
-/* Forced colors drops box-shadow. Keep the replacement inside case-study
-   figures so unrelated page controls retain their existing focus style. */
+/* Forced colors (Windows high contrast) drops box-shadow, so the ring above
+   vanishes there. `!important` because components reset `outline: none` at
+   higher specificity. Figure radios are transparent, so their card carries
+   the outline. */
 @media (forced-colors: active) {
-  .xf :focus-visible:not(input[type="radio"]),
-  .xf label:has(> input[type="radio"]:focus-visible),
-  .figure-rail a:focus-visible {
-    outline: 2px solid CanvasText;
-    outline-offset: 2px;
+  :focus-visible,
+  .xf label:has(> input[type="radio"]:focus-visible) {
+    /* biome-ignore lint/complexity/noImportantStyles: beats component resets */
+    outline: 2px solid CanvasText !important;
+    /* biome-ignore lint/complexity/noImportantStyles: beats component resets */
+    outline-offset: 2px !important;
   }
 }
 
