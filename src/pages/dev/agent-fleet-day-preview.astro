@@ -1,18 +1,26 @@
 ---
 export const prerender = false;
 
+import DaySummary from "../../components/AgentFleetDay/DaySummary.astro";
 import JobRow from "../../components/AgentFleetDay/JobRow.astro";
 import ModelFilter from "../../components/AgentFleetDay/ModelFilter.astro";
-import { fleetDay, orderEvents } from "../../components/AgentFleetDay/timeline";
+import {
+  fleetDay,
+  summarizeTimeline,
+} from "../../components/AgentFleetDay/timeline";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
 if (import.meta.env.PROD) return new Response("Not found", { status: 404 });
 
-const events = orderEvents(fleetDay.events);
+const summary = summarizeTimeline(fleetDay.events);
+const events = summary.events;
 ---
 <BaseLayout title="dev · agent fleet day preview" noindex={true}>
   <div class="preview">
     <h1>A day in my agent fleet preview</h1>
+    <div data-agent-fleet-day-summary>
+      <DaySummary summary={summary} />
+    </div>
     <div data-agent-fleet-day-filter>
       <ModelFilter />
     </div>

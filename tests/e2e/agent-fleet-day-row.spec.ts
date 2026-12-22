@@ -104,3 +104,21 @@ test("renders static disabled model filter checkboxes in order with no em dashes
 
   expect(await filter.innerText()).not.toContain("—");
 });
+
+// Source: docs/lab/agent-fleet-day.md and KOC-98 DaySummary.astro contract.
+test("renders agent fleet day summary counts and span with no em dashes", async ({
+  page,
+}) => {
+  await page.goto("/dev/agent-fleet-day-preview");
+  const summary = page.locator("[data-agent-fleet-day-summary] .day-summary");
+  await expect(summary).toBeVisible();
+  await expect(summary.locator("[data-total-events]")).toHaveText("6 events");
+  await expect(summary.locator("[data-not-merged-count]")).toHaveText(
+    "5 handoffs",
+  );
+  await expect(summary.locator("[data-merged-count]")).toHaveText("1 merge");
+  await expect(summary.locator("[data-span]")).toHaveText(
+    "9:00 AM to 9:55 AM, a 55-minute span",
+  );
+  expect(await summary.innerText()).not.toContain("—");
+});
