@@ -1,5 +1,6 @@
 ---
 import EscalationCalc from "../../components/EscalationCalc/EscalationCalc.astro";
+import LabToolPage from "../../components/LabToolPage/LabToolPage.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { serializeJsonLd } from "../../lib/json-ld";
 
@@ -25,19 +26,13 @@ const jsonLd = {
 >
   <script is:inline type="application/ld+json" slot="jsonld" set:html={serializeJsonLd(jsonLd)} />
 
-  <article class="tool-page">
-    <a class="t-label back-link" href="/lab">← all tinkering</a>
-
-    <header class="tool-head">
-      <p class="t-label tool-eyebrow">lab · interactive tool</p>
-      <h1 class="t-display tool-title">{title}</h1>
-      <p class="tool-lead">
-        Running a local AI model looks free until it gets stuck in a loop and
-        needs a cloud model to bail it out. Move the sliders below to see when a
-        local model plus a cheap monitor still beats sending the job straight to
-        the cloud.
-      </p>
-    </header>
+  <LabToolPage title={title}>
+    <Fragment slot="lead">
+      Running a local AI model looks free until it gets stuck in a loop and
+      needs a cloud model to bail it out. Move the sliders below to see when a
+      local model plus a cheap monitor still beats sending the job straight to
+      the cloud.
+    </Fragment>
 
     <EscalationCalc />
 
@@ -121,59 +116,10 @@ const jsonLd = {
         verdict as a starting gut-check before you measure a real week of jobs.
       </p>
     </section>
-  </article>
+  </LabToolPage>
 </BaseLayout>
 
 <style>
-  .tool-page {
-    max-width: var(--w-prose);
-    margin-inline: auto;
-    padding: var(--s-7) var(--s-4) var(--s-8);
-    display: grid;
-    gap: var(--s-6);
-  }
-  .back-link {
-    color: var(--ink-soft);
-    text-decoration: none;
-    justify-self: start;
-  }
-  .back-link:hover {
-    color: var(--ink);
-  }
-  .back-link:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-  }
-  .tool-head {
-    display: grid;
-    gap: var(--s-3);
-  }
-  .tool-eyebrow {
-    margin: 0;
-  }
-  .tool-title {
-    margin: 0;
-    font-size: clamp(28px, 4vw, 40px);
-  }
-  .tool-lead {
-    margin: 0;
-    font-size: 17px;
-    line-height: 1.6;
-    color: var(--ink-soft);
-  }
-  .tool-prose {
-    display: grid;
-    gap: var(--s-3);
-  }
-  .tool-prose h2 {
-    margin: 0;
-    font-size: 1.25rem;
-  }
-  .tool-prose p {
-    margin: 0;
-    line-height: 1.65;
-    color: var(--ink-soft);
-  }
   .routing-diagram {
     margin: 0;
     display: grid;

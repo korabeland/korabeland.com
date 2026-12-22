@@ -170,7 +170,7 @@ These estimates use a simple, standard formula for conversation memory and typic
 - `KOC-118` (`neighbours.ts`): update brief from fixed "apps kept open" list to the 3 device types (`mac`, `gpu`, `cpu`) and quick-pick RAM presets (`8, 16, 24, 32, 48, 64, 128`).
 - `KOC-119` (`memory.ts`): use `reserveGb`, `weightsGb`, `kvCacheGb`, `totalGb`, `headroomGb`, and `fitStatus` rules above.
 - `KOC-120` (`tests/mac-memory-fit.test.ts`): assert the worked test cases table above.
-- `KOC-121` (`BudgetBar.astro`), `KOC-122` (`Pickers.astro`), `KOC-123` (`MacMemoryFit.astro`): follow `site-pickers` and `site-stack` from `docs/design/components.md`.
+- `KOC-121` (`BudgetBar.astro`), `KOC-123` (`MacMemoryFit.astro`): follow `site-pickers` and `site-stack` from `docs/design/components.md`.
 - `KOC-124` (page, preview route, copy): wire approved copy above, generate deferred day/night shared-memory diagram artwork, and run built-page review with the captain.
 - `KOC-125` (`tests/e2e/mac-memory-fit.spec.ts`): verify device-first RAM input, quick picks, recommendation switching, and accessibility.
 - `KOC-126` (index entry and ship): list `/lab/will-it-fit` in `src/lib/lab-tools.ts`.
