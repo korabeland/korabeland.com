@@ -557,8 +557,8 @@ patterns, one shadcn/ui boxed Alert layout):
 | A day in my agent fleet | Model filter | Site-style native checkboxes (`native-checkbox`) | Site pattern |
 | Why agents loop | Scenario picker, stepper and step card | Site select, buttons and step card (`site-step`) | Site pattern |
 | Why agents loop | Tripwire meter | Native meter and segmented marks (`native-meter`) | Site pattern |
-| Will it fit on my Mac? | Model, precision and context pickers | Native selects and lab range (`site-pickers`) | Site pattern |
-| Will it fit on my Mac? | Memory budget bar and breakdown | Site stacked bar (`site-stack`) | Site pattern |
+| Will it fit on my device? | Device type, memory and model pickers | Native select and number input, quick-pick buttons, tabbed radio rows (`site-pickers`) | Site pattern |
+| Will it fit on my device? | Memory budget bar and breakdown | Site stacked bar (`site-stack`) | Site pattern |
 
 ---
 
