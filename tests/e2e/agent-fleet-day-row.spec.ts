@@ -137,3 +137,22 @@ test("unticking a model hides its lane and ticking it brings it back", async ({
   await claude.press("Space");
   await expect(claudeLane).toBeVisible();
 });
+
+// Source: KOC-76 plan, project 2: a timeline with handoff and merge markers.
+// Plan and code runs 9:10 to 9:25 on a day that runs 9:00 to 9:55.
+test("draws each job at its time, ending in a handoff or merge marker", async ({
+  page,
+}) => {
+  await page.goto("/dev/agent-fleet-day-preview");
+  const claude = page.locator('[data-lane="claude"]');
+  const track = await claude.locator(".lane-track").boundingBox();
+  const bar = await claude.locator(".lane-bar").boundingBox();
+  if (!track || !bar) throw new Error("the Claude Code bar is not drawn");
+
+  expect((bar.x - track.x) / track.width).toBeCloseTo(10 / 55, 2);
+  expect(bar.width / track.width).toBeCloseTo(15 / 55, 2);
+  await expect(claude.locator('[data-marker="handoff"]')).toBeVisible();
+  await expect(
+    page.locator('[data-lane="you"] .lane-bar').last().locator("[data-marker]"),
+  ).toHaveAttribute("data-marker", "merge");
+});
