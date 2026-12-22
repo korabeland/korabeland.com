@@ -130,3 +130,18 @@ test("marks only the quick pick that matches the memory value", async ({
   await page.getByLabel("Memory in GB").fill("50");
   await expect(selected).toHaveCount(0);
 });
+
+// Source: the same choice; a high-contrast mode repaints fills, so it needs its own.
+test("keeps the selected quick pick distinct in forced colors", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/lab/will-it-fit");
+  // Text color, because a white fill and no fill compute differently but look alike.
+  const textColor = (name: string) =>
+    page
+      .getByRole("button", { name, exact: true })
+      .evaluate((button) => getComputedStyle(button).color);
+
+  expect(await textColor("48 GB")).not.toBe(await textColor("64 GB"));
+});

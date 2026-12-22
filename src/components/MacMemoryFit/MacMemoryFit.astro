@@ -596,6 +596,16 @@ const groups = ["best", "chat", "small"] as const;
     cursor: not-allowed;
   }
 
+  /* Forced colors repaint every button fill alike; opting out keeps the selection visible. */
+  @media (forced-colors: active) {
+    .quick-picks button[aria-pressed="true"] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+      border-color: Highlight;
+    }
+  }
+
   .memory-error {
     margin: var(--s-2) 0 0;
     font-size: 13px;
