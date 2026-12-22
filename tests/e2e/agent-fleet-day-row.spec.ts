@@ -70,3 +70,37 @@ test("renders each agent fleet day job row with model data and no em dashes", as
     expect(await row.innerText()).not.toContain("—");
   }
 });
+
+// Source: KOC-97 ModelFilter.astro contract (MODEL_ORDER, MODEL_DISPLAY_NAMES, disabled static checkboxes).
+const expectedFilters = [
+  { model: "you", label: "You" },
+  { model: "claude", label: "Claude Code" },
+  { model: "codex", label: "Codex" },
+  { model: "gemini", label: "Gemini" },
+  { model: "qwen", label: "Qwen (local Mac)" },
+];
+
+test("renders static disabled model filter checkboxes in order with no em dashes", async ({
+  page,
+}) => {
+  await page.goto("/dev/agent-fleet-day-preview");
+  const filter = page.locator(
+    "[data-agent-fleet-day-filter] [data-model-filter-root]",
+  );
+  await expect(filter).toBeVisible();
+  await expect(filter.locator("legend")).toHaveText("Show model lanes");
+
+  const options = filter.locator("label.model-option");
+  await expect(options).toHaveCount(expectedFilters.length);
+
+  for (const [index, expected] of expectedFilters.entries()) {
+    const option = options.nth(index);
+    const checkbox = option.locator('input[type="checkbox"]');
+    await expect(checkbox).toHaveAttribute("data-model-filter", expected.model);
+    await expect(checkbox).toBeChecked();
+    await expect(checkbox).toBeDisabled();
+    await expect(option).toHaveText(expected.label);
+  }
+
+  expect(await filter.innerText()).not.toContain("—");
+});

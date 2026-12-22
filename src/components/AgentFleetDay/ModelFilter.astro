@@ -1,0 +1,51 @@
+---
+import type { AgentFleetModel } from "./timeline";
+import { MODEL_DISPLAY_NAMES, MODEL_ORDER } from "./timeline";
+
+interface Props {
+  selected?: readonly AgentFleetModel[];
+}
+
+const { selected = MODEL_ORDER } = Astro.props;
+const selectedSet = new Set<AgentFleetModel>(selected);
+---
+
+<fieldset class="model-filter" data-model-filter-root>
+  <legend>Show model lanes</legend>
+  {
+    MODEL_ORDER.map((model) => (
+      <label class="model-option">
+        <input
+          type="checkbox"
+          data-model-filter={model}
+          checked={selectedSet.has(model)}
+          disabled
+        />
+        {MODEL_DISPLAY_NAMES[model]}
+      </label>
+    ))
+  }
+</fieldset>
+
+<style>
+  .model-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    border: 1px solid var(--line-1, #e5e5e5);
+    padding: 0.75rem 1rem;
+    margin: 0;
+  }
+
+  .model-filter legend {
+    font-weight: 600;
+    padding: 0 0.25rem;
+  }
+
+  .model-option {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+  }
+</style>

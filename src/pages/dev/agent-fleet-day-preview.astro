@@ -2,6 +2,7 @@
 export const prerender = false;
 
 import JobRow from "../../components/AgentFleetDay/JobRow.astro";
+import ModelFilter from "../../components/AgentFleetDay/ModelFilter.astro";
 import { fleetDay, orderEvents } from "../../components/AgentFleetDay/timeline";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
@@ -12,6 +13,9 @@ const events = orderEvents(fleetDay.events);
 <BaseLayout title="dev · agent fleet day preview" noindex={true}>
   <div class="preview">
     <h1>A day in my agent fleet preview</h1>
+    <div data-agent-fleet-day-filter>
+      <ModelFilter />
+    </div>
     <div data-agent-fleet-day-rows>
       {events.map((event) => <JobRow event={event} />)}
     </div>
