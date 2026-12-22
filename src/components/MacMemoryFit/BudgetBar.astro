@@ -27,40 +27,113 @@ const {
   modelName,
 } = Astro.props;
 
-// The track spans the device memory. When the model overflows it, the demand
-// scale is used instead so every segment stays visible.
-const scaleMax = Math.max(totalRamGb, totalGb);
+const isOverflow = headroomGb < 0;
+const overflowGb = isOverflow ? Math.abs(headroomGb) : 0;
 
-const segments = [
-  { label: "System room", gb: reserveGb },
-  { label: `Model (${modelName})`, gb: weightsGb },
-  { label: "Chat buffer (cache)", gb: cacheGb },
-];
+// The track spans totalRamGb when everything fits, or totalGb when overflowing
+// so the drawn segments always sum to the track without double-counting overflow.
+const scaleMax = Math.max(totalRamGb, totalGb, 1);
 
-// Overflow only when the model needs more than the device holds.
-if (headroomGb < 0) {
-  segments.push({ label: "Overflow", gb: Math.abs(headroomGb) });
+let remainingBudget = Math.max(0, totalRamGb);
+const takeFit = (amount: number) => {
+  const safeAmount = Math.max(0, amount);
+  if (!isOverflow) return safeAmount;
+  const fitted = Math.min(safeAmount, remainingBudget);
+  remainingBudget -= fitted;
+  return fitted;
+};
+
+interface Segment {
+  key: "system" | "model" | "cache" | "overflow";
+  label: string;
+  gb: number;
+  barGb: number;
 }
 
+const segments: Segment[] = [
+  {
+    key: "system",
+    label: "System room",
+    gb: Math.max(0, reserveGb),
+    barGb: takeFit(reserveGb),
+  },
+  {
+    key: "model",
+    label: "Model (baseline)",
+    gb: Math.max(0, weightsGb),
+    barGb: takeFit(weightsGb),
+  },
+  {
+    key: "cache",
+    label: "Chat buffer (cache)",
+    gb: Math.max(0, cacheGb),
+    barGb: takeFit(cacheGb),
+  },
+];
+
+if (isOverflow) {
+  segments.push({
+    key: "overflow",
+    label: "Overflow",
+    gb: overflowGb,
+    barGb: overflowGb,
+  });
+}
+
+const drawnSegments = segments.filter((seg) => seg.barGb > 0);
 const pct = (gb: number) => ((gb / scaleMax) * 100).toFixed(2);
 const fmt = (gb: number) => gb.toFixed(1);
+const limitPct = isOverflow ? pct(Math.max(0, totalRamGb)) : undefined;
 ---
 
-<div class="budget-bar">
-  <div class="bar-track" aria-hidden="true">
+<div class="budget-bar" data-budget-bar data-fit={fit}>
+  <div class="bar-header">
+    <span class="model-name">{modelName}</span>
+    <span class="fit-chip" data-fit-label>{fit}</span>
+  </div>
+
+  <div class="bar-frame">
+    <div class="bar-track" aria-hidden="true">
+      {
+        drawnSegments.map((seg) => (
+          <span
+            class="bar-segment"
+            data-segment={seg.key}
+            data-bar-gb={seg.barGb.toFixed(1)}
+            data-overflow={seg.key === "overflow" ? "true" : undefined}
+            style={`width: ${pct(seg.barGb)}%`}
+          />
+        ))
+      }
+      {
+        limitPct && (
+          <span
+            class="limit-line"
+            data-limit-line
+            style={`left: ${limitPct}%`}
+          />
+        )
+      }
+    </div>
+  </div>
+
+  <dl class="legend">
     {
       segments.map((seg) => (
-        <span
-          class="bar-segment"
-          data-overflow={headroomGb < 0 && seg.label === "Overflow" ? "true" : undefined}
-          style={`width: ${pct(seg.gb)}%`}
+        <div
+          class="legend-item"
+          data-legend-segment={seg.key}
+          data-gb={seg.gb.toFixed(1)}
         >
-          <span class="seg-label">{seg.label}</span>
-          <span class="seg-value">{fmt(seg.gb)} GB</span>
-        </span>
+          <dt class="legend-label">
+            <span class="swatch" data-swatch={seg.key} aria-hidden="true" />
+            {seg.label}
+          </dt>
+          <dd class="legend-value">{fmt(seg.gb)} GB</dd>
+        </div>
       ))
     }
-  </div>
+  </dl>
 
   <div class="readout" aria-live="polite" aria-atomic="true">
     <p>
@@ -77,53 +150,144 @@ const fmt = (gb: number) => gb.toFixed(1);
   .budget-bar {
     display: flex;
     flex-direction: column;
-    gap: var(--s-4);
+    gap: var(--s-3);
+    padding: var(--s-4);
+    border: 1px solid var(--rule);
+    background: var(--paper-2);
+  }
+
+  .bar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    flex-wrap: wrap;
+  }
+
+  .model-name {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .fit-chip {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px var(--s-2);
+    border: 1px solid var(--ink-soft);
+    color: var(--ink);
+  }
+
+  .budget-bar[data-fit="Won't fit"] .fit-chip {
+    border-color: var(--signal);
+    color: var(--signal);
+  }
+
+  .bar-frame {
+    position: relative;
   }
 
   .bar-track {
+    position: relative;
     display: flex;
-    height: 36px;
-    gap: 2px;
+    height: 28px;
     border: 1px solid var(--rule);
-    background: var(--paper-2);
+    background: var(--paper);
     overflow: hidden;
   }
 
   .bar-segment {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 0 var(--s-2);
-    min-width: 0;
+    display: block;
+    height: 100%;
+    flex-shrink: 0;
+  }
+
+  .bar-segment + .bar-segment {
+    border-left: 1px solid var(--paper);
+  }
+
+  .bar-segment[data-segment="system"] {
     background: var(--ink-mute);
-    border-right: 1px solid var(--rule);
   }
 
-  .bar-segment:last-child {
-    border-right: none;
+  .bar-segment[data-segment="model"] {
+    background: var(--ink-soft);
   }
 
-  .bar-segment[data-overflow] {
+  .bar-segment[data-segment="cache"] {
+    background: var(--ink);
+  }
+
+  .bar-segment[data-segment="overflow"] {
     background: var(--signal);
   }
 
-  .seg-label {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--paper);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .limit-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--paper);
+    transform: translateX(-1px);
   }
 
-  .seg-value {
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    margin: 0;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--s-2);
+  }
+
+  .legend-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+
+  .swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+    border: 1px solid var(--rule);
+  }
+
+  .swatch[data-swatch="system"] {
+    background: var(--ink-mute);
+  }
+
+  .swatch[data-swatch="model"] {
+    background: var(--ink-soft);
+  }
+
+  .swatch[data-swatch="cache"] {
+    background: var(--ink);
+  }
+
+  .swatch[data-swatch="overflow"] {
+    background: var(--signal);
+    border-color: var(--signal);
+  }
+
+  .legend-value {
+    margin: 0;
     font-family: var(--font-mono);
     font-size: 11px;
     font-variant-numeric: tabular-nums;
-    color: var(--paper);
+    color: var(--ink);
     white-space: nowrap;
   }
 
@@ -132,6 +296,10 @@ const fmt = (gb: number) => gb.toFixed(1);
     font-size: 13px;
     font-variant-numeric: tabular-nums;
     color: var(--ink-soft);
+  }
+
+  .readout p {
+    margin: 0;
   }
 
   .readout strong {
