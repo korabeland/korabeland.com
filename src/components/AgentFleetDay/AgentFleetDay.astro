@@ -204,6 +204,24 @@ const percent = (minutes: number) =>
     top: 0;
   }
 
+  /* Forced colors repaints backgrounds and drops shadows, which would erase the
+     drawing. System colors survive it. */
+  @media (forced-colors: active) {
+    .lane-track {
+      outline: 1px solid CanvasText;
+    }
+
+    .lane-bar {
+      background: CanvasText;
+    }
+
+    /* The attribute matches the specificity of the merge colour rule. */
+    .marker[data-marker] {
+      background: Highlight;
+      outline: 1px solid Canvas;
+    }
+  }
+
   /* The lane heading already names the model. */
   .lane :global(.job-lane) {
     display: none;

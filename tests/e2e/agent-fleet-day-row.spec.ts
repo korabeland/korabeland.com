@@ -156,3 +156,31 @@ test("draws each job at its time, ending in a handoff or merge marker", async ({
     page.locator('[data-lane="you"] .lane-bar').last().locator("[data-marker]"),
   ).toHaveAttribute("data-marker", "merge");
 });
+
+// Source: Devin Review on PR #182: the drawing and the focus ring must survive
+// forced colors (Windows high contrast).
+test("keeps bars, markers and filter focus visible in forced colors", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/dev/agent-fleet-day-preview");
+  const claude = page.locator('[data-lane="claude"]');
+  const paint = (selector: string) =>
+    claude
+      .locator(selector)
+      .evaluate((node) => getComputedStyle(node).backgroundColor);
+
+  const track = await paint(".lane-track");
+  expect(await paint(".lane-bar")).not.toBe(track);
+  expect(await paint(".marker")).not.toBe(track);
+  const merge = page.locator('.lane-bar [data-marker="merge"]');
+  expect(
+    await merge.evaluate((node) => getComputedStyle(node).backgroundColor),
+  ).not.toBe(track);
+
+  await page.getByRole("checkbox", { name: "You" }).focus();
+  await page.keyboard.press("Tab");
+  const focused = page.getByRole("checkbox", { name: "Claude Code" });
+  await expect(focused).toBeFocused();
+  await expect(focused).toHaveCSS("outline-style", "solid");
+});
