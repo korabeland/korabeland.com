@@ -34,6 +34,9 @@ The overrides below clear the open Dependabot alerts on `semver`, `qs`, `fast-ur
 | Override | Resolved | Forced over | Drop when |
 | --- | --- | --- | --- |
 | `minimatch` ^11.0.8 (was ^10.2.6) | 11.0.21 | `glob` 7.2.3, which declares `minimatch` ^3.1.1. It reaches the tree through `rimraf` 3 and `chrome-launcher`, under `@lhci/cli`. | `pnpm why glob` lists no 7.x version. `@keystatic/core` 0.6.10 and `glob` 14 already declare ^11.0.8, so only the `glob` 7 path needs the override. |
-| `css-what` ^8.1.0 | 8.1.0 | `css-select` 6.0.0 and `svgo` 4.1.0, which both declare `css-what` ^7.0.0. `svgo` pulls them in through `astro`. | `svgo` moves to a `css-select` 7 release, which declares `css-what` ^8.0.0. As of 2026-12-22, `svgo` 4.1.0 (latest) still declares `css-select` ^6.0.0. |
+| `css-what` ^8.1.0 | 8.1.0 | `svgo` 4.1.0, which declares `css-what` ^7.0.0. `astro` pulls it in. | `svgo` declares `css-what` ^8.1.0 itself. |
+| `css-select` ^7.0.0 | 7.0.0 | `svgo` 4.1.0, which declares `css-select` ^6.0.0. | `svgo` declares `css-select` ^7.0.0 itself. [svg/svgo#2357](https://github.com/svg/svgo/pull/2357) proposes this and the `css-what` change; it was open on 2026-12-22. |
+
+The `css-select` override fixes `domutils`, not `css-select`. GHSA-42h4-gpjh-8xhf (high) and four moderate `domutils` advisories are fixed only in `domutils` 4.1.0, with no patched 3.x release. `css-select` 6 declares `domutils` ^3.2.2, while `css-select` 7 declares ^4.0.2, so moving the parent keeps both packages on versions made for each other. Overriding `domutils` alone would run `css-select` 6 on a major version it does not declare.
 
 The other overrides stay inside their current major version, so they need no drop condition beyond the parent ranges reaching the patched release. Check them with `pnpm why <name>` when a parent updates.
