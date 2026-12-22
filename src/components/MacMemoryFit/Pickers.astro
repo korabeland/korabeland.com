@@ -1,0 +1,320 @@
+---
+import { models } from "./models";
+import { deviceTypes, memoryBounds, quickPickRamGb } from "./neighbours";
+
+interface Props {
+  deviceType?: "mac" | "gpu" | "cpu";
+  totalRamGb?: number;
+  selectedModelId?: string;
+  activeGroup?: "best" | "chat" | "small";
+}
+
+const {
+  deviceType = "mac",
+  totalRamGb = 48,
+  selectedModelId = "qwen4_35b",
+  activeGroup = "best",
+} = Astro.props;
+
+// Group models by category for tabs
+const groupedModels = {
+  best: models.filter((m) => m.category === "best"),
+  chat: models.filter((m) => m.category === "chat"),
+  small: models.filter((m) => m.category === "small"),
+};
+
+const tabLabels = {
+  best: "Coding & heavy work",
+  chat: "Writing & summaries",
+  small: "Small & voice tools",
+} as const;
+---
+
+<section class="pickers" aria-label="Device and model selection">
+  <div class="device-inputs">
+    <label for="device-type">Device type</label>
+    <select id="device-type" name="deviceType" disabled>
+      {
+        deviceTypes.map((dt) => (
+          <option value={dt.deviceType} selected={dt.deviceType === deviceType}>
+            {dt.label}
+          </option>
+        ))
+      }
+    </select>
+
+    <label for="total-ram">Memory in GB</label>
+    <input
+      id="total-ram"
+      type="number"
+      name="totalRamGb"
+      min={memoryBounds.min}
+      max={memoryBounds.max}
+      step={memoryBounds.step}
+      value={totalRamGb}
+      disabled
+    />
+
+    <div class="quick-picks">
+      {
+        quickPickRamGb.map((gb) => (
+          <button type="button" data-ram-gb={gb} disabled>
+            {gb} GB
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <slot name="memory-bar" />
+
+  <div class="tabs">
+    <div class="tab-list" role="tablist" aria-label="Model categories">
+      {
+        (["best", "chat", "small"] as const).map((group) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${group}`}
+            aria-selected={group === activeGroup}
+            aria-controls={`panel-${group}`}
+            disabled
+          >
+            {tabLabels[group]}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="panels">
+      {
+        (["best", "chat", "small"] as const).map((group) => (
+          <div
+            role="tabpanel"
+            id={`panel-${group}`}
+            aria-labelledby={`tab-${group}`}
+            hidden={group !== activeGroup}
+          >
+            <ul class="model-list">
+              {groupedModels[group].map((model) => (
+                <li>
+                  <label class="model-row">
+                    <input
+                      type="radio"
+                      name="selectedModel"
+                      value={model.id}
+                      checked={model.id === selectedModelId}
+                      disabled
+                    />
+                    <span class="model-info">
+                      <span class="model-name">{model.label}</span>
+                      <span class="model-note">{model.note}</span>
+                      <span class="model-memory">
+                        ~{model.weightsGb + model.cacheGb} GB
+                      </span>
+                      <code class="model-command">{model.command}</code>
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .pickers {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-5);
+  }
+
+  .device-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  .device-inputs label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+  }
+
+  .device-inputs select,
+  .device-inputs input[type="number"] {
+    padding: var(--s-3);
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    min-height: 44px;
+  }
+
+  .device-inputs select:focus-visible,
+  .device-inputs input[type="number"]:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .quick-picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-top: var(--s-2);
+  }
+
+  .quick-picks button {
+    padding: var(--s-3) var(--s-4);
+    background: transparent;
+    border: 1px solid var(--ink-soft);
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    cursor: pointer;
+    min-height: 44px;
+    min-width: 60px;
+  }
+
+  .quick-picks button:hover:not(:disabled),
+  .quick-picks button:focus-visible {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  .quick-picks button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .tabs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+
+  .tab-list {
+    display: flex;
+    gap: var(--s-2);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .tab-list button {
+    padding: var(--s-3) var(--s-5);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    cursor: pointer;
+    min-height: 44px;
+    transition: all 150ms ease;
+  }
+
+  .tab-list button[aria-selected="true"] {
+    color: var(--ink);
+    border-bottom-color: var(--signal);
+  }
+
+  .tab-list button:hover:not(:disabled),
+  .tab-list button:focus-visible {
+    color: var(--ink);
+  }
+
+  .tab-list button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .panels {
+    position: relative;
+  }
+
+  .model-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+  }
+
+  .model-row {
+    display: block;
+    padding: var(--s-4);
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    cursor: pointer;
+    transition: all 150ms ease;
+  }
+
+  .model-row:hover {
+    border-color: var(--ink-soft);
+  }
+
+  .model-row input[type="radio"] {
+    margin-right: var(--s-3);
+  }
+
+  .model-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+  }
+
+  .model-name {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .model-note {
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  .model-memory {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--signal);
+    font-weight: 500;
+  }
+
+  .model-command {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-mute);
+    background: var(--paper);
+    padding: var(--s-2) var(--s-3);
+    border-radius: var(--r-1);
+    display: inline-block;
+    margin-top: var(--s-2);
+  }
+
+  @media (max-width: 680px) {
+    .tab-list {
+      flex-direction: column;
+      border-bottom: none;
+    }
+
+    .tab-list button {
+      border-bottom: 1px solid var(--rule);
+      border-left: 2px solid transparent;
+      text-align: left;
+    }
+
+    .tab-list button[aria-selected="true"] {
+      border-left-color: var(--signal);
+      border-bottom-color: var(--rule);
+    }
+  }
+</style>
