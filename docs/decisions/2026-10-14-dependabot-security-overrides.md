@@ -26,3 +26,14 @@ The `@astrojs/vercel` dependency tree included vulnerable `ws` and `tar` release
 `GHSA-fc5q-39xc-vjpf` affects `picomatch` through `astro > unstorage > anymatch > picomatch`. As of 2026-11-17, the newest `picomatch` release is 4.0.7, and the advisory covers versions through 4.0.7, so no patched version is available.
 
 This is a build-time dependency of the static site; visitor requests do not reach it. The production audit ignores only this GHSA through `pnpm.auditConfig.ignoreGhsas` in `package.json`. Remove the exception when `picomatch` ships a patched version. Other high-severity production advisories remain blocking.
+
+## Alert batch 2026-12-22 (forced major versions)
+
+The overrides below clear the open Dependabot alerts on `semver`, `qs`, `fast-uri`, `fflate`, `minimatch`, `css-what` and `@vitest/mocker`. `vitest` moves to ^4.1.12 for the mocker fix. The `minimatch` override replaces the earlier `^10.2.6` pin under the same key, since a package can have one override per name.
+
+| Override | Resolved | Forced over | Drop when |
+| --- | --- | --- | --- |
+| `minimatch` ^11.0.8 (was ^10.2.6) | 11.0.21 | `glob` 7.2.3, which declares `minimatch` ^3.1.1. It reaches the tree through `rimraf` 3 and `chrome-launcher`, under `@lhci/cli`. | `pnpm why glob` lists no 7.x version. `@keystatic/core` 0.6.10 and `glob` 14 already declare ^11.0.8, so only the `glob` 7 path needs the override. |
+| `css-what` ^8.1.0 | 8.1.0 | `css-select` 6.0.0 and `svgo` 4.1.0, which both declare `css-what` ^7.0.0. `svgo` pulls them in through `astro`. | `svgo` moves to a `css-select` 7 release, which declares `css-what` ^8.0.0. As of 2026-12-22, `svgo` 4.1.0 (latest) still declares `css-select` ^6.0.0. |
+
+The other overrides stay inside their current major version, so they need no drop condition beyond the parent ranges reaching the patched release. Check them with `pnpm why <name>` when a parent updates.
