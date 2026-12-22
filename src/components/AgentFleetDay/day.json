@@ -23,7 +23,7 @@
       "model": "codex",
       "startMinute": 565,
       "endMinute": 580,
-      "handoff": "gemini",
+      "handoff": "you",
       "merged": false
     },
     {

@@ -1,6 +1,6 @@
 # A day in my agent fleet
 
-Status: Story Brief, Concept A Day/Night diagram direction, and final copy approved by the captain. Ready for downstream wiring and build once merged.
+Status: Story Brief, Concept A Day/Night diagram direction, and final copy approved by the captain. The page is built; it is not yet listed on the lab index.
 
 Route: `/lab/agent-fleet-day`
 Dev preview: `/dev/agent-fleet-day-preview` (returns 404 in production)
@@ -51,8 +51,8 @@ All expected values below come directly from `src/components/AgentFleetDay/day.j
 | --- | ---: |
 | `claude` | 1 |
 | `codex` | 1 |
-| `gemini` | 1 |
-| `you` | 2 |
+| `gemini` | 0 |
+| `you` | 3 |
 | `merge` | 1 |
 
 ### Ordered events
@@ -61,7 +61,7 @@ All expected values below come directly from `src/components/AgentFleetDay/day.j
 | ---: | --- | --- | ---: | ---: | --- | --- |
 | 1 | `Frame goal and interview` | `you` | 540 (`9:00 AM`) | 550 (`9:10 AM`) | `claude` | `false` |
 | 2 | `Plan and code` | `claude` | 550 (`9:10 AM`) | 565 (`9:25 AM`) | `codex` | `false` |
-| 3 | `Second look and build` | `codex` | 565 (`9:25 AM`) | 580 (`9:40 AM`) | `gemini` | `false` |
+| 3 | `Second look and build` | `codex` | 565 (`9:25 AM`) | 580 (`9:40 AM`) | `you` | `false` |
 | 4 | `Docs and visuals` | `gemini` | 565 (`9:25 AM`) | 580 (`9:40 AM`) | `you` | `false` |
 | 5 | `Small tests (local Mac)` | `qwen` | 570 (`9:30 AM`) | 580 (`9:40 AM`) | `you` | `false` |
 | 6 | `Review and merge` | `you` | 580 (`9:40 AM`) | 595 (`9:55 AM`) | `merge` | `true` |

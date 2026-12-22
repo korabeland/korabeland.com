@@ -73,8 +73,8 @@ describe("agent fleet day timeline", () => {
     const expectedHandoffs: Record<HandoffTarget, number> = {
       claude: 1,
       codex: 1,
-      gemini: 1,
-      you: 2,
+      gemini: 0,
+      you: 3,
       merge: 1,
     };
     expect(Object.keys(summary.handoffs)).toEqual([...HANDOFF_ORDER]);
