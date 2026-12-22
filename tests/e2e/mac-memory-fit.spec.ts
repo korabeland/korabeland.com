@@ -3,6 +3,21 @@ import { expect, test } from "@playwright/test";
 
 // Source: KOC-76 part p4-q9 rendered test for /lab/will-it-fit.
 
+// Expected figures at 48 GB for Qwen 4 35B A3B (21.0 GB weights, 2.2 GB cache),
+// with the system reserve from reserveGb in src/components/MacMemoryFit/memory.ts:
+// Mac 12.0 GB, PC GPU 2.5 GB (capped), PC CPU 10.0 GB (capped).
+const deviceCases = [
+  { value: "mac", system: "12.0 GB", total: "35.2 GB of 48.0 GB" },
+  { value: "gpu", system: "2.5 GB", total: "25.7 GB of 48.0 GB" },
+  { value: "cpu", system: "10.0 GB", total: "33.2 GB of 48.0 GB" },
+] as const;
+
+const tabNames = [
+  "Coding & heavy work",
+  "Writing & summaries",
+  "Small & voice tools",
+];
+
 for (const width of [375, 1280]) {
   for (const shift of ["day", "night"]) {
     test(`default state shows Qwen 4 35B A3B as Comfortable at ${width}px in ${shift}`, async ({
@@ -26,20 +41,21 @@ for (const width of [375, 1280]) {
       await page.setViewportSize({ width, height: 812 });
       await page.goto(`/lab/will-it-fit?shift=${shift}`);
 
-      // Click the 16 GB quick pick. The page auto-selects a model after memory change.
       await page.getByRole("button", { name: "16 GB", exact: true }).click();
 
-      // After memory change, the page picks another model by itself. Choose Qwen 4 35B A3B again.
-      const qwenRow = page.locator(
-        'input[name="selectedModel"][value="qwen4_35b"]',
-      );
-      await qwenRow.check();
+      // A memory change makes the page pick another model, and it may move to
+      // that model's tab. Qwen 4 35B A3B sits in the coding tab, so open it
+      // before choosing its row.
+      await page.getByRole("tab", { name: tabNames[0] }).click();
+      await page
+        .locator('input[name="selectedModel"][value="qwen4_35b"]')
+        .check();
 
       const bar = page.locator("[data-budget-bar]");
       await expect(bar).toHaveAttribute("data-fit", "Won't fit");
     });
 
-    test(`device type changes update system room and verdict at ${width}px in ${shift}`, async ({
+    test(`device type changes update the system room and headroom at ${width}px in ${shift}`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 812 });
@@ -48,82 +64,60 @@ for (const width of [375, 1280]) {
       const bar = page.locator("[data-budget-bar]");
       const deviceSelect = page.getByLabel("Device type");
 
-      // Get initial system room value.
-      const initialSystemRoom = await bar
-        .locator('[data-legend-segment="system"]')
-        .textContent();
+      for (const { value, system, total } of deviceCases) {
+        await deviceSelect.selectOption(value);
 
-      // Change to GPU.
-      await deviceSelect.selectOption({ label: "GPU" });
-      await expect(bar).toBeVisible();
-      const gpuSystemRoom = await bar
-        .locator('[data-legend-segment="system"]')
-        .textContent();
-      expect(gpuSystemRoom).not.toBe(initialSystemRoom);
+        // A device change auto-picks another model too, so choose Qwen 4 35B A3B
+        // again before reading its figures.
+        await page.getByRole("tab", { name: tabNames[0] }).click();
+        await page
+          .locator('input[name="selectedModel"][value="qwen4_35b"]')
+          .check();
 
-      // Change to CPU.
-      await deviceSelect.selectOption({ label: "CPU" });
-      await expect(bar).toBeVisible();
-      const cpuSystemRoom = await bar
-        .locator('[data-legend-segment="system"]')
-        .textContent();
-      expect(cpuSystemRoom).not.toBe(gpuSystemRoom);
-
-      // Back to Mac.
-      await deviceSelect.selectOption({ label: "Mac" });
-      await expect(bar).toBeVisible();
-      const macSystemRoom = await bar
-        .locator('[data-legend-segment="system"]')
-        .textContent();
-      expect(macSystemRoom).toBe(initialSystemRoom);
+        await expect(
+          bar.locator('[data-legend-segment="system"]'),
+        ).toContainText(system);
+        await expect(bar.locator('[aria-live="polite"]')).toContainText(total);
+        await expect(bar).toHaveAttribute("data-fit", "Comfortable");
+      }
     });
 
-    test(`each model tab allows choosing a row and updates the bar at ${width}px in ${shift}`, async ({
+    test(`each model tab allows choosing a row and the bar shows it at ${width}px in ${shift}`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 812 });
       await page.goto(`/lab/will-it-fit?shift=${shift}`);
 
       const bar = page.locator("[data-budget-bar]");
-      const tabs = [
-        "Coding & heavy work",
-        "Writing & summaries",
-        "Small & voice tools",
-      ];
 
-      for (const tabName of tabs) {
-        // Click the tab.
+      for (const tabName of tabNames) {
         await page.getByRole("tab", { name: tabName }).click();
         await expect(page.getByRole("tab", { name: tabName })).toHaveAttribute(
           "aria-selected",
           "true",
         );
 
-        // Choose a row in this tab (any row that is not already selected).
-        const rows = page.locator(".model-row input:checked");
-        const currentModelId = await rows.getAttribute("value");
+        const currentModelId = await page
+          .locator(".model-row input:checked")
+          .getAttribute("value");
 
-        const availableRows = page.locator(
-          `[role="tabpanel"]:not([hidden]) .model-row input`,
+        const visibleRows = page.locator(
+          '[role="tabpanel"]:not([hidden]) .model-row',
         );
-        let foundDifferentRow = false;
+        let chosenLabel: string | null = null;
 
-        for (let i = 0; i < (await availableRows.count()); i++) {
-          const row = availableRows.nth(i);
-          const modelId = await row.getAttribute("value");
-          if (modelId !== currentModelId) {
-            await row.check();
-            foundDifferentRow = true;
+        for (let i = 0; i < (await visibleRows.count()); i++) {
+          const row = visibleRows.nth(i);
+          const input = row.locator("input");
+          if ((await input.getAttribute("value")) !== currentModelId) {
+            await input.check();
+            chosenLabel = await row.locator(".model-name").textContent();
             break;
           }
         }
 
-        expect(foundDifferentRow).toBe(true);
-
-        // Verify the bar updated.
-        await expect(bar).toBeVisible();
-        const modelName = await bar.locator(".model-name").textContent();
-        expect(modelName).toBeTruthy();
+        expect(chosenLabel).toBeTruthy();
+        await expect(bar.locator(".model-name")).toHaveText(chosenLabel ?? "");
       }
     });
 
@@ -138,7 +132,7 @@ for (const width of [375, 1280]) {
       expect(text).not.toContain("—");
     });
 
-    test(`axe reports no violations at ${width}px in ${shift}`, async ({
+    test(`axe reports no violations on the page at ${width}px in ${shift}`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 812 });
@@ -157,17 +151,14 @@ test("page shows heading, default verdict and text sections without JavaScript",
   const page = await context.newPage();
   await page.goto("/lab/will-it-fit");
 
-  // Heading should be visible.
   await expect(
     page.getByRole("heading", { name: /will it fit/i }),
   ).toBeVisible();
 
-  // Default verdict should be visible.
   const bar = page.locator("[data-budget-bar]");
   await expect(bar).toHaveAttribute("data-fit", "Comfortable");
   await expect(bar).toContainText("Qwen 4 35B A3B");
 
-  // Text sections should be visible.
   await expect(
     page.getByText(
       "Choose whether your computer shares memory (Apple Silicon Mac) or keeps graphics memory separate",
@@ -179,7 +170,6 @@ test("page shows heading, default verdict and text sections without JavaScript",
     ),
   ).toBeVisible();
 
-  // The no-script note should be visible.
   await expect(page.locator("[data-no-script-note]")).toContainText(
     "The calculator above shows the default state. Turn on JavaScript to change device, memory and model.",
   );
