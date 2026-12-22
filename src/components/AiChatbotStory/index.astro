@@ -147,7 +147,7 @@ const comparisonCards = [
         <defs>
           <pattern id="revenue-estimate-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width="8" height="8" fill="var(--paper-2)" />
-            <line x1="0" y1="0" x2="0" y2="8" stroke="var(--signal)" stroke-width="2" />
+            <line x1="0" y1="0" x2="0" y2="8" stroke="var(--signal-edge)" stroke-width="2" />
           </pattern>
         </defs>
         <g class="revenue-legend" aria-hidden="true">
@@ -365,14 +365,14 @@ const comparisonCards = [
   .switch-figure { display: grid; gap: var(--s-4); }
   .state-switch { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); margin: 0; padding: 0; border: 0; }
   .route-figure .state-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .state-switch legend { grid-column: 1 / -1; margin-bottom: var(--s-2); padding: 0; color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
+  .state-switch legend { grid-column: 1 / -1; margin-bottom: var(--s-2); padding: 0; color: var(--ink-soft); font-family: var(--font-body); font-size: 12px; }
   .state-option { position: relative; display: grid; align-content: center; min-height: 50px; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule); background: var(--paper); cursor: pointer; }
   .state-option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  .state-option span { color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
-  .state-option:has(input:checked) { border-left: 2px solid var(--signal); background: var(--paper-2); }
+  .state-option span { color: var(--ink-soft); font-family: var(--font-body); font-size: 12px; }
+  .state-option:has(input:checked) { border-left: 2px solid var(--signal-edge); background: var(--paper-2); }
   .state-option:has(input:checked) span { color: var(--ink); }
   .state-option:has(input:focus-visible) { box-shadow: var(--focus-ring); }
-  .measure-label { margin: 0; color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
+  .measure-label { margin: 0; color: var(--ink-soft); font-family: var(--font-body); font-size: 12px; }
   .state-content, .route-state { display: none; }
   .switch-figure:has(.state-switch input[value="0"]:checked) .state-content[data-state="0"], .switch-figure:has(.state-switch input[value="1"]:checked) .state-content[data-state="1"], .switch-figure:has(.state-switch input[value="2"]:checked) .state-content[data-state="2"], .switch-figure:has(.state-switch input[value="3"]:checked) .state-content[data-state="3"], .switch-figure:has(.state-switch input[value="0"]:checked) .route-state[data-state="0"], .switch-figure:has(.state-switch input[value="1"]:checked) .route-state[data-state="1"] { display: block; }
   @supports not selector(:has(*)) {
@@ -382,50 +382,50 @@ const comparisonCards = [
   .state-content h3 { margin: 0 0 var(--s-3); font-family: var(--font-display); font-weight: 500; }
   .state-content dl, .comparison-cards dl { display: grid; gap: var(--s-3); margin: 0; }
   .state-content dl div, .comparison-cards dl div { display: grid; grid-template-columns: minmax(105px, 0.35fr) minmax(0, 1fr); gap: var(--s-3); padding-bottom: var(--s-3); border-bottom: 1px solid var(--rule); }
-  .state-content dt, .comparison-cards dt { color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
+  .state-content dt, .comparison-cards dt { color: var(--ink-soft); font-family: var(--font-body); font-size: 12px; }
   .state-content dd, .comparison-cards dd { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
   .before-bar-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-2); }
-  .entered-label { color: var(--ink-mute); font-family: var(--font-mono); font-size: 12px; }
+  .entered-label { color: var(--ink-mute); font-family: var(--font-body); font-size: 12px; }
   .split-bar { display: flex; min-height: 52px; overflow: hidden; border: 1px solid var(--rule); }
-  .split-bar span { display: grid; place-items: center; color: var(--paper); font-family: var(--font-mono); font-size: 14px; }
+  .split-bar span { display: grid; place-items: center; color: var(--paper); font-family: var(--font-body); font-size: 14px; }
   .split-bar .entered { flex: 2; background: var(--ink-mute); }
-  .split-bar .left { flex: 98; background: var(--signal); }
+  .split-bar .left { flex: 98; background: var(--signal); box-shadow: inset 0 0 0 1px var(--signal-edge); }
   .route-legend { display: grid; gap: var(--s-2); margin: var(--s-3) 0; padding: 0; list-style: none; color: var(--ink-soft); font-size: 14px; }
-  .route-legend strong { display: inline-block; min-width: 44px; color: var(--ink); font-family: var(--font-mono); }
+  .route-legend strong { display: inline-block; min-width: 44px; color: var(--ink); font-family: var(--font-body); }
   .route-state p, .figure-caption { margin: var(--s-3) 0 0; color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
   .comparison-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); margin-top: var(--s-5); }
   .comparison-cards article { padding: var(--s-3); border: 1px solid var(--rule); background: var(--paper-2); }
-  .comparison-cards h3 { margin: 0 0 var(--s-3); color: var(--ink); font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+  .comparison-cards h3 { margin: 0 0 var(--s-3); color: var(--ink); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
   .comparison-cards dl div { grid-template-columns: 1fr; gap: var(--s-1); }
   .rating-group { margin-top: var(--s-4); }
-  .rating-group h3 { margin: 0 0 var(--s-2); color: var(--ink); font-family: var(--font-mono); font-size: 12px; font-weight: 600; text-transform: uppercase; }
+  .rating-group h3 { margin: 0 0 var(--s-2); color: var(--ink); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
   .rating-scroll { overflow-x: auto; }
   .rating-bar { display: flex; width: 100%; min-width: 620px; min-height: 58px; overflow: hidden; }
-  .rating-bar span { display: flex; align-items: center; justify-content: center; flex: 0 0 var(--share); color: #fff; font-family: var(--font-mono); font-size: 13px; font-weight: 600; white-space: nowrap; }
-  .rating-up { background: #274690; }
-  .rating-down { background: #493a3a; }
+  .rating-bar span { display: flex; align-items: center; justify-content: center; flex: 0 0 var(--share); font-family: var(--font-body); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .rating-bar .rating-up { background: var(--ink); color: var(--paper); }
+  .rating-bar .rating-down { background: var(--paper-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
   .revenue-scenarios { display: grid; gap: var(--s-5); }
   .revenue-table-scroll, .revenue-chart-scroll { width: 100%; overflow-x: auto; }
   .revenue-table { width: 100%; min-width: 520px; border-collapse: collapse; text-align: left; font-size: 13px; }
   .revenue-table caption { padding: 0 0 var(--s-3); color: var(--ink-soft); text-align: left; font-size: 13px; }
   .revenue-table th, .revenue-table td { padding: var(--s-3) var(--s-2); border-top: 1px solid var(--rule); vertical-align: top; }
-  .revenue-table thead th { color: var(--ink-soft); font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; }
+  .revenue-table thead th { color: var(--ink-soft); font-family: var(--font-body); font-size: 12px; font-weight: 500; }
   .revenue-table tbody th { min-width: 175px; font-weight: 400; }
-  .revenue-table td { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .revenue-table td { font-family: var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .revenue-chart-scroll { border-top: 1px solid var(--rule); padding-top: var(--s-4); }
   .revenue-chart-scroll svg { display: block; width: 100%; min-width: 640px; height: auto; overflow: visible; }
-  .revenue-legend text, .revenue-axis text { fill: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; }
-  .revenue-legend rect { fill: url(#revenue-estimate-hatch); stroke: var(--signal); stroke-width: 1; }
+  .revenue-legend text, .revenue-axis text { fill: var(--ink-soft); font-family: var(--font-body); font-size: 12px; }
+  .revenue-legend rect { fill: url(#revenue-estimate-hatch); stroke: var(--signal-edge); stroke-width: 1; }
   .revenue-legend line { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 4; }
   .revenue-legend circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2; stroke-dasharray: 3 2; }
   .revenue-grid line { stroke: var(--rule); stroke-width: 1; }
-  .revenue-columns rect { fill: url(#revenue-estimate-hatch); stroke: var(--signal); stroke-width: 1; }
-  .revenue-columns text { fill: var(--ink); font-family: var(--font-mono); font-size: 11px; text-anchor: middle; }
+  .revenue-columns rect { fill: url(#revenue-estimate-hatch); stroke: var(--signal-edge); stroke-width: 1; }
+  .revenue-columns text { fill: var(--ink); font-family: var(--font-body); font-size: 12px; text-anchor: middle; }
   .revenue-rate path { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 5 4; }
   .revenue-rate circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 3 2; }
-  .revenue-rate text { fill: var(--ink); font-family: var(--font-mono); font-size: 11px; font-weight: 600; text-anchor: middle; }
+  .revenue-rate text { fill: var(--ink); font-family: var(--font-body); font-size: 12px; font-weight: 600; text-anchor: middle; }
   .revenue-axis text { text-anchor: middle; }
-  .after-bar { min-height: 52px; border: 1px dashed var(--signal); background: repeating-linear-gradient(135deg, transparent, transparent 8px, color-mix(in srgb, var(--signal) 8%, transparent) 8px, color-mix(in srgb, var(--signal) 8%, transparent) 16px); }
+  .after-bar { min-height: 52px; border: 1px dashed var(--signal-edge); background: repeating-linear-gradient(135deg, transparent, transparent 8px, color-mix(in srgb, var(--signal) 8%, transparent) 8px, color-mix(in srgb, var(--signal) 8%, transparent) 16px); }
   @media (max-width: 680px) {
     .state-switch, .route-figure .state-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .comparison-cards { grid-template-columns: 1fr; }

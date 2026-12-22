@@ -19,7 +19,7 @@ const { roles } = Astro.props;
 ---
 
 <section class="experience-section" aria-labelledby="experience-heading">
-  <SectionHead id="experience-heading" text="experience" />
+  <SectionHead id="experience-heading" text="Experience" />
 
   <ol class="experience-list">
     {
@@ -130,7 +130,6 @@ const { roles } = Astro.props;
 
   .experience-period {
     text-transform: none;
-    letter-spacing: 0.02em;
     color: var(--ink-soft);
   }
 
@@ -156,7 +155,7 @@ const { roles } = Astro.props;
     content: "›";
     position: absolute;
     left: 0;
-    color: var(--signal);
+    color: var(--ink);
   }
 
   .experience-bullet-text {
@@ -168,8 +167,7 @@ const { roles } = Astro.props;
 
   .experience-metric {
     text-transform: none;
-    letter-spacing: 0.02em;
-    color: var(--signal);
+    color: var(--ink);
     font-size: 13px;
   }
 
@@ -190,7 +188,6 @@ const { roles } = Astro.props;
   .experience-attrib {
     margin: var(--s-2) 0 0;
     text-transform: none;
-    letter-spacing: 0.02em;
     color: var(--ink-soft);
     font-size: 13px;
   }

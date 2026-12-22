@@ -1,26 +1,9 @@
-/* ──────────────────────────────────────────────────────────────────────────
-   korabeland.com — design tokens
-   Source of truth: the "Operator's Console" spec (2026-07-03), documented in
-   this repo's DESIGN.md (../../DESIGN.md). Change tokens there first; this file
-   is regenerated to match.
-
-   Hex values alongside each OKLCH are *lossy* best-effort fallbacks for
-   legacy browsers without OKLCH support. OKLCH is authoritative; hex drift
-   of ±1 unit in perceptual lightness is expected and acceptable.
+/* korabeland.com — design tokens. DESIGN.md is the source of truth: change a
+   value there first, then here.
 
    Scope:
-     :root              night shift (default) — the console
-     [data-time="day"]  day shift — light mode
-   Legacy palettes (rainforest/alpine/mesa/boreal) and dawn/dusk states
-   retired with the trail-map system.
-
-   Do NOT hand-edit. Token changes flow through DESIGN.md first; this file
-   is regenerated to match.
-   ────────────────────────────────────────────────────────────────────────── */
-
-/* Font @import lives at the top of src/styles/global.css — it must precede
-   all other rules in the final stylesheet, and tokens.css is imported after
-   the Tailwind base. */
+     :root              night shift (default), black
+     [data-time="day"]  day shift, white */
 
 /* ─── Night shift (default) ────────────────────────────────────────────── */
 :root {
@@ -28,32 +11,34 @@
   color-scheme: dark;
 
   /* Surfaces */
-  --paper: oklch(0.21 0.01 250); /* #16181c */
-  --paper-2: oklch(0.24 0.012 250); /* #1d2026 */
+  --paper: #000000;
+  --paper-2: #141416;
 
   /* Text */
-  --ink: oklch(0.93 0.008 100); /* #e9e8e0 */
-  --ink-soft: oklch(0.72 0.01 110); /* #a6a99c */
-  /* ink-mute is reserved for larger recessive meta or bordered chips —
-     small mono (≤13px) uses --ink-soft to clear WCAG AA. See DESIGN.md §2. */
-  --ink-mute: oklch(0.62 0.01 110); /* #8a8d81 */
+  --ink: #f5f5f7;
+  --ink-soft: #a5a5ab;
+  --ink-mute: #8e8e94;
 
   /* Hairlines */
-  --rule: oklch(0.31 0.012 250); /* #2c3037 */
+  --rule: #2e2e33;
 
-  /* Accents — --signal is THE accent (role, not hue): amber by night, indigo
-     by day. moss is semantic "shipped/positive" only. */
-  --signal: oklch(0.75 0.12 70); /* night: amber #d99a3c */
-  --moss: oklch(0.62 0.06 145); /* #6a8f6a */
-  --moss-soft: oklch(0.4 0.04 145); /* #435c45 */
+  /* --signal marks only what matters and never colours text (DESIGN.md §2).
+     --signal-edge draws the lines, borders and outlines that carry meaning:
+     yellow is 1.6:1 on white, so by day the edge is ink. */
+  --signal: #ffd21f;
+  --signal-edge: var(--signal);
+  --on-signal: #111111;
+  --moss: #5fd08a;
+  --moss-soft: #1f4d31;
 
   /* Typography families — the Fallback face carries size-adjust metrics
-     matched to Schibsted (see global.css) so font swap causes no CLS. */
+     matched to Atkinson (see global.css) so font swap causes no CLS. */
   --font-display:
-    "Schibsted Grotesk", "Schibsted Grotesk Fallback", system-ui, sans-serif;
+    "Atkinson Hyperlegible Next", "Atkinson Fallback", system-ui, sans-serif;
   --font-body:
-    "Schibsted Grotesk", "Schibsted Grotesk Fallback", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "Menlo", monospace;
+    "Atkinson Hyperlegible Next", "Atkinson Fallback", system-ui, sans-serif;
+  /* Real code only; labels and figures use the body face. */
+  --font-code: ui-monospace, "Menlo", monospace;
 
   /* Spacing rhythm — 4px base, Tailwind-aligned step (1/2/3/4/6/8/12/16/24/32) */
   --s-1: 4px;
@@ -85,27 +70,22 @@
   --r-2: 4px; /* scrollbar thumbs, chip-radii if needed */
   --r-pill: 9999px; /* status dots, availability chip */
 
-  /* Focus ring — signal accent on console ground. See DESIGN.md §Accessibility */
   --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--signal);
 }
 
 /* ─── Day shift ────────────────────────────────────────────────────────── */
 [data-time="day"] {
   color-scheme: light;
-  --paper: oklch(0.955 0.006 100); /* #f2f1ea */
-  --paper-2: oklch(0.925 0.008 100); /* #e9e7de */
-  --ink: oklch(0.23 0.012 250); /* #1a1d22 */
-  --ink-soft: oklch(0.43 0.01 250); /* #565a62 */
-  --ink-mute: oklch(0.52 0.01 250); /* #6d717a */
-  --rule: oklch(0.88 0.008 100); /* #dbd9cf */
-  /* Day runs a COOL accent, not a dimmed amber. Indigo/periwinkle is the true
-     complement of the portrait's orange field — the same hue already living in
-     the glasses and eyes — so day mode reads as its own character, not a washed
-     night. Blues also clear WCAG AA with headroom (5.93:1 on day paper) where
-     amber could only scrape 4.5:1 muddy. Sync to DESIGN.md §2 (repo root). */
-  --signal: oklch(0.48 0.15 268); /* day: indigo/periwinkle #3a55b1 */
-  --moss: oklch(0.48 0.06 145); /* #4a6f4d */
-  --moss-soft: oklch(0.78 0.04 145); /* #b7ccb9 */
-  /* Focus ring re-pins against light paper */
-  --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--signal);
+  --paper: #ffffff;
+  --paper-2: #f5f5f7;
+  --ink: #111111;
+  --ink-soft: #55555a;
+  --ink-mute: #6b6b70;
+  --rule: #dcdce0;
+  --signal: #ffc400;
+  --signal-edge: #111111;
+  --moss: #1a7f45;
+  --moss-soft: #bfe3cd;
+  /* Ink, not yellow: a focus indicator needs 3:1 against white. */
+  --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink);
 }

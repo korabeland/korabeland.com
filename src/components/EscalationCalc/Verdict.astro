@@ -98,7 +98,7 @@ const hybridPct = Math.round((hybrid / maxCost) * 100);
     font-size: 0.9375rem;
   }
   .bar-meta strong {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-weight: 600;
   }
   .bar-track {
@@ -119,6 +119,7 @@ const hybridPct = Math.round((hybrid / maxCost) * 100);
   }
   .bar-hybrid[data-state="cloud"] {
     background: var(--signal);
+    box-shadow: inset 0 0 0 1px var(--signal-edge);
   }
   .alert-verdict {
     border: 1px solid var(--rule);
@@ -129,14 +130,12 @@ const hybridPct = Math.round((hybrid / maxCost) * 100);
     gap: var(--s-1);
   }
   .alert-verdict[data-state="cloud"] {
-    border-left-color: var(--signal);
+    border-left-color: var(--signal-edge);
   }
   .alert-title {
     margin: 0;
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     color: var(--ink-soft);
   }
   .alert-body {

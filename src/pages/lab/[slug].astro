@@ -36,7 +36,7 @@ const content = await project.content();
 
 // Status derives from shippedAt: "complete" on /lab detail pages when shipped,
 // "in flight" otherwise (/work keeps "shipped").
-const status = project.shippedAt ? "complete" : "in flight";
+const status = project.shippedAt ? "Complete" : "In flight";
 
 const relocationStoryParts =
   slug === "relocation-playbook" ? buildRelocationStoryParts(content) : null;
@@ -89,8 +89,8 @@ const jsonLd = {
     reflection={project.reflection}
     nextProject={nextProject}
     backHref="/lab"
-    backLabel="← all tinkering"
-    eyebrowLabel="project"
+    backLabel="← All tinkering"
+    eyebrowLabel="Project"
   >
     {slug === "evals" && <EvalsRunFlow />}
     {relocationStoryParts ? (

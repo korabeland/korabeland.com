@@ -7,20 +7,20 @@ import satori from "satori";
 // Prerendered by default under `output: "static"` — emitted as a static
 // /og.png at build time, so satori + resvg never reach the server function.
 
-// Load Schibsted Grotesk WOFFs once at module init — avoids re-reading on
-// each request. Console OG: night ground, amber signal, grotesk wordmark.
+// Load Atkinson Hyperlegible Next WOFFs once at module init — avoids re-reading on
+// each request. Black ground with one accent mark beside the name.
 // Keep the Buffers as-is: `.buffer` would hand satori the whole underlying
 // (possibly pooled) ArrayBuffer, not just this file's bytes.
-const grotesk400 = readFileSync(
+const sans400 = readFileSync(
   resolve(
     process.cwd(),
-    "node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-400-normal.woff",
+    "node_modules/@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-400-normal.woff",
   ),
 );
-const grotesk700 = readFileSync(
+const sans800 = readFileSync(
   resolve(
     process.cwd(),
-    "node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-700-normal.woff",
+    "node_modules/@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-800-normal.woff",
   ),
 );
 
@@ -39,25 +39,38 @@ export const GET: APIRoute = async () => {
         justifyContent: "center",
         width: "1200px",
         height: "630px",
-        background: "#16181c",
+        background: "#000000",
         padding: "80px 96px",
         position: "relative",
       },
       children: [
+        // Accent mark
+        {
+          type: "div",
+          props: {
+            style: {
+              width: "40px",
+              height: "40px",
+              borderRadius: "20px",
+              background: "#ffd21f",
+              marginBottom: "36px",
+            },
+          },
+        },
         // Wordmark
         {
           type: "div",
           props: {
             style: {
-              fontFamily: "Schibsted Grotesk",
+              fontFamily: "Atkinson Hyperlegible Next",
               fontSize: "92px",
-              fontWeight: 700,
-              color: "#e9e8e0",
+              fontWeight: 800,
+              color: "#f5f5f7",
               letterSpacing: "-0.02em",
               lineHeight: 1,
               marginBottom: "28px",
             },
-            children: "korab eland",
+            children: "Korab Eland",
           },
         },
         // Positioning line
@@ -65,10 +78,10 @@ export const GET: APIRoute = async () => {
           type: "div",
           props: {
             style: {
-              fontFamily: "Schibsted Grotesk",
+              fontFamily: "Atkinson Hyperlegible Next",
               fontSize: "26px",
               fontWeight: 400,
-              color: "#a6a99c",
+              color: "#a5a5ab",
               lineHeight: 1.4,
             },
             children: "I turn ambiguous problems into systems that ship.",
@@ -86,7 +99,7 @@ export const GET: APIRoute = async () => {
               display: "flex",
               justifyContent: "flex-end",
               alignItems: "center",
-              borderTop: "1px solid #2c3037",
+              borderTop: "1px solid #2e2e33",
               paddingTop: "20px",
             },
             children: [
@@ -94,10 +107,9 @@ export const GET: APIRoute = async () => {
                 type: "div",
                 props: {
                   style: {
-                    fontFamily: "Schibsted Grotesk",
+                    fontFamily: "Atkinson Hyperlegible Next",
                     fontSize: "15px",
-                    color: "#8a8d81",
-                    letterSpacing: "0.08em",
+                    color: "#8e8e94",
                   },
                   children: "korabeland.com",
                 },
@@ -114,15 +126,15 @@ export const GET: APIRoute = async () => {
     height: 630,
     fonts: [
       {
-        name: "Schibsted Grotesk",
-        data: grotesk400,
+        name: "Atkinson Hyperlegible Next",
+        data: sans400,
         weight: 400,
         style: "normal",
       },
       {
-        name: "Schibsted Grotesk",
-        data: grotesk700,
-        weight: 700,
+        name: "Atkinson Hyperlegible Next",
+        data: sans800,
+        weight: 800,
         style: "normal",
       },
     ],

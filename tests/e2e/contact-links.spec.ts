@@ -57,9 +57,9 @@ test("header contact disclosure opens, copies address, and closes on Escape", as
   await expect(panel).toBeVisible();
 
   const copyBtn = panel.locator("button[data-copy-email]");
-  await expect(copyBtn).toHaveText("copy address");
+  await expect(copyBtn).toHaveText("Copy address");
   await copyBtn.click();
-  await expect(copyBtn).toHaveText("copied");
+  await expect(copyBtn).toHaveText("Copied");
   const clipboardText = await page.evaluate(() =>
     navigator.clipboard.readText(),
   );

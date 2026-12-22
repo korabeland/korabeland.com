@@ -136,7 +136,7 @@ export function recentWindow(data: ContributionData): ContributionData {
   return { ...data, total, weeks };
 }
 
-/** Maps a contributionLevel enum string to the 0-4 amber visual intensity scale. */
+/** Maps a contributionLevel enum string to the 0-4 accent visual intensity scale. */
 export function levelToIntensity(level: ContributionLevel): 0 | 1 | 2 | 3 | 4 {
   switch (level) {
     case "NONE":

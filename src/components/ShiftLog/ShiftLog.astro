@@ -1,7 +1,7 @@
 ---
-// ShiftLog — GitHub contribution grid in console grammar (R9).
+// ShiftLog — GitHub contribution grid (R9).
 //
-// The accessible representation is the mono summary line, computed from the
+// The accessible representation is the summary line, computed from the
 // real data via src/lib/shift-log.ts (never hardcoded). The 30×7 cell
 // grid is aria-hidden decoration layered on top of that — screen readers
 // see only the summary and the staleness caption. Each cell gets an intensity
@@ -41,7 +41,7 @@ const legendLevels = [0, 1, 2, 3, 4] as const;
     {`${totalLabel} contributions · busiest week ${stats.busiestWeekTotal} · streak ${stats.currentStreak} days`}
   </p>
   <p class="t-mono small shiftlog-caption">
-    data as of {data.fetchedAt}{sourceNote}
+    Data as of {data.fetchedAt}{sourceNote}
   </p>
   <div class="shiftlog-panel">
     <div class="shiftlog-scroll">
@@ -73,11 +73,11 @@ const legendLevels = [0, 1, 2, 3, 4] as const;
       </div>
     </div>
     <div class="shiftlog-legend t-mono" aria-hidden="true">
-      <span class="shiftlog-legend-label">less</span>
+      <span class="shiftlog-legend-label">Less</span>
       {legendLevels.map((level) => (
         <span class={`shiftlog-cell shiftlog-cell--${level}`} />
       ))}
-      <span class="shiftlog-legend-label">more</span>
+      <span class="shiftlog-legend-label">More</span>
     </div>
   </div>
 </div>
@@ -116,7 +116,7 @@ const legendLevels = [0, 1, 2, 3, 4] as const;
     // Visually tuned in both palettes. Peak mix is held below the swatch-4 fill
     // (100% signal) so a hot day at the cursor never out-glows its own cell —
     // the effect reads as "the busy days light up as you pass," not a spotlight
-    // (R8). If the day indigo-on-cream bloom ever reads harsh at this ceiling,
+    // (R8). If the day bloom on white ever reads harsh at this ceiling,
     // split MAX_MIX per palette rather than lowering it globally (KTD6).
     const RADIUS = 56; // px of cursor influence (~3 cells at the filled size)
     const MAX_BLUR = 10; // px box-shadow blur at the cursor
@@ -290,7 +290,7 @@ const legendLevels = [0, 1, 2, 3, 4] as const;
        overflows right without disturbing the tracks. */
     justify-self: start;
     white-space: nowrap;
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1;
     /* R4: small mono uses --ink-soft to clear WCAG AA in both palettes. axe
        skips this aria-hidden subtree, so this is verified visually. */
@@ -341,7 +341,7 @@ const legendLevels = [0, 1, 2, 3, 4] as const;
   }
 
   .shiftlog-legend-label {
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1;
     color: var(--ink-soft);
   }
@@ -350,11 +350,17 @@ const legendLevels = [0, 1, 2, 3, 4] as const;
      paper so both night and day palettes (which redefine --signal/--paper
      via [data-time="day"]) stay correct without a duplicated rule set.
      Mix in oklab, NOT oklch: in BOTH palettes the accent and paper hues sit
-     far apart (night amber ~70 vs paper ~250; day indigo ~268 vs cream ~100),
-     so oklch hue interpolation detours through green and the low cells read as
-     moss. oklab interpolates rectangularly — a clean ramp in either shift. */
+     far apart (yellow against a paper with no hue of its own), so oklch hue interpolation
+     can detour through other hues. oklab interpolates rectangularly, a clean
+     ramp in either shift. */
   .shiftlog-cell--0 {
     background: var(--rule);
+  }
+  /* By day the pale steps of the accent ramp need an edge to read on white. */
+  .shiftlog-cell--1,
+  .shiftlog-cell--2,
+  .shiftlog-cell--3 {
+    box-shadow: inset 0 0 0 1px var(--signal-edge);
   }
   .shiftlog-cell--1 {
     background: color-mix(in oklab, var(--signal) 25%, var(--paper));
@@ -367,5 +373,6 @@ const legendLevels = [0, 1, 2, 3, 4] as const;
   }
   .shiftlog-cell--4 {
     background: var(--signal);
+    box-shadow: inset 0 0 0 1px var(--signal-edge);
   }
 </style>

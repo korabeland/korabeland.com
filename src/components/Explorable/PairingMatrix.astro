@@ -50,7 +50,7 @@ const {
   cells,
   initial = [0, 0],
   caption,
-  legendLabel = "result",
+  legendLabel = "Result",
   ratePrefix = "Illustrative rate",
   rateContext = "",
 } = Astro.props;
@@ -356,7 +356,8 @@ const level = (index: number) =>
   }
   .pm-opt:has(input:checked) span::before {
     background: var(--signal);
-    border-color: var(--signal);
+    box-shadow: inset 0 0 0 1px var(--signal-edge);
+    border-color: var(--signal-edge);
   }
   .pm-opt:has(input:focus-visible) {
     box-shadow: var(--focus-ring);
@@ -383,12 +384,10 @@ const level = (index: number) =>
   }
 
   .pm-table th {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-family: var(--font-body);
+    font-size: 12px;
     font-weight: 400;
     line-height: 1.35;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: var(--ink-soft);
     text-align: left;
     padding: 2px;
@@ -437,9 +436,8 @@ const level = (index: number) =>
   }
 
   .pm-code {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.04em;
+    font-family: var(--font-body);
+    font-size: 12px;
     font-variant-numeric: tabular-nums;
     color: var(--ink);
   }
@@ -560,7 +558,7 @@ const level = (index: number) =>
     .pm-bucket[data-pm-bucket="0"],
   .pm:not(:has(:is(.pm-cell, .pm-bucket):hover))
     .pm-bucket[data-pm-bucket="0"]:focus-visible {
-    outline-color: var(--signal);
+    outline-color: var(--signal-edge);
     color: var(--ink);
   }
 
@@ -580,7 +578,7 @@ const level = (index: number) =>
     .pm-bucket[data-pm-bucket="1"],
   .pm:not(:has(:is(.pm-cell, .pm-bucket):hover))
     .pm-bucket[data-pm-bucket="1"]:focus-visible {
-    outline-color: var(--signal);
+    outline-color: var(--signal-edge);
     color: var(--ink);
   }
 
@@ -600,7 +598,7 @@ const level = (index: number) =>
     .pm-bucket[data-pm-bucket="2"],
   .pm:not(:has(:is(.pm-cell, .pm-bucket):hover))
     .pm-bucket[data-pm-bucket="2"]:focus-visible {
-    outline-color: var(--signal);
+    outline-color: var(--signal-edge);
     color: var(--ink);
   }
 
@@ -608,8 +606,8 @@ const level = (index: number) =>
     display: grid;
     place-items: center;
     height: 24px;
-    font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-family: var(--font-body);
+    font-size: 12px;
     color: var(--ink);
     background: color-mix(
       in oklab,
@@ -620,16 +618,14 @@ const level = (index: number) =>
 
   .pm-bucket-action {
     text-align: right;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: 12px;
   }
 
   .pm-bucket-rate {
     grid-column: 2 / -1;
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-family: var(--font-body);
+    font-size: 12px;
     font-variant-numeric: tabular-nums;
     color: var(--ink-mute);
   }
@@ -654,7 +650,7 @@ const level = (index: number) =>
     }
     .pm-table th {
       padding: 2px;
-      font-size: 9px;
+      font-size: 12px;
       letter-spacing: 0;
     }
     .pm-corner {

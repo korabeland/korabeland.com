@@ -183,7 +183,7 @@ describe("shift-parity — inline head script vs resolveShift()", () => {
 
     expect(inline.shift).toBe(pure.shift);
     expect(inline.themeColor).toBe(
-      pure.shift === "day" ? "#f2f1ea" : "#16181c",
+      pure.shift === "day" ? "#ffffff" : "#000000",
     );
 
     if (pure.sessionToPersist) {

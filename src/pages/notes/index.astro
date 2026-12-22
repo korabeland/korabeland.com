@@ -30,7 +30,7 @@ const jsonLd = {
 >
   <script is:inline type="application/ld+json" slot="jsonld" set:html={serializeJsonLd(jsonLd)} />
   <section class="notes-head">
-    <p class="t-label eyebrow">§ · field notes</p>
+    <p class="t-label eyebrow">§ · Field notes</p>
     <h1 class="t-display title">Field notes.</h1>
     <p class="lede">
       A log of what I am thinking through: systems, tools, and the small
@@ -105,7 +105,7 @@ const jsonLd = {
   }
   .row-title {
     font-family: var(--font-display);
-    font-weight: 700;
+    font-weight: 800;
     font-size: 20px;
     margin: 0 0 6px;
     letter-spacing: -0.01em;
@@ -118,7 +118,7 @@ const jsonLd = {
   }
   .row-main:hover .row-title,
   .row-main:focus-visible .row-title {
-    border-bottom: 1px solid var(--signal);
+    border-bottom: 1px solid var(--signal-edge);
     display: inline;
   }
   .empty {

@@ -1,28 +1,37 @@
 ---
-// ShiftToggle — the console control for the night/day shift (R7).
+// ShiftToggle — the drawn day and night control. A plank tips and the ball
+// rolls from the sun to the moon.
 //
-// A sliding sun/moon switch. The knob position and which icon it carries are
-// driven PURELY by `:root[data-time]` in CSS, and the pre-paint head script in
-// BaseLayout.astro sets `data-time` before any stylesheet applies — so the
-// switch renders in its correct position at first paint with no flash and no
-// dependency on this component's own script (structural guarantee, not a
-// runtime check). The muted moon/sun on the track ends preview the two shifts;
-// the knob covers whichever end is active, leaving the *destination* icon
-// showing on the empty side.
+// The drawing is driven purely by `:root[data-time]` in CSS, which the
+// pre-paint head script in BaseLayout.astro sets before any stylesheet
+// applies, so it paints in the right position without this component's script.
 //
-// Server-rendered `hidden`: a no-JS visitor never sees a dead control. This
-// component's script only reveals the button, syncs aria-pressed/title to the
-// current `data-time`, and on click flips the shift, persists it as the
-// explicit choice (localStorage only — not the session-cached default), and
-// keeps `theme-color` coherent.
-//
-// Storage key/attribute contract is locked across units — see src/lib/shift.ts
-// and docs/plans/2026-07-06-002-feat-console-ux-enhancements-plan.md (R7).
+// Server-rendered `hidden`: a no-JS visitor never sees a dead control. The
+// script reveals the button, syncs aria-pressed/title to `data-time`, and on
+// click flips the shift, persists it as the explicit choice (localStorage
+// only, not the session default) and keeps `theme-color` coherent. The storage
+// key and attribute contract lives in src/lib/shift.ts.
 
-const MOON =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>';
-const SUN =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.9" y1="4.9" x2="6.3" y2="6.3"/><line x1="17.7" y1="17.7" x2="19.1" y2="19.1"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.9" y1="19.1" x2="6.3" y2="17.7"/><line x1="17.7" y1="6.3" x2="19.1" y2="4.9"/></svg>';
+// Eight sun rays; `skip` leaves the lower ones off so they clear the plank.
+function rays(
+  x: number,
+  y: number,
+  inner: number,
+  outer: number,
+  skip: number[] = [],
+) {
+  return Array.from({ length: 8 }, (_, i) => {
+    if (skip.includes(i)) return "";
+    const angle = (i / 8) * Math.PI * 2;
+    const at = (r: number) =>
+      `${(x + Math.cos(angle) * r).toFixed(1)} ${(y + Math.sin(angle) * r).toFixed(1)}`;
+    return `M${at(inner)}L${at(outer)}`;
+  }).join("");
+}
+
+function crescent(x: number, y: number, r: number) {
+  return `M${x + r * 0.35} ${y - r * 0.94}A${r} ${r} 0 1 0 ${x + r * 0.94} ${y + r * 0.35}A${r * 0.8} ${r * 0.8} 0 0 1 ${x + r * 0.35} ${y - r * 0.94}Z`;
+}
 ---
 
 <button
@@ -33,17 +42,29 @@ const SUN =
   title="Switch to day shift"
   hidden
 >
-  <span class="ghost ghost--night" aria-hidden="true" set:html={MOON}></span>
-  <span class="ghost ghost--day" aria-hidden="true" set:html={SUN}></span>
-  <span class="knob">
-    <span class="knob-icon knob-icon--moon" aria-hidden="true" set:html={MOON}></span>
-    <span class="knob-icon knob-icon--sun" aria-hidden="true" set:html={SUN}></span>
-  </span>
+  <svg viewBox="0 0 80 44" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round">
+    <path d="M40 32l7 11H33z" fill="currentColor" stroke="none" />
+    <g class="tilt">
+      <path d="M8 31h64" stroke-width="4" />
+      <g class="far-sun">
+        <circle cx="18" cy="20" r="3.2" fill="currentColor" stroke="none" />
+        <path d={rays(18, 20, 5.6, 7.6)} stroke-width="1.6" />
+      </g>
+      <path class="far-moon" d={crescent(62, 20, 6.5)} fill="currentColor" stroke="none" />
+      <g class="roll">
+        <g class="ball ball--sun">
+          <path d={rays(40, 19, 11.8, 14.4, [1, 2, 3])} stroke-width="2" />
+          <circle class="accent" cx="40" cy="19.5" r="8.6" stroke-width="2" />
+        </g>
+        <path class="accent ball ball--moon" d={crescent(40, 19.5, 9)} stroke-width="2" stroke-linejoin="round" />
+      </g>
+    </g>
+  </svg>
 </button>
 
 <script>
   const SHIFT_KEY = "korab-shift";
-  const THEME_COLOR = { day: "#f2f1ea", night: "#16181c" } as const;
+  const THEME_COLOR = { day: "#ffffff", night: "#000000" } as const;
 
   const button = document.querySelector<HTMLButtonElement>(".shift-toggle");
   if (button) {
@@ -92,19 +113,13 @@ const SUN =
     position: relative;
     box-sizing: border-box;
     flex: none;
-    width: 48px;
-    height: 24px;
+    width: 80px;
+    height: 44px;
     padding: 0;
+    color: var(--ink);
     background: none;
-    border: 1px solid var(--rule);
-    border-radius: var(--r-0);
+    border: 0;
     cursor: pointer;
-    transition: border-color 200ms ease;
-  }
-
-  .shift-toggle:hover,
-  .shift-toggle:focus-visible {
-    border-color: var(--signal);
   }
 
   .shift-toggle:focus-visible {
@@ -112,66 +127,67 @@ const SUN =
     box-shadow: var(--focus-ring);
   }
 
-  /* Muted destination icons printed on the track ends. The knob covers the
-     active end, so the icon that stays visible is the shift a click switches to. */
-  .ghost {
-    position: absolute;
-    top: 0;
+  svg {
+    display: block;
+    width: 100%;
     height: 100%;
-    width: 22px;
-    display: grid;
-    place-items: center;
-    color: var(--ink-mute);
-  }
-  .ghost--night {
-    left: 1px;
-  }
-  .ghost--day {
-    right: 1px;
-  }
-  .ghost :global(svg) {
-    width: 12px;
-    height: 12px;
+    overflow: visible;
   }
 
-  .knob {
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 18px;
-    height: 18px;
-    display: grid;
-    place-items: center;
-    background: var(--signal);
-    color: var(--paper);
-    transition: transform 240ms ease;
-  }
-  .knob :global(svg) {
-    width: 12px;
-    height: 12px;
-  }
-  .knob-icon {
-    display: grid;
-    place-items: center;
-  }
-  .knob-icon--sun {
-    display: none;
+  .accent {
+    fill: var(--signal);
   }
 
-  /* Day shift: knob slides to the sun end and carries the sun. Driven by the
-     head script's `data-time`, so it is correct at first paint. */
-  :global(html[data-time="day"]) .shift-toggle .knob {
-    transform: translateX(24px);
+  /* Night is the default shift: plank tipped right, ball on the moon side. */
+  .tilt {
+    transform-origin: 40px 31px;
+    transform: rotate(13deg);
   }
-  :global(html[data-time="day"]) .shift-toggle .knob-icon--moon {
-    display: none;
+  .roll {
+    transform: translateX(22px);
   }
-  :global(html[data-time="day"]) .shift-toggle .knob-icon--sun {
-    display: grid;
+  .ball--sun,
+  .far-moon {
+    opacity: 0;
+  }
+
+  :global(html[data-time="day"]) .tilt {
+    transform: rotate(-13deg);
+  }
+  :global(html[data-time="day"]) .roll {
+    transform: translateX(-22px);
+  }
+  :global(html[data-time="day"]) .ball--sun,
+  :global(html[data-time="day"]) .far-moon {
+    opacity: 1;
+  }
+  :global(html[data-time="day"]) .ball--moon,
+  :global(html[data-time="day"]) .far-sun {
+    opacity: 0;
+  }
+
+  .tilt,
+  .roll,
+  .ball,
+  .far-sun,
+  .far-moon {
+    transition:
+      transform 0.55s cubic-bezier(0.5, 0, 0.3, 1.25),
+      opacity 0.3s;
+  }
+
+  @media (max-width: 680px) {
+    .shift-toggle {
+      width: 64px;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .knob {
+    .tilt,
+    .roll,
+    .ball,
+    .far-sun,
+    .far-moon {
       transition: none;
     }
   }

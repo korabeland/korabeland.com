@@ -100,11 +100,9 @@ const bars = rows.map((row) => ({
   }
 
   .sk-row-label {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-family: var(--font-body);
+    font-size: 12px;
     font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     color: var(--ink-soft);
   }
 
@@ -132,6 +130,7 @@ const bars = rows.map((row) => ({
   .sk-seg[data-tone="focus"],
   .sk-swatch[data-tone="focus"] {
     background: var(--signal);
+    box-shadow: inset 0 0 0 1px var(--signal-edge);
   }
 
   /* ─── Companion comparison table ────────────────────────────────────── */
@@ -149,11 +148,9 @@ const bars = rows.map((row) => ({
   }
 
   .sk-table thead th {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-family: var(--font-body);
+    font-size: 12px;
     font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--ink-soft);
     text-align: left;
   }
@@ -180,10 +177,9 @@ const bars = rows.map((row) => ({
 
   .sk-table th.sk-num,
   .sk-table td.sk-num {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 13px;
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
     text-align: right;
     color: var(--ink-soft);
     padding-left: var(--s-4);
@@ -191,13 +187,12 @@ const bars = rows.map((row) => ({
   }
 
   .sk-table thead th.sk-num {
-    font-size: 10.5px;
-    letter-spacing: 0.08em;
+    font-size: 12px;
     text-align: right;
   }
 
   .sk-table tr[data-tone="focus"] td.sk-num {
-    color: var(--signal);
+    color: var(--ink);
     font-weight: 500;
   }
 

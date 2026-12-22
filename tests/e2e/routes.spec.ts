@@ -36,12 +36,12 @@ test("/nonexistent route returns 404 with OffTrail component", async ({
   await expect(page.locator("h1#off-trail-title")).toHaveText(
     "This page does not exist.",
   );
-  await expect(page.locator(".off-trail .eyebrow")).toHaveText("no signal");
+  await expect(page.locator(".off-trail .eyebrow")).toHaveText("No signal");
 });
 
-// / — home console renders the hero, outcome ledger, shift-log band, recent
+// / renders the hero, outcome ledger, shift-log band, recent
 // notes, and close.
-test("/ renders the operator's console home", async ({ page }) => {
+test("/ renders the home page", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
   await expect(page.locator("h1#hero-heading")).toContainText("scale");
@@ -247,7 +247,7 @@ test("/lab/relocation-playbook renders the five inline diagrams without overflow
     }
   }
   await expect(page.locator(".strip")).toHaveCount(0);
-  await expect(page.locator(".head-meta .statuschip")).toHaveText("complete");
+  await expect(page.locator(".head-meta .statuschip")).toHaveText("Complete");
   await expect(
     page.locator('a[href="https://github.com/korabeland/relocation-playbook"]'),
   ).toBeVisible();
