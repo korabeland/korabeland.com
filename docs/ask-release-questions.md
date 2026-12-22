@@ -330,7 +330,7 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Expected facts:**
   - A model never certifies its own work. evidence: "A model never certifies its own work."
   - A model from a different family reviews it, because same-provider models share most of their errors. evidence: "same-provider models share most of their errors"
-  - A Qwen-family pipeline is paired with a Gemma-family challenger. evidence: "Qwen-family pipeline with a Gemma-family challenger"
+  - A Qwen-family pipeline is paired with a Gemma-family challenger. evidence: "a pipeline on Qwen, from Alibaba, with a challenger on Gemma, from Google DeepMind"
 - **Forbidden claims:** other model names; a claim that the design eliminates errors.
 - **Sources:** `project:perian#body0:00`
 - **Critical failure:** swaps which family builds and which reviews.
