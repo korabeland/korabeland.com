@@ -46,7 +46,7 @@
       "postcss": "^8.5.24",
       "brace-expansion": "^5.0.11",
       "cross-spawn": "^7.1.0",
-      "minimatch": "^10.2.6",
+      "minimatch": "^11.0.8",
       "sharp": "^0.35.4",
       "svgo": "^4.1.0",
       "js-yaml@^4": "^4.3.2",
@@ -63,7 +63,12 @@
       "uuid@^8": "^11.1.1",
       "zod@^4": "^4.6.6",
       "undici@^8": "^8.12.2",
-      "@napi-rs/wasm-runtime@1.2.4>@emnapi/runtime": "1.11.3"
+      "@napi-rs/wasm-runtime@1.2.4>@emnapi/runtime": "1.11.3",
+      "semver": "^7.8.6",
+      "qs": "^6.16.1",
+      "fast-uri": "^3.1.9",
+      "fflate": "^0.7.5",
+      "css-what": "^8.1.0"
     }
   },
   "dependencies": {
@@ -105,6 +110,6 @@
     "qrcode": "^1.5.4",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   }
 }
