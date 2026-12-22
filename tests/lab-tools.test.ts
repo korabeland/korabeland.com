@@ -15,12 +15,9 @@ describe("labTools", () => {
     }
   });
 
-  it("keeps hrefs unique and under /lab/", () => {
+  it("keeps hrefs unique", () => {
     const hrefs = labTools.map((tool) => tool.href);
     expect(new Set(hrefs).size).toBe(hrefs.length);
-    for (const href of hrefs) {
-      expect(href.startsWith("/lab/")).toBe(true);
-    }
   });
 
   it("holds no em dash in any title or description", () => {
@@ -38,8 +35,19 @@ describe("labTools", () => {
     expect(tool?.href).toBe("/lab/escalation-break-even");
   });
 
-  it("has a page file under src/pages for every href", () => {
-    for (const tool of labTools) {
+  // Intent (owner's approved list): add deploy-shield and
+  // used-car-search to /lab, each linking to its repository.
+  it.each([
+    ["Deploy Shield", "https://github.com/korabeland/deploy-shield"],
+    ["Used-car search", "https://github.com/korabeland/used-car-search"],
+  ])("links %s to its repository", (title, href) => {
+    expect(labTools.find((t) => t.title === title)?.href).toBe(href);
+  });
+
+  it("has a page file under src/pages for every on-site href", () => {
+    const onSite = labTools.filter((tool) => !tool.href.startsWith("https://"));
+    for (const tool of onSite) {
+      expect(tool.href.startsWith("/lab/")).toBe(true);
       const pagePath = path.join(pagesDir, `${tool.href}.astro`);
       expect(existsSync(pagePath)).toBe(true);
     }
