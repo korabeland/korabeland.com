@@ -123,7 +123,7 @@ const tools: { label: string; note: string }[] = [
   { label: "Keystatic", note: "local-git-backed CMS for long-form posts" },
   { label: "Vercel", note: "hosting, preview deploys, edge functions" },
   {
-    label: "firstmate + Claude, Codex, and Gemini agents",
+    label: "Infinitary + Claude, Codex, and Gemini agents",
     note: "the supervised agent crew building this site",
   },
 ];
@@ -157,44 +157,43 @@ const tools: { label: string; note: string }[] = [
 
         <figure class="ai-crew-diagram" aria-labelledby="ai-crew-caption">
           <figcaption id="ai-crew-caption" class="t-label">
-            How a request moves through my agent crew, with a separate queue for lab work
+            How a request moved through my agent crew on firstmate, with a separate queue for lab work
           </figcaption>
           <picture class="ai-crew-diagram-day">
             <source media="(max-width: 680px)" type="image/avif" srcset="/diagrams/ai-crew-flow-day-mobile.gen.375.avif 375w, /diagrams/ai-crew-flow-day-mobile.gen.750.avif 750w" sizes="100vw" />
             <source media="(max-width: 680px)" type="image/webp" srcset="/diagrams/ai-crew-flow-day-mobile.gen.375.webp 375w, /diagrams/ai-crew-flow-day-mobile.gen.750.webp 750w" sizes="100vw" />
             <source type="image/avif" srcset="/diagrams/ai-crew-flow-day.gen.680.avif 680w, /diagrams/ai-crew-flow-day.gen.1360.avif 1360w" sizes="(max-width: 680px) 100vw, 680px" />
             <source type="image/webp" srcset="/diagrams/ai-crew-flow-day.gen.680.webp 680w, /diagrams/ai-crew-flow-day.gen.1360.webp 1360w" sizes="(max-width: 680px) 100vw, 680px" />
-            <img src="/diagrams/ai-crew-flow-day.gen.680.webp" alt="Korab sends a plain-English request to his first mate, who routes web work to a site second mate and lab work to a separate muted queue. The site second mate sends a task brief to an isolated worker agent. Automated checks and a different model family review its pull request. Clear findings return to the worker for a fix. Product or design questions and a preview return to Korab, who approves the merge and deploy." width="2172" height="724" loading="eager" fetchpriority="high" decoding="async" sizes="(max-width: 680px) 100vw, 680px" />
+            <img src="/diagrams/ai-crew-flow-day.gen.680.webp" alt="The earlier firstmate setup: Korab sends a plain-English request to his first mate, who routed web work to a site second mate and lab work to a separate muted queue. The site second mate sent a task brief to an isolated worker agent. Automated checks and a different model family reviewed its pull request. Clear findings returned to the worker for a fix. Product or design questions and a preview returned to Korab, who approved the merge and deploy." width="2172" height="724" loading="eager" fetchpriority="high" decoding="async" sizes="(max-width: 680px) 100vw, 680px" />
           </picture>
           <picture class="ai-crew-diagram-dark">
             <source media="(max-width: 680px)" type="image/avif" srcset="/diagrams/ai-crew-flow-dark-mobile.gen.375.avif 375w, /diagrams/ai-crew-flow-dark-mobile.gen.750.avif 750w" sizes="100vw" />
             <source media="(max-width: 680px)" type="image/webp" srcset="/diagrams/ai-crew-flow-dark-mobile.gen.375.webp 375w, /diagrams/ai-crew-flow-dark-mobile.gen.750.webp 750w" sizes="100vw" />
             <source type="image/avif" srcset="/diagrams/ai-crew-flow-dark.gen.680.avif 680w, /diagrams/ai-crew-flow-dark.gen.1360.avif 1360w" sizes="(max-width: 680px) 100vw, 680px" />
             <source type="image/webp" srcset="/diagrams/ai-crew-flow-dark.gen.680.webp 680w, /diagrams/ai-crew-flow-dark.gen.1360.webp 1360w" sizes="(max-width: 680px) 100vw, 680px" />
-            <img src="/diagrams/ai-crew-flow-dark.gen.680.webp" alt="Korab sends a plain-English request to his first mate, who routes web work to a site second mate and lab work to a separate muted queue. The site second mate sends a task brief to an isolated worker agent. Automated checks and a different model family review its pull request. Clear findings return to the worker for a fix. Product or design questions and a preview return to Korab, who approves the merge and deploy." width="2172" height="724" loading="eager" fetchpriority="high" decoding="async" sizes="(max-width: 680px) 100vw, 680px" />
+            <img src="/diagrams/ai-crew-flow-dark.gen.680.webp" alt="The earlier firstmate setup: Korab sends a plain-English request to his first mate, who routed web work to a site second mate and lab work to a separate muted queue. The site second mate sent a task brief to an isolated worker agent. Automated checks and a different model family reviewed its pull request. Clear findings returned to the worker for a fix. Product or design questions and a preview returned to Korab, who approved the merge and deploy." width="2172" height="724" loading="eager" fetchpriority="high" decoding="async" sizes="(max-width: 680px) 100vw, 680px" />
           </picture>
         </figure>
 
         <p class="ai-diagram-intro">
-          The crew runs on <a href="https://github.com/kunchenguid/firstmate">firstmate</a>,
-          an open-source supervisor for coding agents created by Kun Chen. I use
-          it and contribute fixes upstream. My single point of contact is a
-          supervising agent I call my first mate, which sends all my web work to
-          a dedicated site second mate that looks after this site and its
-          companion repositories on their own queue. When I describe what I
-          want in plain English, the supervisor turns it into a task brief and
-          hands it to an isolated worker running Anthropic Claude, OpenAI
-          ChatGPT (via Codex), or Google Gemini.
+          The diagram shows how the crew ran from October to mid-December 2026,
+          on <a href="https://github.com/kunchenguid/firstmate">firstmate</a>,
+          an open-source supervisor for coding agents created by Kun Chen. I
+          used it and proposed fixes upstream. The site crew now runs on
+          Infinitary. My single point of contact is still a supervising agent I
+          call my first mate. When I describe what I want in plain English, the
+          first mate turns it into a task and hands it to an isolated worker
+          running Anthropic Claude, OpenAI ChatGPT (via Codex), or Google
+          Gemini.
         </p>
 
         <p class="ai-diagram-intro">
           The site's architecture and security are built with intention, and
           the system catches mistakes automatically before I review a preview.
-          Every change is built in an isolated copy of the repository, checked
-          by an automated verification and security suite, and reviewed by a
-          model from a different family, so an agent never grades its own work.
-          Clear defects get fixed inside the pipeline. Ambiguous product or
-          design questions come back to me. From March through September 2026 I
+          Every change is built in an isolated copy of the repository and checked
+          by an automated verification and security suite. Higher-risk work also
+          gets an independent second review. Agents fix clear defects. Ambiguous
+          product or design questions come back to me. From March through September 2026 I
           shipped <strong>52</strong> pull requests in hands-on sessions, mostly
           in a single burst of <strong>47</strong> in July. In the first 25 days
           on Firstmate, in October, <strong>32</strong> were merged at a steady
@@ -205,7 +204,7 @@ const tools: { label: string; note: string }[] = [
           I am not an engineer by education. After 13 years in marketing,
           customer experience, and operations, I built this site as a live
           example of my research into AI systems, and of how far you can go by
-          pairing an advanced harness like Firstmate with three basic $20
+          pairing an advanced agent harness with three basic $20
           subscriptions across Claude, ChatGPT, and Gemini. The first mate sends
           each job to the model that suits the work and has spare allowance,
           which keeps costs down.
