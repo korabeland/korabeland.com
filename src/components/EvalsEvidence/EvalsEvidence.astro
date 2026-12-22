@@ -4,7 +4,7 @@ import { evalsDefects, evalsScorecard } from "../../lib/evals-evidence";
 
 <div class="evidence">
   <section aria-labelledby="scorecard-heading">
-    <h2 id="scorecard-heading" class="t-label">sample scorecard</h2>
+    <h2 id="scorecard-heading" class="t-label">Sample scorecard</h2>
     <p>
       {evalsScorecard.intro}
     </p>
@@ -40,7 +40,7 @@ import { evalsDefects, evalsScorecard } from "../../lib/evals-evidence";
   </section>
 
   <section aria-labelledby="defects-heading">
-    <h2 id="defects-heading" class="t-label">defects the suite exposed</h2>
+    <h2 id="defects-heading" class="t-label">Defects the suite exposed</h2>
     <ol class="defects">
       {evalsDefects.map((defect) => (
         <li>

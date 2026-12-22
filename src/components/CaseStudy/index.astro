@@ -140,21 +140,21 @@ const HERO_SIZES = "(max-width: 960px) 100vw, 960px";
 
   {outcomeMetrics.length > 0 && (
     <section class="outcome" aria-labelledby="outcome-heading">
-      <SectionHead id="outcome-heading" text="outcome" />
+      <SectionHead id="outcome-heading" text="Outcome" />
       <OutcomeMetrics metrics={outcomeMetrics} />
     </section>
   )}
 
   {fieldLog.length > 0 && (
     <section class="field-log" aria-labelledby="log-heading">
-      <SectionHead id="log-heading" text="field log" />
+      <SectionHead id="log-heading" text="Field log" />
       <FieldLog entries={fieldLog} />
     </section>
   )}
 
   {reflection && (
     <section class="reflection" aria-labelledby="reflection-heading">
-      <SectionHead id="reflection-heading" text="reflection" />
+      <SectionHead id="reflection-heading" text="Reflection" />
       <p class="reflection-body">{reflection}</p>
     </section>
   )}

@@ -21,7 +21,7 @@ test.describe("shift toggle — clean storage", () => {
     await page.goto("/?shift=night");
     const toggle = page.locator(".shift-toggle");
     await expect(toggle).toBeVisible();
-    // A drawing with no words (KOC-200): the ball is a moon at night.
+    // Intent: the toggle is a drawing with no words. The ball shows a moon at night.
     await expect(toggle.locator(".ball--moon")).toHaveCSS("opacity", "1");
     await expect(toggle.locator(".ball--sun")).toHaveCSS("opacity", "0");
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
