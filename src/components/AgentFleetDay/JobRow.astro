@@ -23,9 +23,11 @@ const { event } = Astro.props;
   .job-row {
     display: flex;
     align-items: baseline;
-    gap: 1rem;
+    /* Wraps so the row fits a phone. */
+    flex-wrap: wrap;
+    gap: var(--s-1) 1rem;
     padding: 0.5rem 0;
-    border-bottom: 1px solid var(--line-1, #e5e5e5);
+    border-bottom: 1px solid var(--rule);
   }
 
   .job-label {
@@ -34,18 +36,18 @@ const { event } = Astro.props;
   }
 
   .job-lane {
-    color: var(--fg-2, #666);
+    color: var(--ink-soft);
     margin: 0;
   }
 
   .job-time {
-    font-family: var(--font-mono, monospace);
+    font-family: var(--font-mono);
     font-size: 0.875rem;
     margin: 0;
   }
 
   .job-handoff {
-    color: var(--fg-3, #999);
+    color: var(--ink-soft);
     font-size: 0.875rem;
     margin: 0;
   }
