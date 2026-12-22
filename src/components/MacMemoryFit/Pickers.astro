@@ -1,9 +1,19 @@
 ---
+// Pickers.astro: device, memory and model pickers for the will-it-fit calculator.
+// Options come from neighbours.ts and models.ts (docs/lab/will-it-fit.md, Approved
+// product direction). Native controls only; every control starts disabled so the
+// no-script render is the static state, as in LabTemplate/Control.astro.
+
 import { models } from "./models";
-import { deviceTypes, memoryBounds, quickPickRamGb } from "./neighbours";
+import {
+  type DeviceType,
+  deviceTypes,
+  memoryBounds,
+  quickPickRamGb,
+} from "./neighbours";
 
 interface Props {
-  deviceType?: "mac" | "gpu" | "cpu";
+  deviceType?: DeviceType;
   totalRamGb?: number;
   selectedModelId?: string;
   activeGroup?: "best" | "chat" | "small";
@@ -16,7 +26,6 @@ const {
   activeGroup = "best",
 } = Astro.props;
 
-// Group models by category for tabs
 const groupedModels = {
   best: models.filter((m) => m.category === "best"),
   chat: models.filter((m) => m.category === "chat"),
@@ -28,6 +37,8 @@ const tabLabels = {
   chat: "Writing & summaries",
   small: "Small & voice tools",
 } as const;
+
+const groups = ["best", "chat", "small"] as const;
 ---
 
 <section class="pickers" aria-label="Device and model selection">
@@ -37,7 +48,7 @@ const tabLabels = {
       {
         deviceTypes.map((dt) => (
           <option value={dt.deviceType} selected={dt.deviceType === deviceType}>
-            {dt.label}
+            {dt.shortNote}
           </option>
         ))
       }
@@ -71,7 +82,7 @@ const tabLabels = {
   <div class="tabs">
     <div class="tab-list" role="tablist" aria-label="Model categories">
       {
-        (["best", "chat", "small"] as const).map((group) => (
+        groups.map((group) => (
           <button
             type="button"
             role="tab"
@@ -88,7 +99,7 @@ const tabLabels = {
 
     <div class="panels">
       {
-        (["best", "chat", "small"] as const).map((group) => (
+        groups.map((group) => (
           <div
             role="tabpanel"
             id={`panel-${group}`}
@@ -106,14 +117,12 @@ const tabLabels = {
                       checked={model.id === selectedModelId}
                       disabled
                     />
-                    <span class="model-info">
-                      <span class="model-name">{model.label}</span>
-                      <span class="model-note">{model.note}</span>
-                      <span class="model-memory">
-                        ~{model.weightsGb + model.cacheGb} GB
-                      </span>
-                      <code class="model-command">{model.command}</code>
+                    <span class="model-name">{model.label}</span>
+                    <span class="model-note">{model.note}</span>
+                    <span class="model-memory">
+                      ~{(model.weightsGb + model.cacheGb).toFixed(1)} GB
                     </span>
+                    <code class="model-command">{model.command}</code>
                   </label>
                 </li>
               ))}
@@ -248,8 +257,12 @@ const tabLabels = {
   }
 
   .model-row {
-    display: block;
-    padding: var(--s-4);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+    min-height: 44px;
+    padding: var(--s-3) var(--s-4);
     background: var(--paper-2);
     border: 1px solid var(--rule);
     cursor: pointer;
@@ -261,13 +274,7 @@ const tabLabels = {
   }
 
   .model-row input[type="radio"] {
-    margin-right: var(--s-3);
-  }
-
-  .model-info {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-1);
+    margin: 0;
   }
 
   .model-name {
@@ -278,6 +285,7 @@ const tabLabels = {
   }
 
   .model-note {
+    flex: 1 1 auto;
     font-size: 13px;
     color: var(--ink-soft);
   }
@@ -285,19 +293,17 @@ const tabLabels = {
   .model-memory {
     font-family: var(--font-mono);
     font-size: 12px;
-    color: var(--signal);
-    font-weight: 500;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
   }
 
   .model-command {
     font-family: var(--font-mono);
     font-size: 11px;
-    color: var(--ink-mute);
+    color: var(--ink-soft);
     background: var(--paper);
-    padding: var(--s-2) var(--s-3);
+    padding: var(--s-1) var(--s-2);
     border-radius: var(--r-1);
-    display: inline-block;
-    margin-top: var(--s-2);
   }
 
   @media (max-width: 680px) {
