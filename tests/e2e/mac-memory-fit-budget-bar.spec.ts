@@ -115,3 +115,18 @@ test("shows the recommended row after a memory change made from another tab", as
   await expect(pick).toBeVisible();
   await expect(pick).toHaveAttribute("value", pickAt64 ?? "");
 });
+
+// Source: the owner's choice that the quick pick matching the memory value looks selected.
+test("marks only the quick pick that matches the memory value", async ({
+  page,
+}) => {
+  await page.goto("/lab/will-it-fit");
+  const selected = page.locator('.quick-picks button[aria-pressed="true"]');
+  await expect(selected).toHaveText("48 GB");
+
+  await page.getByRole("button", { name: "16 GB", exact: true }).click();
+  await expect(selected).toHaveText("16 GB");
+
+  await page.getByLabel("Memory in GB").fill("50");
+  await expect(selected).toHaveCount(0);
+});
