@@ -31,7 +31,7 @@ const expectedRows = [
     label: "Second look and build",
     lane: "Codex",
     time: "9:25 AM to 9:40 AM",
-    handoff: "Handoff: Gemini",
+    handoff: "Handoff: You",
     merged: "Not merged",
   },
   {
@@ -187,4 +187,20 @@ test("keeps bars, markers and filter focus visible in forced colors", async ({
   const focused = page.getByRole("checkbox", { name: "Claude Code" });
   await expect(focused).toBeFocused();
   await expect(focused).toHaveCSS("outline-style", "solid");
+});
+
+// Source: Devin Review on PR #185: the page's own links need a focus ring in
+// forced colors, which drops the box-shadow one.
+test("keeps link focus visible on the page in forced colors", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/lab/agent-fleet-day");
+  for (const link of [
+    page.locator(".back-link"),
+    page.locator(".tool-prose").getByRole("link", { name: "Felix Rieseberg" }),
+  ]) {
+    await link.focus();
+    await expect(link).toHaveCSS("outline-style", "solid");
+  }
 });
