@@ -110,21 +110,109 @@ const jsonLd = {
   isPartOf: { "@id": "https://korabeland.com/#website" },
 };
 
-const tools: { label: string; note: string }[] = [
-  { label: "Astro 7", note: "page routing, server output via Vercel adapter" },
+const tools: {
+  names: { name: string; repo: string; by?: string }[];
+  by?: string;
+  note: string;
+}[] = [
   {
-    label: "Tailwind CSS 4",
-    note: "CSS-first configuration; tokens in src/styles/tokens.css",
+    names: [{ name: "Astro", repo: "https://github.com/withastro/astro" }],
+    by: "Fred K. Schott",
+    note: "turns my files into the pages you read",
   },
   {
-    label: "shadcn/ui + React 19",
-    note: "interactive islands where they earn their weight",
+    names: [
+      {
+        name: "Tailwind CSS",
+        repo: "https://github.com/tailwindlabs/tailwindcss",
+      },
+    ],
+    by: "Adam Wathan and Jonathan Reinink",
+    note: "the base layer of the styles",
   },
-  { label: "Keystatic", note: "local-git-backed CMS for long-form posts" },
-  { label: "Vercel", note: "hosting, preview deploys, edge functions" },
   {
-    label: "Infinitary + Claude, Codex, and Gemini agents",
-    note: "the supervised agent crew building this site",
+    names: [
+      { name: "Keystatic", repo: "https://github.com/Thinkmill/keystatic" },
+    ],
+    by: "Thinkmill",
+    note: "the editor behind the posts and case studies",
+  },
+  {
+    names: [
+      {
+        name: "Markdoc",
+        repo: "https://github.com/markdoc/markdoc",
+        by: "Stripe",
+      },
+      { name: "React", repo: "https://github.com/react/react", by: "Meta" },
+    ],
+    note: "turn those posts into web pages",
+  },
+  {
+    names: [{ name: "shadcn/ui", repo: "https://github.com/shadcn-ui/ui" }],
+    by: "shadcn",
+    note: "the layout of the verdict box in the escalation calculator",
+  },
+  {
+    names: [
+      {
+        name: "Schibsted Grotesk",
+        repo: "https://github.com/schibsted/schibsted-grotesk",
+      },
+    ],
+    by: "Bakken & Baeck for Schibsted",
+    note: "the typeface you are reading",
+  },
+  {
+    names: [
+      {
+        name: "JetBrains Mono",
+        repo: "https://github.com/JetBrains/JetBrainsMono",
+      },
+    ],
+    by: "Philipp Nurullin and Konstantin Bulenkov at JetBrains",
+    note: "the typeface for dates and labels",
+  },
+  {
+    names: [
+      {
+        name: "Infinitary",
+        repo: "https://github.com/infinitary-labs/infinitary-apps",
+      },
+      { name: "firstmate", repo: "https://github.com/kunchenguid/firstmate" },
+    ],
+    by: "Kun Chen",
+    note: "run my crew of AI agents (Infinitary now, firstmate before)",
+  },
+  {
+    names: [
+      {
+        name: "agent-skills",
+        repo: "https://github.com/addyosmani/agent-skills",
+      },
+    ],
+    by: "Addy Osmani",
+    note: "written working habits for those agents",
+  },
+  {
+    names: [
+      {
+        name: "Playwright",
+        repo: "https://github.com/microsoft/playwright",
+        by: "Microsoft",
+      },
+      {
+        name: "axe-core",
+        repo: "https://github.com/dequelabs/axe-core",
+        by: "Deque",
+      },
+      {
+        name: "Lighthouse",
+        repo: "https://github.com/GoogleChrome/lighthouse",
+        by: "Google",
+      },
+    ],
+    note: "check each change for broken pages, accessibility and speed",
   },
 ];
 ---
@@ -358,16 +446,25 @@ const tools: { label: string; note: string }[] = [
     <section aria-labelledby="stack">
       <h2 id="stack">Tools and stack</h2>
       <p>
-        The site is small on purpose. The build pipeline does most of the
-        work behind the scenes.
+        The site is small on purpose, and it stands on open source work by
+        other people. Each name links to its repository.
       </p>
       <ul>
         {tools.map((tool) => (
           <li>
-            <strong>{tool.label}</strong>: {tool.note}
+            {tool.names.map((n, i) => (
+              <Fragment>{i > 0 && (i === tool.names.length - 1 ? " and " : ", ")}<strong><a href={n.repo}>{n.name}</a></strong>{n.by && ` by ${n.by}`}</Fragment>
+            ))}{tool.by && ` by ${tool.by}`}: {tool.note}
           </li>
         ))}
       </ul>
+      <p>
+        These are the tools I picked by name. The smaller packages are listed in
+        the site's <a href="https://github.com/korabeland/korabeland.com/blob/main/package.json">package file</a>,
+        and the licences that ask for a notice are in
+        the <a href="/third-party-notices.txt">notices file</a>. Vercel hosts the
+        site, and the agents run on Claude, Codex and Gemini subscriptions.
+      </p>
     </section>
 
     <section aria-labelledby="contact">
