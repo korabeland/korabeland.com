@@ -10,7 +10,7 @@ for (const width of [375, 1280]) {
       page,
     }) => {
       await page.setViewportSize({ width, height: 812 });
-      await page.goto("/lab/agent-fleet-day");
+      await page.goto(`/lab/agent-fleet-day?shift=${shift}`);
       await expect(page.locator("html")).toHaveAttribute("data-time", shift);
       await expect(
         page.getByRole("heading", {
@@ -26,6 +26,22 @@ for (const width of [375, 1280]) {
       expect(text).not.toContain("—");
       expect(text).not.toMatch(EMAIL);
       expect(text).not.toMatch(PATH_TEXT);
+
+      const attributeValues = await page
+        .locator("body [alt], body [aria-label], body [title]")
+        .evaluateAll((nodes) =>
+          nodes.flatMap((node) =>
+            ["alt", "aria-label", "title"].map(
+              (name) => node.getAttribute(name) ?? "",
+            ),
+          ),
+        );
+      expect(attributeValues.length).toBeGreaterThan(0);
+      for (const value of attributeValues) {
+        expect(value).not.toContain("—");
+        expect(value).not.toMatch(EMAIL);
+        expect(value).not.toMatch(PATH_TEXT);
+      }
     });
   }
 }
