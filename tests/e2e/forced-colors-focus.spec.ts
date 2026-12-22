@@ -85,9 +85,15 @@ for (const route of ALL_ROUTES) {
     const lastFooterLink = page.locator(".site-footer a").last();
     const stops: Stop[] = [];
     let reachedEnd = false;
-    while (!reachedEnd && stops.length < 200) {
+    for (let i = 0; i < 200 && !reachedEnd; i++) {
       await page.keyboard.press("Tab");
-      stops.push(await readFocusIndicator(page));
+      // Inside a player's built-in buttons the video stays the active element
+      // without matching :focus. The browser draws their focus mark, out of
+      // reach of page styles.
+      const inPlayerButtons = await page.evaluate(
+        () => document.activeElement?.matches("video:not(:focus)") ?? false,
+      );
+      if (!inPlayerButtons) stops.push(await readFocusIndicator(page));
       reachedEnd = await lastFooterLink.evaluate(
         (link) => link === document.activeElement,
       );
