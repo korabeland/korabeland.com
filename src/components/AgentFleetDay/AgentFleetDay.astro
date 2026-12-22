@@ -1,0 +1,229 @@
+---
+import DaySummary from "./DaySummary.astro";
+import JobRow from "./JobRow.astro";
+import ModelFilter from "./ModelFilter.astro";
+import {
+  fleetDay,
+  formatMinute,
+  MODEL_ORDER,
+  summarizeTimeline,
+} from "./timeline";
+
+const summary = summarizeTimeline(fleetDay.events);
+const lanes = MODEL_ORDER.map((model) => ({
+  ...summary.lanesByModel[model],
+  events: summary.events.filter((event) => event.model === model),
+})).filter((lane) => lane.events.length > 0);
+
+const percent = (minutes: number) =>
+  `${(minutes / summary.wallClockSpanMinutes) * 100}%`;
+---
+
+<section class="fleet-day" data-fleet-day-root>
+  <header class="fleet-day-header">
+    <h2>A day in the agent fleet</h2>
+    {fleetDay.illustrative && (
+      <p class="fleet-day-note">{fleetDay.note}</p>
+    )}
+  </header>
+
+  <ModelFilter />
+
+  <p class="fleet-day-key">
+    <span><i class="marker" data-marker="handoff" aria-hidden="true"></i>Handoff</span>
+    <span><i class="marker" data-marker="merge" aria-hidden="true"></i>Merge</span>
+  </p>
+
+  <div class="fleet-day-timeline" data-fleet-day-timeline>
+    <p class="fleet-day-axis" aria-hidden="true">
+      <span>{formatMinute(summary.earliestStartMinute)}</span>
+      <span>{formatMinute(summary.latestEndMinute)}</span>
+    </p>
+    {lanes.map((lane) => (
+      <section class="lane" data-lane={lane.model}>
+        <h3>{lane.displayName}</h3>
+        {/* The job rows below say the same in text, so the drawing is hidden from screen readers. */}
+        <div class="lane-track" aria-hidden="true">
+          {lane.events.map((event) => (
+            <span
+              class="lane-bar"
+              style={{
+                left: percent(event.startMinute - summary.earliestStartMinute),
+                width: percent(event.endMinute - event.startMinute),
+              }}
+            >
+              <i
+                class="marker"
+                data-marker={event.handoff === "merge" ? "merge" : "handoff"}
+              />
+            </span>
+          ))}
+        </div>
+        {lane.events.map((event) => (
+          <JobRow event={event} />
+        ))}
+      </section>
+    ))}
+  </div>
+
+  <DaySummary summary={summary} />
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>(
+    "[data-fleet-day-root]",
+  )) {
+    for (const box of root.querySelectorAll<HTMLInputElement>(
+      "[data-model-filter]",
+    )) {
+      const lane = root.querySelector<HTMLElement>(
+        `[data-lane="${box.dataset.modelFilter}"]`,
+      );
+      if (!lane) continue;
+      const apply = () => {
+        lane.hidden = !box.checked;
+      };
+      box.disabled = false;
+      box.addEventListener("change", apply);
+      // A browser can restore an unticked box on back navigation.
+      apply();
+    }
+  }
+</script>
+
+<style>
+  .fleet-day {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .fleet-day-header {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .fleet-day h2,
+  .fleet-day h3,
+  .fleet-day-note,
+  .fleet-day-key,
+  .fleet-day-axis {
+    margin: 0;
+  }
+
+  .fleet-day h2 {
+    font-size: 1.375rem;
+    font-weight: 700;
+  }
+
+  .fleet-day h3 {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .fleet-day-note {
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+  }
+
+  .fleet-day-key {
+    display: flex;
+    gap: var(--s-5);
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+
+  .fleet-day-key span {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+
+  .fleet-day-axis {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+
+  .fleet-day-timeline {
+    display: grid;
+    gap: var(--s-5);
+  }
+
+  .lane {
+    display: grid;
+    gap: var(--s-2);
+  }
+
+  .lane[hidden] {
+    display: none;
+  }
+
+  .lane-track {
+    position: relative;
+    height: 12px;
+    background: var(--paper-2);
+  }
+
+  .lane-bar {
+    position: absolute;
+    inset-block: 0;
+    background: var(--ink-mute);
+  }
+
+  .marker {
+    width: 4px;
+    height: 16px;
+    background: var(--signal);
+    /* Separates the marker from the grey bar beneath it. */
+    box-shadow: 0 0 0 2px var(--paper);
+  }
+
+  .marker[data-marker="merge"] {
+    width: 12px;
+    height: 12px;
+    background: var(--moss);
+    rotate: 45deg;
+  }
+
+  /* Markers centre on the end time, so the last one needs room past the track. */
+  .fleet-day-axis,
+  .lane-track {
+    margin-inline-end: 10px;
+  }
+
+  .lane-bar .marker {
+    position: absolute;
+    right: -2px;
+    top: -2px;
+  }
+
+  .lane-bar .marker[data-marker="merge"] {
+    right: -6px;
+    top: 0;
+  }
+
+  /* Forced colors repaints backgrounds and drops shadows, which would erase the
+     drawing. System colors survive it. */
+  @media (forced-colors: active) {
+    .lane-track {
+      outline: 1px solid CanvasText;
+    }
+
+    .lane-bar {
+      background: CanvasText;
+    }
+
+    /* The attribute matches the specificity of the merge colour rule. */
+    .marker[data-marker] {
+      background: Highlight;
+      outline: 1px solid Canvas;
+    }
+  }
+
+  /* The lane heading already names the model. */
+  .lane :global(.job-lane) {
+    display: none;
+  }
+</style>
