@@ -120,3 +120,20 @@ test("renders agent fleet day summary counts and span with no em dashes", async 
   );
   expect(await summary.innerText()).not.toContain("—");
 });
+
+// Source: KOC-76 plan, project 2: hiding a lane removes its jobs.
+test("unticking a model hides its lane and ticking it brings it back", async ({
+  page,
+}) => {
+  await page.goto("/dev/agent-fleet-day-preview");
+  const claude = page.getByRole("checkbox", { name: "Claude Code" });
+  const claudeLane = page.locator('[data-lane="claude"]');
+  const codexLane = page.locator('[data-lane="codex"]');
+
+  await claude.press("Space");
+  await expect(claudeLane).toBeHidden();
+  await expect(codexLane).toBeVisible();
+
+  await claude.press("Space");
+  await expect(claudeLane).toBeVisible();
+});

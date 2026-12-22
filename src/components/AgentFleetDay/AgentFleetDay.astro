@@ -173,36 +173,35 @@ const percent = (minutes: number) =>
   }
 
   .marker {
-    display: inline-block;
     width: 4px;
     height: 16px;
     background: var(--signal);
+    /* Separates the marker from the grey bar beneath it. */
+    box-shadow: 0 0 0 2px var(--paper);
   }
 
   .marker[data-marker="merge"] {
     width: 12px;
     height: 12px;
     background: var(--moss);
-    /* Separates the diamond from the grey bar beneath it. */
-    box-shadow: 0 0 0 2px var(--paper);
     rotate: 45deg;
+  }
+
+  /* Markers centre on the end time, so the last one needs room past the track. */
+  .fleet-day-axis,
+  .lane-track {
+    margin-inline-end: 10px;
   }
 
   .lane-bar .marker {
     position: absolute;
-    right: 0;
+    right: -2px;
     top: -2px;
   }
 
   .lane-bar .marker[data-marker="merge"] {
-    right: 4px;
+    right: -6px;
     top: 0;
-  }
-
-  /* JobRow is one unwrapped line, too wide for a phone. */
-  .lane :global(.job-row) {
-    flex-wrap: wrap;
-    row-gap: var(--s-1);
   }
 
   /* The lane heading already names the model. */

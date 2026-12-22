@@ -23,7 +23,9 @@ const { event } = Astro.props;
   .job-row {
     display: flex;
     align-items: baseline;
-    gap: 1rem;
+    /* Wraps so the row fits a phone. */
+    flex-wrap: wrap;
+    gap: var(--s-1) 1rem;
     padding: 0.5rem 0;
     border-bottom: 1px solid var(--rule);
   }
