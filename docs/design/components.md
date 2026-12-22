@@ -561,6 +561,15 @@ patterns, one shadcn/ui boxed Alert layout):
 
 ---
 
+### ShiftDiagram
+
+`src/components/ShiftDiagram/ShiftDiagram.astro`. A diagram as committed
+artwork, one rendering per shift. Props: `base` (public path; files are
+`<base>-{day,night}-{680,1248}.{avif,webp}`, 3:2), `alt`, an optional
+`caption`, and optional `stacked` dimensions for `-stacked` artwork shown up
+to 480px wide. The shift is chosen in CSS from `html[data-time]`; no client JS.
+Used by `/lab/escalation-break-even` and `/lab/will-it-fit`.
+
 ### OffTrail
 
 `components/OffTrail/OffTrail.astro` — the shared 404-adjacent empty state.

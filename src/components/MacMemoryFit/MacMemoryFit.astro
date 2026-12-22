@@ -107,7 +107,7 @@ const groups = ["best", "chat", "small"] as const;
     <div class="quick-picks">
       {
         quickPickRamGb.map((gb) => (
-          <button type="button" data-ram-gb={gb} disabled>
+          <button type="button" data-ram-gb={gb} aria-pressed={gb === initialRamGb ? "true" : "false"} disabled>
             {gb} GB
           </button>
         ))
@@ -244,6 +244,9 @@ const groups = ["best", "chat", "small"] as const;
     // The bounds come from the input's min and max attributes, set from memoryBounds on the server.
     const invalid = Number.isNaN(ramGb) || ramGb < Number(ramInput.min) || ramGb > Number(ramInput.max);
     setMemoryInvalid(invalid);
+    for (const btn of quickPickButtons) {
+      btn.setAttribute("aria-pressed", Number(btn.dataset.ramGb) === ramGb ? "true" : "false");
+    }
     if (invalid) return;
 
     const selectedModelId = section.querySelector<HTMLInputElement>('input[name="selectedModel"]:checked')?.value;
@@ -441,10 +444,10 @@ const groups = ["best", "chat", "small"] as const;
     if (!selectedId) return;
 
     const radio = section.querySelector<HTMLInputElement>(`input[name="selectedModel"][value="${selectedId}"]`);
-    if (radio && !radio.checked) {
+    if (radio) {
       radio.checked = true;
       updateFit();
-      // The pick may sit in a tab the reader is not on, so show its tab.
+      // The pick may sit in a tab the reader is not on, even when it is unchanged, so show its tab.
       const category = models.find((m) => m.id === selectedId)?.category;
       if (category) showGroup(category);
     }
@@ -580,6 +583,7 @@ const groups = ["best", "chat", "small"] as const;
     min-width: 60px;
   }
 
+  .quick-picks button[aria-pressed="true"],
   .quick-picks button:hover:not(:disabled),
   .quick-picks button:focus-visible {
     background: var(--ink);
@@ -590,6 +594,16 @@ const groups = ["best", "chat", "small"] as const;
   .quick-picks button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  /* Forced colors repaint every button fill alike; opting out keeps the selection visible. */
+  @media (forced-colors: active) {
+    .quick-picks button[aria-pressed="true"] {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+      border-color: Highlight;
+    }
   }
 
   .memory-error {

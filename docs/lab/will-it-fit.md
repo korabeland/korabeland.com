@@ -1,6 +1,6 @@
 # Will it fit on my device?
 
-Status: story brief, device-first flow, and final page copy approved. Shared-memory day/night diagram artwork is deferred to the wiring step (`KOC-124`) because the image generation allowance was spent during this task.
+Status: story brief, device-first flow, and final page copy approved. The page and its shared-memory diagram are built; the diagram and built page await review.
 
 Route: `/lab/will-it-fit`
 Dev preview: `/dev/will-it-fit-preview` (returns 404 in production)
@@ -13,6 +13,7 @@ All memory figures in this spec are **approximate estimates, not live measuremen
 - **Device first, not model first:** Readers choose their **device type** and enter their **memory in GB** first (default `48`, with quick-pick buttons for `8`, `16`, `24`, `32`, `48`, `64`, and `128`).
 - **Any device:** Supports Apple Silicon Macs (unified memory), Windows/Linux PCs with dedicated GPUs (VRAM), and CPU + system RAM setups.
 - **No "apps kept open" category picker:** Instead, reserve a clear slice for the operating system and other apps and remind readers to leave breathing room.
+- **Quick picks show the current size:** the quick pick matching the entered memory looks selected (approved at the built-page review).
 - **Models as compact tabbed output rows:** Place the stacked memory bar and verdict **directly after the device inputs and before the model selector**, so changes stay visible without scrolling. Below the bar, group models into three compact tabs (`Coding & heavy work`, `Writing & summaries`, `Small & voice tools`) rendered as single-line selectable rows instead of a tall card grid. Automatically highlight a default pick that fits the entered memory.
 - **Speed vs dense accuracy:** Highlight why fast sparse (MoE) picks like `Qwen 4 35B A3B` feel snappy in tokens per second, while dense models like `Muse Glimmer 1.5` can score better on coding tasks at slower speed.
 - **Current open-weight models:** Include `Qwen 4 35B A3B`, `Qwen 3.8 28B`, `Gemma 4 26B A4B`, `Muse Glimmer 1.5`, `Gemma 4 31B`, `Gemma 4 12B`, `Qwen 3.5 9B`, `Qwen 3.5 4B`, and `NVIDIA Parakeet TDT 0.6B v3`. Include version numbers on every Qwen mention. Omit release dates in UI copy.
@@ -23,7 +24,7 @@ All memory figures in this spec are **approximate estimates, not live measuremen
 ## Visuals
 
 1. **Interactive stacked memory bar (approved):** Displays `System room`, `Model (baseline)`, `Chat buffer (cache)`, and any overflow past total device memory, using `site-stack`.
-2. **Shared-memory day/night diagram (deferred to `KOC-124`):** Matching light and dark editorial line-art artwork explaining unified memory vs separate RAM/VRAM, generated per `d:site-diagrams-image-gen` once image generation allowance is available. Never hand-build HTML/CSS box diagrams as a substitute.
+2. **Shared-memory day/night diagram:** Matching light and dark editorial line-art artwork explaining unified memory vs separate RAM/VRAM, generated per `d:site-diagrams-image-gen`. The files are `public/lab/will-it-fit/memory-{day,night}-{680,1248}.{avif,webp}`, plus a `-stacked` phone variant of each shift. Never hand-build HTML/CSS box diagrams as a substitute.
 
 ## Formula
 
@@ -170,7 +171,7 @@ These estimates use a simple, standard formula for conversation memory and typic
 - `KOC-118` (`neighbours.ts`): update brief from fixed "apps kept open" list to the 3 device types (`mac`, `gpu`, `cpu`) and quick-pick RAM presets (`8, 16, 24, 32, 48, 64, 128`).
 - `KOC-119` (`memory.ts`): use `reserveGb`, `weightsGb`, `kvCacheGb`, `totalGb`, `headroomGb`, and `fitStatus` rules above.
 - `KOC-120` (`tests/mac-memory-fit.test.ts`): assert the worked test cases table above.
-- `KOC-121` (`BudgetBar.astro`), `KOC-122` (`Pickers.astro`), `KOC-123` (`MacMemoryFit.astro`): follow `site-pickers` and `site-stack` from `docs/design/components.md`.
+- `KOC-121` (`BudgetBar.astro`), `KOC-123` (`MacMemoryFit.astro`): follow `site-pickers` and `site-stack` from `docs/design/components.md`.
 - `KOC-124` (page, preview route, copy): wire approved copy above, generate deferred day/night shared-memory diagram artwork, and run built-page review with the captain.
 - `KOC-125` (`tests/e2e/mac-memory-fit.spec.ts`): verify device-first RAM input, quick picks, recommendation switching, and accessibility.
 - `KOC-126` (index entry and ship): list `/lab/will-it-fit` in `src/lib/lab-tools.ts`.

@@ -1,5 +1,7 @@
 ---
 import EscalationCalc from "../../components/EscalationCalc/EscalationCalc.astro";
+import LabToolPage from "../../components/LabToolPage/LabToolPage.astro";
+import ShiftDiagram from "../../components/ShiftDiagram/ShiftDiagram.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { serializeJsonLd } from "../../lib/json-ld";
 
@@ -25,69 +27,21 @@ const jsonLd = {
 >
   <script is:inline type="application/ld+json" slot="jsonld" set:html={serializeJsonLd(jsonLd)} />
 
-  <article class="tool-page">
-    <a class="t-label back-link" href="/lab">← all tinkering</a>
-
-    <header class="tool-head">
-      <p class="t-label tool-eyebrow">lab · interactive tool</p>
-      <h1 class="t-display tool-title">{title}</h1>
-      <p class="tool-lead">
-        Running a local AI model looks free until it gets stuck in a loop and
-        needs a cloud model to bail it out. Move the sliders below to see when a
-        local model plus a cheap monitor still beats sending the job straight to
-        the cloud.
-      </p>
-    </header>
+  <LabToolPage title={title}>
+    <Fragment slot="lead">
+      Running a local AI model looks free until it gets stuck in a loop and
+      needs a cloud model to bail it out. Move the sliders below to see when a
+      local model plus a cheap monitor still beats sending the job straight to
+      the cloud.
+    </Fragment>
 
     <EscalationCalc />
 
-    <figure class="routing-diagram" aria-labelledby="routing-caption">
-      <figcaption id="routing-caption" class="t-label routing-caption">
-        routing flow · one job, local model, cheap monitor, two outcomes
-      </figcaption>
-      <div class="routing-stack">
-        <picture class="routing-picture routing-day">
-          <source
-            type="image/avif"
-            srcset="/lab/escalation-break-even/routing-day-680.avif 680w, /lab/escalation-break-even/routing-day-1248.avif 1248w"
-            sizes="(max-width: 680px) 100vw, 680px"
-          />
-          <source
-            type="image/webp"
-            srcset="/lab/escalation-break-even/routing-day-680.webp 680w, /lab/escalation-break-even/routing-day-1248.webp 1248w"
-            sizes="(max-width: 680px) 100vw, 680px"
-          />
-          <img
-            src="/lab/escalation-break-even/routing-day-680.webp"
-            alt="Flow diagram showing a job with a given token size running first on a local model with low compute cost, then checked by a cheap monitor for loops or failures. On pass, it finishes locally with local plus monitor cost only. When flagged, it escalates to the cloud and adds the full cloud takeover cost."
-            width="1248"
-            height="832"
-            loading="lazy"
-            decoding="async"
-          />
-        </picture>
-        <picture class="routing-picture routing-night">
-          <source
-            type="image/avif"
-            srcset="/lab/escalation-break-even/routing-night-680.avif 680w, /lab/escalation-break-even/routing-night-1248.avif 1248w"
-            sizes="(max-width: 680px) 100vw, 680px"
-          />
-          <source
-            type="image/webp"
-            srcset="/lab/escalation-break-even/routing-night-680.webp 680w, /lab/escalation-break-even/routing-night-1248.webp 1248w"
-            sizes="(max-width: 680px) 100vw, 680px"
-          />
-          <img
-            src="/lab/escalation-break-even/routing-night-680.webp"
-            alt="Flow diagram showing a job with a given token size running first on a local model with low compute cost, then checked by a cheap monitor for loops or failures. On pass, it finishes locally with local plus monitor cost only. When flagged, it escalates to the cloud and adds the full cloud takeover cost."
-            width="1248"
-            height="832"
-            loading="lazy"
-            decoding="async"
-          />
-        </picture>
-      </div>
-    </figure>
+    <ShiftDiagram
+      base="/lab/escalation-break-even/routing"
+      caption="routing flow · one job, local model, cheap monitor, two outcomes"
+      alt="Flow diagram showing a job with a given token size running first on a local model with low compute cost, then checked by a cheap monitor for loops or failures. On pass, it finishes locally with local plus monitor cost only. When flagged, it escalates to the cloud and adds the full cloud takeover cost."
+    />
 
     <section class="tool-prose" aria-labelledby="how-heading">
       <h2 id="how-heading">How the numbers work</h2>
@@ -121,86 +75,5 @@ const jsonLd = {
         verdict as a starting gut-check before you measure a real week of jobs.
       </p>
     </section>
-  </article>
+  </LabToolPage>
 </BaseLayout>
-
-<style>
-  .tool-page {
-    max-width: var(--w-prose);
-    margin-inline: auto;
-    padding: var(--s-7) var(--s-4) var(--s-8);
-    display: grid;
-    gap: var(--s-6);
-  }
-  .back-link {
-    color: var(--ink-soft);
-    text-decoration: none;
-    justify-self: start;
-  }
-  .back-link:hover {
-    color: var(--ink);
-  }
-  .back-link:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-  }
-  .tool-head {
-    display: grid;
-    gap: var(--s-3);
-  }
-  .tool-eyebrow {
-    margin: 0;
-  }
-  .tool-title {
-    margin: 0;
-    font-size: clamp(28px, 4vw, 40px);
-  }
-  .tool-lead {
-    margin: 0;
-    font-size: 17px;
-    line-height: 1.6;
-    color: var(--ink-soft);
-  }
-  .tool-prose {
-    display: grid;
-    gap: var(--s-3);
-  }
-  .tool-prose h2 {
-    margin: 0;
-    font-size: 1.25rem;
-  }
-  .tool-prose p {
-    margin: 0;
-    line-height: 1.65;
-    color: var(--ink-soft);
-  }
-  .routing-diagram {
-    margin: 0;
-    display: grid;
-    gap: var(--s-3);
-  }
-  .routing-caption {
-    margin: 0;
-  }
-  .routing-stack {
-    width: 100%;
-    overflow: hidden;
-    border: 1px solid var(--rule);
-    background: var(--paper-2);
-  }
-  .routing-picture {
-    display: none;
-  }
-  :global(html[data-time="day"]) .routing-night {
-    display: none;
-  }
-  :global(html[data-time="day"]) .routing-day,
-  :global(html:not([data-time="day"])) .routing-night {
-    display: block;
-  }
-  .routing-picture img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-</style>

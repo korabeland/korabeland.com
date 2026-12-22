@@ -1,0 +1,86 @@
+---
+interface Props {
+  /** Public path without the shift, width and extension: `<base>-{day,night}-{680,1248}.{avif,webp}`. */
+  base: string;
+  alt: string;
+  caption?: string;
+  /** Size of the optional `<base>-{day,night}-stacked.{avif,webp}` phone artwork. */
+  stacked?: { width: number; height: number };
+}
+
+const { base, alt, caption, stacked } = Astro.props;
+const captionId = caption ? `${base.split("/").pop()}-caption` : undefined;
+const shifts = ["day", "night"] as const;
+---
+
+<figure class="shift-diagram" aria-labelledby={captionId}>
+  {caption && <figcaption id={captionId} class="t-label shift-caption">{caption}</figcaption>}
+  <div class="shift-stack">
+    {
+      shifts.map((shift) => (
+        <picture class={`shift-picture shift-${shift}`}>
+          {stacked &&
+            (["avif", "webp"] as const).map((format) => (
+              <source
+                media="(max-width: 480px)"
+                type={`image/${format}`}
+                srcset={`${base}-${shift}-stacked.${format}`}
+                width={stacked.width}
+                height={stacked.height}
+              />
+            ))}
+          <source
+            type="image/avif"
+            srcset={`${base}-${shift}-680.avif 680w, ${base}-${shift}-1248.avif 1248w`}
+            sizes="(max-width: 680px) 100vw, 680px"
+          />
+          <source
+            type="image/webp"
+            srcset={`${base}-${shift}-680.webp 680w, ${base}-${shift}-1248.webp 1248w`}
+            sizes="(max-width: 680px) 100vw, 680px"
+          />
+          <img
+            src={`${base}-${shift}-680.webp`}
+            alt={alt}
+            width="1248"
+            height="832"
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
+      ))
+    }
+  </div>
+</figure>
+
+<style>
+  .shift-diagram {
+    margin: 0;
+    display: grid;
+    gap: var(--s-3);
+  }
+  .shift-caption {
+    margin: 0;
+  }
+  .shift-stack {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    background: var(--paper-2);
+  }
+  .shift-picture {
+    display: none;
+  }
+  :global(html[data-time="day"]) .shift-night {
+    display: none;
+  }
+  :global(html[data-time="day"]) .shift-day,
+  :global(html:not([data-time="day"])) .shift-night {
+    display: block;
+  }
+  .shift-picture img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>
