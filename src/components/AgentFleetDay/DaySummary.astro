@@ -1,0 +1,44 @@
+---
+import type { TimelineSummary } from "./timeline";
+import { formatMinute } from "./timeline";
+
+interface Props {
+  summary: TimelineSummary;
+}
+const { summary } = Astro.props;
+
+const spanStart = formatMinute(summary.earliestStartMinute);
+const spanEnd = formatMinute(summary.latestEndMinute);
+const eventLabel = summary.totalEvents === 1 ? "event" : "events";
+const handoffLabel = summary.notMergedCount === 1 ? "handoff" : "handoffs";
+const mergeLabel = summary.mergedCount === 1 ? "merge" : "merges";
+---
+
+<div class="day-summary" aria-live="polite" aria-atomic="true">
+  <p data-total-events>{summary.totalEvents} {eventLabel}</p>
+  <p data-not-merged-count>{summary.notMergedCount} {handoffLabel}</p>
+  <p data-merged-count>{summary.mergedCount} {mergeLabel}</p>
+  <p data-span>
+    {spanStart} to {spanEnd}, a {summary.wallClockSpanMinutes}-minute span
+  </p>
+</div>
+
+<style>
+  .day-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    border: 1px solid var(--rule);
+    padding: var(--s-3) var(--s-4);
+  }
+
+  .day-summary p {
+    margin: 0;
+  }
+
+  .day-summary [data-span] {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+</style>
