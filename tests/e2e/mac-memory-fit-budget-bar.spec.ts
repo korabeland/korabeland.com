@@ -93,3 +93,25 @@ for (const shift of ["day", "night"]) {
     expect(violations).toEqual([]);
   });
 }
+
+// Source: docs/lab/will-it-fit.md, "Automatically highlight a default pick that
+// fits the entered memory": the pick has to be on screen, even when it is unchanged.
+test("shows the recommended row after a memory change made from another tab", async ({
+  page,
+}) => {
+  await page.goto("/lab/will-it-fit");
+  const pick = page.locator(".model-row input:checked");
+  await page.getByRole("button", { name: "64 GB", exact: true }).click();
+  const pickAt64 = await pick.getAttribute("value");
+  await page.getByRole("tab", { name: "Writing & summaries" }).click();
+  await expect(pick).toBeHidden();
+
+  // 128 GB recommends the same model as 64 GB, so only the tab has to move.
+  await page.getByRole("button", { name: "128 GB", exact: true }).click();
+
+  await expect(
+    page.getByRole("tab", { name: "Coding & heavy work" }),
+  ).toHaveAttribute("aria-selected", "true");
+  await expect(pick).toBeVisible();
+  await expect(pick).toHaveAttribute("value", pickAt64 ?? "");
+});

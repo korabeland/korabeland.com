@@ -441,10 +441,10 @@ const groups = ["best", "chat", "small"] as const;
     if (!selectedId) return;
 
     const radio = section.querySelector<HTMLInputElement>(`input[name="selectedModel"][value="${selectedId}"]`);
-    if (radio && !radio.checked) {
+    if (radio) {
       radio.checked = true;
       updateFit();
-      // The pick may sit in a tab the reader is not on, so show its tab.
+      // The pick may sit in a tab the reader is not on, even when it is unchanged, so show its tab.
       const category = models.find((m) => m.id === selectedId)?.category;
       if (category) showGroup(category);
     }
