@@ -1,6 +1,6 @@
 # Will it fit on my device?
 
-Status: story brief, device-first flow, and final page copy approved. Shared-memory day/night diagram artwork is deferred to the wiring step (`KOC-124`) because the image generation allowance was spent during this task.
+Status: story brief, device-first flow, and final page copy approved. The page and its shared-memory diagram are built; the diagram and built page await review.
 
 Route: `/lab/will-it-fit`
 Dev preview: `/dev/will-it-fit-preview` (returns 404 in production)
@@ -23,7 +23,7 @@ All memory figures in this spec are **approximate estimates, not live measuremen
 ## Visuals
 
 1. **Interactive stacked memory bar (approved):** Displays `System room`, `Model (baseline)`, `Chat buffer (cache)`, and any overflow past total device memory, using `site-stack`.
-2. **Shared-memory day/night diagram (deferred to `KOC-124`):** Matching light and dark editorial line-art artwork explaining unified memory vs separate RAM/VRAM, generated per `d:site-diagrams-image-gen` once image generation allowance is available. Never hand-build HTML/CSS box diagrams as a substitute.
+2. **Shared-memory day/night diagram:** Matching light and dark editorial line-art artwork explaining unified memory vs separate RAM/VRAM, generated per `d:site-diagrams-image-gen`. The files are `public/lab/will-it-fit/memory-{day,night}-{680,1248}.{avif,webp}`, plus a `-stacked` phone variant of each shift. Never hand-build HTML/CSS box diagrams as a substitute.
 
 ## Formula
 

@@ -1,6 +1,7 @@
 ---
 import LabToolPage from "../../components/LabToolPage/LabToolPage.astro";
 import MacMemoryFit from "../../components/MacMemoryFit/MacMemoryFit.astro";
+import ShiftDiagram from "../../components/ShiftDiagram/ShiftDiagram.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { serializeJsonLd } from "../../lib/json-ld";
 
@@ -51,6 +52,11 @@ const jsonLd = {
         your system RAM if you do not mind slower processor speeds. Either way,
         leave breathing room for your operating system and everyday apps.
       </p>
+      <ShiftDiagram
+        base="/lab/will-it-fit/memory"
+        stacked={{ width: 600, height: 1102 }}
+        alt="Diagram of two memory layouts. On an Apple Silicon Mac, the processor and graphics share one pool of unified memory. On a Windows or Linux PC, the processor uses system RAM and the graphics card has its own separate VRAM."
+      />
     </section>
 
     <section class="tool-prose" aria-labelledby="download-heading">
