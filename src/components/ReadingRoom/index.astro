@@ -150,6 +150,18 @@ const videoDescription = heroVideoDescription?.trim() || undefined;
   <RightSidebar marginNotes={marginNotes} />
 </article>
 
+<script>
+  // Focus leaves a partly visible video where it is, so Shift+Tab into it can
+  // leave its top under the sticky header. scrollIntoView honours the root
+  // scroll-padding-top. Chromium sends no key events once the video's controls
+  // hold focus, and the video never matches :focus-visible, so this keys on
+  // focus and skips :active to keep a click from moving the page.
+  const video = document.querySelector<HTMLVideoElement>(".hero-video");
+  video?.addEventListener("focus", () => {
+    if (!video.matches(":active")) video.scrollIntoView({ block: "nearest" });
+  });
+</script>
+
 <style>
   .return {
     padding: var(--s-5) var(--s-6) 0;
