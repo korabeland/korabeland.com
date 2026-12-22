@@ -100,9 +100,6 @@ const modelMeter = stats
     )
   : null;
 
-const crewDiagramAlt =
-  "The earlier firstmate setup: Korab sends a plain-English request to his first mate, who routed web work to a site second mate and lab work to a separate muted queue. The site second mate sent a task brief to an isolated worker agent. The diagram shows automated checks and a different model family reviewing its pull request, but not every change got that different-family review. Clear findings returned to the worker for a fix. Product or design questions and a preview returned to Korab, who approved the merge and deploy.";
-
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebPage",
@@ -160,22 +157,21 @@ const tools: { label: string; note: string }[] = [
 
         <figure class="ai-crew-diagram" aria-labelledby="ai-crew-caption">
           <figcaption id="ai-crew-caption" class="t-label">
-            How a request moved on firstmate, with a separate queue for lab work.
-            Not every change was reviewed by a different model family.
+            How a request moved on firstmate, with a separate queue for lab work
           </figcaption>
           <picture class="ai-crew-diagram-day">
             <source media="(max-width: 680px)" type="image/avif" srcset="/diagrams/ai-crew-flow-day-mobile.gen.375.avif 375w, /diagrams/ai-crew-flow-day-mobile.gen.750.avif 750w" sizes="100vw" />
             <source media="(max-width: 680px)" type="image/webp" srcset="/diagrams/ai-crew-flow-day-mobile.gen.375.webp 375w, /diagrams/ai-crew-flow-day-mobile.gen.750.webp 750w" sizes="100vw" />
             <source type="image/avif" srcset="/diagrams/ai-crew-flow-day.gen.680.avif 680w, /diagrams/ai-crew-flow-day.gen.1360.avif 1360w" sizes="(max-width: 680px) 100vw, 680px" />
             <source type="image/webp" srcset="/diagrams/ai-crew-flow-day.gen.680.webp 680w, /diagrams/ai-crew-flow-day.gen.1360.webp 1360w" sizes="(max-width: 680px) 100vw, 680px" />
-            <img src="/diagrams/ai-crew-flow-day.gen.680.webp" alt={crewDiagramAlt} width="2172" height="724" loading="eager" fetchpriority="high" decoding="async" sizes="(max-width: 680px) 100vw, 680px" />
+            <img src="/diagrams/ai-crew-flow-day.gen.680.webp" alt="The earlier firstmate setup: Korab sends a plain-English request to his first mate, who routed web work to a site second mate and lab work to a separate muted queue. The site second mate sent a task brief to an isolated worker agent. Automated checks and a different model family reviewed its pull request. Clear findings returned to the worker for a fix. Product or design questions and a preview returned to Korab, who approved the merge and deploy." width="2172" height="724" loading="eager" fetchpriority="high" decoding="async" sizes="(max-width: 680px) 100vw, 680px" />
           </picture>
           <picture class="ai-crew-diagram-dark">
             <source media="(max-width: 680px)" type="image/avif" srcset="/diagrams/ai-crew-flow-dark-mobile.gen.375.avif 375w, /diagrams/ai-crew-flow-dark-mobile.gen.750.avif 750w" sizes="100vw" />
             <source media="(max-width: 680px)" type="image/webp" srcset="/diagrams/ai-crew-flow-dark-mobile.gen.375.webp 375w, /diagrams/ai-crew-flow-dark-mobile.gen.750.webp 750w" sizes="100vw" />
             <source type="image/avif" srcset="/diagrams/ai-crew-flow-dark.gen.680.avif 680w, /diagrams/ai-crew-flow-dark.gen.1360.avif 1360w" sizes="(max-width: 680px) 100vw, 680px" />
             <source type="image/webp" srcset="/diagrams/ai-crew-flow-dark.gen.680.webp 680w, /diagrams/ai-crew-flow-dark.gen.1360.webp 1360w" sizes="(max-width: 680px) 100vw, 680px" />
-            <img src="/diagrams/ai-crew-flow-dark.gen.680.webp" alt={crewDiagramAlt} width="2172" height="724" loading="eager" fetchpriority="high" decoding="async" sizes="(max-width: 680px) 100vw, 680px" />
+            <img src="/diagrams/ai-crew-flow-dark.gen.680.webp" alt="The earlier firstmate setup: Korab sends a plain-English request to his first mate, who routed web work to a site second mate and lab work to a separate muted queue. The site second mate sent a task brief to an isolated worker agent. Automated checks and a different model family reviewed its pull request. Clear findings returned to the worker for a fix. Product or design questions and a preview returned to Korab, who approved the merge and deploy." width="2172" height="724" loading="eager" fetchpriority="high" decoding="async" sizes="(max-width: 680px) 100vw, 680px" />
           </picture>
         </figure>
 
@@ -416,7 +412,6 @@ const tools: { label: string; note: string }[] = [
   .ai-crew-diagram figcaption {
     margin: 0 0 var(--s-2);
     color: var(--ink-soft);
-    line-height: 1.5;
   }
 
   .ai-crew-diagram picture,

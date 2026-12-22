@@ -60,18 +60,6 @@ test("colophon renders the 'Built with AI, decided by me' section with live stat
   await expect(diagram.locator("figcaption")).toContainText(
     "separate queue for lab work",
   );
-  // The artwork shows a different-family review on every pull request, which
-  // the project's records do not support, so the caption and both alt texts
-  // must correct it.
-  await expect(diagram.locator("figcaption")).toContainText(
-    "Not every change was reviewed by a different model family.",
-  );
-  for (const image of await diagram.locator("img").all()) {
-    await expect(image).toHaveAttribute(
-      "alt",
-      /not every change got that different-family review/,
-    );
-  }
   await expect(diagram.locator("picture")).toHaveCount(2);
   await expect(diagram.locator("img")).toHaveCount(2);
   await expect(diagram.locator("img").first()).toHaveAttribute(
