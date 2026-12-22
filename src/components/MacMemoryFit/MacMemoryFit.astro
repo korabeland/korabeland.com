@@ -97,8 +97,12 @@ const groups = ["best", "chat", "small"] as const;
       max={memoryBounds.max}
       step={memoryBounds.step}
       value={initialRamGb}
+      aria-describedby="memory-error"
       disabled
     />
+    <p id="memory-error" class="memory-error" role="alert" hidden>
+      Enter a memory size from {memoryBounds.min} to {memoryBounds.max} GB.
+    </p>
 
     <div class="quick-picks">
       {
@@ -224,11 +228,23 @@ const groups = ["best", "chat", "small"] as const;
   // Remove the no-script note.
   noScriptNote?.remove();
 
+  const memoryError = section.querySelector<HTMLElement>("#memory-error");
+
+  // Show the range message and dim the results while the memory value is out of range.
+  const setMemoryInvalid = (invalid: boolean) => {
+    if (memoryError) memoryError.hidden = !invalid;
+    ramInput.setAttribute("aria-invalid", String(invalid));
+    section.toggleAttribute("data-memory-invalid", invalid);
+  };
+
   // Update the BudgetBar and every row's fit label live.
   const updateFit = () => {
     const deviceType = deviceSelect.value as DeviceType;
     const ramGb = Number(ramInput.value);
-    if (Number.isNaN(ramGb) || ramGb < 4 || ramGb > 512) return;
+    // The bounds come from the input's min and max attributes, set from memoryBounds on the server.
+    const invalid = Number.isNaN(ramGb) || ramGb < Number(ramInput.min) || ramGb > Number(ramInput.max);
+    setMemoryInvalid(invalid);
+    if (invalid) return;
 
     const selectedModelId = section.querySelector<HTMLInputElement>('input[name="selectedModel"]:checked')?.value;
     if (!selectedModelId) return;
@@ -366,10 +382,12 @@ const groups = ["best", "chat", "small"] as const;
     }
   };
 
-  // Show one tab's panel and mark its tab selected.
+  // Show one tab's panel and mark its tab selected. Only the selected tab sits in the Tab order.
   const showGroup = (group: string) => {
     for (const other of tabButtons) {
-      other.setAttribute("aria-selected", other.getAttribute("aria-controls") === `panel-${group}` ? "true" : "false");
+      const selected = other.getAttribute("aria-controls") === `panel-${group}`;
+      other.setAttribute("aria-selected", selected ? "true" : "false");
+      other.tabIndex = selected ? 0 : -1;
     }
     for (const panel of section.querySelectorAll<HTMLElement>('[role="tabpanel"]')) {
       panel.hidden = panel.id !== `panel-${group}`;
@@ -455,11 +473,29 @@ const groups = ["best", "chat", "small"] as const;
   });
 
   tabButtons.forEach((btn) => {
+    btn.tabIndex = btn.getAttribute("aria-selected") === "true" ? 0 : -1;
     btn.addEventListener("click", () => {
       const group = btn.getAttribute("aria-controls")?.replace("panel-", "");
       if (!group) return;
 
       showGroup(group);
+    });
+    // Arrow keys, Home and End move between tabs, as the ARIA tab pattern expects.
+    btn.addEventListener("keydown", (event) => {
+      const last = tabButtons.length - 1;
+      const index = Array.from(tabButtons).indexOf(btn);
+      const next =
+        event.key === "ArrowRight" ? (index + 1) % tabButtons.length
+        : event.key === "ArrowLeft" ? (index - 1 + tabButtons.length) % tabButtons.length
+        : event.key === "Home" ? 0
+        : event.key === "End" ? last
+        : -1;
+      if (next < 0) return;
+      event.preventDefault();
+      const target = tabButtons[next];
+      target.focus();
+      const group = target.getAttribute("aria-controls")?.replace("panel-", "");
+      if (group) showGroup(group);
     });
   });
 
@@ -554,6 +590,18 @@ const groups = ["best", "chat", "small"] as const;
   .quick-picks button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  .memory-error {
+    margin: var(--s-2) 0 0;
+    font-size: 13px;
+    color: var(--danger, #b42318);
+  }
+
+  /* Results shown for the last valid memory value stay visible but read as stale. */
+  [data-memory-invalid] .tabs,
+  [data-memory-invalid] :global([data-budget-bar]) {
+    opacity: 0.5;
   }
 
   .caveat {
