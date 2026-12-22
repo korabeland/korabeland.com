@@ -8,6 +8,7 @@ import {
   reserveGb,
   totalGb,
 } from "../../components/MacMemoryFit/memory";
+import Pickers from "../../components/MacMemoryFit/Pickers.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
 if (import.meta.env.PROD) return new Response("Not found", { status: 404 });
@@ -62,11 +63,30 @@ const overflowFit = fitStatus(overflowHeadroom, 16);
         modelName="Qwen 4 35B A3B (4-bit)"
       />
     </section>
+
+    <section class="case" data-case="pickers">
+      <h2>Device and model pickers (48 GB Mac, Qwen 4 35B A3B selected)</h2>
+      <Pickers totalRamGb={48} selectedModelId="qwen4_35b" activeGroup="best">
+        <div slot="memory-bar">
+          <BudgetBar
+            totalRamGb={48}
+            reserveGb={comfortableReserve}
+            weightsGb={comfortableWeights}
+            cacheGb={comfortableCache}
+            totalGb={comfortableTotal}
+            headroomGb={comfortableHeadroom}
+            fit={comfortableFit}
+            modelName="Qwen 4 35B A3B (4-bit)"
+          />
+        </div>
+      </Pickers>
+    </section>
   </div>
 </BaseLayout>
 <style>
   .preview {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-6);
     max-width: var(--w-prose);
     margin-inline: auto;
@@ -75,6 +95,7 @@ const overflowFit = fitStatus(overflowHeadroom, 16);
 
   .case {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-3);
   }
 
