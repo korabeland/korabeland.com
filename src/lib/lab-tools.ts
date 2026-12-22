@@ -18,6 +18,12 @@ export const labTools: LabTool[] = [
     href: "/lab/agent-fleet-day",
   },
   {
+    title: "Will it fit on my device?",
+    description:
+      "Running AI locally feels free until a model freezes your machine or crashes on a long chat.",
+    href: "/lab/will-it-fit",
+  },
+  {
     title: "Deploy Shield",
     description:
       "A GitHub template for TypeScript code that AI agents write. Automated checks run on every change, and nothing deploys to production until they pass.",

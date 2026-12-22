@@ -1,6 +1,6 @@
 # Will it fit on my device?
 
-Status: story brief, device-first flow, and final page copy approved. The page and its shared-memory diagram are built; the diagram and built page await review.
+Status: story brief, device-first flow, and final page copy approved. The page and its shared-memory diagram are built and reviewed, and `/lab` lists the page.
 
 Route: `/lab/will-it-fit`
 Dev preview: `/dev/will-it-fit-preview` (returns 404 in production)
@@ -18,7 +18,7 @@ All memory figures in this spec are **approximate estimates, not live measuremen
 - **Speed vs dense accuracy:** Highlight why fast sparse (MoE) picks like `Qwen 4 35B A3B` feel snappy in tokens per second, while dense models like `Muse Glimmer 1.5` can score better on coding tasks at slower speed.
 - **Current open-weight models:** Include `Qwen 4 35B A3B`, `Qwen 3.8 28B`, `Gemma 4 26B A4B`, `Muse Glimmer 1.5`, `Gemma 4 31B`, `Gemma 4 12B`, `Qwen 3.5 9B`, `Qwen 3.5 4B`, and `NVIDIA Parakeet TDT 0.6B v3`. Include version numbers on every Qwen mention. Omit release dates in UI copy.
 - **Component picks (settled in `docs/design/components.md`):**
-  - Device, memory, and picker controls: `site-pickers` (native selects, numeric input, quick-pick buttons, lab range).
+  - Device, memory, and picker controls: `site-pickers` (native select, numeric input, quick-pick buttons, tabbed radio rows).
   - Memory budget bar and breakdown: `site-stack` (site stacked bar with `Comfortable`, `Tight`, and `Won't fit` fit labels).
 
 ## Visuals
