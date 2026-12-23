@@ -292,4 +292,16 @@ const limitPct = isOverflow ? pct(Math.max(0, totalRamGb)) : undefined;
     font-size: 15px;
     color: var(--ink-soft);
   }
+
+  /* Forced colors repaints every fill alike, so outlines keep the parts apart. */
+  @media (forced-colors: active) {
+    .bar-track {
+      outline: 1px solid CanvasText;
+    }
+
+    .bar-segment,
+    .swatch {
+      border: 1px solid CanvasText;
+    }
+  }
 </style>

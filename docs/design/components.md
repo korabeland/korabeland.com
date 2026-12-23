@@ -558,8 +558,9 @@ interactive `/lab` tools. Consumers: `/lab/escalation-break-even`,
 | `.lab-field` | Label stacked over its control | One labelled input |
 
 Yellow marks the current choice or the slider's ball, always inside an ink ring
-or a `--signal-edge` outline. Forced-colors mode brings back the browser's own
-controls.
+or a `--signal-edge` outline. In forced-colors mode the browser's own radio,
+checkbox and slider take over, and each tool redraws its bars and swatches with
+system colors.
 
 ---
 

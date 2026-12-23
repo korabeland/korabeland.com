@@ -158,4 +158,16 @@ const hybridPct = Math.round((hybrid / maxCost) * 100);
       transition: none;
     }
   }
+  /* Forced colors repaints the fills, which would erase the comparison. System
+     colors survive it. */
+  @media (forced-colors: active) {
+    .bar-track {
+      outline: 1px solid CanvasText;
+    }
+    /* The parent class matches the specificity of the winner colour rules. */
+    .comparison-bars .bar-fill,
+    .alert-body::before {
+      background: CanvasText;
+    }
+  }
 </style>
