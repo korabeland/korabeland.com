@@ -35,7 +35,8 @@ Every component is server-rendered and ships **zero client JS by default**.
 Three components are deliberate exceptions. `OutcomeMetrics` and `ShiftToggle`
 enhance only when JS + capability + motion permit. [`WorkingSystems`](#workingsystems)
 draws with script, so without it a plain list of the projects takes the
-drawing's place; with reduced motion the scenes are drawn finished. Two [Explorable](#explorable) figures
+drawing's place; with reduced motion the scenes are drawn finished. Its still
+pictures on `/work` need no script. Two [Explorable](#explorable) figures
 (`PairingMatrix`, `CutoffDial`) follow the same rule: the server render is the
 complete no-script figure, and a small script reveals native form controls. See [Cross-cutting conventions](#cross-cutting-conventions).
 
@@ -64,10 +65,9 @@ carries meaning on white without a `--signal-edge` outline.
 
 **Spacing** — 4px base, Tailwind-aligned: `--s-1` 4px → `--s-10` 128px.
 **Widths** — three container measures, nothing else (`DESIGN.md` §4): `--w-prose`
-680px (reading), `--w-shell` 960px (index shells, case-study head), `--w-page`
-1280px (outer chrome). Mobile stacking breakpoint: 680px, literal in every
-`@media` (custom properties can't reach media queries); `FactStrip`'s 800px
-column collapse is the one documented exception.
+680px (reading), `--w-shell` 960px (index shells), `--w-page` 1280px (outer
+chrome, case-study title). Mobile stacking breakpoint: 680px, literal in every
+`@media` (custom properties can't reach media queries).
 **Radii** — sharp by default: `--r-0` 0 (cards/buttons), `--r-1` 2px, `--r-2` 4px,
 `--r-pill` 9999px (dots only).
 **Type** — Atkinson Hyperlegible Next for everything but code (`--font-code`,
@@ -235,11 +235,9 @@ tailored CTA's top-rule head) are different patterns, not variants of this one.
 | `text` | `string` | — (required) | Heading copy (rendered as `t-label`) |
 | `more` | `{ href, label, rel? }` | — | Optional more-link, right-aligned (`All notes →`) |
 
-**Spacing/width contract** — the component ships margin `0` and no width cap.
-Callers tune both via inherited custom properties set on any ancestor (scoped
-styles can't reach a child component's root): `--section-head-margin` (e.g.
-`0 0 var(--s-5)`) and `--section-head-max-width` (e.g. `var(--w-prose)` in
-case-study bodies).
+**Spacing contract** — the component ships margin `0`. Callers tune it via an
+inherited custom property set on any ancestor (scoped styles can't reach a child
+component's root): `--section-head-margin` (e.g. `0 0 var(--s-5)`).
 
 ---
 
@@ -266,6 +264,13 @@ does; work items omit it.
 | `moreLink` | `{ href, label }` | — | Home-only "All case studies →" link |
 | `emptyMessage` | `string` | — (required) | Empty-state copy; differs per surface, kept verbatim |
 | `stagger` | `boolean` | `false` | Home-only per-row stagger-in reveal |
+| `tiles` | `boolean` | `false` | `/work` only: panels, each with its project's [machine](#workingsystems) as a still picture |
+
+**Panels** — a row finds its machine by matching `href` against `PROJECTS` in
+`WorkingSystems/scenes.ts`, so adding a machine there adds its picture here. A
+project with none takes a full-width panel of words; CX Strategy is the one
+today. The whole panel is the link and shows the focus ring. The picture follows
+the link in the page, so a screen reader hears the project's name first.
 
 Each row has `slug`, `title`, `outcome`, and `href`, plus optional `status`
 (`"shipped"` or `"in-flight"`) and `statusLabel` fields. `status` sets the
@@ -346,7 +351,9 @@ are documented in the [PR 2 decision](../decisions/2026-10-14-ask-search-and-dai
 
 ### CaseStudy
 
-`components/CaseStudy/index.astro` — the case-study page layout .
+`components/CaseStudy/index.astro` — the case-study page layout: a large title
+and intro at the page's left edge, then one centred `--w-prose` column for
+everything else.
 Composes three sub-components below. Consumers: `work/[slug].astro`,
 `lab/[slug].astro`. Body content arrives via `<slot>`. Work pages show a fact
 strip; Lab pages omit it. A short results strip follows when outcome metrics
@@ -377,9 +384,9 @@ track is `aria-hidden`. Prose targets generic `<p>/<h2>/<ul>/<blockquote>`.
 
 **Sub-components** (not used standalone):
 
-- **FactStrip** (`CaseStudy/FactStrip.astro`) — bordered grid, `facts:
-  { label, value }[]`. Role, Team, Span and Result use 4 columns → 2 columns under 800px. Values use `.t-label`
-  + `.t-mono`.
+- **FactStrip** (`CaseStudy/FactStrip.astro`) — one hairline row per fact,
+  `facts: { label, value }[]`: Role, Team, Span and Result. The `.t-label` label
+  sits beside a body-text value at every width.
 - **OutcomeMetrics** (`CaseStudy/OutcomeMetrics.astro`) — bordered rows,
   `metrics: { value, label, provenance }[]`. **JS enhancement:** clean numeric
   values count up from zero on scroll into view (motion budget moment #5), via
@@ -390,7 +397,7 @@ track is `aria-hidden`. Prose targets generic `<p>/<h2>/<ul>/<blockquote>`.
   computed name.
 - **FieldLog** (`CaseStudy/FieldLog.astro`) — chronological build entries,
   `entries: { week, title, body }[]`. Week column (`--ink`) + display
-  title + prose body; collapses to one column under 640px.
+  title + prose body; collapses to one column under 680px.
 
 **Do / Don't** — keep `nextProject` in-category (work↔work, lab↔lab); work
 pages omit `status`, while lab pages may show it. Pass `status="shipped"` only
@@ -434,8 +441,15 @@ Consumer: `index.astro`.
 
 **Parts** — `scenes.ts` (captions and geometry, two fixed stages), `sim.ts`
 (matter-js physics, no DOM, checked by `tests/working-systems.test.ts`),
-`machine.ts` (canvas drawing in the current palette), `player.ts` (controls and
-the single play-through). `player.ts` and matter-js load after the page does.
+`draw.ts` (how a scene looks, whatever draws it), `machine.ts` (the canvas, in
+the current palette), `player.ts` (controls and the single play-through).
+`player.ts` and matter-js load after the page does.
+
+**Still pictures** — `MachinePicture.astro` shows one project's machine at its
+last step. `still.ts` settles the scene while the site is built and writes it as
+SVG through the same `draw.ts`, coloured by tokens, so the picture matches the
+home page, follows both shifts and ships no script. Prop: `project`, one entry of
+`PROJECTS`. Give it a `--paper-2` background. Consumer: `ProjectLedger` panels.
 
 **Projects** — AI Chatbot (a plank closes a gap), Call Tiering (gates sort balls
 into tiers), Lead Scoring (ten equal bins and a cutoff), AI SMS Pilot (a gate and
@@ -770,7 +784,7 @@ count-up and `ShiftToggle` each render their
 final/static state first and enhance only when capability and
 `prefers-reduced-motion` allow. Portrait image activation and its no-JS fallback
 follow the [Portrait contract](#portrait). The `WorkingSystems` drawing is the
-one surface the server cannot render: its canvas needs script, and
+one surface the server cannot render while it plays: its canvas needs script, and
 `scripting: none` swaps in a list of the projects. New JS needs the same
 justification.
 
