@@ -39,8 +39,7 @@ test("/nonexistent route returns 404 with OffTrail component", async ({
   await expect(page.locator(".off-trail .eyebrow")).toHaveText("No signal");
 });
 
-// / renders the hero, outcome ledger, shift-log band, recent
-// notes, and close.
+// / renders the opening, then the outcome ledger, lab, recent notes and close.
 test("/ renders the home page", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
@@ -87,17 +86,10 @@ test("/ renders the home page", async ({ page }) => {
     page.locator('section[aria-labelledby="lab-heading"] .statuschip').first(),
   ).toBeVisible();
   await expect(page.locator('a.section-more[href="/lab"]')).toBeVisible();
-  // Approved KOC-12 shift_log placement: activity grid sits below Lab and Notes.
-  const sectionOrder = await page
-    .locator(".home > section")
-    .evaluateAll((nodes) =>
-      nodes.map((node) => node.getAttribute("aria-labelledby")),
-    );
-  expect(sectionOrder.indexOf("shift-heading")).toBeGreaterThan(
-    sectionOrder.indexOf("lab-heading"),
-  );
-  expect(sectionOrder.indexOf("shift-heading")).toBeGreaterThan(
-    sectionOrder.indexOf("notes-heading"),
+  // Intent: work proof sits right below the opening.
+  await expect(page.locator(".home > section").first()).toHaveAttribute(
+    "aria-labelledby",
+    "ledger-heading",
   );
   await expect(page.locator("#close-heading")).toContainText(
     "The short version",
@@ -459,14 +451,14 @@ test("/off-trail with an unknown from= value falls back to generic copy", async 
 });
 
 // The header rail is identical on every page: the wordmark, the contact CTA,
-// the page links and the shift toggle, with no logo or badge. The hero shows
-// the shift-aware portrait.
-test("home hero renders the portrait and header rail", async ({ page }) => {
-  await page.goto("/");
+// the page links and the shift toggle, with no logo or badge. About shows the
+// shift-aware portrait.
+test("about renders the portrait and header rail", async ({ page }) => {
+  await page.goto("/about");
   // Portrait swaps with the shift: night (this test's pinned palette) shows
-  // the orange variant; the blue day variant is present but hidden until day.
-  await expect(page.locator(".hero-portrait .portrait-night")).toBeVisible();
-  await expect(page.locator(".hero-portrait .portrait-day")).toBeHidden();
+  // the night variant; the day variant is present but hidden until day.
+  await expect(page.locator(".about-portrait .portrait-night")).toBeVisible();
+  await expect(page.locator(".about-portrait .portrait-day")).toBeHidden();
   // Logo/badge removed from the rail; the toggle sits after the page links.
   await expect(page.locator(".chrome-mark, .chrome-badge")).toHaveCount(0);
   await expect(page.locator(".chrome-nav-row .shift-toggle")).toBeVisible();

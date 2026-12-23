@@ -1,24 +1,17 @@
 ---
-// Home. Positioning first, then the outcome ledger (real
+// Home. Positioning and the working systems first, then the outcome ledger (real
 // case studies from the projects collection), recent notes, and a quiet
 // contact line. See docs/plans/2026-07-03-console-mvp.md.
 
-import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import ContactLinks from "../components/ContactLinks/ContactLinks.astro";
-import Portrait from "../components/Portrait/index.astro";
-import PortraitPreload from "../components/Portrait/PortraitPreload.astro";
 import ProjectLedger from "../components/ProjectLedger/index.astro";
 import SectionHead from "../components/SectionHead.astro";
-import ShiftLog from "../components/ShiftLog/ShiftLog.astro";
+import WorkingSystems from "../components/WorkingSystems/WorkingSystems.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { serializeJsonLd } from "../lib/json-ld";
 import { formatNoteMonth, listPosts } from "../lib/posts";
 import { listProjects, projectHref, projectStatus } from "../lib/projects";
-import type { ContributionData } from "../lib/shift-log";
 import { STATUS } from "../lib/status";
-
-const PORTRAIT_SIZES = "(max-width: 680px) 240px, 340px";
 
 const projects = await listProjects();
 // Work case studies and personal AI systems render as separate bands and
@@ -50,44 +43,6 @@ const labItems = labProjects.map((p) => ({
   href: projectHref(p),
 }));
 const posts = (await listPosts()).slice(0, 3);
-
-// Shift log — recent months of GitHub activity, the same generated-then-seed pipeline
-// the colophon build log uses. Content-gated: the band renders only when real
-// data is present. The prebuild hook (`scripts/gen-shift-log.ts`) writes
-// contributions.json; the committed seed is the tokenless fallback.
-const shiftLogRoot = resolve(process.cwd(), "src/content/shift-log");
-
-function loadContributions(): ContributionData | null {
-  // Only prefer the gitignored live file in a production build. In dev and
-  // under Playwright (which runs `pnpm dev`), a leftover contributions.json
-  // from an earlier tokened build would otherwise get screenshotted and drift
-  // the visual baselines the committed seed exists to keep stable.
-  const candidates = import.meta.env.PROD
-    ? ["contributions.json", "contributions.seed.json"]
-    : ["contributions.seed.json"];
-  for (const name of candidates) {
-    const file = resolve(shiftLogRoot, name);
-    if (!existsSync(file)) continue;
-    try {
-      const raw = JSON.parse(readFileSync(file, "utf8"));
-      if (
-        raw &&
-        typeof raw === "object" &&
-        Array.isArray(raw.weeks) &&
-        raw.weeks.length > 0 &&
-        typeof raw.total === "number" &&
-        typeof raw.fetchedAt === "string"
-      ) {
-        return raw as ContributionData;
-      }
-    } catch {
-      // fall through to the next candidate
-    }
-  }
-  return null;
-}
-
-const contributions = loadContributions();
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -122,7 +77,7 @@ const jsonLd = {
   ],
 };
 
-// Social marks for the portrait caption — filled brand glyphs, inlined so they
+// Social marks under the intro — filled brand glyphs, inlined so they
 // inherit currentColor (they track --ink-soft, --ink on hover). Same
 // icon-const idiom as ShiftToggle. Order: email, LinkedIn, GitHub, X.
 const X_ICON =
@@ -140,71 +95,52 @@ const MAIL_ICON =
   description={`Based in ${STATUS.base}. Looking for roles in CX, marketing, product, AI and operations.`}
   active="home"
   ogImage="/og.png"
+  fullBleed
 >
   <script is:inline type="application/ld+json" slot="jsonld" set:html={serializeJsonLd(jsonLd)} />
-  {/* Starts the visible palette's portrait fetch at head-parse (the home LCP
-      element on mobile). Must use the same sizes as the <Portrait> below. */}
-  <PortraitPreload slot="head" sizes={PORTRAIT_SIZES} />
+
+  <!-- Outside the .home column: the machine spans the full width. -->
+  <WorkingSystems>
+    <p class="hero-sub">
+      13 years across marketing, CX and operations. Based in {STATUS.base}.
+      I'm looking for CX, marketing, product, AI and operations roles.
+    </p>
+    <p class="hero-social">
+      <a
+        class="hero-social-link"
+        href="mailto:hello@korabeland.com"
+        target="_blank"
+        aria-label="Email Korab Eland"
+        set:html={MAIL_ICON}
+      />
+      <a
+        class="hero-social-link"
+        href="https://www.linkedin.com/in/korabeland"
+        target="_blank"
+        rel="me noopener noreferrer"
+        aria-label="Korab Eland on LinkedIn"
+        set:html={LINKEDIN_ICON}
+      />
+      <a
+        class="hero-social-link"
+        href="https://github.com/korabeland"
+        target="_blank"
+        rel="me noopener noreferrer"
+        aria-label="Korab Eland on GitHub"
+        set:html={GITHUB_ICON}
+      />
+      <a
+        class="hero-social-link"
+        href="https://x.com/korabeland"
+        target="_blank"
+        rel="me noopener noreferrer"
+        aria-label="Korab Eland on X"
+        set:html={X_ICON}
+      />
+    </p>
+  </WorkingSystems>
 
   <div class="home">
-    <!-- ─── Hero: the readout ─────────────────────────────────────────── -->
-    <section class="hero" aria-labelledby="hero-heading">
-      <div class="hero-text">
-        <h1 id="hero-heading" class="t-display hero-title">
-          I turn ambiguous problems into systems that <span class="hero-ship"><span class="hero-ship-word">scale</span>.</span>
-        </h1>
-        <p class="hero-sub">
-          13 years across marketing, CX and operations. Based in {STATUS.base}.
-          I'm looking for CX, marketing, product, AI and operations roles.
-        </p>
-      </div>
-      <div class="hero-aside">
-        <figure class="hero-portrait">
-          <Portrait sizes={PORTRAIT_SIZES} gaze />
-          <figcaption class="t-mono hero-portrait-cap">
-            <span>/korabeland</span>
-            <span class="hero-social">
-              <a
-                class="hero-social-link"
-                href="mailto:hello@korabeland.com"
-                target="_blank"
-                aria-label="Email Korab Eland"
-                data-gaze-target
-                set:html={MAIL_ICON}
-              />
-              <a
-                class="hero-social-link"
-                href="https://www.linkedin.com/in/korabeland"
-                target="_blank"
-                rel="me noopener noreferrer"
-                aria-label="Korab Eland on LinkedIn"
-                data-gaze-target
-                set:html={LINKEDIN_ICON}
-              />
-              <a
-                class="hero-social-link"
-                href="https://github.com/korabeland"
-                target="_blank"
-                rel="me noopener noreferrer"
-                aria-label="Korab Eland on GitHub"
-                data-gaze-target
-                set:html={GITHUB_ICON}
-              />
-              <a
-                class="hero-social-link"
-                href="https://x.com/korabeland"
-                target="_blank"
-                rel="me noopener noreferrer"
-                aria-label="Korab Eland on X"
-                data-gaze-target
-                set:html={X_ICON}
-              />
-            </span>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-
     <!-- ─── Outcome ledger ────────────────────────────────────────────── -->
     <ProjectLedger
       items={ledgerItems}
@@ -252,24 +188,6 @@ const MAIL_ICON =
       )
     }
 
-    <!-- ─── Shift log ── recent months, straight from GitHub ───────── -->
-    {
-      contributions && (
-        <section class="shift-section" aria-labelledby="shift-heading">
-          <SectionHead
-            id="shift-heading"
-            text="Shift log · recent months"
-            more={{
-              href: "https://github.com/korabeland",
-              label: "On GitHub →",
-              rel: "me",
-            }}
-          />
-          <ShiftLog data={contributions} />
-        </section>
-      )
-    }
-
     <!-- ─── About teaser + contact ────────────────────────────────────── -->
     <section class="close-section" aria-labelledby="close-heading">
       <SectionHead id="close-heading" text="The short version" />
@@ -285,43 +203,6 @@ const MAIL_ICON =
     </section>
   </div>
 
-  <script>
-    // Rotating hero subject. The server-rendered default is "scale" so it
-    // remains the fallback without JavaScript. Reduced-motion visitors keep
-    // that word.
-    const heroWord = document.querySelector<HTMLElement>(".hero-ship-word");
-    const heroReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (heroWord) {
-      const heroDefaultWord = heroWord.textContent!;
-      const heroHeading = heroWord.closest("h1")!;
-      heroHeading.setAttribute(
-        "aria-label",
-        heroHeading.textContent!.replace(/\s+/g, " ").trim(),
-      );
-      const heroPhrases = [heroDefaultWord, "last", "compound", "ship"];
-      let heroIndex = 0;
-      let heroInterval: number | undefined;
-      let heroSwap: number | undefined;
-
-      if (!heroReduce.matches) {
-        heroInterval = window.setInterval(() => {
-          heroIndex = (heroIndex + 1) % heroPhrases.length;
-          heroWord.style.opacity = "0";
-          heroSwap = window.setTimeout(() => {
-            heroWord.textContent = heroPhrases[heroIndex];
-            heroWord.style.opacity = "1";
-          }, 220);
-        }, 2800);
-      }
-      heroReduce.addEventListener("change", (event) => {
-        if (!event.matches) return;
-        window.clearInterval(heroInterval);
-        window.clearTimeout(heroSwap);
-        heroWord.textContent = heroDefaultWord;
-        heroWord.style.opacity = "1";
-      });
-    }
-  </script>
 </BaseLayout>
 
 <style>
@@ -329,69 +210,26 @@ const MAIL_ICON =
     max-width: var(--w-shell);
     margin-inline: auto;
     padding: var(--s-7) var(--s-4) var(--s-8);
+    box-sizing: border-box;
+    width: 100%;
     display: flex;
     flex-direction: column;
     gap: var(--s-8);
-  }
-
-  /* ─── Hero — split readout: text left, framed portrait right ────────── */
-
-  .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    gap: var(--s-7);
-    align-items: start;
-  }
-
-  .hero-title {
-    font-size: clamp(34px, 5vw, 48px);
-    margin: 0 0 var(--s-4);
-    max-width: 18ch;
-    color: var(--ink);
-  }
-
-  .hero-ship {
-    color: var(--ink);
-  }
-
-  .hero-ship-word {
-    transition: opacity 220ms ease;
   }
 
   .hero-sub {
     font-size: 17px;
     line-height: 1.6;
     color: var(--ink-soft);
-    max-width: 52ch;
+    max-width: 60ch;
     margin: 0;
   }
 
-  .hero-aside {
-    justify-self: end;
-    max-width: 340px;
-    width: 100%;
-  }
-
-  .hero-portrait {
-    margin: 0;
-    border: 1px solid var(--rule);
-  }
-
-  .hero-portrait-cap {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--s-3);
-    padding: var(--s-2) var(--s-3);
-    border-top: 1px solid var(--rule);
-  }
-
-  /* Social marks — a quiet row of brand glyphs on the right of the caption,
-     opposite the name. They sit at --ink-soft and warm to --ink on hover. */
   .hero-social {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: var(--s-3);
+    gap: var(--s-5);
+    margin: var(--s-3) 0 0;
   }
 
   .hero-social-link {
@@ -407,15 +245,8 @@ const MAIL_ICON =
 
   .hero-social-link :global(svg) {
     display: block;
-    width: 15px;
-    height: 15px;
-  }
-
-  /* ─── Shift log band — the contribution grid brings its own styles; the
-     section only needs to space it below the section head ──────────────── */
-
-  .shift-section :global(.shiftlog) {
-    margin-top: var(--s-4);
+    width: 18px;
+    height: 18px;
   }
 
   /* ─── Recent notes ─────────────────────────────────────────────────── */
@@ -496,19 +327,5 @@ const MAIL_ICON =
   .close-contact a:focus-visible {
     color: var(--ink);
     border-bottom-color: var(--signal-edge);
-  }
-
-  @media (max-width: 680px) {
-    .hero {
-      grid-template-columns: 1fr;
-      gap: var(--s-6);
-    }
-    .hero-title {
-      min-height: 4.4em;
-    }
-    .hero-aside {
-      max-width: 240px;
-      justify-self: start;
-    }
   }
 </style>

@@ -24,8 +24,7 @@ interface CommitEntry {
 // The prebuild hook (`scripts/gen-trail-register.ts`) writes commits.json from
 // `git log`. The seed file is the committed fallback for shallow Vercel clones
 // that don't run the hook.
-// Only prefer the gitignored live file in a production build — same guard as
-// the shift-log's loadContributions (src/pages/index.astro). Under Playwright
+// Only prefer the gitignored live file in a production build. Under Playwright
 // (`pnpm dev`, whose predev regenerates commits.json) the live log changes
 // with EVERY commit, which made the colophon's visual baselines stale the
 // moment anything landed. The committed seed keeps screenshots deterministic.
@@ -147,6 +146,11 @@ const tools: {
       { name: "React", repo: "https://github.com/react/react", by: "Meta" },
     ],
     note: "turn those posts into web pages",
+  },
+  {
+    names: [{ name: "Matter.js", repo: "https://github.com/liabru/matter-js" }],
+    by: "Liam Brummitt",
+    note: "moves the balls in the machines on the home page",
   },
   {
     names: [{ name: "shadcn/ui", repo: "https://github.com/shadcn-ui/ui" }],
@@ -427,7 +431,7 @@ const tools: {
         {/* R14: the one visible confirmation that the portrait's glance is
             deliberate, for a visitor who noticed it. No hype, no em dash. */}
         <p class="t-mono small build-log-note">
-          the hero portrait's gaze follows your cursor on purpose: a measured,
+          the About portrait's gaze follows your cursor on purpose: a measured,
           test-covered rig that rests for reduced-motion and touch.
         </p>
       </section>

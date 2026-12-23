@@ -176,13 +176,13 @@ test.describe("case study hero delivery", () => {
   });
 });
 
-// Home and /about preload the visible palette's portrait from the head
+// /about preloads the visible palette's portrait from the head
 // (PortraitPreload injects the link for the palette the theme script resolved,
 // so a day visitor never preloads the night image). The preload's srcset is
 // built by the same reader as the <picture>'s — this pins the two together so a
 // variant rename or width change can't silently turn the preload into a no-op
 // double-download.
-for (const route of ["/", "/about"]) {
+for (const route of ["/about"]) {
   for (const shift of ["night", "day"]) {
     test(`${route} LCP preload mirrors the ${shift} portrait's AVIF srcset`, async ({
       page,

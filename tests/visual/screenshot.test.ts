@@ -91,6 +91,11 @@ for (const route of ROUTES) {
         });
     }
 
+    if (route === "/") {
+      // The machine loads after the page and settles over a few tasks.
+      await page.locator("canvas[data-settled]").waitFor();
+    }
+
     if (route === "/work/ai-sms-pilot") {
       await page
         .locator("#figure-sample-conversation .sample-still")
