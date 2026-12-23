@@ -5,8 +5,8 @@
 // src/pages/off-trail.astro (known but unshipped route, signalled by
 // `?from=<slug>`).
 //
-// Minimal empty state: eyebrow, one understated line, an
-// optional subline naming the destination, and a button back to /.
+// Minimal empty state: eyebrow, one line at page-title size, an optional
+// subline naming the destination, and a button back to /.
 
 interface Props {
   /**
@@ -32,45 +32,36 @@ const subline = destinationLabel
 
 <section class="off-trail" aria-labelledby="off-trail-title">
   <p class="t-label eyebrow">No signal</p>
-  <h1 class="dek" id="off-trail-title">This page does not exist.</h1>
+  <h1 class="t-title dek" id="off-trail-title">This page does not exist.</h1>
   {hasSubline && <p class="t-mono subline">{subline}</p>}
   <a class="btn return-btn" href="/">Back to home</a>
 </section>
 
 <style>
   .off-trail {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--s-4);
-    padding-block: var(--s-9);
-    text-align: center;
+    padding: var(--s-7) var(--s-4) var(--s-9);
   }
 
   .eyebrow {
-    color: var(--ink);
-  }
-
-  .dek {
-    font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    font-size: clamp(24px, 4vw, 32px);
-    line-height: 1.2;
-    color: var(--ink);
-    max-width: 32ch;
-    margin: 0;
+    margin: 0 0 var(--s-4);
   }
 
   .subline {
-    color: var(--ink-soft);
-    margin: 0;
+    font-size: 18px;
+    margin: var(--s-5) 0 0;
   }
 
-  /* Chrome comes from the global .btn (global.css) — only the spacing and
-     the anchor's underline reset are local. */
   .return-btn {
-    margin-top: var(--s-4);
+    min-height: 44px;
+    margin-top: var(--s-6);
+    font-size: 16px;
+    font-weight: 700;
     text-decoration: none;
+  }
+
+  @media (max-width: 680px) {
+    .off-trail {
+      padding: var(--s-5) 0 var(--s-8);
+    }
   }
 </style>
