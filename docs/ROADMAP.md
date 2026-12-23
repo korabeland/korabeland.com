@@ -39,7 +39,6 @@ Statuses used after triage: `backlog` -> `next` | `parked` | `dropped`.
 | Item | Source | Next step | Status |
 |---|---|---|---|
 | Hand-picked `featured` frontmatter flag for home curation (v1 uses ship-date top-3) | site-health remediation plan | Add when date ordering stops matching taste | backlog |
-| Periodic manual refresh of the contribution seed JSON | console UX plan deferrals | Add to a maintenance checklist (or fold into Watchtower) | backlog |
 | Day-shift visual baselines (currently axe-only) | console UX plan deferrals | Only if day-shift regressions actually occur | backlog |
 | Status vocabulary glossary (StatusChip key vs label mapping) | `docs/design/components.md` | Small docs tidy | backlog |
 | Update parent `STRATEGY.md` to record the com-vs-github.io site division | experience-ledger plan follow-up | One-paragraph edit in the parent repo | backlog |

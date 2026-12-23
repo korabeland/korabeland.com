@@ -22,7 +22,7 @@ src/
   components/    — Astro/React components, one subfolder per component
                    (CaseStudy, ExperienceLedger, SkillsSection, StatusChip,
                    ShiftToggle, WorkingSystems, ReadingRoom, OffTrail)
-  content/       — Keystatic content + three generated datasets (see below)
+  content/       — Keystatic content + two generated datasets (see below)
   layouts/       — BaseLayout.astro
   lib/           — readers for each Keystatic collection (experience, skills,
                    projects, posts, tailored); plus pure

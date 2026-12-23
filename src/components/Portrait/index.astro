@@ -289,7 +289,7 @@ const rigVariants: RigVariant[] = gaze
 
       // Double gate first: fine pointer and motion allowed. The script is
       // hoisted for EVERY Portrait render, so the `[data-portrait-rig]` null
-      // guard is load-bearing for /about, which renders the component rig-free.
+      // guard keeps a render without the `gaze` prop from running any of this.
       const rig = document.querySelector<HTMLElement>("[data-portrait-rig]");
       const stack = rig?.closest<HTMLElement>(".portrait-stack") ?? null;
       const finePointer = window.matchMedia("(pointer: fine)").matches;

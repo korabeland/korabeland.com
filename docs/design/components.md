@@ -32,9 +32,10 @@ The system has two layers:
    Both are documented — a "section" component is still a contract.
 
 Every component is server-rendered and ships **zero client JS by default**.
-Three components are deliberate, gated exceptions (`OutcomeMetrics`,
-`ShiftToggle`, `WorkingSystems`); each server-renders its final state and enhances only
-when JS + capability + motion permit. Two [Explorable](#explorable) figures
+Three components are deliberate exceptions. `OutcomeMetrics` and `ShiftToggle`
+enhance only when JS + capability + motion permit. [`WorkingSystems`](#workingsystems)
+draws with script, so without it a plain list of the projects takes the
+drawing's place; with reduced motion the scenes are drawn finished. Two [Explorable](#explorable) figures
 (`PairingMatrix`, `CutoffDial`) follow the same rule: the server render is the
 complete no-script figure, and a small script reveals native form controls. See [Cross-cutting conventions](#cross-cutting-conventions).
 
@@ -760,7 +761,10 @@ Patterns every component obeys. Enforced by review, tests, and the global CSS.
 count-up and `ShiftToggle` each render their
 final/static state first and enhance only when capability and
 `prefers-reduced-motion` allow. Portrait image activation and its no-JS fallback
-follow the [Portrait contract](#portrait). New JS needs the same justification.
+follow the [Portrait contract](#portrait). The `WorkingSystems` drawing is the
+one surface the server cannot render: its canvas needs script, and
+`scripting: none` swaps in a list of the projects. New JS needs the same
+justification.
 
 **Day/night shift.** One token set; `[data-time="day"]` re-pins hues. Anything
 that must differ per shift toggles off `:global(html[data-time="day"])` in CSS —
