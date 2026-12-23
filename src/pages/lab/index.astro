@@ -107,7 +107,12 @@ const jsonLd = {
                   </>
                 )}
                 {group.pick.href === "/lab/agent-fleet-day" && (
-                  <ShiftDiagram base="/lab/agent-fleet-day/fanout" height={860} alt={AGENT_FLEET_ALT} />
+                  <ShiftDiagram
+                    base="/lab/agent-fleet-day/fanout"
+                    height={860}
+                    stacked={{ width: 900, height: 1655 }}
+                    alt={AGENT_FLEET_ALT}
+                  />
                 )}
               </div>
             </article>
