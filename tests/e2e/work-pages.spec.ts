@@ -125,3 +125,20 @@ for (const { route, parts } of [
     expect(edges.filter((edge) => !edge.endsWith(" 300 to 980"))).toEqual([]);
   });
 }
+
+// Intent: a fault once cut up to 62px off the diagram's left side at these
+// widths, where no scrolling could reach it.
+for (const width of [820, 900]) {
+  test(`the evaluation run diagram stays on a ${width}px screen`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/lab/evals");
+    const box = await page
+      .getByRole("group", { name: "Evaluation run flow diagram" })
+      .boundingBox();
+    if (!box) throw new Error("the run diagram is not on the page");
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+  });
+}
