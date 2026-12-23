@@ -75,7 +75,7 @@ system monospace). Sentence case, nothing below 12px, `tabular-nums` for figures
 at night and `var(--ink)` by day, applied globally to `:focus-visible`. Forced colors (Windows high contrast) drops
 shadows, so one rule in `global.css` swaps in a `CanvasText` outline there; components
 add no forced-colors focus styles of their own.
-**Motion** — see the site-wide contract in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget-seven-moments-plus-the-toggle) (eight existing moments, 150 to 200ms hover/focus transitions, and the approved `expressive-micro` rule allowing 200 to 350ms eased transitions on new data bars and scroll-in panels).
+**Motion** — see the site-wide contract in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget-seven-moments-plus-the-toggle) (seven existing moments, 150 to 200ms hover/focus transitions, and the approved `expressive-micro` rule allowing 200 to 350ms eased transitions on new data bars and scroll-in panels).
 The global reduced-motion guard lives in `global.css`.
 
 ---
@@ -772,7 +772,7 @@ status, active, focus. `--moss` means "shipped/positive" and nothing else. Don't
 introduce a third accent or recolour for decoration.
 
 **Motion budget (`DESIGN.md` §9).** The site-wide motion contract lives in
-[`DESIGN.md`](../../DESIGN.md#9-motion-budget-seven-moments-plus-the-toggle) (eight existing
+[`DESIGN.md`](../../DESIGN.md#9-motion-budget-seven-moments-plus-the-toggle) (seven existing
 moments, 150 to 200ms hover/focus transitions, and the approved
 `expressive-micro` rule allowing 200 to 350ms eased transitions on new data bars
 and scroll-in panels). Reduced motion: CSS moments respect the global guard
