@@ -4,7 +4,7 @@ Korab Eland's personal site — a small, fast portfolio that says who he is and 
 
 Requests to `www.korabeland.com` permanently redirect to `https://korabeland.com`, preserving the path and query string. The hosting rule lives in [`vercel.json`](vercel.json).
 
-The site's own thesis appears in a temporarily rotating home-page headline. This repo is one of those systems, a static-by-default Astro site built and maintained by an AI team supervised through firstmate, which routes work across Claude, Codex, and Gemini agents. Korab reviews each change on a Vercel preview before it lands.
+The site's own thesis appears in the home-page headline. This repo is one of those systems, a static-by-default Astro site built and maintained by an AI team supervised through firstmate, which routes work across Claude, Codex, and Gemini agents. Korab reviews each change on a Vercel preview before it lands.
 
 ---
 
@@ -12,7 +12,7 @@ The site's own thesis appears in a temporarily rotating home-page headline. This
 
 The home page leads with who he is, then a set of ledgers that fill in as the work does.
 
-- **Home (`/`)** — the positioning line, a portrait whose gaze follows the cursor, and the outcome ledger of recent case studies. Below that: recent months of GitHub activity (the *shift log*), personal AI systems and experiments (the *lab*), and recent notes.
+- **Home (`/`)** — the positioning line, two working systems you can step through, and the outcome ledger of recent case studies. Below that: personal AI systems and experiments (the *lab*), and recent notes.
 - **Work (`/work`)** — case studies. Three priority studies appear on the home ledger; the full set lives here.
 - **Lab (`/lab`)** — personal AI systems and experiments, kept in a separate band so they never mix with the client work.
 - **Notes (`/notes`)** — field notes and longer-form writing.
@@ -36,8 +36,7 @@ A few routes are deliberately quiet: `/for/<slug>` renders unlisted, tailored la
 The site is small on purpose; the build pipeline does most of the work behind the scenes. Some content isn't authored by hand but generated at build time from real activity:
 
 - the colophon's **build log and commit counts** come from this repo's `git log`, while pull-request counts come from the public GitHub API; committed snapshots keep the page available when live data cannot be fetched,
-- the home page's **shift log** comes from the GitHub contributions API,
-- the hero portrait's responsive image variants and its cursor-tracking **gaze rig** are both generated pre-build.
+- the About portrait's responsive image variants and its cursor-tracking **gaze rig** are both generated pre-build.
 
 The activity-data generators write gitignored JSON and fall back to committed seeds, so tokenless and shallow-clone builds still render. The image generators regenerate assets from committed sources.
 

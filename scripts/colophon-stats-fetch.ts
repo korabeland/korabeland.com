@@ -1,6 +1,5 @@
 // Build-time GitHub pull-request fetch and full-clone git-log reader behind
-// the colophon's "Built with AI, decided by me" stats. Mirrors
-// scripts/shift-log-fetch.ts: every external call is injectable and returns
+// the colophon's "Built with AI, decided by me" stats. Every external call is injectable and returns
 // null on ANY failure (timeout, non-200, shallow clone, bad shape) so the
 // caller can fall back to the committed seed without failing the build.
 

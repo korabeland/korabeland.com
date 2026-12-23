@@ -10,7 +10,7 @@
 // prop). This script does the resizing itself, ahead of build, the same way
 // the favicons already bypass the pipeline (see BaseLayout.astro).
 //
-// Unlike gen-trail-register/gen-shift-log, there is no committed seed to
+// Unlike gen-trail-register, there is no committed seed to
 // fall back to: a failure here must stop the build loudly, not silently
 // ship the unoptimized original.
 

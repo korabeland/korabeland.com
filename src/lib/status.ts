@@ -2,7 +2,6 @@
 // authorization, and nationality.
 //
 // Every surface that states these facts derives from HERE:
-//   - the home hero intro              (src/pages/index.astro)
 //   - the JSON-LD Person node          (src/pages/index.astro)
 //   - the about-page authorization line (src/pages/about.astro)
 //   - public/llms.txt                  (hand-written; guarded by a test)

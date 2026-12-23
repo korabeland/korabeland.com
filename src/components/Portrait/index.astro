@@ -7,7 +7,7 @@
 // exactly like it does `public/` paths, so static AVIF/WebP/JPEG variants are
 // generated ahead of build by scripts/gen-hero-variants.ts and stand in here.
 //
-// Gaze rig v2 (opt-in via `gaze`, home hero only — R5). When enabled, a layered
+// Gaze rig v2 (opt-in via `gaze`, About page only — R5). When enabled, a layered
 // eye cutout is mounted over the pictures: per eye, a painted iris/pupil sprite
 // (the only moving layer) rides within a lid aperture punched out of an
 // occluder, over a sclera underlay, under a fixed catchlight — cut from the
@@ -28,7 +28,7 @@ import { loadPortraitPicture } from "../../lib/portrait-picture";
 interface Props {
   sizes: string;
   alt?: string;
-  /** Mount the cursor-tracking gaze rig. Home hero only (R5). */
+  /** Mount the cursor-tracking gaze rig. About page only (R5). */
   gaze?: boolean;
 }
 
@@ -287,9 +287,9 @@ const rigVariants: RigVariant[] = gaze
       } from "../../lib/portrait-gaze";
       import { isValidShift, type Shift } from "../../lib/shift";
 
-      // Double gate first (the repo's ShiftLog-torch convention). The script is
+      // Double gate first: fine pointer and motion allowed. The script is
       // hoisted for EVERY Portrait render, so the `[data-portrait-rig]` null
-      // guard is load-bearing for /about, which renders the component rig-free.
+      // guard keeps a render without the `gaze` prop from running any of this.
       const rig = document.querySelector<HTMLElement>("[data-portrait-rig]");
       const stack = rig?.closest<HTMLElement>(".portrait-stack") ?? null;
       const finePointer = window.matchMedia("(pointer: fine)").matches;
@@ -373,12 +373,6 @@ const rigVariants: RigVariant[] = gaze
             right: rest(),
           };
           let cursor: Point | null = null;
-          // The hovered social control (below the proximity band) the eyes glance
-          // at directly — wins over cursor tracking while set (2026-07-13). We
-          // track the element, not a captured point, so a scroll or resize held
-          // over the control can't freeze the glance at its former viewport
-          // position: sync() reads its live centre each time it runs.
-          let lookEl: HTMLElement | null = null;
           let raf = 0;
           let paused = false;
           let last = 0;
@@ -395,38 +389,22 @@ const rigVariants: RigVariant[] = gaze
             return { left: b.left, top: b.top, width: b.width, height: b.height };
           };
 
-          const centerOf = (el: HTMLElement): Point => {
-            const b = el.getBoundingClientRect();
-            return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
-          };
-
           // Per-eye desired offset px for the current target (or rest),
-          // relaunched from the current sampled pose so motion is continuous. A
-          // hovered social control (lookEl) wins over cursor tracking and is
-          // glanced at with full travel — it sits below the proximity band,
-          // where the distance attenuation would otherwise zero the reach.
+          // relaunched from the current sampled pose so motion is continuous.
           const sync = (now: number) => {
             const r = liveRect();
             const refPx = RIG.travelCeiling * r.width * temperament.travelScale;
-            // Read the hovered control's centre live: a held hover across a scroll
-            // or resize moves the control in the viewport without firing another
-            // mouseenter, so a captured point would go stale.
-            const target = lookEl
-              ? centerOf(lookEl)
-              : machine.state === "TRACKING"
-                ? machine.target
-                : null;
+            const target = machine.state === "TRACKING" ? machine.target : null;
             let dl: Point = { x: 0, y: 0 };
             let dr: Point = { x: 0, y: 0 };
             if (target) {
-              const reach = lookEl
-                ? refPx * RIG.hoverDepthScale
-                : refPx *
-                  attenuation(
-                    centerDistance(target, r),
-                    halfWidth(r),
-                    bandOuterRadius(r),
-                  );
+              const reach =
+                refPx *
+                attenuation(
+                  centerDistance(target, r),
+                  halfWidth(r),
+                  bandOuterRadius(r),
+                );
               const geo = RIG_MANIFEST[shiftBasename[currentShift()]];
               const lc: Point = {
                 x: r.left + geo.left.cx * r.width,
@@ -455,10 +433,6 @@ const rigVariants: RigVariant[] = gaze
               return;
             if (machine.snap) {
               sac[side] = { from: to, to, t0: now, dur: 1, overshoot: 0, settle: 0 };
-            } else if (lookEl) {
-              // Deliberate glance toward a hovered control: a normal reflexive
-              // saccade, whatever the cursor-driven machine state happens to be.
-              sac[side] = launchSaccade(poseAt(s, now), to, now, temperament, refPx);
             } else if (machine.state === "CONTACT") {
               // Returning to eye contact (cursor settled or left the band): ease
               // back over restReturnMs — slower than a reflexive saccade, so the
@@ -487,7 +461,7 @@ const rigVariants: RigVariant[] = gaze
               const off = poseAt(sac[side], now);
               let x = off.x;
               let y = off.y;
-              if (machine.state === "CONTACT" && !lookEl) {
+              if (machine.state === "CONTACT") {
                 const d = microDrift(last, temperament, false);
                 x += d.x;
                 y += d.y;
@@ -596,25 +570,6 @@ const rigVariants: RigVariant[] = gaze
             if (e.matches) disarm();
           });
 
-          // Social-row glances (2026-07-13): hovering a tagged control — the
-          // four links under the portrait, all below the proximity band — pulls
-          // the gaze onto it, and leaving relaxes back to rest. We record the
-          // element and let sync() read its centre live, so a scroll or resize
-          // held over the control re-aims the eyes rather than freezing on its
-          // former viewport position.
-          for (const el of document.querySelectorAll<HTMLElement>(
-            "[data-gaze-target]",
-          )) {
-            el.addEventListener("mouseenter", () => {
-              lookEl = el;
-              sync(performance.now());
-            });
-            el.addEventListener("mouseleave", () => {
-              lookEl = null;
-              sync(performance.now());
-            });
-          }
-
           runLoop();
         }
       }
@@ -646,9 +601,10 @@ const rigVariants: RigVariant[] = gaze
     display: none;
   }
 
-  /* Portrait tracks the shift: orange field by night (the no-JS default), blue
-     by day. The day variant stays hidden until the head script sets
-     data-time=day, mirroring the ShiftToggle idiom. */
+  /* Portrait tracks the shift: near-black field by night (the no-JS default),
+     off-white by day, matching --paper-2 in each palette. The day variant stays
+     hidden until the head script sets data-time=day, mirroring the ShiftToggle
+     idiom. */
   .portrait-day {
     display: none;
   }

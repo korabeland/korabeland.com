@@ -63,9 +63,6 @@ tests/visual/.reseed-pending/
 src/content/trail-register/commits.json
 src/content/trail-register/stats.json
 
-# Shift-log: generated per-build by scripts/gen-shift-log.ts.
-# Seed (contributions.seed.json) is committed as the fallback.
-src/content/shift-log/contributions.json
 .vercel
 .env*.local
 
@@ -97,7 +94,7 @@ public/**/*.gen.*
 .pnpm-store/
 
 # Ask the Operator corpus: generated per build by scripts/gen-corpus-index.ts.
-# No seed fallback, unlike the trail-register and shift-log data: a failed
+# No seed fallback, unlike the trail-register data: a failed
 # generation must fail the build rather than ship a stale index.
 src/content/ask-index/corpus.json
 

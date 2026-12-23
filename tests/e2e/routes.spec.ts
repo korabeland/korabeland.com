@@ -39,14 +39,17 @@ test("/nonexistent route returns 404 with OffTrail component", async ({
   await expect(page.locator(".off-trail .eyebrow")).toHaveText("No signal");
 });
 
-// / renders the hero, outcome ledger, shift-log band, recent
-// notes, and close.
+// / renders the opening, then the outcome ledger, lab, recent notes and close.
 test("/ renders the home page", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
   await expect(page.locator("h1#hero-heading")).toContainText("scale");
-  const heroText = (await page.locator(".hero-text").textContent()) ?? "";
-  expect(heroText.match(/washington,?\s*dc/gi) ?? []).toHaveLength(1);
+  // Intent: search results show the same message as the introduction.
+  const introduction = await page.locator(".hero-sub").innerText();
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    introduction,
+  );
   await expect(page.locator("#ledger-heading")).toContainText("outcome ledger");
   // U8 curation: home features exactly three case studies. Scoped to the work
   // ledger section — the separate lab band below renders its own .ledger-row
@@ -87,65 +90,14 @@ test("/ renders the home page", async ({ page }) => {
     page.locator('section[aria-labelledby="lab-heading"] .statuschip').first(),
   ).toBeVisible();
   await expect(page.locator('a.section-more[href="/lab"]')).toBeVisible();
-  // Approved KOC-12 shift_log placement: activity grid sits below Lab and Notes.
-  const sectionOrder = await page
-    .locator(".home > section")
-    .evaluateAll((nodes) =>
-      nodes.map((node) => node.getAttribute("aria-labelledby")),
-    );
-  expect(sectionOrder.indexOf("shift-heading")).toBeGreaterThan(
-    sectionOrder.indexOf("lab-heading"),
-  );
-  expect(sectionOrder.indexOf("shift-heading")).toBeGreaterThan(
-    sectionOrder.indexOf("notes-heading"),
+  // Intent: work proof sits right below the opening.
+  await expect(page.locator(".home > section").first()).toHaveAttribute(
+    "aria-labelledby",
+    "ledger-heading",
   );
   await expect(page.locator("#close-heading")).toContainText(
     "The short version",
   );
-});
-
-// The visible headline rotates with motion enabled and keeps its layout stable.
-test("home headline rotates at 390px without shifting intro or portrait", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 812 });
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
-
-  const heading = page.locator("h1#hero-heading");
-  const intro = page.locator(".hero-sub");
-  const portrait = page.locator(".hero-portrait");
-
-  const visibleWord = page.locator(".hero-ship-word");
-  const phrases = ["scale", "last", "compound", "ship"];
-  await expect(heading).toHaveAccessibleName(
-    "I turn ambiguous problems into systems that scale.",
-  );
-
-  const initialHeadingBox = await heading.boundingBox();
-  const initialIntroBox = await intro.boundingBox();
-  const initialPortraitBox = await portrait.boundingBox();
-  expect(initialHeadingBox).not.toBeNull();
-  expect(initialIntroBox).not.toBeNull();
-  expect(initialPortraitBox).not.toBeNull();
-
-  for (const phrase of phrases.slice(1)) {
-    await expect(visibleWord).toHaveText(phrase, { timeout: 4000 });
-    await expect(heading).toHaveAccessibleName(
-      "I turn ambiguous problems into systems that scale.",
-    );
-    const headingBox = await heading.boundingBox();
-    const introBox = await intro.boundingBox();
-    const portraitBox = await portrait.boundingBox();
-    expect(headingBox?.height).toBeCloseTo(initialHeadingBox?.height ?? 0, 1);
-    expect(introBox?.y).toBeCloseTo(initialIntroBox?.y ?? 0, 1);
-    expect(portraitBox?.y).toBeCloseTo(initialPortraitBox?.y ?? 0, 1);
-  }
-
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(visibleWord).toHaveText("scale");
-  await page.waitForTimeout(3200);
-  await expect(visibleWord).toHaveText("scale");
 });
 
 // Pascal's Nebula video is silent; a visible text description sits beside the
@@ -371,25 +323,6 @@ test("/colophon renders the colophon page", async ({ page }) => {
   await expect(page.locator("article.colophon h1")).toContainText("Colophon");
 });
 
-// R9 shift-log now lives on the home page as a band: the mono summary line is
-// the accessible representation, driven by real seed data (never hardcoded);
-// the cell grid is aria-hidden decoration. axe checks for violations but not
-// this subtree-exclusion contract, so pin it.
-test("/ shift-log exposes a real-data summary and hides the grid", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const summary = page.locator(".shiftlog-summary");
-  await expect(summary).toBeVisible();
-  await expect(summary).toHaveText(
-    /\d[\d,]*\s+contributions\s+·\s+busiest week\s+\d+\s+·\s+streak\s+\d+\s+days/,
-  );
-  await expect(page.locator(".shiftlog-grid")).toHaveAttribute(
-    "aria-hidden",
-    "true",
-  );
-});
-
 // /projects and /projects/[slug] redirect to their /work equivalents.
 test("/projects redirects to /work", async ({ page }) => {
   const response = await page.goto("/projects");
@@ -459,14 +392,14 @@ test("/off-trail with an unknown from= value falls back to generic copy", async 
 });
 
 // The header rail is identical on every page: the wordmark, the contact CTA,
-// the page links and the shift toggle, with no logo or badge. The hero shows
-// the shift-aware portrait.
-test("home hero renders the portrait and header rail", async ({ page }) => {
-  await page.goto("/");
+// the page links and the shift toggle, with no logo or badge. About shows the
+// shift-aware portrait.
+test("about renders the portrait and header rail", async ({ page }) => {
+  await page.goto("/about");
   // Portrait swaps with the shift: night (this test's pinned palette) shows
-  // the orange variant; the blue day variant is present but hidden until day.
-  await expect(page.locator(".hero-portrait .portrait-night")).toBeVisible();
-  await expect(page.locator(".hero-portrait .portrait-day")).toBeHidden();
+  // the night variant; the day variant is present but hidden until day.
+  await expect(page.locator(".about-portrait .portrait-night")).toBeVisible();
+  await expect(page.locator(".about-portrait .portrait-day")).toBeHidden();
   // Logo/badge removed from the rail; the toggle sits after the page links.
   await expect(page.locator(".chrome-mark, .chrome-badge")).toHaveCount(0);
   await expect(page.locator(".chrome-nav-row .shift-toggle")).toBeVisible();

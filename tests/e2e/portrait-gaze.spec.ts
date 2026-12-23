@@ -12,8 +12,7 @@ import { expect, test } from "@playwright/test";
 // never churn a baseline or add a network request to the quiet render.
 //
 // The live gaze itself is intentionally NOT asserted here — default Playwright
-// never engages it (reduced-motion), matching the shift-log torch spec's
-// rationale. Headed-browser judgement covers the live motion.
+// never engages it (reduced-motion). Headed-browser judgement covers the live motion.
 //
 // Runs under the `e2e` project, whose testMatch globs **/e2e/*.spec.ts.
 
@@ -24,8 +23,7 @@ test.describe("portrait gaze — gated off under reduced motion", () => {
     const errors: string[] = [];
     page.on("pageerror", (err) => {
       // Astro's dev toolbar reads localStorage unguarded under .vite/deps — a
-      // dev-only artifact that never ships. Filter it the way the shift-log
-      // torch spec does; assert our own scripts stay silent.
+      // dev-only artifact that never ships. Filter it out and assert our own scripts stay silent.
       if ((err.stack ?? "").includes("node_modules/.vite/deps")) return;
       errors.push(err.message);
     });
@@ -38,7 +36,7 @@ test.describe("portrait gaze — gated off under reduced motion", () => {
       if (req.url().includes("/portrait/rig/")) rigRequests.push(req.url());
     });
 
-    await page.goto("/");
+    await page.goto("/about");
 
     // The rig is additive markup: present in the DOM, but display:none and never
     // marked live until the gate passes (which it never does here).
@@ -50,9 +48,9 @@ test.describe("portrait gaze — gated off under reduced motion", () => {
     // Sweep the pointer through the proximity band and across the image itself,
     // where a live rig would saccade. The gate should have prevented any
     // listener, so this is inert.
-    const fig = page.locator(".hero-portrait");
+    const fig = page.locator(".about-portrait");
     const box = await fig.boundingBox();
-    if (!box) throw new Error("hero portrait has no bounding box");
+    if (!box) throw new Error("about portrait has no bounding box");
     const cx = box.x + box.width / 2;
     const cy = box.y + box.height / 2;
     await page.mouse.move(cx - box.width, cy); // in band, left of the image
@@ -78,12 +76,10 @@ test.describe("portrait gaze — gated off under reduced motion", () => {
     expect(errors).toEqual([]);
   });
 
-  test("no gaze rig mounts on other Portrait renders (R5)", async ({
-    page,
-  }) => {
-    // The about page renders the same Portrait component without the gaze prop,
-    // so the rig and its data hook must not be present at all.
-    await page.goto("/about");
+  test("the home page carries no portrait or gaze rig", async ({ page }) => {
+    // Intent: the portrait moved from the home page to About.
+    await page.goto("/");
+    await expect(page.locator(".portrait-stack")).toHaveCount(0);
     await expect(page.locator("[data-portrait-rig]")).toHaveCount(0);
   });
 });

@@ -251,6 +251,7 @@ Contrast against paper, night / day: `--ink` 19.29 / 18.88, `--ink-soft` 8.57 / 
 
 - **Header**: name, navigation (Work, Lab, Notes, About), a "Get in touch" button on an accent fill, contact details, and the day and night toggle. The current page has an accent dot before its name. On phones the toggle sits beside the contact button and the navigation takes its own row.
 - **Footer**: name and plain links; hover draws an accent underline.
+- **Home opening**: headline and intro, the project picker, a full-width drawing, then a `--paper-2` panel holding the steps, caption and "Read about" link. Work proof follows directly. On phones the picker becomes previous and next buttons inside the panel.
 - **Outcome ledger**: home, `/work` and `/lab` project lists are rows of `name · datum · optional status chip`, hairline-separated, tabular numerals.
 - **Fact strip**: top of each work case study, Role / Team / Span / Result in a bordered grid. Lab projects omit it.
 - **Results strip**: a short selection of outcome metrics follows the intro and, on work case studies, the fact strip. The full metrics block stays after the story, with measurement details.
@@ -285,20 +286,19 @@ Props, variants, states and accessibility notes live in `docs/design/components.
 - **Do** check both shifts before shipping anything that touches colour.
 - **Do** run the linter after editing tokens, and change values here before `tokens.css`.
 
-## 9. Motion budget: eight moments, plus the toggle
+## 9. Motion budget: seven moments, plus the toggle
 
 1. Ledger rows stagger in once on page load (about 40ms a row, opacity and 4px rise).
 2. The availability status dot breathes, the `StatusChip` pulse variant.
 3. Reading-progress meter on case-study pages.
-4. The home hero headline rotates through "scale", "last", "compound" and "ship" every 2.8 seconds. It starts on "scale" and stays still with reduced motion or without JavaScript.
+4. The home page machines: balls fall through a small physics scene (matter-js) for each project. They play through once, AI Chatbot then Call Tiering, and stop; a visitor can pause, pick a project or step through it. With reduced motion each scene is drawn finished and nothing plays by itself. Without JavaScript a plain list of the projects takes their place.
 5. Metric readouts count up when scrolled into view.
-6. Shift-log cells brighten under the cursor (documented in `ShiftLog.astro`).
-7. The home hero portrait returns a glance: its painted eyes track a fine pointer near the image and make eye contact when it pauses or crosses the face.
-   - **Envelope.** Home hero only. A proximity band around the image bounds engagement, travel eases with distance and is capped so it reads as a glance.
+6. The About page portrait returns a glance: its painted eyes track a fine pointer near the image and make eye contact when it pauses or crosses the face.
+   - **Envelope.** About page only. A proximity band around the image bounds engagement, travel eases with distance and is capped so it reads as a glance.
    - **Behaviour.** Saccadic, not pursuit: fixations and jumps with a small overshoot on the largest, contact reached by a fixation classifier, bearings converging without crossing. Day is alert (quicker, fuller travel), night is drowsy.
    - **Occlusion.** A painted iris and pupil sprite moves within a lid aperture, over a retouched sclera and under a fixed catchlight.
    - **Gates.** `pointer: fine` and not reduced motion. The rig mounts after load, reveals only when every layer has decoded, and the resting state is the static portrait. Image delivery follows the [Portrait contract](docs/design/components.md#portrait).
-8. The call-effort comparison figure flips once from Before to After when it passes mid-viewport; a manual click locks the choice.
+7. The call-effort comparison figure flips once from Before to After when it passes mid-viewport; a manual click locks the choice.
 
 The day and night toggle's roll (about half a second) answers the press and never plays on its own.
 

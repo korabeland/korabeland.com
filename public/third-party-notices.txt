@@ -1,7 +1,7 @@
 Third-party notices for korabeland.com
 
 This site and its public repository include copies of the work below.
-The first three are licensed under the MIT License and the font under the
+The first four are licensed under the MIT License and the font under the
 SIL Open Font License 1.1. Each licence is printed once at the end.
 
 
@@ -21,6 +21,12 @@ Tailwind CSS
 https://github.com/tailwindlabs/tailwindcss
 Copyright (c) Tailwind Labs, Inc.
 Used for: base styles in the site's stylesheet.
+
+
+Matter.js
+https://github.com/liabru/matter-js
+Copyright (c) Liam Brummitt and contributors.
+Used for: the physics of the machines on the home page.
 
 
 Atkinson Hyperlegible Next
