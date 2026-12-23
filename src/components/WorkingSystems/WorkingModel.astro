@@ -5,6 +5,7 @@
 // Every step's caption is also in a list. With scripting the list is unseen and
 // keeps room for the longest caption, so changing step never moves the page.
 // Without scripting it takes the place of the canvas and controls.
+import "./player.css";
 import { type Layout, PROJECTS } from "./scenes";
 
 interface Props {
@@ -25,7 +26,7 @@ const shape = (layout: Layout) => {
 {
   project && opening && (
     <section
-      class="model"
+      class="model player"
       aria-label={`${project.name}, working model`}
       data-working-model={project.name}
     >
@@ -37,7 +38,7 @@ const shape = (layout: Layout) => {
       <div class="model-panel">
         <div class="model-controls">
           <div
-            class="model-steps"
+            class="player-steps"
             data-steps
             data-project={project.name}
             role="group"
@@ -49,7 +50,7 @@ const shape = (layout: Layout) => {
               </button>
             ))}
           </div>
-          <button type="button" class="model-play" data-play />
+          <button type="button" class="model-play player-link" data-play />
         </div>
         <div class="model-say">
           <p data-say>{opening.say}</p>
@@ -109,13 +110,7 @@ const shape = (layout: Layout) => {
   }
 
   canvas {
-    display: block;
-    width: 100%;
     aspect-ratio: var(--wide);
-    /* High contrast mode swaps the page's colours but not what is drawn, so the
-       drawing keeps its own ground. */
-    background: var(--paper);
-    forced-color-adjust: none;
   }
 
   .model-panel {
@@ -127,71 +122,22 @@ const shape = (layout: Layout) => {
     background: var(--paper-2);
   }
 
-  .model-controls,
-  .model-steps {
+  .model-controls {
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--s-5);
-  }
-
-  .model-steps :global(button) {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-2);
-    min-height: 44px;
-    padding: 0;
-    font: inherit;
-    font-weight: 700;
-    text-align: left;
-    color: var(--ink);
-    background: none;
-    border: 0;
-    cursor: pointer;
-  }
-
-  .model-steps :global(button::before) {
-    content: "";
-    flex: none;
-    box-sizing: border-box;
-    width: 20px;
-    height: 20px;
-    border: 2px solid var(--ink);
-    border-radius: 50%;
-  }
-
-  .model-steps :global(button[aria-pressed="true"]::before) {
-    background: var(--signal);
-    box-shadow: inset 0 0 0 3px var(--paper-2);
   }
 
   .model-play {
     display: block;
     /* As wide as "Play again", so a change of label never wraps the row. */
     min-width: 5.5em;
-    min-height: 44px;
-    padding: 0;
-    font: inherit;
-    font-weight: 700;
     text-align: left;
-    color: var(--ink);
-    background: none;
-    border: 0;
-    cursor: pointer;
-    text-decoration: underline;
-    text-decoration-color: var(--signal);
-    text-decoration-thickness: 3px;
-    text-underline-offset: 0.25em;
   }
 
   /* Keeps its place until the machine loads, so the page does not move then. */
   .model-play:empty {
     visibility: hidden;
-  }
-
-  .model-steps :global(button:focus-visible),
-  .model-play:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
   }
 
   .model-say,
@@ -224,7 +170,7 @@ const shape = (layout: Layout) => {
   }
 
   @media (scripting: none) {
-    canvas,
+    .model canvas,
     .model-controls,
     [data-say] {
       display: none;
@@ -242,13 +188,6 @@ const shape = (layout: Layout) => {
     }
     .model-say b {
       display: inline;
-    }
-  }
-
-  /* High contrast mode drops the yellow that marks the chosen step. */
-  @media (forced-colors: active) {
-    .model-steps :global(button[aria-pressed="true"]::before) {
-      background: Highlight;
     }
   }
 

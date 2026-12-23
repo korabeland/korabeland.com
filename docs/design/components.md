@@ -489,6 +489,12 @@ markup already holds one project's step buttons, name that project in
 reached one with the keyboard keeps their place. Consumers: `ProjectTree` and
 `WorkingModel`.
 
+**Player styles**: both consumers import `player.css` and put `.player` on their
+section. It owns the canvas ground, the button reset and focus ring, `.player-steps`
+(the row of steps and the mark on the chosen one, high contrast included) and
+`.player-link` (the underlined replay button and "Read about" link). Layout stays
+with each component.
+
 **Moving model**: `WorkingModel.astro` puts one project's machine on its own page,
 through the `model` slot of [CaseStudy](#casestudy). Prop: `href`, the project's
 page; a project with no machine draws nothing, and CX Strategy is the one today.
