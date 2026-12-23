@@ -1,6 +1,7 @@
 ---
 // MachinePicture: one project's machine at its last step, as a still picture.
-// It needs no script and follows the theme. Give it a `--paper-2` panel.
+// It needs no script and follows the theme. Its ground is `--paper-2`, so give it
+// a panel of that colour.
 import type { Project } from "./scenes";
 import { stillPicture } from "./still";
 
@@ -28,5 +29,9 @@ const LABEL_SIZE = 19;
     display: block;
     width: 100%;
     height: auto;
+    /* High contrast mode recolours the panel but not a drawing's fills, which
+       hid dark walls on black. The picture keeps its own ground instead. */
+    background: var(--paper-2);
+    forced-color-adjust: none;
   }
 </style>

@@ -449,7 +449,9 @@ the current palette), `player.ts` (controls and the single play-through).
 last step. `still.ts` settles the scene while the site is built and writes it as
 SVG through the same `draw.ts`, coloured by tokens, so the picture matches the
 home page, follows both shifts and ships no script. Prop: `project`, one entry of
-`PROJECTS`. Give it a `--paper-2` background. Consumer: `ProjectLedger` panels.
+`PROJECTS`. Its ground is `--paper-2`, so give it a panel of that colour. High
+contrast mode leaves both the picture's colours and its ground alone. Consumer:
+`ProjectLedger` panels.
 
 **Projects** — AI Chatbot (a plank closes a gap), Call Tiering (gates sort balls
 into tiers), Lead Scoring (ten equal bins and a cutoff), AI SMS Pilot (a gate and

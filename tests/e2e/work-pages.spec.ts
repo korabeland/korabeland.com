@@ -61,6 +61,45 @@ test("picture labels stay at least 12px on the smallest phone", async ({
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
 });
 
+// Intent: DESIGN.md §11 asks for forced-colors support, and dark walls and labels
+// once vanished on the black panel of a dark high contrast theme by day.
+test.describe("in a dark high contrast theme, by day", () => {
+  test.use({
+    colorScheme: "dark",
+    contextOptions: { forcedColors: "active", reducedMotion: "reduce" },
+  });
+
+  test("picture labels stay readable", async ({ page }) => {
+    await page.goto("/work?shift=day");
+    const ratios = await page.locator("main svg text").evaluateAll((labels) => {
+      const channels = (color: string) =>
+        (color.match(/[\d.]+/g) ?? []).map(Number);
+      const luminance = (color: string) => {
+        const [r, g, b] = channels(color).map((channel) => {
+          const c = channel / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const ground = (element: Element | null): string => {
+        if (!element) return "rgb(255, 255, 255)";
+        const { backgroundColor } = getComputedStyle(element);
+        return channels(backgroundColor)[3] === 0
+          ? ground(element.parentElement)
+          : backgroundColor;
+      };
+      return labels.map((label) => {
+        const [dark, light] = [getComputedStyle(label).fill, ground(label)]
+          .map(luminance)
+          .sort((a, b) => a - b);
+        return (light + 0.05) / (dark + 0.05);
+      });
+    });
+    expect(ratios.length).toBeGreaterThan(0);
+    expect(Math.min(...ratios)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 for (const { route, parts } of [
   { route: "/work/call-tiering", parts: 5 },
   { route: "/work/lead-scoring", parts: 3 },
