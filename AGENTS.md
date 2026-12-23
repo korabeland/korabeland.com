@@ -1,6 +1,6 @@
 # AGENTS.md — korabeland.com
 
-Stack-specific rules for the korabeland.com codebase. Orchestration mechanics, escalation policy, skill routing, and the three-strike rule live in `../Dev Team/AGENTS.md` and `../Dev Team/VISION.md` — they are not duplicated here.
+Stack-specific rules for the korabeland.com codebase.
 
 `CLAUDE.md` at the repo root is a symlink to this file. Edit only `AGENTS.md`.
 
@@ -13,7 +13,7 @@ Stack-specific rules for the korabeland.com codebase. Orchestration mechanics, e
 - **shadcn/ui** — React islands via `@astrojs/react`; components in `src/components/`
 - **Keystatic** — local-git-backed CMS (`@keystatic/core` + `@keystatic/astro`). Collections `posts`/`projects`/`experience`/`tailored` at `src/content/*/` plus a `skills` singleton. Note the `tailored` collection stores under `src/content/for/` (route `/for/<slug>`); `experience` and `skills` are content-gated. Admin UI at `/keystatic`. Readers in `src/lib/` split pure map/sort from the reader so Vitest tests them with fixtures.
 - **MDX** — `@astrojs/mdx` alongside Keystatic's markdoc format
-- **Vercel** — `@astrojs/vercel` adapter, `output: 'static'` (static-by-default; routes opt into SSR with `export const prerender = false` — only `/off-trail` and the `dev/*` previews do)
+- **Vercel** — `@astrojs/vercel` adapter, `output: 'static'` (static-by-default; routes opt into SSR with `export const prerender = false` — `/off-trail`, `/api/ask-count` and the `dev/*` previews do)
 
 **Directory layout:**
 ```
@@ -28,7 +28,7 @@ src/
   lib/           — readers for each Keystatic collection (experience, skills,
                    projects, posts, tailored); plus pure
                    helpers: shift (day/night resolution), status (facts SSOT,
-                   see §6a), metric-countup
+                   see §5a), metric-countup
   pages/         — Astro routes: index, about, colophon, off-trail, 404,
                    og.png.ts, work/, notes/, for/[slug], dev/*-preview (dev-only)
   styles/        — global.css (Tailwind entry) + tokens.css (design tokens,
@@ -59,7 +59,7 @@ src/content/
 ## 2. Build & verify
 
 - `pnpm dev` — local dev server
-- `pnpm build` — production build (prebuild hooks: `gen-trail-register.ts` + `gen-hero-variants.ts` + `gen-eye-rig.ts` + `gen-relocation-diagrams.ts` + `gen-corpus-index.ts`; `gen-trail-register.ts`, `gen-hero-variants.ts`, `gen-eye-rig.ts`, `gen-relocation-diagrams.ts` and `gen-corpus-index.ts` also run on `predev`; postbuild: `patch-vercel-config.ts` CSP checks + `check-built-site.ts` for Ask citations and `/ask-index.json` + `smoke-production-build.ts` for emitted Vercel handler behavior)
+- `pnpm build` — production build (prebuild hooks: `gen-trail-register.ts` + `gen-hero-variants.ts` + `gen-eye-rig.ts` + `gen-relocation-diagrams.ts` + `gen-ai-crew-diagram.ts` + `gen-corpus-index.ts`; `gen-trail-register.ts`, `gen-hero-variants.ts`, `gen-eye-rig.ts`, `gen-relocation-diagrams.ts`, `gen-ai-crew-diagram.ts` and `gen-corpus-index.ts` also run on `predev`; postbuild: `patch-vercel-config.ts` CSP checks + `check-built-site.ts` for Ask citations and `/ask-index.json` + `smoke-production-build.ts` for emitted Vercel handler behavior)
 - `pnpm verify` — Biome + `tsc --noEmit` + `astro check` (`.astro` frontmatter)
 - `pnpm test` — Vitest (non-visual, non-E2E)
 - `pnpm test:visual` — Playwright visual + E2E. For visual approval policy, see `docs/decisions/2026-07-10-visual-approval-policy.md`. Never delete/blind-reseed a baseline to go green. The suite honours `DEV_PORT` (default 4321) so a second worktree can run it on a non-colliding port: `DEV_PORT=4399 pnpm test:visual`.
@@ -67,7 +67,7 @@ src/content/
 - `pnpm run lighthouse` — Lighthouse CI, desktop (`.lighthouserc.json`) + mobile (`.lighthouserc.mobile.json`) profiles. Distinct from bare `pnpm audit --prod` (pnpm's built-in dependency security audit, a blocking CI step) — the two were once both spelled `audit`; the Lighthouse script was renamed to end that collision.
 - `pnpm smoke:production` — production-build smoke (`scripts/smoke-production-build.ts`): resolves the Vercel function's handler from `.vercel/output/functions/_render.func/.vc-config.json` and drives its `fetch()` with web Requests, asserting SSR semantics from the built bundle. Requires a prior `pnpm build`. Both this handler check and the static emitted-output check (`check-built-site.ts`) run inside `pnpm build` too.
 - `pnpm verify:all` — chains all five; must pass before any PR is opened
-- **Pre-commit guard** — `.husky/pre-commit` runs `scripts/check-base-freshness.sh` before `pnpm verify`. It quietly fetches `origin/main` (bounded ~5s, fail-soft when offline) and **blocks the commit if this checkout's base has drifted more than `STALE_BASE_THRESHOLD` commits behind** (default 10) — the stale-worktree trap where a branch quietly sits many PRs behind `origin/main`. Raise the bar with `STALE_BASE_THRESHOLD=<n>`; bypass a known-good case with `STALE_BASE_OK=1 git commit …`.
+- **Pre-commit guard** — `.husky/pre-commit` runs `scripts/check-base-freshness.sh` first, then `scripts/check-new-artifacts.sh --staged`, then `pnpm verify` and `pnpm knip`. The freshness check quietly fetches `origin/main` (bounded ~5s, fail-soft when offline) and **blocks the commit if this checkout's base has drifted more than `STALE_BASE_THRESHOLD` commits behind** (default 10) — the stale-worktree trap where a branch quietly sits many PRs behind `origin/main`. Raise the bar with `STALE_BASE_THRESHOLD=<n>`; bypass a known-good case with `STALE_BASE_OK=1 git commit …`.
 
 **Testing conventions (established 2026-07-05):**
 - Content-gated `.astro` sections (experience, skills) are render-tested via **dev-only preview routes** — `src/pages/dev/<x>-preview.astro` (`prerender=false`, returns 404 in prod) renders the component with a fixture, then Playwright e2e + axe assert against it. AstroContainer is incompatible with this Vitest/Vite pairing — don't reach for it. `robots.txt` disallows `/dev/` and the sitemap `filter` excludes it.
@@ -76,31 +76,7 @@ src/content/
 
 ---
 
-## 3. File Ownership Rules
-
-**The most important guardrail in the repo.** The paths below are **ORCHESTRATOR-ONLY**. Parallel subagents MUST NOT create, edit, move, or delete them. Changes flow through the orchestrator as a single commit so two agents never race on the same config.
-
-ORCHESTRATOR-ONLY paths:
-
-- `astro.config.*` and `next.config.*` (any extension — `.mjs`, `.ts`, `.js`, `.cjs`)
-- `package.json`
-- `pnpm-lock.yaml`
-- `tailwind.config.*` (any extension)
-- `postcss.config.*` (any extension)
-- `tsconfig.json` (and any `tsconfig.*.json` variant)
-- `keystatic.config.ts`
-- `.env*` — all environment files (`.env`, `.env.local`, `.env.production`, `.env.example`, etc.)
-- `.nvmrc`
-- `.tool-versions`
-- Everything inside `.claude/` (settings, commands, subagent definitions, hooks)
-- `scripts/gen-trail-register.ts` — prebuild hook that writes `src/content/trail-register/commits.json` from `git log`
-- `src/content/trail-register/commits.seed.json` — committed fallback data for shallow-clone Vercel builds (the generated `commits.json` is gitignored)
-
-If a subagent needs a change to one of these, surface the request to the orchestrator instead of editing directly.
-
----
-
-## 4. Generated data (do not hand-edit)
+## 3. Generated data (do not hand-edit)
 
 The prebuild hooks regenerate these each build, and the generated files are
 gitignored. Trail-register has committed seed fallbacks for
@@ -114,7 +90,7 @@ generation fails the build instead of shipping a stale index.
 
 ---
 
-## 5. Parallel-safe directories
+## 4. Parallel-safe directories
 
 Subagents may create, edit, and delete files freely inside these directories, provided they respect the single-owner-per-subfolder convention:
 
@@ -125,17 +101,15 @@ Subagents may create, edit, and delete files freely inside these directories, pr
 
 Two agents writing into the same subfolder concurrently will produce merge conflicts. Route concurrent work to distinct subfolders or serialize the tasks.
 
-Any file not listed in §3–§5 is orchestrator-owned by default. Ask first.
+---
+
+## 5. Memory scope
+
+Memory captured from a `korabeland.com/` session should describe stack quirks (Astro, Keystatic, Tailwind, Vercel adapter, shadcn islands) and component decisions.
 
 ---
 
-## 6. Memory scope
-
-Memory captured from a `korabeland.com/` session should describe stack quirks (Astro, Keystatic, Tailwind, Vercel adapter, shadcn islands) and component decisions. Orchestration and model-tuning lessons belong in Dev Team memory — capture those from a session started in `Dev Team/`. See `../.claude/rules/memory-scope.md` for the full rule.
-
----
-
-## 6a. Status facts (single source of truth)
+## 5a. Status facts (single source of truth)
 
 Korab's location, citizenship, work authorization, and nationality live in **one file: `src/lib/status.ts`**. The about-page authorization line and the JSON-LD Person node import from it, so they cannot drift.
 
@@ -144,20 +118,21 @@ Korab's location, citizenship, work authorization, and nationality live in **one
 
 ---
 
-## 7. Merge workflow
+## 6. Merge workflow
 
-Korab works this repo solo. `main`'s branch protection has no required-approving-review count — that model assumes a second human distinct from the PR author, which doesn't exist here, and previously forced an admin bypass on every single merge. `verify-all` is the only required status check. Devin Review is an optional, non-blocking reviewer that reviews when a PR opens, but not later pushes or Dependabot PRs.
+- **Until KOC-210 closes, website work starts from `staging` and goes into `staging`.** Only KOC-210 moves changes into `main`.
 
-- Devin Review's comments are optional and do not block a merge. It reviews when a PR opens, but not later pushes or Dependabot PRs. It does not gate on severity: it can go green even when it flagged real bugs.
-- Before merging, read Devin's review comments. Fix genuine bugs and regressions — that's non-negotiable. Cosmetic/style suggestions can be deferred or explicitly declined.
-- Once `verify-all` is green, merge normally: `gh pr merge --squash`. No `--admin` needed. Squash is the repo default merge method (`viewerDefaultMergeMethod: SQUASH`) — one clean conventional-commit per PR on `main`.
-- **After pushing, watch CI without polling.** Run `gh pr checks --watch` as a background task — it blocks until every check settles, then exits, so you never sleep-then-poll in a loop (`sleep N; gh pr checks` retries are the anti-pattern). Repo auto-merge is intentionally left disabled (2026-07-13 decision): merge deliberately once checks are green rather than `gh pr merge --auto`.
+Korab works this repo solo. `main`'s branch protection has no required-approving-review count — that model assumes a second human distinct from the PR author, which doesn't exist here, and previously forced an admin bypass on every single merge. `verify-all` is the only required status check on `main`.
+
+- Fix genuine bugs and regressions before a pull request merges. That is non-negotiable.
+- Pull requests are squash-merged, so each lands on `main` as one clean conventional commit.
+- **After pushing, watch CI without polling.** Run `gh pr checks --watch` as a background task — it blocks until every check settles, then exits, so you never sleep-then-poll in a loop (`sleep N; gh pr checks` retries are the anti-pattern). GitHub's own auto-merge setting is off for this repo (2026-07-13 decision).
 - Squash caveat: a squash merge writes a new commit with no ancestry link to the branch's commits, so git can't detect the branch as merged. `git branch --no-merged main` over-reports (lists already-merged branches as open) and `git branch -d` refuses them. Confirm real merge status with `gh pr list --state all --head <branch>`, then delete with `-D`. Never treat `--no-merged` output as proof a branch is unfinished.
 - Remote branches auto-delete on merge (`deleteBranchOnMerge: true`), so `origin` stays clean without manual pruning. This is server-side and worktree-safe (unlike `gh pr merge --delete-branch`, whose local cleanup breaks in worktrees). Local branches are unaffected and still accumulate — prune them separately, skipping any branch checked out in a worktree.
 
 ---
 
-## 8. Change-trigger matrix
+## 7. Change-trigger matrix
 
 When a change matches a trigger below, the "required work" column is not optional — the enforcement column is what catches you if you skip it. **The no-test-weakening rule is absolute:** fix the failure, never disable, loosen, or delete the check that caught it (that includes deleting a visual baseline to go green).
 
@@ -169,6 +144,6 @@ When a change matches a trigger below, the "required work" column is not optiona
 | Shared markup/state appearing in a second surface | Reuse the existing owner — component catalogue in `docs/design/components.md` (`ProjectLedger`, `Portrait`, `StatusChip`, `src/lib/status.ts`, `src/lib/shift.ts`) — or extract one; an unavoidable duplicate gets a parity test (`tests/shift-parity.test.ts` is the template) | Code-review criterion + existing sync/parity tests |
 | Runtime or onboarding doc (`.nvmrc`, `.tool-versions`, `engines`, README) | `.nvmrc` is canonical; update mirrors in the same commit | `tests/runtime-sync.test.ts` |
 | An open source tool joins the site, or a page says we use one | Read its name, original builder and licence at its own repository. A tool readers see, or one that runs or checks the work, gets a row in the colophon's tools list. A tool a page says we use gets its repository link and builder beside the first mention. If its licence asks for a notice, add it to `public/third-party-notices.txt`. Never call a closed product open source | Code-review criterion |
-| Visual output changes | Follow the approval policy: Chromatic is a **non-blocking published visual record reviewed by the AI agent** — the human `UI Tests` gate was never wired and is abandoned (ADR amendment c). On any change that can alter a rendered page, review the diff (Chromatic build or a local capture) and flag only genuine regressions; local baselines reseed only after visual review of every diff — use `pnpm reseed:visual` → review → `--promote`, never hand-delete | `verify-all` is the only required check; Devin Review is an optional, non-blocking reviewer that reviews at PR open, not later pushes or Dependabot PRs; the `chromatic` job publishes the record but does not gate; `docs/decisions/2026-07-10-visual-approval-policy.md` |
+| Visual output changes | Follow the approval policy: Chromatic is a **non-blocking published visual record reviewed by the AI agent** — the human `UI Tests` gate was never wired and is abandoned (ADR amendment c). On any change that can alter a rendered page, review the diff (Chromatic build or a local capture) and flag only genuine regressions; local baselines reseed only after visual review of every diff — use `pnpm reseed:visual` → review → `--promote`, never hand-delete | `verify-all` is the only required check on `main`; the `chromatic` job publishes the record but does not gate; `docs/decisions/2026-07-10-visual-approval-policy.md` |
 
-Commands referenced above are defined once in §2; single-source contracts in §6a.
+Commands referenced above are defined once in §2; single-source contracts in §5a.
