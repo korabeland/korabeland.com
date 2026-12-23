@@ -74,7 +74,7 @@ const jsonLd = {
 
 <BaseLayout
   title={`${project.title} · lab · korab eland`}
-  description={project.description || `AI code tinkering: ${project.title}`}
+  description={project.description || project.title}
   active="lab"
   ogType="article"
 >
@@ -90,7 +90,7 @@ const jsonLd = {
     reflection={project.reflection}
     nextProject={nextProject}
     backHref="/lab"
-    backLabel="← All tinkering"
+    backLabel="← Back to the lab"
     eyebrowLabel="Project"
   >
     <WorkingModel slot="model" href={projectHref({ slug, category: "side" })} />

@@ -1,66 +1,146 @@
 ---
-// /lab — personal AI systems and experiments. The side-category slice of the projects
-// collection, rendered through the shared ProjectLedger (also used by /work
-// and the homepage bands). A fully separate route so personal projects never
-// interleave with professional case studies. See docs/plans/2026-07-03-console-mvp.md.
+// /lab: what the lab is, then every side project and lab tool under one topic.
+// The topics and their picks live in src/lib/lab-groups.ts. Work case studies
+// stay on /work.
 
-import LabTools from "../../components/LabTemplate/LabTools.astro";
-import ProjectLedger from "../../components/ProjectLedger/index.astro";
+import ShiftDiagram from "../../components/ShiftDiagram/ShiftDiagram.astro";
+import StatusChip from "../../components/StatusChip/StatusChip.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { AGENT_FLEET_ALT, EVALS_RUN_FLOW_ALT } from "../../lib/diagram-alts";
+import { loadHeroPicture } from "../../lib/hero-picture";
 import { serializeJsonLd } from "../../lib/json-ld";
+import { groupLabEntries } from "../../lib/lab-groups";
 import { labTools } from "../../lib/lab-tools";
-import { listProjects, projectHref, projectStatus } from "../../lib/projects";
+import { listProjects } from "../../lib/projects";
 
-const projects = (await listProjects()).filter((p) => p.category === "side");
-const ledgerItems = projects.map((p) => ({
-  slug: p.slug,
-  title: p.title,
-  outcome: p.outcome,
-  status: projectStatus(p),
-  href: projectHref(p),
-}));
+const groups = groupLabEntries(await listProjects(), labTools);
+
+const sketch = loadHeroPicture("public/notes", "personal-os-hero.png", "lab");
+const sketchSet = (srcset: string) =>
+  srcset
+    .split(", ")
+    .map((source) => `/notes/${source}`)
+    .join(", ");
+const SKETCH_SIZES = "(max-width: 680px) 100vw, 400px";
+
+const title = "Lab · AI experiments · korab eland";
+const description =
+  "Where I experiment with AI: systems for everyday life, tests for choosing models, and ways to direct agents.";
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   "@id": "https://korabeland.com/lab",
   url: "https://korabeland.com/lab",
-  name: "lab · AI code tinkering · korabeland.com",
-  description:
-    "Personal AI projects, built to learn how these systems behave, not to bill hours.",
+  name: "Lab · AI experiments · korabeland.com",
+  description,
   isPartOf: { "@id": "https://korabeland.com/#website" },
 };
 ---
 
-<BaseLayout
-  title="lab · AI code tinkering · korab eland"
-  description="Personal AI projects, built to learn how these systems behave, not to bill hours."
-  active="lab"
->
+<BaseLayout title={title} description={description} active="lab">
   <script is:inline type="application/ld+json" slot="jsonld" set:html={serializeJsonLd(jsonLd)} />
 
-  <div class="work">
-    <section class="work-head">
-      <p class="t-label work-eyebrow">Lab · AI code tinkering</p>
-      <h1 class="t-display work-title">Side projects.</h1>
-      <p class="work-intro">
-        Personal projects, not client work. Built on my own time to learn how these
-        systems behave, broken and rebuilt along the way.
+  <div class="lab">
+    <section class="lab-head">
+      <p class="t-label lab-eyebrow">Lab</p>
+      <h1 class="t-display lab-title">Where I experiment with AI</h1>
+      <p>
+        I've spent a lot of time building with AI. In the lab I test tools and
+        models, make things and break them. The most valuable thing I'm building
+        is an instinct for working with AI, and a test of my judgment.
       </p>
+      <p>
+        It's like riding a wave. You can watch surfers from the shore and learn
+        their technique, but you'll never catch one until you get in the water.
+      </p>
+      <p>
+        I believe AI will be a core skill, so in August 2025 I set up Claude
+        Code in my terminal and kept going. AI is strong at some tasks and fails
+        at others, and as
+        <a href="https://www.oneusefulthing.org/p/centaurs-and-cyborgs-on-the-jagged">Ethan Mollick</a>
+        puts it, "unless you use AI a lot, you won't know which is which."
+      </p>
+      <p>Results from my paid work are on the <a href="/work">Work page</a>.</p>
     </section>
 
-    <LabTools tools={labTools} />
+    {
+      groups.map((group) => (
+        <section class="lab-group" aria-labelledby={`lab-${group.id}`}>
+          <div class="group-head">
+            <h2 id={`lab-${group.id}`}>{group.name}</h2>
+            <p>{group.line}</p>
+          </div>
 
-    <ProjectLedger
-      items={ledgerItems}
-      headingText="All tinkering"
-      emptyMessage="first tinkering project being written up."
-    />
+          {group.pick && (
+            <article class="pick">
+              <div class="pick-words">
+                <h3 class="pick-name">
+                  <a class="pick-link" href={group.pick.href}>{group.pick.title}</a>
+                </h3>
+                <p class="pick-detail">{group.pick.detail}</p>
+                <p class="pick-meta">
+                  <span class="kind">{group.pick.kind}</span>
+                  {group.pick.status && (
+                    <StatusChip status={group.pick.status} variant="chip" />
+                  )}
+                </p>
+              </div>
+              <div class="pick-picture">
+                {group.pick.href === "/lab/personal-os" && (
+                  <picture>
+                    <source type="image/avif" srcset={sketchSet(sketch.avifSrcset)} sizes={SKETCH_SIZES} />
+                    <source type="image/webp" srcset={sketchSet(sketch.webpSrcset)} sizes={SKETCH_SIZES} />
+                    <img
+                      src={`/notes/${sketch.fallbackSrc}`}
+                      alt=""
+                      width={sketch.width}
+                      height={sketch.height}
+                      decoding="async"
+                    />
+                  </picture>
+                )}
+                {group.pick.href === "/lab/evals" && (
+                  <>
+                    <img class="flow-day" src="/lab/evals/run-flow-compact.svg" alt={EVALS_RUN_FLOW_ALT} width="415" height="334" loading="lazy" />
+                    <img class="flow-night" src="/lab/evals/run-flow-compact-dark.svg" alt={EVALS_RUN_FLOW_ALT} width="415" height="334" loading="lazy" />
+                  </>
+                )}
+                {group.pick.href === "/lab/agent-fleet-day" && (
+                  <ShiftDiagram
+                    base="/lab/agent-fleet-day/fanout"
+                    height={860}
+                    stacked={{ width: 900, height: 1655 }}
+                    alt={AGENT_FLEET_ALT}
+                  />
+                )}
+              </div>
+            </article>
+          )}
+
+          {group.rest.length > 0 && (
+            <ul class="rest">
+              {group.rest.map((entry) => (
+                <li>
+                  <a href={entry.href}>
+                    <span class="rest-name">{entry.title}</span>
+                    <span class="kind">{entry.kind}</span>
+                    <span class="rest-status">
+                      {entry.status && <StatusChip status={entry.status} variant="chip" />}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))
+    }
   </div>
 </BaseLayout>
 
 <style>
-  .work {
+  .lab {
     max-width: var(--w-shell);
     margin-inline: auto;
     padding: var(--s-7) var(--s-4) var(--s-8);
@@ -69,27 +149,190 @@ const jsonLd = {
     gap: var(--s-7);
   }
 
-  .work-head {
+  .lab-head {
     display: flex;
     flex-direction: column;
     gap: var(--s-4);
   }
-
-  .work-eyebrow {
-    margin: 0;
-  }
-
-  .work-title {
-    font-size: clamp(28px, 4vw, 40px);
-    margin: 0;
-  }
-
-  .work-intro {
+  .lab-head p {
     font-size: 17px;
     line-height: 1.6;
     color: var(--ink-soft);
     max-width: 60ch;
     margin: 0;
   }
+  .lab-head p.lab-eyebrow {
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  .lab-head a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .lab-title {
+    font-size: clamp(36px, 4vw, 60px);
+    letter-spacing: -0.025em;
+    line-height: 1.02;
+    text-wrap: balance;
+    margin: 0;
+  }
 
+  .group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-5);
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--ink);
+  }
+  .group-head h2 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 28px;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    margin: 0;
+  }
+  .group-head p {
+    font-size: 16px;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  .pick {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-5);
+    padding: var(--s-5);
+    margin-top: var(--s-4);
+    background: var(--paper-2);
+  }
+  /* The name comes first in the page, so a screen reader hears which entry a
+     picture belongs to before the picture is described. */
+  .pick-picture {
+    order: -1;
+  }
+  .pick-picture img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .flow-day,
+  :global(html[data-time="day"]) .flow-night {
+    display: none !important;
+  }
+  :global(html[data-time="day"]) .flow-day {
+    display: block !important;
+  }
+
+  .pick-words {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-3);
+  }
+  .pick-name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 24px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 0;
+  }
+  .pick-link {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  /* The whole panel takes the click and shows the focus ring. */
+  .pick-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    /* Above the pictures, which are positioned by their own component. */
+    z-index: 1;
+  }
+  .pick-link:focus-visible {
+    box-shadow: none;
+  }
+  .pick-link:focus-visible::after {
+    box-shadow: var(--focus-ring);
+  }
+  .pick-link:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 4px;
+  }
+  .pick-detail {
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+  .pick-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    margin: 0;
+  }
+  .kind {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+  .rest {
+    list-style: none;
+    margin: var(--s-3) 0 0;
+    padding: 0;
+  }
+  .rest li {
+    border-bottom: 1px solid var(--rule);
+  }
+  .rest a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 7rem 6rem;
+    align-items: center;
+    gap: var(--s-4);
+    padding: var(--s-4) var(--s-2);
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .rest a:hover {
+      background: var(--paper-2);
+    }
+  }
+  .rest-name {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 17px;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .rest-status {
+    justify-self: end;
+  }
+
+  @media (max-width: 680px) {
+    .pick {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-4);
+      padding: var(--s-4);
+    }
+    .rest a {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--s-2) var(--s-3);
+    }
+    .rest-name {
+      grid-column: 1 / -1;
+    }
+    .rest-status {
+      justify-self: start;
+    }
+  }
 </style>

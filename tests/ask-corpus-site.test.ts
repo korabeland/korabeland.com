@@ -1,9 +1,11 @@
 // @vitest-environment node
 // Builds the corpus from the repository's real content and holds it to the
 // published pages: same readers, same facts, every citation allowed.
+
 import { describe, expect, it } from "vitest";
 import { MAX_PASSAGE_CHARS } from "@/lib/ask/corpus";
 import { buildSiteCorpus } from "@/lib/ask/site";
+import { labTopics } from "@/lib/lab-groups";
 import { listProjects } from "@/lib/projects";
 import { STATUS } from "@/lib/status";
 
@@ -29,6 +31,8 @@ describe("live site corpus", () => {
       } else {
         expect(facts?.text).not.toContain("Team: .");
       }
+      // /work prints every result. /lab prints only its picks' results, so
+      // only those may be cited there.
       const ledgerRoute = project.category === "side" ? "/lab" : "/work";
       expect(
         passages.some(
@@ -36,7 +40,11 @@ describe("live site corpus", () => {
             passage.route === ledgerRoute &&
             passage.text.includes(`${project.title}: ${project.outcome}`),
         ),
-      ).toBe(true);
+        href,
+      ).toBe(
+        project.category === "work" ||
+          labTopics.some((topic) => topic.hrefs[0] === href),
+      );
     }
 
     expect(

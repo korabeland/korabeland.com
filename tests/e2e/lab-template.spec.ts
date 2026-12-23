@@ -34,19 +34,9 @@ test("the initial example renders without JavaScript", async ({ browser }) => {
   await context.close();
 });
 
-test("the lab lists the calculator and the preview renders a tool entry", async ({
-  page,
-}) => {
+test("the lab lists the calculator", async ({ page }) => {
   await page.goto("/lab");
   await expect(
     page.getByRole("link", { name: "Escalation break-even calculator" }),
   ).toHaveAttribute("href", "/lab/escalation-break-even");
-  await page.goto("/dev/lab-template-preview");
-  const tools = page.getByRole("region", { name: "Tools" });
-  await expect(
-    tools.getByRole("link", { name: "Job budget example" }),
-  ).toHaveAttribute("href", "/dev/lab-template-preview");
-  await expect(
-    tools.getByText("Compare a job cost with a sample budget."),
-  ).toBeVisible();
 });
