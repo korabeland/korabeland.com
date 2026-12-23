@@ -230,15 +230,19 @@ export class Machine {
 
     const line = ({ x1, y1, x2, y2, thick, kind }: Bar) => {
       const angle = Math.atan2(y2 - y1, x2 - x1);
-      const down = kind === "wall" || x1 === x2 ? 0 : thick / 2;
+      const down = kind === "wall" ? 0 : thick / 2;
       const dx = -Math.sin(angle) * down;
       const dy = Math.cos(angle) * down;
-      c.strokeStyle = ink;
-      c.lineWidth = thick;
-      c.beginPath();
-      c.moveTo(x1 + dx, y1 + dy);
-      c.lineTo(x2 + dx, y2 + dy);
-      c.stroke();
+      const stroke = (colour: string, width: number) => {
+        c.strokeStyle = colour;
+        c.lineWidth = width;
+        c.beginPath();
+        c.moveTo(x1 + dx, y1 + dy);
+        c.lineTo(x2 + dx, y2 + dy);
+        c.stroke();
+      };
+      stroke(kind === "plank" ? edge[2] : ink, thick);
+      if (kind === "plank") stroke(fill[2], thick * 0.7);
     };
 
     for (const b of this.falling) ball(b.x, b.y, b.angle, b.group, b.r);
@@ -246,9 +250,19 @@ export class Machine {
       ball(body.position.x, body.position.y, body.angle, group, scene.r);
     }
     scene.bars.forEach(line);
-    if (sim.held) scene.pins.forEach(line);
     c.fillStyle = ink;
-    for (const door of scene.doors.filter((d) => d.sieve)) {
+    scene.doors.forEach((door, i) => {
+      if (door.kind !== "flap") return;
+      const y = scene.rampAt(door.to);
+      const run = door.to - door.from;
+      const fall = scene.rampAt(door.from) - y;
+      c.save();
+      c.translate(door.to, y);
+      c.rotate(-Math.atan2(fall, run) - sim.flaps[i] * 1.15);
+      c.fillRect(-Math.hypot(run, fall), 0, Math.hypot(run, fall), scene.thick);
+      c.restore();
+    });
+    for (const door of scene.doors.filter((d) => d.kind === "sieve")) {
       const slats = Math.max(
         2,
         Math.round((door.to - door.from) / (scene.r * 2.5)),
@@ -276,9 +290,6 @@ export class Machine {
         c.fillText(text, x, y);
       });
     }
-    for (const { x, y, text, align } of scene.marks) {
-      c.textAlign = align;
-      c.fillText(text, x, y);
-    }
+    for (const { x, y, text } of scene.marks) c.fillText(text, x, y);
   }
 }

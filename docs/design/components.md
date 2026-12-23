@@ -440,7 +440,7 @@ the single play-through). `player.ts` and matter-js load after the page does.
 **Contract** — plays once and stops; starts finished with reduced motion; a
 plain project list replaces the drawing without JavaScript. Each ball group has
 its own mark, so colour is never the only difference. Balls are illustrations;
-the only real counts are the CX Strategy tubes and the captions.
+the only real figures are in the captions.
 
 ### Portrait
 

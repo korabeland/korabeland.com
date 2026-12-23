@@ -1,41 +1,62 @@
-// Intent: each home page machine shows what its caption says. The CX Strategy
-// counts are the published case study's (15, 12 and 11 of 17 teams), and Call
-// Tiering's steps are its one queue, sort by intent, and lowest tier not called.
+// Intent: each home page machine shows what its caption says. AI Chatbot's are
+// the published case study's: 20% to 50% of chats unanswered before, mostly after
+// hours, then none missed and under 5% passed to a person. Call Tiering's steps
+// are its one queue, sort by intent, and lowest tier not called.
 // Runs the real physics for every step on both stages.
 import { describe, expect, it } from "vitest";
 import { type Layout, PROJECTS } from "../src/components/WorkingSystems/scenes";
 import { LIMIT, Sim } from "../src/components/WorkingSystems/sim";
 
 const LAYOUTS: Layout[] = ["wide", "compact"];
-const [cx, tiering] = PROJECTS;
+const [chatbot, tiering] = PROJECTS;
 
-function settle(step: (typeof cx.steps)[number], layout: Layout) {
+function settle(step: (typeof chatbot.steps)[number], layout: Layout) {
   const sim = new Sim(step.scene(layout)).settle();
   // Coming to rest by itself, not being cut off while still moving.
   expect(sim.steps).toBeLessThan(LIMIT);
   return {
     scene: sim.scene,
+    flaps: sim.flaps,
     balls: sim.balls.map((b) => ({ ...b.body.position, group: b.group })),
   };
 }
 
+/** The balls lying between the two walls either side of a label. */
+function inBin({ scene, balls }: ReturnType<typeof settle>, label: string) {
+  const at = scene.labels.find(({ lines }) => lines.join(" ").includes(label));
+  if (!at) throw new Error(`no bin labelled ${label}`);
+  const walls = scene.bars.filter((b) => b.kind === "wall").map((b) => b.x1);
+  const left = Math.max(...walls.filter((x) => x < at.x));
+  const right = Math.min(...walls.filter((x) => x > at.x));
+  return balls.filter(
+    (b) => b.x > left && b.x < right && b.y > scene.rampAt(b.x),
+  );
+}
+const AFTER_HOURS = 0;
+
 describe.each(LAYOUTS)("%s stage", (layout) => {
-  it.each([
-    [0, 15],
-    [1, 12],
-    [2, 11],
-  ])("CX Strategy step %i drops %i of 17 balls into the tray", (i, raised) => {
-    const { scene, balls } = settle(cx.steps[i], layout);
-    // Between the tray's two walls, so a ball left on the funnel does not count.
-    const [left, right] = scene.bars
-      .filter((b) => b.kind === "wall" && b.y2 === scene.F)
-      .map((b) => b.x1);
-    const tray = balls.filter(
-      (b) => b.y > scene.H * 0.4 && b.x > left && b.x < right,
-    );
-    const tubes = balls.filter((b) => b.y < scene.H * 0.4);
-    expect([tray.length, tubes.length]).toEqual([raised, 17 - raised]);
-    expect(scene.labels[0].lines).toEqual([`${raised} of 17 teams`]);
+  it("AI Chatbot loses 20% to 50% of chats through the gap before, most of them after hours", () => {
+    const before = settle(chatbot.steps[0], layout);
+    const missed = inBin(before, "Missed");
+    const answered = inBin(before, "Answered");
+    expect(missed.length + answered.length).toBe(before.scene.feed.length);
+    const share = missed.length / before.scene.feed.length;
+    expect(share).toBeGreaterThanOrEqual(0.2);
+    expect(share).toBeLessThanOrEqual(0.5);
+    const night = missed.filter((b) => b.group === AFTER_HOURS);
+    expect(night.length).toBeGreaterThan(missed.length / 2);
+    // Left hanging open, so the still picture shows the gap.
+    expect(before.flaps[0]).toBeGreaterThan(0.95);
+  });
+
+  it("AI Chatbot misses none after, and passes under 5% to an advisor", () => {
+    const after = settle(chatbot.steps[1], layout);
+    const total = after.scene.feed.length;
+    const advisor = inBin(after, "dvisor").length;
+    expect(inBin(after, "None missed")).toEqual([]);
+    expect(advisor).toBeGreaterThan(0);
+    expect(advisor / total).toBeLessThan(0.05);
+    expect(inBin(after, "by the chatbot")).toHaveLength(total - advisor);
   });
 
   it("Call Tiering puts every ball in one queue before sorting", () => {

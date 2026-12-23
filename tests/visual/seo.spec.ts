@@ -19,8 +19,7 @@ const curatedRoutes: SeoRouteCase[] = [
   {
     path: "/",
     title: "korab eland",
-    descriptionFragment:
-      "Looking for roles in CX, marketing, product, AI and operations",
+    descriptionFragment: "13 years in marketing, CX and operations",
     ogType: "website",
     noindex: false,
   },

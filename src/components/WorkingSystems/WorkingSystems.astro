@@ -7,7 +7,7 @@
 import { PROJECTS } from "./scenes";
 
 const first = PROJECTS[0];
-const opening = first.steps[first.tour];
+const opening = first.steps[first.tour[0]];
 ---
 
 <section class="ws" aria-labelledby="hero-heading" data-working-systems>
@@ -44,7 +44,7 @@ const opening = first.steps[first.tour];
       <div class="ws-steps" data-steps role="group" aria-label="Steps">
         {
           first.steps.map((step, i) => (
-            <button type="button" aria-pressed={i === first.tour ? "true" : "false"}>
+            <button type="button" aria-pressed={i === first.tour[0] ? "true" : "false"}>
               {step.name}
             </button>
           ))
@@ -53,7 +53,6 @@ const opening = first.steps[first.tour];
       <div class="ws-say">
         <p data-say>{opening.say}</p>
         <a data-read href={`/work/${first.slug}`}>Read about {first.name}</a>
-        <p class="ws-note">The balls are illustrations, not real counts.</p>
       </div>
       <button type="button" class="ws-play" data-play hidden></button>
     </div>
@@ -244,11 +243,6 @@ const opening = first.steps[first.tour];
     align-items: center;
   }
 
-  .ws-say .ws-note {
-    font-size: 13px;
-    color: var(--ink-soft);
-  }
-
   .ws-fallback {
     display: none;
     list-style: none;
@@ -263,6 +257,12 @@ const opening = first.steps[first.tour];
     }
     .ws-fallback {
       display: block;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .ws-say [data-say] {
+      min-height: 4.5em;
     }
   }
 

@@ -28,7 +28,7 @@ function barBody(bar: Bar, mask = EVERYTHING, extra = 0) {
   const length = Math.hypot(x2 - x1, y2 - y1);
   const angle = Math.atan2(y2 - y1, x2 - x1);
   // Ramps are thicker than drawn so a fast ball cannot tunnel through.
-  const depth = kind === "ramp" ? thick + 22 : thick;
+  const depth = kind === "wall" ? thick : thick + 22;
   const offset = kind === "wall" ? 0 : depth / 2;
   return Bodies.rectangle(
     (x1 + x2) / 2 - Math.sin(angle) * offset,
@@ -55,7 +55,8 @@ export class Sim {
     positionIterations: 8,
     velocityIterations: 6,
   });
-  private pins: Matter.Body[];
+  /** How far each door's flap hangs open, from 0 shut to 1. */
+  readonly flaps: number[];
   private fed = 0;
   private nextFeed = 0;
   private idle = 0;
@@ -71,12 +72,9 @@ export class Sim {
       }),
       ...bars
         .filter((b) => b.kind !== "drawn")
-        .map((b) => barBody(b, EVERYTHING, b.kind === "ramp" ? 1 : 0)),
-      // Well outside the stage: the left one stands further off where balls
-      // roll off the end of a ramp.
-      Bodies.rectangle(-40 - (doors.length ? 90 : 0), 0, 60, 3000, {
-        isStatic: true,
-      }),
+        .map((b) => barBody(b, EVERYTHING, b.kind === "wall" ? 0 : 1)),
+      // Well outside the stage, past where balls roll off the end of the ramp.
+      Bodies.rectangle(-130, 0, 60, 3000, { isStatic: true }),
       Bodies.rectangle(W + 160, 0, 60, 3000, { isStatic: true }),
     ]);
     doors.forEach((door, i) => {
@@ -88,8 +86,7 @@ export class Sim {
         thick: scene.thick,
         kind: "ramp",
       };
-      // A gate is floor to every ball but its own.
-      if (door.sieve) {
+      if (door.kind !== "open") {
         Composite.add(world, barBody(gap, EVERYTHING & ~doorCategory(i), 2));
       }
       const x = door.from - 4;
@@ -104,12 +101,24 @@ export class Sim {
         }),
       );
     });
-    this.pins = scene.pins.map((pin) => barBody(pin));
-    Composite.add(world, this.pins);
+    this.flaps = doors.map((door) => (door.kind === "flap" ? 1 : 0));
   }
 
-  get held() {
-    return this.pins.length > 0;
+  // A flap hangs open and shuts under each ball that is to pass over it. Only
+  // for show: the ball filters decide who falls through.
+  private swing() {
+    const { doors, r, rampAt } = this.scene;
+    doors.forEach((door, i) => {
+      if (door.kind !== "flap") return;
+      const near = (reach: number) =>
+        this.balls.filter(({ body: { position: p } }) => {
+          const above = p.y < rampAt(p.x) + r;
+          return above && p.x < door.to + r * reach && p.x > door.from - r;
+        });
+      const open =
+        near(4).some((b) => b.door === i) || !near(6).some((b) => b.door !== i);
+      this.flaps[i] += ((open ? 1 : 0) - this.flaps[i]) * 0.28;
+    });
   }
 
   private add(x: number, y: number, group: Group, door: number) {
@@ -132,7 +141,7 @@ export class Sim {
 
   step() {
     const { scene } = this;
-    const { r, feed, place, rampAt } = scene;
+    const { r, feed, rampAt } = scene;
     this.steps++;
     if (feed.length > this.fed && this.steps >= this.nextFeed) {
       const x = scene.W + r * 2 + 6;
@@ -144,14 +153,6 @@ export class Sim {
       });
       this.nextFeed += scene.feedEvery;
     }
-    if (this.steps === 1) {
-      for (const p of place) this.add(p.x, p.y, p.group, -1);
-    }
-    if (this.held && this.steps >= scene.release) {
-      Composite.remove(this.engine.world, this.pins);
-      this.pins = [];
-    }
-
     for (const ball of this.balls) {
       if (ball.door < 0 || ball.through) continue;
       const door = scene.doors[ball.door];
@@ -172,6 +173,7 @@ export class Sim {
       }
     }
 
+    this.swing();
     Engine.update(this.engine, STEP);
 
     for (let i = this.balls.length - 1; i >= 0; i--) {
@@ -183,9 +185,7 @@ export class Sim {
     }
 
     const resting =
-      this.fed === feed.length &&
-      !this.held &&
-      this.balls.every((b) => b.body.speed <= 0.32);
+      this.fed === feed.length && this.balls.every((b) => b.body.speed <= 0.32);
     this.idle = resting ? this.idle + 1 : 0;
     if (this.idle > 50 || this.steps >= LIMIT) this.done = true;
   }

@@ -7,6 +7,10 @@ import { PROJECTS } from "./scenes";
 /** Quiet time on a finished scene before the play-through moves on. */
 const DWELL = 2500;
 const POLL = 250;
+/** Every project and step the play-through shows, in order. */
+const TOUR = PROJECTS.flatMap(({ tour }, project) =>
+  tour.map((step): [number, number] => [project, step]),
+);
 
 export function start(root: HTMLElement) {
   const find = <T extends Element>(selector: string) => {
@@ -28,6 +32,7 @@ export function start(root: HTMLElement) {
   let project = 0;
   let step = 0;
   let timer = 0;
+  let turn = 0;
   // "paused" keeps the play-through's place; "stopped" forgets it.
   let state: "playing" | "paused" | "stopped" = "stopped";
 
@@ -46,7 +51,7 @@ export function start(root: HTMLElement) {
   };
 
   const restStep = (p: number) =>
-    reduced.matches ? PROJECTS[p].steps.length - 1 : PROJECTS[p].tour;
+    reduced.matches ? PROJECTS[p].steps.length - 1 : PROJECTS[p].tour[0];
 
   const render = (byVisitor: boolean) => {
     const current = PROJECTS[project];
@@ -99,8 +104,11 @@ export function start(root: HTMLElement) {
       quiet = machine.done ? quiet + POLL : 0;
       if (quiet < DWELL) {
         timer = window.setTimeout(poll, POLL);
-      } else if (project + 1 < PROJECTS.length) {
-        show(project + 1, PROJECTS[project + 1].tour);
+        return;
+      }
+      turn++;
+      if (turn < TOUR.length) {
+        show(...TOUR[turn]);
         advance();
       } else {
         setState("stopped");
@@ -136,7 +144,8 @@ export function start(root: HTMLElement) {
         machine.resume();
       } else {
         setState("playing");
-        show(0, PROJECTS[0].tour);
+        turn = 0;
+        show(...TOUR[turn]);
       }
       advance();
     });

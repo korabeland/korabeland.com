@@ -1,8 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 
 // Intent (the approved home page): visitors step through each machine, pick a
-// project or pause; it plays through once and stops; with motion turned off it
-// starts still; and it says the balls are illustrations.
+// project or pause; it plays through once and stops; and with motion turned off
+// it starts still.
 
 const opening = (page: Page) => page.locator("[data-working-systems]");
 const pressed = (page: Page) =>
@@ -26,23 +26,22 @@ async function open(page: Page) {
 
 test("starts still when motion is turned off", async ({ page }) => {
   await open(page);
-  await expect(pressed(page)).toHaveText("Manual work");
+  await expect(pressed(page)).toHaveText("After");
   await expect(opening(page).locator("[data-play]:visible")).toHaveCount(0);
   await page.waitForTimeout(500);
   const before = await drawing(page);
   // Longer than the pause between scenes, so a play-through would have moved on.
   await page.waitForTimeout(3500);
   expect(await drawing(page)).toBe(before);
-  await expect(pressed(page)).toHaveText("Manual work");
-  await expect(opening(page)).toContainText(
-    "The balls are illustrations, not real counts.",
-  );
+  await expect(pressed(page)).toHaveText("After");
 });
 
 test("a visitor picks a project and steps through it", async ({ page }) => {
   await open(page);
   await opening(page).getByRole("button", { name: "Call Tiering" }).click();
-  await expect(pressed(page)).toHaveText("Stop calling the lowest");
+  await expect(pressed(page)).toHaveText(
+    "Focus sales effort on high-intent leads",
+  );
   await expect(
     opening(page).getByRole("link", { name: "Read about Call Tiering" }),
   ).toHaveAttribute("href", "/work/call-tiering");
@@ -60,27 +59,31 @@ test("a phone visitor moves between projects with the arrows", async ({
   await expect(opening(page).locator("[data-now]")).toHaveText("Call Tiering");
   await expect(opening(page).locator("[data-count]")).toHaveText("2 of 2");
   await opening(page).getByRole("button", { name: "Next project" }).click();
-  await expect(opening(page).locator("[data-now]")).toHaveText("CX Strategy");
+  await expect(opening(page).locator("[data-now]")).toHaveText("AI Chatbot");
 });
 
 test.describe("with motion on", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
 
-  test("plays CX Strategy then Call Tiering once, and stops", async ({
+  test("plays AI Chatbot before and after, then Call Tiering, once, and stops", async ({
     page,
   }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(150_000);
     await open(page);
-    await expect(pressed(page)).toHaveText("One student view");
-    await expect(pressed(page)).toHaveText("Stop calling the lowest", {
-      timeout: 20_000,
-    });
+    await expect(pressed(page)).toHaveText("Before");
+    await expect(pressed(page)).toHaveText("After", { timeout: 40_000 });
+    await expect(pressed(page)).toHaveText(
+      "Focus sales effort on high-intent leads",
+      { timeout: 40_000 },
+    );
     const play = opening(page).locator("[data-play]:visible");
-    await expect(play).toHaveText("Play both", { timeout: 30_000 });
+    await expect(play).toHaveText("Play both", { timeout: 40_000 });
     const rest = await drawing(page);
     // Longer than the pause between scenes, so a loop would have moved on.
     await page.waitForTimeout(4000);
-    await expect(pressed(page)).toHaveText("Stop calling the lowest");
+    await expect(pressed(page)).toHaveText(
+      "Focus sales effort on high-intent leads",
+    );
     expect(await drawing(page)).toBe(rest);
   });
 
@@ -98,13 +101,21 @@ test.describe("with motion on", () => {
   });
 
   test("choosing a step ends the play-through", async ({ page }) => {
+    test.setTimeout(60_000);
     await open(page);
-    await opening(page).getByRole("button", { name: "Cold handovers" }).click();
+    await opening(page)
+      .getByRole("button", { name: "After", exact: true })
+      .click();
     await expect(opening(page).locator("[data-play]:visible")).toHaveText(
       "Play both",
     );
-    // Long enough for this step to settle and the play-through to have moved on.
-    await page.waitForTimeout(8000);
-    await expect(pressed(page)).toHaveText("Cold handovers");
+    await expect(opening(page).locator("canvas")).toHaveAttribute(
+      "data-settled",
+      "",
+      { timeout: 30_000 },
+    );
+    // Longer than the pause between scenes, so a play-through would have moved on.
+    await page.waitForTimeout(4000);
+    await expect(pressed(page)).toHaveText("After");
   });
 });
