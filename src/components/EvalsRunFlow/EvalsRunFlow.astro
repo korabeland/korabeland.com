@@ -1,9 +1,13 @@
+---
+import { EVALS_RUN_FLOW_ALT } from "../../lib/diagram-alts";
+---
+
 <figure class="run-flow" aria-labelledby="run-flow-caption">
   <div class="diagram-frame" role="group" aria-label="Evaluation run flow diagram">
     <img
       class="diagram-day"
       src="/lab/evals/run-flow.svg"
-      alt="A task set enters a fresh isolated workspace, then an agent setup and model send traffic through a recorder. A checker reviews the result and saves it."
+      alt={EVALS_RUN_FLOW_ALT}
       width="1200"
       height="250"
       loading="eager"
@@ -12,7 +16,7 @@
     <img
       class="diagram-night"
       src="/lab/evals/run-flow-dark.svg"
-      alt="A task set enters a fresh isolated workspace, then an agent setup and model send traffic through a recorder. A checker reviews the result and saves it."
+      alt={EVALS_RUN_FLOW_ALT}
       width="1200"
       height="250"
       loading="eager"

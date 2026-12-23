@@ -1,7 +1,9 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { groupLabEntries, type LabGroup, labTopics } from "@/lib/lab-groups";
 import { labTools } from "@/lib/lab-tools";
+import { listProjects } from "@/lib/projects";
 
 const pagesDir = path.resolve(__dirname, "../src/pages");
 
@@ -70,5 +72,40 @@ describe("labTools", () => {
       const pagePath = path.join(pagesDir, `${tool.href}.astro`);
       expect(existsSync(pagePath)).toBe(true);
     }
+  });
+});
+
+// Source: the owner's ask that /lab break its entries into clear topics, each
+// published entry listed once, with no empty topic.
+describe("groupLabEntries", () => {
+  const links = (groups: LabGroup[]) =>
+    groups.flatMap((g) => [...(g.pick ? [g.pick] : []), ...g.rest]);
+
+  it("places every published side project and tool exactly once", async () => {
+    const projects = await listProjects();
+    const published = [
+      ...projects
+        .filter((p) => p.category === "side")
+        .map((p) => `/lab/${p.slug}`),
+      ...labTools.map((t) => t.href),
+    ];
+    const listed = links(groupLabEntries(projects, labTools)).map(
+      (e) => e.href,
+    );
+    expect(listed.sort()).toEqual(published.sort());
+  });
+
+  it("fails when a published entry has no topic", () => {
+    const tool = { title: "New tool", description: "New.", href: "/lab/new" };
+    expect(() => groupLabEntries([], [...labTools, tool])).toThrow(
+      "No lab topic for /lab/new",
+    );
+  });
+
+  it("leaves out a topic with nothing published in it", () => {
+    const shield = labTools.filter((t) => t.href.endsWith("/deploy-shield"));
+    expect(groupLabEntries([], shield, labTopics).map((g) => g.name)).toEqual([
+      "Running AI agents",
+    ]);
   });
 });

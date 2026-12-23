@@ -3,15 +3,13 @@ import AgentFleetDay from "../../components/AgentFleetDay/AgentFleetDay.astro";
 import LabToolPage from "../../components/LabToolPage/LabToolPage.astro";
 import ShiftDiagram from "../../components/ShiftDiagram/ShiftDiagram.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { AGENT_FLEET_ALT } from "../../lib/diagram-alts";
 import { serializeJsonLd } from "../../lib/json-ld";
 
 // Copy of record: docs/lab/agent-fleet-day.md.
 const title = "A day in my agent fleet";
 const description =
   "How one plain-English goal splits across three basic AI subscriptions, then returns to me to review and merge.";
-const diagramAlt =
-  "Flow diagram. Your goal, in plain English, splits three ways: Claude Code plans and codes, Codex takes a second look and builds, Gemini handles docs and visuals. All three lead to you, who review and merge. Qwen, on a local Mac, adds small tests.";
-
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
@@ -43,7 +41,7 @@ const jsonLd = {
       base="/lab/agent-fleet-day/fanout"
       height={860}
       stacked={{ width: 900, height: 1655 }}
-      alt={diagramAlt}
+      alt={AGENT_FLEET_ALT}
       caption="An illustrative view of how one plain-English goal splits across three basic subscriptions, then returns to me to review and merge (publish live)."
     />
 
