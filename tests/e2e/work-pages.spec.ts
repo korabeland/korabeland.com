@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { PROJECTS } from "../../src/components/WorkingSystems/scenes";
+import { contrastWithGround } from "../helpers/contrast";
 
 // Intent (the approved rebrand): "machine pictures in the list and calm
 // single-column reading pages for the case studies". CX Strategy has no machine
@@ -71,30 +72,10 @@ test.describe("in a dark high contrast theme, by day", () => {
 
   test("picture labels stay readable", async ({ page }) => {
     await page.goto("/work?shift=day");
-    const ratios = await page.locator("main svg text").evaluateAll((labels) => {
-      const channels = (color: string) =>
-        (color.match(/[\d.]+/g) ?? []).map(Number);
-      const luminance = (color: string) => {
-        const [r, g, b] = channels(color).map((channel) => {
-          const c = channel / 255;
-          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-        });
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-      };
-      const ground = (element: Element | null): string => {
-        if (!element) return "rgb(255, 255, 255)";
-        const { backgroundColor } = getComputedStyle(element);
-        return channels(backgroundColor)[3] === 0
-          ? ground(element.parentElement)
-          : backgroundColor;
-      };
-      return labels.map((label) => {
-        const [dark, light] = [getComputedStyle(label).fill, ground(label)]
-          .map(luminance)
-          .sort((a, b) => a - b);
-        return (light + 0.05) / (dark + 0.05);
-      });
-    });
+    const ratios = await contrastWithGround(
+      page.locator("main svg text"),
+      "fill",
+    );
     expect(ratios.length).toBeGreaterThan(0);
     expect(Math.min(...ratios)).toBeGreaterThanOrEqual(4.5);
   });

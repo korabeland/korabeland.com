@@ -1,4 +1,4 @@
-// Intent: each home page machine shows what its caption says. AI Chatbot's are
+// Intent: each project's machine shows what its caption says. AI Chatbot's are
 // the published case study's: 20% to 50% of chats unanswered before, mostly after
 // hours, then none missed and under 5% passed to a person. Call Tiering's steps
 // are its one queue, sort by intent, and lowest tier not called. Lead Scoring's

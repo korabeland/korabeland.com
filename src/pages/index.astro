@@ -1,12 +1,12 @@
 ---
-// Home. Positioning and the working systems first, then the outcome ledger (real
+// Home. Positioning and the project tree first, then the outcome ledger (real
 // case studies from the projects collection), recent notes, and a quiet
 // contact line. See docs/plans/2026-07-03-console-mvp.md.
 
 import ContactLinks from "../components/ContactLinks/ContactLinks.astro";
 import ProjectLedger from "../components/ProjectLedger/index.astro";
+import TreeOpening from "../components/ProjectTree/TreeOpening.astro";
 import SectionHead from "../components/SectionHead.astro";
-import WorkingSystems from "../components/WorkingSystems/WorkingSystems.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { serializeJsonLd } from "../lib/json-ld";
 import { formatNoteMonth, listPosts } from "../lib/posts";
@@ -102,8 +102,8 @@ const INTRODUCTION =
 >
   <script is:inline type="application/ld+json" slot="jsonld" set:html={serializeJsonLd(jsonLd)} />
 
-  <!-- Outside the .home column: the machine spans the full width. -->
-  <WorkingSystems>
+  <!-- Outside the .home column: the opening spans the full width. -->
+  <TreeOpening>
     <p class="hero-sub">{INTRODUCTION}</p>
     <p class="hero-social">
       <a
@@ -138,7 +138,7 @@ const INTRODUCTION =
         set:html={X_ICON}
       />
     </p>
-  </WorkingSystems>
+  </TreeOpening>
 
   <div class="home">
     <!-- ─── Outcome ledger ────────────────────────────────────────────── -->

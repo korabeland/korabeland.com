@@ -7,7 +7,7 @@ import type { Bar, Domino, Group, Scene } from "./scenes";
 const { Bodies, Body, Composite, Engine } = Matter;
 
 /** Milliseconds per step. Fixed, so a scene always plays out the same way. */
-export const STEP = 1000 / 60;
+const STEP = 1000 / 60;
 /** A scene still moving after this many steps is stopped where it is. */
 export const LIMIT = 2400;
 
