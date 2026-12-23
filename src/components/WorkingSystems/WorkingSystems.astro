@@ -32,7 +32,7 @@ const opening = first.steps[first.tour[0]];
     </div>
   </div>
 
-  <canvas class="ws-live" role="img" aria-label={first.alt}></canvas>
+  <canvas class="ws-live" role="img" aria-label={opening.alt}></canvas>
 
   <div class="ws-panel ws-live">
     <div class="ws-panel-inner">
@@ -52,7 +52,7 @@ const opening = first.steps[first.tour[0]];
       </div>
       <div class="ws-say">
         <p data-say>{opening.say}</p>
-        <a data-read href={`/work/${first.slug}`}>Read about {first.name}</a>
+        <a data-read href={first.href}>Read about {first.name}</a>
       </div>
       <button type="button" class="ws-play" data-play hidden></button>
     </div>
@@ -62,7 +62,7 @@ const opening = first.steps[first.tour[0]];
     {
       PROJECTS.map((project) => (
         <li>
-          <a href={`/work/${project.slug}`}>{project.name}</a>
+          <a href={project.href}>{project.name}</a>
           <p>{project.steps[project.steps.length - 1].say}</p>
         </li>
       ))
@@ -160,6 +160,14 @@ const opening = first.steps[first.tour[0]];
 
   .ws-index .ws-play {
     margin-left: var(--s-5);
+  }
+
+  /* Six rows at touch height push the machine off a laptop's first screen. */
+  @media (pointer: fine) {
+    .ws-index [data-pick],
+    .ws-index .ws-play {
+      min-height: 36px;
+    }
   }
 
   canvas {

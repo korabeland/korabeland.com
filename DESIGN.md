@@ -291,7 +291,7 @@ Props, variants, states and accessibility notes live in `docs/design/components.
 1. Ledger rows stagger in once on page load (about 40ms a row, opacity and 4px rise).
 2. The availability status dot breathes, the `StatusChip` pulse variant.
 3. Reading-progress meter on case-study pages.
-4. The home page machines: balls fall through a small physics scene (matter-js) for each project. They play through once, AI Chatbot then Call Tiering, and stop; a visitor can pause, pick a project or step through it. With reduced motion each scene is drawn finished and nothing plays by itself. Without JavaScript a plain list of the projects takes their place.
+4. The home page machines: a small physics scene (matter-js) of balls, gates and dominoes for each project. They play through the five projects once, from AI Chatbot to Relocation Playbook, and stop; a visitor can pause, pick a project or step through it. With reduced motion each scene is drawn finished and nothing plays by itself. Without JavaScript a plain list of the projects takes their place.
 5. Metric readouts count up when scrolled into view.
 6. The About page portrait returns a glance: its painted eyes track a fine pointer near the image and make eye contact when it pauses or crosses the face.
    - **Envelope.** About page only. A proximity band around the image bounds engagement, travel eases with distance and is capped so it reads as a glance.

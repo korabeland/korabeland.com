@@ -12,7 +12,7 @@ The site's own thesis appears in the home-page headline. This repo is one of tho
 
 The home page leads with who he is, then a set of ledgers that fill in as the work does.
 
-- **Home (`/`)** — the positioning line, two working systems you can step through, and the outcome ledger of recent case studies. Below that: personal AI systems and experiments (the *lab*), and recent notes.
+- **Home (`/`)** — the positioning line, five working systems you can step through, and the outcome ledger of recent case studies. Below that: personal AI systems and experiments (the *lab*), and recent notes.
 - **Work (`/work`)** — case studies. Three priority studies appear on the home ledger; the full set lives here.
 - **Lab (`/lab`)** — personal AI systems and experiments, kept in a separate band so they never mix with the client work.
 - **Notes (`/notes`)** — field notes and longer-form writing.

@@ -460,10 +460,6 @@ body {
 }
 
 @media (pointer: coarse) {
-  .hero-portrait-cap {
-    flex-wrap: wrap;
-  }
-
   .hero-social-link {
     width: 44px;
     height: 44px;

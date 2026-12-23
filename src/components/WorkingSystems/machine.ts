@@ -1,6 +1,6 @@
 // Draws one scene at a time on the home page canvas, in the current palette.
 
-import type { Bar, Group, Layout, Scene } from "./scenes";
+import type { Bar, Domino, Group, Layout, Scene } from "./scenes";
 import { Sim, STEP } from "./sim";
 
 /** Room above each stage for balls and marks that start over it. */
@@ -14,8 +14,7 @@ interface Falling {
   vx: number;
   vy: number;
   angle: number;
-  group: Group;
-  r: number;
+  piece: { group: Group; r: number } | Domino;
 }
 
 export class Machine {
@@ -26,7 +25,6 @@ export class Machine {
   private wait = 0;
   private frame = 0;
   private settling = 0;
-  private paused = false;
   private scale = 1;
   private offset = { x: 0, y: 0 };
   private readonly context: CanvasRenderingContext2D;
@@ -49,11 +47,12 @@ export class Machine {
 
   /** `still` shows the finished scene without moving anything on the way. */
   show(make: (layout: Layout) => Scene, still: boolean) {
-    this.make = make;
-    this.paused = false;
     const old = this.sim;
+    const scene = make(this.layout);
+    const carriesOn = !still && old?.allFed && scene.continues === this.make;
+    this.make = make;
     this.stop();
-    this.sim = new Sim(make(this.layout));
+    this.sim = new Sim(scene, carriesOn ? old : undefined);
     this.falling = [];
     this.wait = 0;
     delete this.canvas.dataset.settled;
@@ -61,15 +60,17 @@ export class Machine {
       this.settleThenDraw();
       return;
     }
-    if (old) {
-      this.falling = old.balls.map(({ body, group }) => ({
-        x: body.position.x,
-        y: body.position.y,
-        vx: body.velocity.x * 0.6,
-        vy: body.velocity.y,
-        angle: body.angle,
-        group,
-        r: old.scene.r,
+    if (old && !carriesOn) {
+      const { r } = old.scene;
+      this.falling = [
+        ...old.balls.map(({ body, group }) => ({ body, piece: { group, r } })),
+        ...old.dominoes.map(({ body, domino }) => ({ body, piece: domino })),
+      ].map(({ body: { position, velocity, angle }, piece }) => ({
+        ...position,
+        vx: velocity.x * 0.6,
+        vy: velocity.y,
+        angle,
+        piece,
       }));
       this.wait = HANDOVER;
     }
@@ -77,12 +78,10 @@ export class Machine {
   }
 
   pause() {
-    this.paused = true;
     this.stop();
   }
 
   resume() {
-    this.paused = false;
     this.run();
   }
 
@@ -125,13 +124,13 @@ export class Machine {
   }
 
   private advance() {
-    for (const ball of this.falling) {
-      ball.vy += 0.55;
-      ball.y += ball.vy;
-      ball.x += ball.vx;
-      ball.angle += 0.02;
+    for (const it of this.falling) {
+      it.vy += 0.55;
+      it.y += it.vy;
+      it.x += it.vx;
+      it.angle += 0.02;
     }
-    this.falling = this.falling.filter((b) => b.y < this.sim.scene.H + 120);
+    this.falling = this.falling.filter((it) => it.y < this.sim.scene.H + 120);
     if (this.wait > 0) this.wait--;
     else this.sim.step();
   }
@@ -160,12 +159,8 @@ export class Machine {
     this.fit();
     if (!this.make) return;
     if (before === this.layout) this.draw();
-    else {
-      // The two stages are different machines; show the new one finished.
-      const paused = this.paused;
-      this.show(this.make, true);
-      this.paused = paused;
-    }
+    // The two stages are different machines; show the new one finished.
+    else this.show(this.make, true);
   }
 
   private draw() {
@@ -228,7 +223,32 @@ export class Machine {
       c.restore();
     };
 
-    const line = ({ x1, y1, x2, y2, thick, kind }: Bar) => {
+    const domino = (
+      x: number,
+      y: number,
+      angle: number,
+      { width, height, text }: Domino,
+    ) => {
+      c.save();
+      c.translate(x, y);
+      c.rotate(angle);
+      c.fillStyle = ink;
+      c.fillRect(-width / 2, -height / 2, width, height);
+      // Keeps fallen dominoes apart where they lie on each other.
+      c.strokeStyle = paper;
+      c.lineWidth = 1.5;
+      c.strokeRect(-width / 2, -height / 2, width, height);
+      c.rotate(Math.PI / 2);
+      c.fillStyle = paper;
+      const size = this.layout === "compact" ? 13 : 27;
+      c.font = `700 ${size}px ${token("--font-body")}`;
+      c.textAlign = "left";
+      c.textBaseline = "middle";
+      c.fillText(text, -height / 2 + size / 2, 0);
+      c.restore();
+    };
+
+    const line = ({ x1, y1, x2, y2, thick, kind, accent }: Bar) => {
       const angle = Math.atan2(y2 - y1, x2 - x1);
       const down = kind === "wall" ? 0 : thick / 2;
       const dx = -Math.sin(angle) * down;
@@ -241,16 +261,28 @@ export class Machine {
         c.lineTo(x2 + dx, y2 + dy);
         c.stroke();
       };
-      stroke(kind === "plank" ? edge[2] : ink, thick);
-      if (kind === "plank") stroke(fill[2], thick * 0.7);
+      stroke(accent ? edge[2] : ink, thick);
+      if (accent) stroke(fill[2], thick * 0.7);
     };
 
-    for (const b of this.falling) ball(b.x, b.y, b.angle, b.group, b.r);
+    for (const { x, y, angle, piece } of this.falling) {
+      if ("text" in piece) domino(x, y, angle, piece);
+      else ball(x, y, angle, piece.group, piece.r);
+    }
     for (const { body, group } of sim.balls) {
       ball(body.position.x, body.position.y, body.angle, group, scene.r);
     }
     scene.bars.forEach(line);
+    for (const { body, domino: piece } of sim.dominoes) {
+      domino(body.position.x, body.position.y, body.angle, piece);
+    }
+    if (scene.hopper && sim.gateShut) line(scene.hopper.gate);
     c.fillStyle = ink;
+    for (const { x, y } of scene.hopper?.pegs ?? []) {
+      c.beginPath();
+      c.arc(x, y, scene.hopper?.pegRadius ?? 0, 0, Math.PI * 2);
+      c.fill();
+    }
     scene.doors.forEach((door, i) => {
       if (door.kind !== "flap") return;
       const y = scene.rampAt(door.to);
