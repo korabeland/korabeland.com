@@ -310,13 +310,13 @@ live in the [disclosure rules](../plans/2026-07-03-console-mvp.md#disclosure-rul
 
 **Structure** — `<ol>` of roles; each row = id line (role + company + optional location),
 `StatusChip status="current"` when active, period, then `.experience-body`: a
-bullet list with `›` markers and optional bold metric, and an optional testimonial
+bullet list with round markers and optional bold metric, and an optional testimonial
 `<figure>` with attribution linked when `testimonial.sourceUrl` is set. The id line
 and the body stack by default and sit side by side on wide About
 (see [label columns](#about-label-columns)).
 
 **Accessibility** — `<section aria-labelledby="experience-heading">`; semantic
-`<ol>` / `<figure>` / `<blockquote>`. Bullet `›` is a CSS `::before` (decorative).
+`<ol>` / `<figure>` / `<blockquote>`. The marker is a CSS `::before` (decorative).
 
 **Do / Don't** — render `StatusChip` for `current`, not a bespoke badge; apply the
 disclosure rules linked above. Empty `roles` renders an empty `<ol>` — gate at
