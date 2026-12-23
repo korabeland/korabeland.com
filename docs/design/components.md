@@ -523,8 +523,8 @@ readout as the slider moves.
 
 | File | Role |
 |---|---|
-| `LabTemplate.astro` | Outer `<figure class="budget-demo" data-budget-demo>` container, caption, control, readout, and progressive-enhancement script |
-| `Control.astro` | Native `<input type="range">` with bound `<label>`; starts `disabled` until JS hydrates |
+| `LabTemplate.astro` | Outer `<figure class="budget-demo lab-panel" data-budget-demo>` panel, caption, control, readout, and progressive-enhancement script |
+| `Control.astro` | Native `<input type="range">` with bound `<label>` inside `.lab-field`; starts `disabled` until JS hydrates |
 | `ReadoutRow.astro` | Polite live region (`aria-live="polite" aria-atomic="true"`) showing cost and verdict |
 | `LabTools.astro` | Index list linking available lab tools (`tools: LabTool[]` from `src/lib/lab-tools.ts`) |
 | `data.ts` | Example budget bounds and starting value (`min`, `max`, `step`, `cost`, `limit`) |
@@ -537,7 +537,36 @@ readout as the slider moves.
 | No-JS / initial SSR | Displays starting cost, verdict, disabled slider, and explanatory static note |
 | JS ready | Enables slider, removes static note, updates cost and verdict on `input` |
 
-**Accessibility:** explicit `<label for="job-cost">` binding, `aria-live="polite"` with `aria-atomic="true"` on the readout, `accent-color: var(--signal)` on the native range input, and `1px solid var(--ink-soft)` hairline frame (0px corners, flat panel).
+**Accessibility:** explicit `<label for="job-cost">` binding, and `aria-live="polite"` with `aria-atomic="true"` on the readout. The panel and the range input take their look from `lab-controls.css` (see `LabToolPage`).
+
+---
+
+### LabToolPage
+
+`components/LabToolPage/`: the frame and the control styles shared by the
+interactive `/lab` tools. Consumers: `/lab/escalation-break-even`,
+`/lab/agent-fleet-day` and `/lab/will-it-fit`.
+
+**Files**
+
+| File | Role |
+|---|---|
+| `LabToolPage.astro` | Back link, eyebrow, title, lead (`lead` slot) and the `.tool-prose` text sections. Props: `title`, optional `eyebrow` (default `Lab · interactive tool`) |
+| `lab-controls.css` | `.lab-panel` and the controls inside it. Each tool component imports it itself, so it also applies on the dev previews, which render a tool without the page frame |
+
+**Classes in `lab-controls.css`**
+
+| Class | Renders | Use for |
+|---|---|---|
+| `.lab-panel` | Flat `--paper-2` box, no border | The one outer box of a tool. It also styles the radio, checkbox, range, select and number inputs inside it |
+| `.lab-note` | 15px `--ink-soft` | Help text and static notes |
+| `.lab-choices` / `.lab-choice` | Row of bold labels, each with an ink ring that fills yellow when chosen | Presets and quick picks (`button` with `aria-pressed`), filters (`label` around a checkbox) |
+| `.lab-field` | Label stacked over its control | One labelled input |
+
+Yellow marks the current choice or the slider's ball, always inside an ink ring
+or a `--signal-edge` outline. In forced-colors mode the browser's own radio,
+checkbox and slider take over, and each tool redraws its bars and swatches with
+system colors.
 
 ---
 
@@ -570,10 +599,18 @@ patterns, one shadcn/ui boxed Alert layout):
 
 `src/components/ShiftDiagram/ShiftDiagram.astro`. A diagram as committed
 artwork, one rendering per shift. Props: `base` (public path; files are
-`<base>-{day,night}-{680,1248}.{avif,webp}`, 3:2), `alt`, an optional
-`caption`, and optional `stacked` dimensions for `-stacked` artwork shown up
-to 480px wide. The shift is chosen in CSS from `html[data-time]`; no client JS.
-Used by `/lab/escalation-break-even` and `/lab/will-it-fit`.
+`<base>-{day,night}-{680,1248}.{avif,webp}`), `alt`, `height` (of the
+1248-wide artwork, for its aspect ratio), an optional `caption`, and optional
+`stacked` dimensions for `-stacked` artwork shown up to 480px wide. The shift is
+chosen in CSS from `html[data-time]`; no client JS. Used by
+`/lab/escalation-break-even`, `/lab/agent-fleet-day` and `/lab/will-it-fit`.
+
+The artwork is image-generated, then recoloured: a flat `--paper-2` panel, ink
+lines and lettering, and yellow on one step. Give wide artwork a `stacked`
+version made from the same pieces, or its labels shrink below reading size on a
+phone.
+
+---
 
 ### OffTrail
 
@@ -810,9 +847,9 @@ the source, not the call site.
 
 ## Coverage & gaps
 
-15 component files (12 top-level + 3 sub-components) + shell documented, plus
-the `Explorable` set, `LabTemplate` and the approved lab component selections
-(2026-12-20), `LeadScoringStory` (added 2026-11-18), and `CallTieringStory` and
+17 component files (12 top-level + 5 sub-components) + shell documented, plus
+the `Explorable` set, `LabTemplate`, `LabToolPage` and the approved lab
+component selections (2026-12-20), `LeadScoringStory` (added 2026-11-18), and `CallTieringStory` and
 `CxStrategyStory`.
 
 **Resolved:** the duplicate status chip in `CaseStudy/index.astro` was folded

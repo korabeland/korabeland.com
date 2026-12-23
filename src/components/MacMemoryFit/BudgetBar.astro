@@ -148,41 +148,38 @@ const limitPct = isOverflow ? pct(Math.max(0, totalRamGb)) : undefined;
 
 <style>
   .budget-bar {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-3);
-    padding: var(--s-4);
-    border: 1px solid var(--rule);
-    background: var(--paper-2);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-4);
+    padding-block: var(--s-5);
+    border-block: 1px solid var(--rule);
   }
 
   .bar-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--s-3);
+    gap: var(--s-2) var(--s-3);
     flex-wrap: wrap;
   }
 
   .model-name {
-    font-family: var(--font-display);
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--ink);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.25;
   }
 
   .fit-chip {
-    font-family: var(--font-body);
-    font-size: 12px;
-    font-weight: 500;
-    padding: 2px var(--s-2);
-    border: 1px solid var(--ink-soft);
-    color: var(--ink);
+    padding: 2px var(--s-3);
+    border: 2px solid var(--ink);
+    font-size: 15px;
+    font-weight: 700;
   }
 
   .budget-bar[data-fit="Won't fit"] .fit-chip {
     border-color: var(--signal-edge);
-    color: var(--ink);
+    background: var(--signal);
+    color: var(--on-signal);
   }
 
   .bar-frame {
@@ -192,37 +189,41 @@ const limitPct = isOverflow ? pct(Math.max(0, totalRamGb)) : undefined;
   .bar-track {
     position: relative;
     display: flex;
-    height: 28px;
-    border: 1px solid var(--rule);
+    height: 40px;
     background: var(--paper);
     overflow: hidden;
   }
 
   .bar-segment {
     display: block;
+    box-sizing: border-box;
     height: 100%;
     flex-shrink: 0;
   }
 
   .bar-segment + .bar-segment {
-    border-left: 1px solid var(--paper);
+    border-left: 2px solid var(--paper-2);
   }
 
-  .bar-segment[data-segment="system"] {
+  .bar-segment[data-segment="system"],
+  .swatch[data-swatch="system"] {
     background: var(--ink-mute);
   }
 
-  .bar-segment[data-segment="model"] {
+  .bar-segment[data-segment="model"],
+  .swatch[data-swatch="model"] {
     background: var(--ink-soft);
   }
 
-  .bar-segment[data-segment="cache"] {
+  .bar-segment[data-segment="cache"],
+  .swatch[data-swatch="cache"] {
     background: var(--ink);
   }
 
-  .bar-segment[data-segment="overflow"] {
+  .bar-segment[data-segment="overflow"],
+  .swatch[data-swatch="overflow"] {
+    border: 2px solid var(--signal-edge);
     background: var(--signal);
-    box-shadow: inset 0 0 0 1px var(--signal-edge);
   }
 
   .limit-line {
@@ -230,70 +231,49 @@ const limitPct = isOverflow ? pct(Math.max(0, totalRamGb)) : undefined;
     top: 0;
     bottom: 0;
     width: 2px;
-    background: var(--paper);
+    background: var(--paper-2);
     transform: translateX(-1px);
   }
 
   .legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2) var(--s-5);
+    display: grid;
+    gap: var(--s-2);
     margin: 0;
+    font-size: 15px;
   }
 
   .legend-item {
-    display: inline-flex;
+    display: flex;
     align-items: baseline;
-    gap: var(--s-2);
+    justify-content: space-between;
+    gap: var(--s-3);
   }
 
   .legend-label {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: var(--s-2);
-    font-family: var(--font-body);
-    font-size: 12px;
     color: var(--ink-soft);
   }
 
   .swatch {
     display: inline-block;
-    width: 10px;
-    height: 10px;
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
     flex-shrink: 0;
-    border: 1px solid var(--rule);
-  }
-
-  .swatch[data-swatch="system"] {
-    background: var(--ink-mute);
-  }
-
-  .swatch[data-swatch="model"] {
-    background: var(--ink-soft);
-  }
-
-  .swatch[data-swatch="cache"] {
-    background: var(--ink);
-  }
-
-  .swatch[data-swatch="overflow"] {
-    background: var(--signal);
-    box-shadow: inset 0 0 0 1px var(--signal-edge);
-    border-color: var(--signal-edge);
+    transform: translateY(2px);
   }
 
   .legend-value {
     margin: 0;
-    font-family: var(--font-body);
-    font-size: 12px;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: var(--ink);
     white-space: nowrap;
   }
 
   .readout {
-    font-family: var(--font-body);
-    font-size: 13px;
+    font-size: 16px;
     font-variant-numeric: tabular-nums;
     color: var(--ink-soft);
   }
@@ -303,14 +283,25 @@ const limitPct = isOverflow ? pct(Math.max(0, totalRamGb)) : undefined;
   }
 
   .readout strong {
+    font-weight: 700;
     color: var(--ink);
-    font-weight: 600;
   }
 
   .note {
-    font-family: var(--font-body);
-    font-size: 12px;
-    color: var(--ink-soft);
     margin: 0;
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+
+  /* Forced colors repaints every fill alike, so outlines keep the parts apart. */
+  @media (forced-colors: active) {
+    .bar-track {
+      outline: 1px solid CanvasText;
+    }
+
+    .bar-segment,
+    .swatch {
+      border: 1px solid CanvasText;
+    }
   }
 </style>
