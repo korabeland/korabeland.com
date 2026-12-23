@@ -255,10 +255,10 @@ Contrast against paper, night / day: `--ink` 19.29 / 18.88, `--ink-soft` 8.57 / 
 - **Section head**: a label heading over a 1px `--ink` underline, optional more-link on the right. One component (`src/components/SectionHead.astro`).
 - **Page title**: notes, About, the colophon and the not-found page open with a sentence-case label and one very large title at page width (`.t-title`), then a single reading column.
 - **Note facts**: a hairline row above the note's text with its date, reading depth and length.
-- **About**: one column up to 1200px. From there each section puts its label on the left and its detail on the right.
+- **About**: one reading column up to 1200px, centred from 1024px. From 1200px each section puts its label on the left and its detail on the right, inside `--w-page`.
 - Sharp radii (0 default), 1px hairlines, left-aligned everything.
 - **Three content widths** (`--w-prose` 680px, `--w-shell` 960px, `--w-page` 1280px). Prose, note bodies, About, the colophon and case-study body copy sit on `--w-prose`; index shells on `--w-shell`; outer chrome, page titles, the reading room and case-study titles on `--w-page`. No other container max-widths; `ch` caps on text blocks are fine.
-- **One mobile stacking breakpoint: 680px.** Custom properties cannot reach `@media`, so it is repeated literally. Sidebar collapses (reading room, 1200px), the case-study column's 900px alignment, and note, About and colophon text keeping the title's left edge below 1024px and centring above it are different jobs. About's two label columns appear at 1200px, and the fact strip collapses from four columns to two at 800px.
+- **One mobile stacking breakpoint: 680px.** Custom properties cannot reach `@media`, so it is repeated literally. The case-study column's 900px alignment, and note, About and colophon text keeping the title's left edge below 1024px and centring above it, are different jobs. About's two label columns appear at 1200px.
 
 ## 5. Elevation & depth
 

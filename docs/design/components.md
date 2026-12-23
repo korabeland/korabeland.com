@@ -68,9 +68,9 @@ carries meaning on white without a `--signal-edge` outline.
 680px (reading), `--w-shell` 960px (index shells), `--w-page` 1280px (outer
 chrome, case-study title). Mobile stacking breakpoint: 680px, literal in every
 `@media` (custom properties can't reach media queries). Three other widths do
-their own jobs: `FactStrip` collapses its columns at 800px, the reading column on
+their own jobs: `FactStrip` narrows its label column at 680px, the reading column on
 notes, About and the colophon keeps the title's left edge below 1024px and centres
-above it, and About's label columns appear at 1200px.
+above it, and About's label columns appear at 1200px, inside `--w-page`.
 **Radii** — sharp by default: `--r-0` 0 (cards/buttons), `--r-1` 2px, `--r-2` 4px,
 `--r-pill` 9999px (dots only).
 **Type** — Atkinson Hyperlegible Next for everything but code (`--font-code`,
@@ -864,7 +864,7 @@ the source, not the call site.
 
 ## Coverage & gaps
 
-54 component files (27 top-level + 27 sub-components, `.astro` and `.tsx` in `src/components`) + shell documented, plus
+`src/components` holds 54 component files (27 top-level, 27 sub-components; `.astro` and `.tsx`). This page documents the shared ones and these families:
 the `Explorable` set, `LabTemplate`, `LabToolPage` and the approved lab
 component selections (2026-12-20), `LeadScoringStory` (added 2026-11-18), and `CallTieringStory` and
 `CxStrategyStory`.
