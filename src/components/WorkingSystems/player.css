@@ -1,0 +1,73 @@
+/* The drawing and controls that player.ts runs, on the home page and on the
+   project pages. Both components put `player` on their section and import this
+   file. */
+
+.player canvas {
+  display: block;
+  width: 100%;
+  /* High contrast mode swaps the page's colours but not what is drawn, so the
+     drawing keeps its own ground. */
+  background: var(--paper);
+  forced-color-adjust: none;
+}
+
+.player button {
+  padding: 0;
+  font: inherit;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.player button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.player-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-5);
+}
+
+.player-steps button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.player-steps button::before {
+  content: "";
+  flex: none;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+.player-steps button[aria-pressed="true"]::before {
+  background: var(--signal);
+  box-shadow: inset 0 0 0 3px var(--paper-2);
+}
+
+.player .player-link {
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.25em;
+}
+
+/* High contrast mode drops the yellow that marks the chosen step. */
+@media (forced-colors: active) {
+  .player-steps button[aria-pressed="true"]::before {
+    background: Highlight;
+  }
+}

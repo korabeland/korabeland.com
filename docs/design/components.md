@@ -32,11 +32,11 @@ The system has two layers:
    Both are documented — a "section" component is still a contract.
 
 Every component is server-rendered and ships **zero client JS by default**.
-Three components are deliberate exceptions. `OutcomeMetrics` and `ShiftToggle`
+Four components are deliberate exceptions. `OutcomeMetrics` and `ShiftToggle`
 enhance only when JS + capability + motion permit. [`ProjectTree`](#projecttree)
-draws with script, so without it a plain list of the projects takes the
-drawing's place; with reduced motion each shape is drawn finished. The still
-pictures on `/work` need no script. Two [Explorable](#explorable) figures
+and [`WorkingModel`](#workingsystems) draw with script, so without it a plain list
+takes the drawing's place; with reduced motion each step is drawn finished. The
+still pictures on `/work` need no script. Two [Explorable](#explorable) figures
 (`PairingMatrix`, `CutoffDial`) follow the same rule: the server render is the
 complete no-script figure, and a small script reveals native form controls. See [Cross-cutting conventions](#cross-cutting-conventions).
 
@@ -79,7 +79,7 @@ system monospace). Sentence case, nothing below 12px, `tabular-nums` for figures
 at night and `var(--ink)` by day, applied globally to `:focus-visible`. Forced colors (Windows high contrast) drops
 shadows, so one rule in `global.css` swaps in a `CanvasText` outline there; components
 add no forced-colors focus styles of their own.
-**Motion** — see the site-wide contract in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget-seven-moments-plus-the-toggle) (seven existing moments, 150 to 200ms hover/focus transitions, and the approved `expressive-micro` rule allowing 200 to 350ms eased transitions on new data bars and scroll-in panels).
+**Motion** — see the site-wide contract in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget-eight-moments-plus-the-toggle) (eight existing moments, 150 to 200ms hover/focus transitions, and the approved `expressive-micro` rule allowing 200 to 350ms eased transitions on new data bars and scroll-in panels).
 The global reduced-motion guard lives in `global.css`.
 
 ---
@@ -265,7 +265,8 @@ lab band does; work items omit it.
 | `tiles` | `boolean` | `false` | `/work` and `/for/[slug]`: panels, each with its project's [machine](#workingsystems) as a still picture |
 
 **Panels** — a row finds its machine by matching `href` against `PROJECTS` in
-`WorkingSystems/scenes.ts`, so adding a machine there adds its picture here. A
+`WorkingSystems/scenes.ts`, so adding a machine there adds its picture here and
+its moving model to the project's own page. A
 project with none takes a full-width panel of words; CX Strategy is the one
 today. The whole panel is the link and shows the focus ring. The picture follows
 the link in the page, so a screen reader hears the project's name first.
@@ -364,10 +365,12 @@ and on `for/[slug]`, which sets neither property.
 ### CaseStudy
 
 `components/CaseStudy/index.astro` — the case-study page layout: a large title
-and intro at the page's left edge, then one centred `--w-prose` column for
-everything else.
+and intro at the page's left edge, then the project's
+[working model](#workingsystems) where it has one, then one centred `--w-prose`
+column for everything else.
 Composes three sub-components below. Consumers: `work/[slug].astro`,
-`lab/[slug].astro`. Body content arrives via `<slot>`. Work pages show a fact
+`lab/[slug].astro`. Body content arrives via `<slot>` and the model via
+`<slot name="model">`, which runs as wide as the page. Work pages show a fact
 strip; Lab pages omit it. A short results strip follows when outcome metrics
 exist; the full outcome remains after the story.
 
@@ -480,17 +483,47 @@ project and step are filled with `Highlight`.
 `components/WorkingSystems/`: one small machine per project, and the player that
 steps through any project drawing.
 
-**Player**: `player.ts` exports `start(root, projects, draw)`. It runs the
+**Player**: `player.ts` exports `start(root, projects, draw, chosen?)`. It runs the
 controls inside `root` and the single play-through, and asks `draw` for a
-`Drawing`: `show(step, still)`, `stop()`, `run()` and `done`. The markup needs a
+`Drawing`: `show(step, still)`, `stop()`, `run()` and `done`. `chosen` is a step
+pressed before the player loaded; it shows in place of the play-through. The markup needs a
 `canvas`, `[data-steps]` and `[data-say]`. With one project, leave out the picker
 (`[data-pick]`), arrows (`[data-prev]`, `[data-next]`), `[data-now]`,
-`[data-count]` and `[data-read]`; the replay button then says "Play again".
-Consumer: `ProjectTree`.
+`[data-count]` and `[data-read]`; the replay button then says "Play again". If the
+markup already holds one project's step buttons, name that project in
+`data-project` on `[data-steps]`: the player then keeps them, so a visitor who
+reached one with the keyboard keeps their place. Consumers: `ProjectTree` and
+`WorkingModel`.
 
-**Machines**: `scenes.ts` (captions and geometry, two fixed stages), `sim.ts`
-(matter-js physics, no DOM, checked by `tests/working-systems.test.ts`) and
-`draw.ts` (how a scene looks, whatever draws it).
+**Player styles**: both consumers import `player.css` and put `.player` on their
+section. It owns the canvas ground, the button reset and focus ring, `.player-steps`
+(the row of steps and the mark on the chosen one, high contrast included) and
+`.player-link` (the underlined replay button and "Read about" link). Layout stays
+with each component.
+
+**Moving model**: `WorkingModel.astro` puts one project's machine on its own page,
+through the `model` slot of [CaseStudy](#casestudy). Prop: `href`, the project's
+page; a project with no machine draws nothing, and CX Strategy is the one today.
+It plays once when it comes into view and stops, with Pause and steps, and starts
+finished with reduced motion. `open.ts` joins `machine.ts` (moves a scene on the
+canvas, in the current palette) to the player. It loads, with matter-js, after the
+page does and only when a third of the canvas is in view, or when a visitor who
+comes from below presses a step first. The canvas carries
+`data-settled` once the machine stands finished, which is what a test waits for.
+Every caption is also in an unseen list that keeps room for the longest one, so a
+new step never moves the page; without JavaScript that list takes the place of
+the machine and its controls. High contrast works as it does for the
+[tree](#projecttree).
+
+**Words**: `words.ts` holds what the tree and the machines both say: each
+project's name and page, its step names, and the captions with real figures.
+Captions about leaves stay in `ProjectTree/scenes.ts` and captions about balls in
+`WorkingSystems/scenes.ts`.
+
+**Machines**: `scenes.ts` (captions and geometry, on a wide stage and a compact
+one; the canvas takes its shape from the scene), `sim.ts` (matter-js physics, no
+DOM, checked by `tests/working-systems.test.ts`) and `draw.ts` (how a scene
+looks, whatever draws it).
 
 **Still pictures**: `MachinePicture.astro` shows one project's machine at its
 last step. `still.ts` settles the scene while the site is built and writes it as
@@ -865,10 +898,10 @@ Patterns every component obeys. Enforced by review, tests, and the global CSS.
 count-up and `ShiftToggle` each render their
 final/static state first and enhance only when capability and
 `prefers-reduced-motion` allow. Portrait image activation and its no-JS fallback
-follow the [Portrait contract](#portrait). The `ProjectTree` drawing is the
-one surface the server cannot render: its canvas needs script, and
-`scripting: none` swaps in a list of the projects. New JS needs the same
-justification.
+follow the [Portrait contract](#portrait). The `ProjectTree` and `WorkingModel`
+drawings are the only surfaces the server cannot render: a canvas needs script, and
+`scripting: none` swaps in a list of the projects or of the steps. New JS needs the
+same justification.
 
 **Day/night shift.** One token set; `[data-time="day"]` re-pins hues. Anything
 that must differ per shift toggles off `:global(html[data-time="day"])` in CSS —
@@ -880,7 +913,7 @@ status, active, focus. `--moss` means "shipped/positive" and nothing else. Don't
 introduce a third accent or recolour for decoration.
 
 **Motion budget (`DESIGN.md` §9).** The site-wide motion contract lives in
-[`DESIGN.md`](../../DESIGN.md#9-motion-budget-seven-moments-plus-the-toggle) (seven existing
+[`DESIGN.md`](../../DESIGN.md#9-motion-budget-eight-moments-plus-the-toggle) (eight existing
 moments, 150 to 200ms hover/focus transitions, and the approved
 `expressive-micro` rule allowing 200 to 350ms eased transitions on new data bars
 and scroll-in panels). Reduced motion: CSS moments respect the global guard

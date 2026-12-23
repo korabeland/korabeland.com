@@ -92,10 +92,21 @@ for (const route of ROUTES) {
         });
     }
 
-    if (route === "/") {
+    const drawn = page.locator("[data-project-tree], [data-working-model]");
+    if (await drawn.count()) {
       await fitWindowToPage(page);
-      // The tree loads after the page and settles over a few tasks.
+      // The tree and the machines load after the page, a machine only once it
+      // is in view, and both settle over a few tasks.
       await page.locator("canvas[data-settled]").waitFor();
+    }
+
+    if (route === "/lab") {
+      // Its drawings are lazy, so the page counts as loaded without them.
+      await page
+        .locator("main img:visible")
+        .evaluateAll((images: HTMLImageElement[]) =>
+          Promise.all(images.map((image) => image.decode())),
+        );
     }
 
     if (route === "/work/ai-sms-pilot") {

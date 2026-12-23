@@ -1,0 +1,204 @@
+---
+// One project's machine on its own page, with its steps. Draws nothing for a
+// project that has no machine.
+//
+// Every step's caption is also in a list. With scripting the list is unseen and
+// keeps room for the longest caption, so changing step never moves the page.
+// Without scripting it takes the place of the canvas and controls.
+import "./player.css";
+import { type Layout, PROJECTS } from "./scenes";
+
+interface Props {
+  /** The project's page, as `projectHref` gives it. */
+  href: string;
+}
+
+const project = PROJECTS.find(({ href }) => href === Astro.props.href);
+const opening = project?.steps[project.tour[0]];
+
+const shape = (layout: Layout) => {
+  if (!opening) return;
+  const { W, H, headroom } = opening.scene(layout);
+  return `${W} / ${H + headroom}`;
+};
+---
+
+{
+  project && opening && (
+    <section
+      class="model player"
+      aria-label={`${project.name}, working model`}
+      data-working-model={project.name}
+    >
+      <canvas
+        role="img"
+        aria-label={opening.alt}
+        style={{ "--wide": shape("wide"), "--compact": shape("compact") }}
+      />
+      <div class="model-panel">
+        <div class="model-controls">
+          <div
+            class="player-steps"
+            data-steps
+            data-project={project.name}
+            role="group"
+            aria-label="Steps"
+          >
+            {project.steps.map((step) => (
+              <button type="button" aria-pressed={step === opening ? "true" : "false"}>
+                {step.name}
+              </button>
+            ))}
+          </div>
+          <button type="button" class="model-play player-link" data-play />
+        </div>
+        <div class="model-say">
+          <p data-say>{opening.say}</p>
+          <ol>
+            {project.steps.map((step) => (
+              <li>
+                <b>{step.name}.</b> {step.say}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  // The machine loads once the page has, and only when the visitor reaches it. A
+  // visitor who comes from below meets the steps first, so a press loads it too.
+  const root = document.querySelector<HTMLElement>("[data-working-model]");
+  const canvas = root?.querySelector("canvas");
+  const steps = root?.querySelectorAll("[data-steps] button");
+  if (root && canvas && steps) {
+    let loading = false;
+    let chosen: number | undefined;
+    const load = () => {
+      if (loading) return;
+      loading = true;
+      seen.disconnect();
+      void import("./open").then(({ open }) => open(root, chosen));
+    };
+    const seen = new IntersectionObserver(
+      (entries) => {
+        if (entries.some(({ isIntersecting }) => isIntersecting)) load();
+      },
+      { threshold: 0.35 },
+    );
+    steps.forEach((step, i) => {
+      step.addEventListener("click", () => {
+        chosen = i;
+        load();
+      });
+    });
+    const watch = () => seen.observe(canvas);
+    if (document.readyState === "complete") watch();
+    else window.addEventListener("load", watch, { once: true });
+  }
+</script>
+
+<style>
+  .model {
+    container-type: inline-size;
+    box-sizing: border-box;
+    max-width: var(--w-page);
+    margin: 0 auto var(--s-6);
+    padding-inline: var(--s-4);
+  }
+
+  canvas {
+    aspect-ratio: var(--wide);
+  }
+
+  .model-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-2) var(--s-5);
+    align-items: center;
+    padding: var(--s-3) var(--s-5) var(--s-4);
+    background: var(--paper-2);
+  }
+
+  .model-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+  }
+
+  .model-play {
+    display: block;
+    /* As wide as "Play again", so a change of label never wraps the row. */
+    min-width: 5.5em;
+    text-align: left;
+  }
+
+  /* Keeps its place until the machine loads, so the page does not move then. */
+  .model-play:empty {
+    visibility: hidden;
+  }
+
+  .model-say,
+  .model-say ol {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    line-height: 1.5;
+  }
+
+  .model-say > *,
+  .model-say li {
+    grid-area: 1 / 1;
+    margin: 0;
+  }
+
+  .model-say ol {
+    visibility: hidden;
+  }
+
+  .model-say b {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .model-play {
+      display: none;
+    }
+  }
+
+  @media (scripting: none) {
+    .model canvas,
+    .model-controls,
+    [data-say] {
+      display: none;
+    }
+    .model-panel {
+      grid-template-columns: minmax(0, var(--w-prose));
+      padding-block: var(--s-4);
+    }
+    .model-say ol {
+      visibility: visible;
+      gap: var(--s-3);
+    }
+    .model-say li {
+      grid-area: auto;
+    }
+    .model-say b {
+      display: inline;
+    }
+  }
+
+  @container (max-width: 680px) {
+    canvas {
+      aspect-ratio: var(--compact);
+      max-height: 480px;
+    }
+    .model-panel {
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--s-3) var(--s-4) var(--s-4);
+    }
+  }
+</style>

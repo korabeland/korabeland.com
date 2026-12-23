@@ -1,8 +1,9 @@
 ---
 // CaseStudy/index.astro: the case-study page. A large title at the page's left
-// edge, then one centred reading column that holds everything else: the facts
-// (work only), the short results, the story, the complete outcome metrics, the
-// field log and the reflection.
+// edge, then the project's working model where it has one (the `model` slot, as
+// wide as the page), then one centred reading column that holds everything else:
+// the facts (work only), the short results, the story, the complete outcome
+// metrics, the field log and the reflection.
 // Motion moment 3 of 3: reading-progress meter, CSS scroll-driven, guarded
 // by @supports + prefers-reduced-motion. See DESIGN.md §4 and §9.
 
@@ -97,6 +98,8 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
   <h1 class="t-display head-title">{title}</h1>
   {subtitle && <p class="head-subtitle">{subtitle}</p>}
 </section>
+
+<slot name="model" />
 
 <div class:list={["column", { "column--no-facts": facts.length === 0 }]}>
   {hero && (

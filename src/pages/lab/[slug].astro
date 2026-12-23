@@ -10,6 +10,7 @@ import EvalsRunFlow from "../../components/EvalsRunFlow/EvalsRunFlow.astro";
 import { PostContent } from "../../components/PostContent";
 import RelocationSystemDiagram from "../../components/RelocationSystemDiagram/index.astro";
 import { buildRelocationStoryParts } from "../../components/RelocationSystemDiagram/segments";
+import WorkingModel from "../../components/WorkingSystems/WorkingModel.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { serializeJsonLd } from "../../lib/json-ld";
 import {
@@ -92,6 +93,7 @@ const jsonLd = {
     backLabel="← Back to the lab"
     eyebrowLabel="Project"
   >
+    <WorkingModel slot="model" href={projectHref({ slug, category: "side" })} />
     {slug === "evals" && <EvalsRunFlow />}
     {relocationStoryParts ? (
       relocationStoryParts.map((part) => (

@@ -5,6 +5,8 @@
 // Balls are illustrations, never real counts. Where a caption gives a share, the
 // balls keep to it: inside a range, or as near a figure as whole balls allow.
 
+import { CHATBOT, PILOT, RELOCATION, SCORING, TIERING } from "./words";
+
 export type Layout = "wide" | "compact";
 
 /** 0 is a solid ink ball, 1 a ring, 2 the accent. Each also has its own mark. */
@@ -50,11 +52,13 @@ export interface Domino {
   text: string;
 }
 
-type MakeScene = (layout: Layout) => Scene;
+export type MakeScene = (layout: Layout) => Scene;
 
 export interface Scene {
   W: number;
   H: number;
+  /** Room above the stage for balls and marks that start over it. */
+  headroom: number;
   /** Floor height. */
   F: number;
   /** Ramp thickness. */
@@ -82,13 +86,15 @@ export interface Scene {
   marks: { x: number; y: number; text: string }[];
 }
 
-function stage(layout: Layout) {
+function stage(layout: Layout, compactHeight = 400) {
   const compact = layout === "compact";
+  const H = compact ? compactHeight : 350;
   return {
     compact,
     W: compact ? 390 : 1440,
-    H: compact ? 400 : 350,
-    F: compact ? 350 : 298,
+    H,
+    headroom: compact ? 10 : 50,
+    F: H - (compact ? 50 : 52),
     thick: compact ? 7 : 10,
   };
 }
@@ -569,7 +575,8 @@ const MOVE = [
 
 function moving(reviewed: boolean): MakeScene {
   return (layout) => {
-    const g = stage(layout);
+    // The dominoes are low, and a full stage leaves a hole above them on a phone.
+    const g = stage(layout, 210);
     const { compact } = g;
     const width = compact ? 16 : 44;
     const height = compact ? 92 : 200;
@@ -656,107 +663,96 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
-    name: "AI Chatbot",
-    href: "/work/ai-chatbot",
+    ...CHATBOT.page,
     tour: [0, 1],
     steps: [
       {
-        name: "Before",
-        say: "20% to 50% of chats went unanswered, depending on the team. Solid balls came in after hours, the gap that mattered.",
+        name: CHATBOT.before.name,
+        say: `${CHATBOT.before.say} Solid balls came in after hours, the gap that mattered.`,
         alt: "Balls roll down a ramp with a gap in it. About a third fall through into a bin marked Missed, most of them solid. The rest reach a bin marked Answered.",
         scene: chatbot(false),
       },
       {
-        name: "After",
-        say: "The chatbot closes the gap. No after-hours chat was missed, and under 5% of its chats needed a person.",
+        ...CHATBOT.after,
         alt: "A yellow plank marked Chatbot closes the gap, so the bin under it stays empty. Almost every ball reaches a bin marked Answered by the chatbot. One or two drop into a bin for an advisor.",
         scene: chatbot(true),
       },
     ],
   },
   {
-    name: "Call Tiering",
-    href: "/work/call-tiering",
+    ...TIERING.page,
     tour: [2],
     steps: [
       {
-        name: "Call everyone",
-        say: "One queue. Everyone gets the same effort, and the backlog keeps growing.",
+        ...TIERING.everyone,
         alt: "Balls roll down a ramp and all drop through one gap into a single full bin marked One queue.",
         scene: tiering("all"),
       },
       {
-        name: "Sort by intent",
-        say: "Each lead is assigned a tier based on intent signals, so the strongest leads are called first.",
+        ...TIERING.sorted,
         alt: "Gates in the ramp drop each ball into the bin for its tier. Tier 1 is called first, Tier 2 next and Tier 3 last.",
         scene: tiering("sort"),
       },
       {
-        name: "Focus sales effort on high-intent leads",
-        say: "The lowest tier rolls past. Calls spent on it fell from about 30% to under 1%, and conversion held.",
+        name: TIERING.focused.name,
+        say: `The lowest tier rolls past. ${TIERING.focused.say}`,
         alt: "Gates drop balls into the bins for Tier 1 and Tier 2. Tier 3 has no gate, so its balls roll past and its bin, marked not called, stays empty.",
         scene: tiering("stop"),
       },
     ],
   },
   {
-    name: "Lead Scoring",
-    href: "/work/lead-scoring",
+    ...SCORING.page,
     tour: [1, 2],
     steps: [
       {
-        name: "Three tiers",
-        say: "Solid balls are leads who applied. Three tiers were too broad to show where calling should stop.",
+        name: SCORING.tiers.name,
+        say: `Solid balls are leads who applied. ${SCORING.tiers.say}`,
         alt: "Gates in a ramp drop balls into three wide bins, Tier 1 to Tier 3. Most of the solid balls are in Tier 1, but every bin has some.",
         scene: scoring("tiers"),
       },
       {
-        name: "Ten levels",
-        say: "Ten equal groups, ranked by chance of applying. Group 1 is the most likely. Solid balls are leads who applied.",
+        name: SCORING.levels.name,
+        say: `${SCORING.levels.say} Solid balls are leads who applied.`,
         alt: "Gates in a ramp drop balls into ten bins, numbered 1 to 10, with the same number in each. Bin 1 has the most solid balls, and bin 10 has none.",
         scene: tenLevels,
       },
       {
-        name: "Find the cutoff",
-        say: "In testing, the lowest 19.7% of leads held only 4.5% of the applicants. That is where calling could stop.",
+        ...SCORING.cutoff,
         alt: "A yellow line marked Stop here stands after bin 8. The balls from the last two bins have dropped out of sight, with only one solid ball among them.",
         scene: scoring("cutoff", tenLevels),
       },
     ],
   },
   {
-    name: "AI SMS Pilot",
-    href: "/work/ai-sms-pilot",
+    ...PILOT.page,
     tour: [0, 1],
     steps: [
       {
-        name: "One group of leads",
-        say: "New leads who left a phone number, all waiting for a first text.",
+        ...PILOT.together,
         alt: "Matching balls wait together in a funnel, held by a yellow gate. Two empty bins stand below, one narrow and one wide.",
         scene: oneGroup,
       },
       {
-        name: "Split at random",
-        say: "Chance sends 80% of leads to the AI agent. The other 20% keep the usual texts, so any difference can be measured fairly.",
+        ...PILOT.split,
         alt: "The gate is open. The balls have bounced through pegs at random into two bins. About one in five are in the narrow bin, marked Usual texts. The rest are in the wide bin, marked AI agent.",
         scene: texting(true, oneGroup),
       },
     ],
   },
   {
-    name: "Relocation Playbook",
-    href: "/lab/relocation-playbook",
+    ...RELOCATION.page,
     tour: [0, 1],
     steps: [
       {
         name: "One date moves",
-        say: "An international move is dozens of problems that depend on each other. Shift one date and the rest move too.",
+        say: `${RELOCATION.problem} Shift one date and the rest move too.`,
         alt: "A ball marked A date moves has knocked over a row of eight dominoes, one after another. They are named Lease, Home, Work, Health, ID, Tax, Shipping and Selling.",
         scene: moving(false),
       },
       {
         name: "With the playbook",
-        say: "Every fact and deadline sits in one plan, checked in a weekly review. The method is now a free, open-source kit.",
+        say: RELOCATION.plan,
         alt: "The same eight dominoes, now with a yellow post behind each one. The ball has tipped the first against its post, and the other seven still stand.",
         scene: moving(true),
       },

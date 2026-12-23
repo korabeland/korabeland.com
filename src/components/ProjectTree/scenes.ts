@@ -6,6 +6,13 @@
 // leaves keep to it: inside a range, or as near a figure as whole leaves allow.
 
 import type { Showcase } from "../WorkingSystems/player";
+import {
+  CHATBOT,
+  PILOT,
+  RELOCATION,
+  SCORING,
+  TIERING,
+} from "../WorkingSystems/words";
 import { along, type Curve, lerp, type Point, random, upTo } from "./geometry";
 
 /** 0 is a solid ink leaf, 1 an empty one, 2 the accent. */
@@ -639,13 +646,12 @@ const moving = (step: "lifted" | "planted") => (count: number) => {
 // In the order the play-through shows them.
 export const PROJECTS: Showcase<Step>[] = [
   {
-    name: "AI Chatbot",
-    href: "/work/ai-chatbot",
+    ...CHATBOT.page,
     tour: [0, 1],
     steps: [
       {
-        name: "Before",
-        say: "20% to 50% of chats went unanswered, depending on the team. Empty leaves are those chats. After hours was the gap that mattered.",
+        name: CHATBOT.before.name,
+        say: `${CHATBOT.before.say} Empty leaves are those chats. After hours was the gap that mattered.`,
         alt: "A weeping tree with hanging strands of leaves. Strands on the left are marked Business hours and are almost all solid. Most strands on the right, marked After hours, are empty outlines.",
         labels: [
           { x: 170, y: 30, text: "Business hours" },
@@ -654,8 +660,7 @@ export const PROJECTS: Showcase<Step>[] = [
         shape: chatbot("before"),
       },
       {
-        name: "After",
-        say: "The chatbot closes the gap. No after-hours chat was missed, and under 5% of its chats needed a person.",
+        ...CHATBOT.after,
         alt: "The same weeping tree. Every empty leaf has turned yellow, so no strand is empty.",
         labels: [
           { x: 170, y: 30, text: "Business hours" },
@@ -666,20 +671,17 @@ export const PROJECTS: Showcase<Step>[] = [
     ],
   },
   {
-    name: "Call Tiering",
-    href: "/work/call-tiering",
+    ...TIERING.page,
     tour: [1, 2],
     steps: [
       {
-        name: "Call everyone",
-        say: "One queue. Everyone gets the same effort, and the backlog keeps growing.",
+        ...TIERING.everyone,
         alt: "One wide crown with solid, white and yellow leaves mixed together.",
         labels: [],
         shape: tiering("mixed"),
       },
       {
-        name: "Sort by intent",
-        say: "Each lead is assigned a tier based on intent signals, so the strongest leads are called first.",
+        ...TIERING.sorted,
         alt: "The crown has separated onto three branches. The top branch is marked Tier 1, called first, the right one Tier 2, called next, and the low left one Tier 3, called last.",
         labels: [
           { x: 338, y: 22, text: "Tier 1, called first" },
@@ -689,8 +691,8 @@ export const PROJECTS: Showcase<Step>[] = [
         shape: tiering("sorted"),
       },
       {
-        name: "Focus sales effort on high-intent leads",
-        say: "The lowest tier drops away. Calls spent on it fell from about 30% to under 1%, and conversion held.",
+        name: TIERING.focused.name,
+        say: `The lowest tier drops away. ${TIERING.focused.say}`,
         alt: "The lowest branch has been cut back to a stub and its yellow leaves lie on the ground. The other two branches are unchanged.",
         labels: [
           { x: 338, y: 22, text: "Tier 1, called first" },
@@ -702,13 +704,12 @@ export const PROJECTS: Showcase<Step>[] = [
     ],
   },
   {
-    name: "Lead Scoring",
-    href: "/work/lead-scoring",
+    ...SCORING.page,
     tour: [1, 2],
     steps: [
       {
-        name: "Three tiers",
-        say: "Solid leaves are leads who applied. Three tiers were too broad to show where calling should stop.",
+        name: SCORING.tiers.name,
+        say: `Solid leaves are leads who applied. ${SCORING.tiers.say}`,
         alt: "A pine with three wide tiers of leaves. The top tier has the most solid leaves, but every tier has some.",
         labels: [
           { x: 590, y: 118, text: "Tier 1" },
@@ -718,8 +719,8 @@ export const PROJECTS: Showcase<Step>[] = [
         shape: scoring("tiers"),
       },
       {
-        name: "Ten levels",
-        say: "Ten equal groups, ranked by chance of applying. Group 1 is the most likely. Solid leaves are leads who applied.",
+        name: SCORING.levels.name,
+        say: `${SCORING.levels.say} Solid leaves are leads who applied.`,
         alt: "A pine with ten layers of leaves, the same number in each. The top layer has the most solid leaves and the lowest has none.",
         labels: [
           { x: 508, y: 54, text: "Group 1" },
@@ -728,8 +729,7 @@ export const PROJECTS: Showcase<Step>[] = [
         shape: scoring("levels"),
       },
       {
-        name: "Find the cutoff",
-        say: "In testing, the lowest 19.7% of leads held only 4.5% of the applicants. That is where calling could stop.",
+        ...SCORING.cutoff,
         alt: "A yellow line marked Stop here crosses the pine above its two lowest layers. The leaves below the line have turned yellow, with very few solid ones among them.",
         labels: [
           { x: 508, y: 54, text: "Group 1" },
@@ -740,20 +740,17 @@ export const PROJECTS: Showcase<Step>[] = [
     ],
   },
   {
-    name: "AI SMS Pilot",
-    href: "/work/ai-sms-pilot",
+    ...PILOT.page,
     tour: [0, 1],
     steps: [
       {
-        name: "One group of leads",
-        say: "New leads who left a phone number, all waiting for a first text.",
+        ...PILOT.together,
         alt: "One round tree with a full crown of matching white leaves.",
         labels: [],
         shape: pilot("together"),
       },
       {
-        name: "Split at random",
-        say: "Chance sends 80% of leads to the AI agent. The other 20% keep the usual texts, so any difference can be measured fairly.",
+        ...PILOT.split,
         alt: "The tree has split in two. A small tree with solid leaves is marked Usual texts. A large tree with yellow leaves is marked AI agent.",
         labels: [
           { x: 118, y: 288, text: "Usual texts" },
@@ -764,20 +761,19 @@ export const PROJECTS: Showcase<Step>[] = [
     ],
   },
   {
-    name: "Relocation Playbook",
-    href: "/lab/relocation-playbook",
+    ...RELOCATION.page,
     tour: [0, 1],
     steps: [
       {
         name: "Lift it",
-        say: "An international move is dozens of problems that depend on each other. Move one and the rest move too.",
+        say: `${RELOCATION.problem} Move one and the rest move too.`,
         alt: "A tree leans over a hole in the ground, lifted out with its roots balled up under it.",
         labels: [],
         shape: moving("lifted"),
       },
       {
         name: "Replant it",
-        say: "Every fact and deadline sits in one plan, checked in a weekly review. The method is now a free, open-source kit.",
+        say: RELOCATION.plan,
         alt: "The same tree stands upright in the ground. Eight roots spread under it, each ending in a yellow dot.",
         labels: [],
         shape: moving("planted"),

@@ -31,11 +31,16 @@ export interface Showcase<Step extends StepText> {
 const DWELL = 2500;
 const POLL = 250;
 
-/** A page with one project leaves out its picker, arrows and "Read about" link. */
+/**
+ * A page with one project leaves out its picker, arrows and "Read about" link.
+ * `chosen` is the step of the first project that a visitor pressed before this
+ * loaded: it shows in place of the play-through.
+ */
 export function start<Step extends StepText>(
   root: HTMLElement,
   projects: Showcase<Step>[],
-  draw: (canvas: HTMLCanvasElement) => Drawing<Step>,
+  draw: (canvas: HTMLCanvasElement) => Drawing<NoInfer<Step>>,
+  chosen?: number,
 ) {
   /** Every project and step the play-through shows, in order. */
   const tour = projects.flatMap(({ tour }, project) =>
@@ -92,14 +97,15 @@ export function start<Step extends StepText>(
     if (now) now.textContent = current.name;
     if (count) count.textContent = `${project + 1} of ${projects.length}`;
     canvas.setAttribute("aria-label", current.steps[step].alt);
+    // Buttons the page already holds for this project stay: replacing one that
+    // has the keyboard's focus would send that visitor back to the page's top.
     if (steps.dataset.project !== current.name) {
       steps.dataset.project = current.name;
       steps.replaceChildren(
-        ...current.steps.map((entry, i) => {
+        ...current.steps.map((entry) => {
           const button = document.createElement("button");
           button.type = "button";
           button.textContent = entry.name;
-          button.addEventListener("click", () => choose(project, i));
           return button;
         }),
       );
@@ -153,6 +159,10 @@ export function start<Step extends StepText>(
       choose(p, restStep(p));
     });
   }
+  steps.addEventListener("click", (event) => {
+    const button = (event.target as Element).closest("button");
+    if (button) choose(project, [...steps.children].indexOf(button));
+  });
   for (const [selector, by] of [
     ["[data-prev]", -1],
     ["[data-next]", 1],
@@ -196,6 +206,10 @@ export function start<Step extends StepText>(
     show(project, step);
   });
 
+  if (chosen !== undefined) {
+    choose(0, chosen);
+    return;
+  }
   const playThrough = !reduced.matches;
   setState(playThrough ? "playing" : "stopped");
   show(0, restStep(0));
