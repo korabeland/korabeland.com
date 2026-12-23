@@ -1,37 +1,78 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="250" viewBox="0 0 1200 250" role="img" aria-labelledby="title desc">
   <title id="title">Evaluation run flow</title>
   <desc id="desc">A task set enters a fresh isolated workspace, then an agent setup and model send traffic through a recorder. A checker reviews the result and saves it.</desc>
+  <!-- Labels are outlines of Atkinson Hyperlegible Next Bold: a picture loaded through <img> cannot use the page's fonts. -->
   <defs>
-    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
-      <path d="M0,0 L10,5 L0,10 z" fill="#929bab" />
-    </marker>
-    <style>
-      .box { fill: #20242b; stroke: #454c58; stroke-width: 2; }
-      .label { fill: #ecebe1; font: 600 17px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-anchor: middle; }
-      .arrow { stroke: #929bab; stroke-width: 2.5; marker-end: url(#arrow); }
-    </style>
+    <path id="T" d="M230 0V540H14V668H593V540H376V0Z" />
+    <path id="a" d="M196 -12Q149 -12 110 6Q71 23 48 56Q25 88 25 133Q25 192 66 228Q107 264 183 284Q259 303 360 311V325Q360 370 336 392Q312 413 267 413Q233 413 208 397Q184 381 176 350L57 392Q80 443 136 476Q193 509 273 509Q380 509 436 462Q493 414 493 303V193Q493 159 495 122Q497 86 501 54Q505 22 510 0H381L362 62Q336 23 294 6Q251 -12 196 -12ZM246 85Q278 85 304 96Q330 107 345 133Q360 159 360 204V225Q269 218 219 200Q169 182 169 142Q169 116 190 100Q212 85 246 85Z" />
+    <path id="s" d="M258 -13Q202 -13 154 2Q107 17 72 45Q37 73 19 114L139 157Q148 125 183 108Q218 90 260 90Q298 90 327 104Q356 117 356 143Q356 162 338 174Q320 187 275 195L195 209Q148 218 112 236Q77 254 56 283Q36 312 36 353Q36 404 67 439Q98 474 148 492Q199 509 257 509Q327 509 388 483Q448 457 476 396L356 353Q345 380 318 394Q291 407 253 407Q213 407 191 394Q169 381 169 360Q169 342 184 332Q199 322 234 315L317 300Q376 289 414 272Q453 254 472 226Q491 197 491 152Q491 98 460 61Q428 24 376 6Q323 -13 258 -13Z" />
+    <path id="k" d="M57 0V708H196V301L368 496H533L341 289L550 0H385L249 190L196 133V0Z" />
+    <path id="e" d="M296 -12Q216 -12 156 20Q96 52 63 111Q30 170 30 250Q30 329 66 387Q101 445 160 477Q220 509 291 509Q351 509 400 486Q448 464 481 424Q514 384 530 330Q545 275 540 211H167Q173 180 186 158Q198 137 215 124Q232 110 252 104Q273 98 293 98Q329 98 355 109Q381 120 396 137L509 97Q473 42 416 15Q359 -12 296 -12ZM166 298H409Q408 331 392 354Q377 378 352 391Q327 404 294 404Q265 404 238 394Q211 383 192 360Q174 338 166 298Z" />
+    <path id="t" d="M249 0Q191 0 157 10Q123 21 108 50Q94 80 94 137V389H12V496H94V620H233V496H341V389H233V172Q233 136 246 126Q259 115 295 115H341V0Z" />
+    <path id="F" d="M60 0V668H530V540H206V383H526V255H206V0Z" />
+    <path id="r" d="M57 0V496H165L192 405Q209 443 232 466Q255 490 286 500Q317 510 356 509V369Q301 375 266 363Q231 351 214 322Q196 292 196 243V0Z" />
+    <path id="h" d="M57 0V708H196V428Q207 448 228 466Q250 484 280 496Q311 509 350 509Q413 509 450 485Q486 461 502 415Q517 369 517 304V0H377V269Q377 304 372 334Q368 364 351 382Q334 400 295 400Q245 400 220 364Q196 328 196 258V0Z" />
+    <path id="i" d="M101 0V390H21V496H241V0ZM164 580Q129 580 104 605Q79 630 79 665Q79 701 104 726Q129 750 164 750Q200 750 224 726Q249 701 249 665Q249 630 224 605Q199 580 164 580Z" />
+    <path id="o" d="M288 -12Q237 -12 191 4Q145 19 108 51Q72 83 51 132Q30 181 30 248Q30 316 51 365Q72 414 108 446Q145 478 191 494Q237 509 288 509Q338 509 384 494Q430 478 466 446Q503 414 524 365Q546 316 546 248Q546 181 524 132Q503 83 466 51Q430 19 384 4Q338 -12 288 -12ZM288 98Q319 98 346 112Q372 127 388 160Q403 193 403 248Q403 304 388 337Q372 370 346 384Q319 399 288 399Q256 399 230 384Q204 370 188 337Q172 304 172 248Q172 193 188 160Q204 127 230 112Q256 98 288 98Z" />
+    <path id="l" d="M209 0Q151 0 117 10Q83 21 68 50Q53 80 53 136V708H193V170Q193 136 206 126Q219 115 257 115H298V0Z" />
+    <path id="d" d="M247 -12Q185 -12 136 20Q86 51 58 110Q30 170 30 251Q30 332 58 390Q86 447 136 478Q185 509 247 509Q292 509 334 488Q377 467 400 426V708H539V193Q539 158 542 108Q546 57 556 0H424L404 65Q373 25 332 6Q291 -12 247 -12ZM291 97Q324 97 350 113Q375 129 390 162Q406 196 406 248Q406 327 372 364Q339 400 291 400Q243 400 209 362Q175 323 175 251Q175 178 209 138Q243 97 291 97Z" />
+    <path id="w" d="M143 0 15 496H154L232 154L303 496H436L507 154L585 496H725L598 0H448L370 364L292 0Z" />
+    <path id="p" d="M57 -162V496H175L196 426Q212 454 237 472Q262 490 291 500Q320 509 349 509Q411 509 460 477Q510 445 538 387Q567 329 567 248Q567 167 538 108Q510 50 460 19Q411 -12 349 -12Q320 -12 291 -2Q262 7 237 26Q212 45 196 72V-162ZM306 97Q353 97 387 136Q421 174 421 248Q421 320 387 360Q353 400 306 400Q257 400 224 364Q190 329 190 250Q190 172 224 134Q257 97 306 97Z" />
+    <path id="c" d="M279 -12Q199 -12 144 21Q88 54 59 114Q30 173 30 250Q30 327 62 386Q93 444 150 476Q206 509 281 509Q324 509 366 496Q407 484 442 456Q476 428 498 382L380 340Q368 371 343 385Q318 399 287 399Q258 399 232 384Q205 370 188 337Q172 304 172 249Q172 194 189 160Q206 127 232 112Q258 98 287 98Q321 98 344 112Q368 125 382 148L497 106Q473 64 438 38Q402 11 361 0Q320 -12 279 -12Z" />
+    <path id="A" d="M6 0 259 668H420L672 0H514L471 124H207L164 0ZM246 243H431L338 515Z" />
+    <path id="g" d="M292 -201Q251 -201 210 -190Q168 -180 132 -155Q97 -130 76 -87L191 -40Q204 -64 230 -79Q256 -94 297 -94Q323 -94 346 -84Q370 -75 385 -52Q400 -30 400 9V96Q370 56 329 36Q288 16 243 16Q189 16 140 45Q91 74 60 128Q30 183 30 258Q30 344 60 400Q91 455 139 482Q187 510 239 510Q288 510 330 488Q373 467 400 426L421 496H538V32Q538 -50 508 -102Q477 -153 422 -177Q366 -201 292 -201ZM291 125Q322 125 348 138Q374 151 390 181Q405 211 405 262Q405 313 390 343Q374 373 348 386Q322 400 291 400Q243 400 209 367Q175 334 175 265Q175 195 209 160Q243 125 291 125Z" />
+    <path id="n" d="M57 0V496H176L196 428Q207 448 228 466Q250 484 280 496Q311 509 350 509Q413 509 450 485Q486 461 502 415Q517 369 517 304V0H377V269Q377 304 372 334Q368 364 351 382Q334 400 295 400Q245 400 220 364Q196 328 196 258V0Z" />
+    <path id="u" d="M224 -12Q160 -12 123 12Q86 37 70 84Q55 130 55 195V496H194V230Q194 195 198 164Q202 133 220 116Q237 98 275 98Q325 98 348 130Q370 162 370 233V496H510V0H391L370 70Q348 34 315 11Q282 -12 224 -12Z" />
+    <path id="plus" d="M238 0V189H43V307H238V496H357V307H552V189H357V0Z" />
+    <path id="m" d="M57 0V496H176L196 428Q207 448 228 466Q249 484 279 496Q309 509 346 509Q404 509 440 488Q475 466 492 425Q521 467 565 488Q609 509 661 509Q724 509 760 485Q796 461 812 415Q827 369 827 304V0H688V269Q688 304 683 334Q678 364 661 382Q644 400 605 400Q558 400 534 366Q511 331 511 263V0H371V269Q371 304 367 334Q363 364 346 382Q329 400 291 400Q259 400 238 384Q217 367 206 336Q196 306 196 261V0Z" />
+    <path id="f" d="M93 0V389H11V496H93V570Q93 627 112 660Q130 692 170 705Q209 718 273 718H340V607H296Q257 607 245 598Q233 589 233 559V496H340V389H233V0Z" />
+    <path id="C" d="M361 -12Q258 -12 184 30Q111 73 72 151Q33 229 33 334Q33 440 74 518Q115 595 190 638Q264 680 366 680Q458 680 528 638Q598 597 636 526L507 479Q485 520 446 540Q406 560 361 560Q312 560 272 534Q233 507 210 456Q186 406 186 334Q186 262 209 212Q232 161 272 134Q313 108 363 108Q391 108 420 116Q448 124 472 142Q496 159 511 188L640 141Q600 70 528 29Q455 -12 361 -12Z" />
+    <path id="S" d="M308 -12Q238 -12 182 8Q125 27 85 64Q45 102 25 155L158 203Q167 172 188 150Q210 129 242 118Q274 106 312 106Q345 106 374 114Q402 122 420 140Q438 159 438 189Q438 224 410 242Q383 261 320 274L237 291Q175 304 132 328Q88 352 64 389Q41 426 41 477Q41 524 62 562Q84 600 122 626Q159 652 208 666Q258 680 314 680Q367 680 416 666Q466 651 506 620Q545 589 566 539L433 491Q424 514 405 530Q386 546 360 554Q334 562 302 562Q269 562 243 554Q217 546 202 530Q187 513 187 489Q187 461 208 444Q230 426 269 417L360 399Q424 385 474 364Q525 344 554 306Q584 268 584 205Q584 135 545 86Q506 38 444 13Q381 -12 308 -12Z" />
+    <path id="v" d="M187 0 10 496H155L265 149L375 496H520L342 0Z" />
   </defs>
-  <rect class="box" x="20" y="86" width="145" height="78" rx="14" />
-  <text class="label" x="92" y="131">Task set</text>
-
-  <rect class="box" x="210" y="86" width="170" height="78" rx="14" />
-  <text class="label" x="295" y="119"><tspan x="295">Fresh isolated</tspan><tspan x="295" dy="22">workspace</tspan></text>
-
-  <rect class="box" x="425" y="86" width="175" height="78" rx="14" />
-  <text class="label" x="512" y="119"><tspan x="512">Agent setup</tspan><tspan x="512" dy="22">+ model</tspan></text>
-
-  <rect class="box" x="645" y="86" width="155" height="78" rx="14" />
-  <text class="label" x="722" y="119"><tspan x="722">Traffic</tspan><tspan x="722" dy="22">recorder</tspan></text>
-
-  <rect class="box" x="845" y="86" width="140" height="78" rx="14" />
-  <text class="label" x="915" y="131">Checker</text>
-
-  <rect class="box" x="1030" y="86" width="150" height="78" rx="14" />
-  <text class="label" x="1105" y="119"><tspan x="1105">Saved</tspan><tspan x="1105" dy="22">result</tspan></text>
-
-  <path class="arrow" d="M165 125 H202" />
-  <path class="arrow" d="M380 125 H417" />
-  <path class="arrow" d="M600 125 H637" />
-  <path class="arrow" d="M800 125 H837" />
-  <path class="arrow" d="M985 125 H1022" />
+  <style>
+    .box { fill: #141416; stroke: #f5f5f7; stroke-width: 2; }
+    .last { fill: #ffd21f; stroke: #ffd21f; }
+    .label, .head { fill: #f5f5f7; }
+    .last-label { fill: #111111; }
+    .arrow { fill: none; stroke: #f5f5f7; stroke-width: 2; }
+  </style>
+  <g id="task-set">
+    <rect class="box" x="20" y="86" width="145" height="78" />
+    <g class="label" transform="translate(56.7 131) scale(0.018 -0.018)"><!-- Task set --><use href="#T" x="0" /><use href="#a" x="607" /><use href="#s" x="1159" /><use href="#k" x="1667" /><use href="#s" x="2534" /><use href="#e" x="3042" /><use href="#t" x="3605" /></g>
+  </g>
+  <path class="arrow" d="M166 125H198" />
+  <path class="head" d="M207 125l-12 -6v12z" />
+  <g id="workspace">
+    <rect class="box" x="210" y="86" width="170" height="78" />
+    <g class="label" transform="translate(234.8 120) scale(0.018 -0.018)"><!-- Fresh isolated --><use href="#F" x="0" /><use href="#r" x="566" /><use href="#e" x="942" /><use href="#s" x="1505" /><use href="#h" x="2013" /><use href="#i" x="2896" /><use href="#s" x="3196" /><use href="#o" x="3704" /><use href="#l" x="4280" /><use href="#a" x="4598" /><use href="#t" x="5150" /><use href="#e" x="5526" /><use href="#d" x="6089" /></g>
+    <g class="label" transform="translate(250.2 142) scale(0.018 -0.018)"><!-- workspace --><use href="#w" x="0" /><use href="#o" x="740" /><use href="#r" x="1316" /><use href="#k" x="1692" /><use href="#s" x="2247" /><use href="#p" x="2755" /><use href="#a" x="3351" /><use href="#c" x="3903" /><use href="#e" x="4413" /></g>
+  </g>
+  <path class="arrow" d="M381 125H413" />
+  <path class="head" d="M422 125l-12 -6v12z" />
+  <g id="agent-and-model">
+    <rect class="box" x="425" y="86" width="175" height="78" />
+    <g class="label" transform="translate(461.2 120) scale(0.018 -0.018)"><!-- Agent setup --><use href="#A" x="0" /><use href="#g" x="678" /><use href="#e" x="1271" /><use href="#n" x="1834" /><use href="#t" x="2405" /><use href="#s" x="3093" /><use href="#e" x="3601" /><use href="#t" x="4164" /><use href="#u" x="4540" /><use href="#p" x="5107" /></g>
+    <g class="label" transform="translate(477.9 142) scale(0.018 -0.018)"><!-- + model --><use href="#plus" x="0" /><use href="#m" x="907" /><use href="#o" x="1789" /><use href="#d" x="2365" /><use href="#e" x="2961" /><use href="#l" x="3524" /></g>
+  </g>
+  <path class="arrow" d="M601 125H633" />
+  <path class="head" d="M642 125l-12 -6v12z" />
+  <g id="recorder">
+    <rect class="box" x="645" y="86" width="155" height="78" />
+    <g class="label" transform="translate(694.8 120) scale(0.018 -0.018)"><!-- Traffic --><use href="#T" x="0" /><use href="#r" x="607" /><use href="#a" x="983" /><use href="#f" x="1535" /><use href="#f" x="1900" /><use href="#i" x="2265" /><use href="#c" x="2565" /></g>
+    <g class="label" transform="translate(687.1 142) scale(0.018 -0.018)"><!-- recorder --><use href="#r" x="0" /><use href="#e" x="376" /><use href="#c" x="939" /><use href="#o" x="1449" /><use href="#r" x="2025" /><use href="#d" x="2401" /><use href="#e" x="2997" /><use href="#r" x="3560" /></g>
+  </g>
+  <path class="arrow" d="M801 125H833" />
+  <path class="head" d="M842 125l-12 -6v12z" />
+  <g id="checker">
+    <rect class="box" x="845" y="86" width="140" height="78" />
+    <g class="label" transform="translate(880.8 131) scale(0.018 -0.018)"><!-- Checker --><use href="#C" x="0" /><use href="#h" x="658" /><use href="#e" x="1229" /><use href="#c" x="1792" /><use href="#k" x="2302" /><use href="#e" x="2857" /><use href="#r" x="3420" /></g>
+  </g>
+  <path class="arrow" d="M986 125H1018" />
+  <path class="head" d="M1027 125l-12 -6v12z" />
+  <g id="saved-result">
+    <rect class="box last" x="1030" y="86" width="150" height="78" />
+    <g class="last-label" transform="translate(1079.3 120) scale(0.018 -0.018)"><!-- Saved --><use href="#S" x="0" /><use href="#a" x="610" /><use href="#v" x="1162" /><use href="#e" x="1692" /><use href="#d" x="2255" /></g>
+    <g class="last-label" transform="translate(1080.6 142) scale(0.018 -0.018)"><!-- result --><use href="#r" x="0" /><use href="#e" x="376" /><use href="#s" x="939" /><use href="#u" x="1447" /><use href="#l" x="2014" /><use href="#t" x="2332" /></g>
+  </g>
 </svg>

@@ -24,7 +24,7 @@ stale — fix it.
 The system has two layers:
 
 1. **Global CSS primitives** — utility classes in `src/styles/global.css`
-   (`.btn`, `.tag`, `.t-mono`, `.prose`, …). No import; available everywhere.
+   (`.btn`, `.t-mono`, `.prose`, …). No import; available everywhere.
    Use these before reaching for a component.
 2. **Astro components** — `src/components/*`. Some are genuine reusables
    (`StatusChip`, `ProjectLedger`); most are single-owner page sections promoted
@@ -67,7 +67,10 @@ carries meaning on white without a `--signal-edge` outline.
 **Widths** — three container measures, nothing else (`DESIGN.md` §4): `--w-prose`
 680px (reading), `--w-shell` 960px (index shells), `--w-page` 1280px (outer
 chrome, case-study title). Mobile stacking breakpoint: 680px, literal in every
-`@media` (custom properties can't reach media queries).
+`@media` (custom properties can't reach media queries). Three other widths do
+their own jobs: `FactStrip` collapses its columns at 800px, the reading column on
+notes, About and the colophon keeps the title's left edge below 1024px and centres
+above it, and About's label columns appear at 1200px.
 **Radii** — sharp by default: `--r-0` 0 (cards/buttons), `--r-1` 2px, `--r-2` 4px,
 `--r-pill` 9999px (dots only).
 **Type** — Atkinson Hyperlegible Next for everything but code (`--font-code`,
@@ -90,12 +93,13 @@ Utility classes from `src/styles/global.css`. No import; use directly in markup.
 | Class | Renders | Use for |
 |---|---|---|
 | `.t-mono` | Body face 13px, `tabular-nums`, `--ink-soft` (no longer monospace; the class name stayed) | Meta, data, status text |
-| `.t-mono.small` | as above at 12px | Tighter captions |
 | `.t-label` | Body face 13px/700 | Section eyebrows (`Experience`, `Outcome`) |
-| `.lede` | Display italic 18px, `--ink-soft` | Opening standfirst |
 | `.t-display` | Display 800, tight tracking | Big headings (paired with clamp size) |
 | `.t-serif` / `.italic-serif` | Display 400 (roman / italic) | Quotes, rare emphasis |
-| `.prose *` | Full article type scale (h1/h2/p/ul/a/code) | Long-form bodies not inside ReadingRoom |
+| `.t-title` | Display 800 at 40 to 80px, `--ink`, capped at 12em | The one `<h1>` on a note, the notes list, About, colophon and the not-found page |
+| `.prose *` | Full article type scale (h2/p/ul/a/code) | Long-form bodies |
+| `.reading` | Larger article text: 20px (18px on phones), `--ink` body, numbered lists, quotes, figures | With `.prose` on note bodies and the colophon body; alone on the About introduction |
+| `.ink-links` | On a container: every link inside is ink with a `--signal` underline | Links outside `.prose`: About's "How I operate", the colophon introduction, certifications and Ask |
 
 ### Objects
 
@@ -104,17 +108,10 @@ Utility classes from `src/styles/global.css`. No import; use directly in markup.
 | `.btn` | Inline button, 1px `--ink` border | `:hover`/`:focus-visible` inverts (ink fill, paper text) |
 | `.btn.ghost` | Recessive button, `--rule` border, `--ink-soft` text | `:hover`/`:focus-visible` promotes border/text to `--ink` |
 | `.sr-only` | Visually hidden, announced to AT | The one site-wide definition — never redeclare per component |
-| `.tag` | 12px pill, `--rule` border, `--ink-soft` | Static; the neutral cousin of `StatusChip --chip` |
 | `.fig` | Diagonal-hatch figure placeholder | Content stand-in |
 | `.pullquote` | Display italic 24px, `--signal-edge` left border | In-article pull quote |
-| `.mnote` | 12px margin note; `sup` is `--ink` | Powers `ReadingRoom` RightSidebar |
 | `.fn` | Superscript `--ink` footnote anchor | Inline reference marker |
 | `.rule-soft` | 1px `--rule` horizontal divider | Section breaks |
-
-> **`.tag` vs `StatusChip`** — two pill-shaped things, different jobs. `.tag` =
-> neutral metadata (filed-under; no semantic colour). `StatusChip --chip` =
-> *semantic status* where signal/moss carry meaning. Reach for `StatusChip`
-> whenever the colour is supposed to mean something.
 
 ---
 
@@ -220,8 +217,9 @@ Storage/attribute contract is locked across units — see `src/lib/shift.ts` and
 `t-label` `<h2>` over a 1px `--ink` underline, with an optional more-link
 on the right. Consumers: `index.astro` (recent notes, close),
 `ProjectLedger`, `ExperienceLedger`, `for/[slug]` (selected work), `CaseStudy`
-(outcome / field log / reflection). Previously re-implemented near-verbatim at
-each of those sites.
+(outcome / field log / reflection), `about.astro` (hiring details, how I
+operate), `SkillsSection`, `AskSection`. Previously re-implemented near-verbatim
+at each of those sites.
 
 **Use when** opening any content section with the underlined heading.
 Don't hand-roll the pattern again; different heading treatments (e.g. the
@@ -309,12 +307,14 @@ sorts; the component renders. Publication constraints and approved exceptions
 live in the [disclosure rules](../plans/2026-07-03-console-mvp.md#disclosure-rules-hard-constraints--audit-before-every-commit-touching-content).
 
 **Structure** — `<ol>` of roles; each row = id line (role + company + optional location),
-`StatusChip status="current"` when active, period, bullet list with `›`
-markers and optional metric, optional testimonial `<figure>` with attribution
-linked when `testimonial.sourceUrl` is set.
+`StatusChip status="current"` when active, period, then `.experience-body`: a
+bullet list with round markers and optional bold metric, and an optional testimonial
+`<figure>` with attribution linked when `testimonial.sourceUrl` is set. The id line
+and the body stack by default and sit side by side on wide About
+(see [label columns](#about-label-columns)).
 
 **Accessibility** — `<section aria-labelledby="experience-heading">`; semantic
-`<ol>` / `<figure>` / `<blockquote>`. Bullet `›` is a CSS `::before` (decorative).
+`<ol>` / `<figure>` / `<blockquote>`. The marker is a CSS `::before` (decorative).
 
 **Do / Don't** — render `StatusChip` for `current`, not a bespoke badge; apply the
 disclosure rules linked above. Empty `roles` renders an empty `<ol>` — gate at
@@ -326,7 +326,8 @@ the page when no roles exist.
 
 `components/SkillsSection/SkillsSection.astro` — skills, education + certifications
 on the about page. Categorised term lists (`<dl>`), education with institution/year,
-and certifications with issuer/year.
+and certifications with issuer/year. All three share one row grammar: name in
+bold, detail beside it, hairline between rows.
 Consumers: `about.astro`, `for/[slug].astro`, `dev/skills-preview.astro`.
 
 **Props** — `data: SkillsData` (from `src/lib/skills.ts`).
@@ -346,6 +347,17 @@ for categories, separately labelled `<ul>` lists for education and certification
 `src/lib/ask/`) — "ask about my work", an inline search section on the About page
 only. The placement, visual contract, interactions, accessibility and states
 are documented in the [PR 2 decision](../decisions/2026-10-14-ask-search-and-daily-counters.md).
+
+---
+
+### About label columns
+
+On screens 1200px and wider, About sets each section in two columns: a label on
+the left, the detail on the right. `about.astro` does this with two inherited
+custom properties, `--label-columns` (a `grid-template-columns` value) and
+`--label-gap`. `ExperienceLedger`, `SkillsSection` and `AskSection` read them with
+a stacked fallback, so the same components stay in one column on narrower screens
+and on `for/[slug]`, which sets neither property.
 
 ---
 
@@ -409,27 +421,22 @@ signal).
 
 ### ReadingRoom
 
-`components/ReadingRoom/index.astro` — three-column blog reading layout: 220px
-metadata rail · 620px reading column · 260px margin-notes rail. Collapses to one
-column under 1200px. Consumers: `notes/[slug].astro`. Body via `<slot>`.
+`components/ReadingRoom/index.astro` — a note: a back link and the title at page
+width, then one `--w-prose` column holding a row of facts, the hero and the body.
+Consumer: `notes/[slug].astro`. Body via `<slot>`, styled by `.prose.reading`.
 
-**Props** (index) — `title` (required), plus `eyebrow` (`"§ · Field notes"`),
-`titleEm` (tail of the title), `subtitle`, `noteNumber`, `date`,
-`readTime`, `wordCount`, `tags[]`, `contents[]`, `marginNotes[]`, `backHref`
-(`/notes`), `backLabel`, `heroImage` / `heroImageAlt`.
+**Props** — `title`, `date`, `readTime` and `wordCount` (required), plus
+`subtitle`, `heroImage` / `heroImageAlt`, `heroVideo` / `heroVideoDescription`.
 
-**Sub-components**
+**Facts row** — date, "Reading depth" as six dots, then reading time and word
+count. The dots derive from `wordCount` (about 300 words a dot, at least one).
+On phones the date and length share the first line and depth takes the second.
 
-- **LeftSidebar** (`ReadingRoom/LeftSidebar.astro`) — post metadata, a "reading
-  depth" cell bar (`depthFilled` / `depthTotal`, default 4/6), `filed under`
-  tags (`.tag`), and a `contents` TOC with `§NN` numbering. Sticky at `top:100px`;
-  static under 1200px. `aria-label="Field note metadata"`; depth bar is
-  `aria-hidden`.
-- **RightSidebar** (`ReadingRoom/RightSidebar.astro`) — margin-notes rail,
-  `marginNotes: { superscript, body }[]`, rendered as `.mnote` blocks.
+**Hero** — a picture, or a click-to-play video that uses the picture as its
+poster. The video plays once and holds on its last frame.
 
-**Accessibility** — `<article>` wrapper; sidebars are `<aside>`. Body prose
-targets generic tags (Markdoc output).
+**Accessibility** — `<article>` wrapper; the facts row is a `role="group"`
+labelled "Field note metadata"; the dots are `aria-hidden`.
 
 ---
 
@@ -533,8 +540,8 @@ readout as the slider moves.
 
 | File | Role |
 |---|---|
-| `LabTemplate.astro` | Outer `<figure class="budget-demo" data-budget-demo>` container, caption, control, readout, and progressive-enhancement script |
-| `Control.astro` | Native `<input type="range">` with bound `<label>`; starts `disabled` until JS hydrates |
+| `LabTemplate.astro` | Outer `<figure class="budget-demo lab-panel" data-budget-demo>` panel, caption, control, readout, and progressive-enhancement script |
+| `Control.astro` | Native `<input type="range">` with bound `<label>` inside `.lab-field`; starts `disabled` until JS hydrates |
 | `ReadoutRow.astro` | Polite live region (`aria-live="polite" aria-atomic="true"`) showing cost and verdict |
 | `LabTools.astro` | Index list linking available lab tools (`tools: LabTool[]` from `src/lib/lab-tools.ts`) |
 | `data.ts` | Example budget bounds and starting value (`min`, `max`, `step`, `cost`, `limit`) |
@@ -547,7 +554,36 @@ readout as the slider moves.
 | No-JS / initial SSR | Displays starting cost, verdict, disabled slider, and explanatory static note |
 | JS ready | Enables slider, removes static note, updates cost and verdict on `input` |
 
-**Accessibility:** explicit `<label for="job-cost">` binding, `aria-live="polite"` with `aria-atomic="true"` on the readout, `accent-color: var(--signal)` on the native range input, and `1px solid var(--ink-soft)` hairline frame (0px corners, flat panel).
+**Accessibility:** explicit `<label for="job-cost">` binding, and `aria-live="polite"` with `aria-atomic="true"` on the readout. The panel and the range input take their look from `lab-controls.css` (see `LabToolPage`).
+
+---
+
+### LabToolPage
+
+`components/LabToolPage/`: the frame and the control styles shared by the
+interactive `/lab` tools. Consumers: `/lab/escalation-break-even`,
+`/lab/agent-fleet-day` and `/lab/will-it-fit`.
+
+**Files**
+
+| File | Role |
+|---|---|
+| `LabToolPage.astro` | Back link, eyebrow, title, lead (`lead` slot) and the `.tool-prose` text sections. Props: `title`, optional `eyebrow` (default `Lab · interactive tool`) |
+| `lab-controls.css` | `.lab-panel` and the controls inside it. Each tool component imports it itself, so it also applies on the dev previews, which render a tool without the page frame |
+
+**Classes in `lab-controls.css`**
+
+| Class | Renders | Use for |
+|---|---|---|
+| `.lab-panel` | Flat `--paper-2` box, no border | The one outer box of a tool. It also styles the radio, checkbox, range, select and number inputs inside it |
+| `.lab-note` | 15px `--ink-soft` | Help text and static notes |
+| `.lab-choices` / `.lab-choice` | Row of bold labels, each with an ink ring that fills yellow when chosen | Presets and quick picks (`button` with `aria-pressed`), filters (`label` around a checkbox) |
+| `.lab-field` | Label stacked over its control | One labelled input |
+
+Yellow marks the current choice or the slider's ball, always inside an ink ring
+or a `--signal-edge` outline. In forced-colors mode the browser's own radio,
+checkbox and slider take over, and each tool redraws its bars and swatches with
+system colors.
 
 ---
 
@@ -580,10 +616,18 @@ patterns, one shadcn/ui boxed Alert layout):
 
 `src/components/ShiftDiagram/ShiftDiagram.astro`. A diagram as committed
 artwork, one rendering per shift. Props: `base` (public path; files are
-`<base>-{day,night}-{680,1248}.{avif,webp}`, 3:2), `alt`, an optional
-`caption`, and optional `stacked` dimensions for `-stacked` artwork shown up
-to 480px wide. The shift is chosen in CSS from `html[data-time]`; no client JS.
-Used by `/lab/escalation-break-even` and `/lab/will-it-fit`.
+`<base>-{day,night}-{680,1248}.{avif,webp}`), `alt`, `height` (of the
+1248-wide artwork, for its aspect ratio), an optional `caption`, and optional
+`stacked` dimensions for `-stacked` artwork shown up to 480px wide. The shift is
+chosen in CSS from `html[data-time]`; no client JS. Used by
+`/lab/escalation-break-even`, `/lab/agent-fleet-day` and `/lab/will-it-fit`.
+
+The artwork is image-generated, then recoloured: a flat `--paper-2` panel, ink
+lines and lettering, and yellow on one step. Give wide artwork a `stacked`
+version made from the same pieces, or its labels shrink below reading size on a
+phone.
+
+---
 
 ### OffTrail
 
@@ -595,7 +639,7 @@ route via `?from=<slug>`).
 studies") get a subline "…: not live yet"; any unknown value falls back to
 generic copy.
 
-**Structure** — `No signal` eyebrow, one display line, optional
+**Structure** — `No signal` eyebrow, one `.t-title` line, optional
 subline, and a `.btn` back to `/`. `<section aria-labelledby="off-trail-title">`.
 
 ---
@@ -608,9 +652,9 @@ subline, and a `.btn` back to `/`. `<section aria-labelledby="off-trail-title">`
 flagship story components (one call per body segment).
 
 **Props** — `document: { node } | Node` (Keystatic reader output). Not a visual
-component; it emits plain `<p>/<h2>/<ul>` that the parent layout (`CaseStudy` /
-`ReadingRoom`) styles via `:global`. Styling belongs to the host layout, not
-here.
+component; it emits plain `<p>/<h2>/<ul>` that the parent layout styles:
+`CaseStudy` via `:global`, `ReadingRoom` with `.prose.reading`. Styling belongs to
+the host layout, not here.
 
 ---
 
@@ -820,9 +864,9 @@ the source, not the call site.
 
 ## Coverage & gaps
 
-17 component files (12 top-level + 5 sub-components) + shell documented, plus
-the `Explorable` set, `LabTemplate` and the approved lab component selections
-(2026-12-20), `LeadScoringStory` (added 2026-11-18), and `CallTieringStory` and
+54 component files (27 top-level + 27 sub-components, `.astro` and `.tsx` in `src/components`) + shell documented, plus
+the `Explorable` set, `LabTemplate`, `LabToolPage` and the approved lab
+component selections (2026-12-20), `LeadScoringStory` (added 2026-11-18), and `CallTieringStory` and
 `CxStrategyStory`.
 
 **Resolved:** the duplicate status chip in `CaseStudy/index.astro` was folded
@@ -834,8 +878,9 @@ utility, and the eight ad-hoc container widths + split 640/680px stacking
 breakpoint consolidated onto `--w-prose`/`--w-shell`/`--w-page` + a single
 680px breakpoint (2026-07-12). `DESIGN.md` §9 now lists all eight motion moments
 plus the `expressive-micro` rule for new data bars and scroll-in panels, and
-the `.pullquote`, `.mnote`, and `.fn` rows above now match `global.css`
-(since restyled, not `--moss`).
+the `.pullquote` and `.fn` rows above now match `global.css`
+(since restyled, not `--moss`). `ReadingRoom`'s two side rails, their unused
+margin-note, tag and contents features, and `.mnote` were removed (2026-12-23).
 
 Remaining — not code bugs, worth a future tidy:
 

@@ -35,24 +35,26 @@ const displayValue =
     value={value}
   />
 </div>
+
 <style>
   .slider-field {
     display: grid;
-    gap: var(--s-2);
   }
   .slider-head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: var(--s-3);
+    font-weight: 700;
   }
   .slider-unit {
+    font-size: 15px;
+    font-weight: 400;
     color: var(--ink-soft);
-    font-size: 0.875rem;
   }
   output {
-    font-family: var(--font-body);
-    font-size: 0.875rem;
-    color: var(--ink);
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 </style>

@@ -63,10 +63,6 @@ body {
   color: var(--ink-soft);
 }
 
-.t-mono.small {
-  font-size: 12px;
-}
-
 .t-label {
   font-family: var(--font-body);
   font-size: 13px;
@@ -74,24 +70,6 @@ body {
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
-}
-
-.lede {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 18px;
-  line-height: 1.55;
-  color: var(--ink-soft);
-}
-
-.prose h1 {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 40px;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  margin-block: var(--s-5) var(--s-4);
 }
 
 .prose h2 {
@@ -129,7 +107,8 @@ body {
 }
 
 /* Links read in ink; the accent is the underline, never the letters. */
-.prose a {
+.prose a,
+.ink-links a {
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: var(--signal);
@@ -138,7 +117,9 @@ body {
 }
 
 .prose a:hover,
-.prose a:focus-visible {
+.prose a:focus-visible,
+.ink-links a:hover,
+.ink-links a:focus-visible {
   text-decoration-color: currentColor;
 }
 
@@ -150,8 +131,92 @@ body {
   border: 1px solid var(--rule);
 }
 
-.prose header {
-  margin-bottom: var(--s-6);
+/* ─── Page title and reading column ──────────────────────────────────────
+   `.t-title` opens notes, About, the colophon and the not-found page. `.reading`
+   is the larger text of notes, About and the colophon. Notes and the colophon
+   put it on the same element as `.prose`, so it must stay below: the selectors
+   weigh the same and order decides. */
+
+.t-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(min(40px, 10.2vw), 5.6vw, 80px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  max-width: 12em;
+  margin: 0;
+  color: var(--ink);
+}
+
+.reading {
+  --prose-size: 20px;
+}
+
+.reading p,
+.reading ul li,
+.reading ol li {
+  font-size: var(--prose-size);
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.reading p,
+.reading ul,
+.reading ol {
+  margin: 0 0 var(--s-5);
+}
+
+.reading ol {
+  list-style: decimal outside;
+  padding-left: var(--s-5);
+}
+
+.reading h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(26px, 3.4vw, 34px);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  color: var(--ink);
+  margin: var(--s-8) 0 var(--s-4);
+}
+
+.reading h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin: var(--s-6) 0 var(--s-3);
+}
+
+.reading blockquote {
+  font-style: italic;
+  font-size: 23px;
+  line-height: 1.42;
+  margin: var(--s-6) 0;
+  padding-left: var(--s-5);
+  border-left: 2px solid var(--signal-edge);
+}
+
+.reading figure {
+  margin: var(--s-7) 0;
+}
+
+.reading figcaption {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  margin-top: var(--s-2);
+}
+
+@media (max-width: 680px) {
+  .reading {
+    --prose-size: 18px;
+  }
 }
 
 /* ─── Keyframes ──────────────────────────────────────────────────────── */
@@ -338,16 +403,6 @@ body {
   background: transparent;
 }
 
-/* ─── Tag chip ───────────────────────────────────────────────────────── */
-
-.tag {
-  font-family: var(--font-body);
-  font-size: 12px;
-  padding: 3px 8px;
-  border: 1px solid var(--rule);
-  color: var(--ink-soft);
-}
-
 /* ─── Figure placeholder ─────────────────────────────────────────────── */
 
 .fig {
@@ -381,22 +436,6 @@ body {
   border-left: 1px solid var(--signal-edge);
   padding-left: var(--s-5);
   margin: var(--s-7) 0;
-}
-
-/* ─── Margin note ────────────────────────────────────────────────────── */
-
-.mnote {
-  font-family: var(--font-body);
-  font-size: 12px;
-  line-height: 1.55;
-  color: var(--ink-soft);
-  text-transform: none;
-}
-
-.mnote sup {
-  color: var(--ink);
-  font-weight: 600;
-  margin-right: 4px;
 }
 
 /* ─── Footnote anchor ────────────────────────────────────────────────── */
