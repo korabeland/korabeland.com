@@ -294,8 +294,8 @@ test("/notes renders the field notes index", async ({ page }) => {
   await expect(page.locator(`a[href="/notes/hello-world"]`)).toBeVisible();
 });
 
-// /notes/hello-world — reading-room page renders the post title, left-rail
-// sidebar, and the body prose container.
+// /notes/hello-world — reading-room page renders the post title and the body
+// prose container.
 test("/notes/hello-world renders in the reading room", async ({ page }) => {
   const response = await page.goto("/notes/hello-world");
   expect(response?.status()).toBe(200);

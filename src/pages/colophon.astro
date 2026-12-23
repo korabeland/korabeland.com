@@ -217,16 +217,17 @@ const tools: {
   active="colophon"
 >
   <script is:inline type="application/ld+json" slot="jsonld" set:html={serializeJsonLd(jsonLd)} />
-  <article class="prose colophon">
-    <header>
-      <p class="t-label">§ · Colophon</p>
-      <h1>Colophon</h1>
-      <p class="lede">
+  <article class="colophon">
+    <header class="colophon-head">
+      <p class="t-label">Colophon</p>
+      <h1 class="t-title">Colophon</h1>
+      <p class="colophon-lede ink-links">
         A record of how this site was built. For who built it, see
         {" "}<a href="/about">about</a>.
       </p>
     </header>
 
+    <div class="prose reading colophon-body">
     {stats && prMeter && modelMeter && (
       <section aria-labelledby="built-with-ai" class="ai-split">
         <h2 id="built-with-ai">Built with AI, decided by me</h2>
@@ -257,7 +258,7 @@ const tools: {
           </picture>
         </figure>
 
-        <p class="ai-diagram-intro">
+        <p>
           The diagram shows how the crew ran from October to mid-December 2026,
           on <a href="https://github.com/kunchenguid/firstmate">firstmate</a>,
           an open-source supervisor for coding agents created by Kun Chen. I
@@ -269,7 +270,7 @@ const tools: {
           Gemini.
         </p>
 
-        <p class="ai-diagram-intro">
+        <p>
           The site's architecture and security are built with intention, and
           the system catches mistakes automatically before I review a preview.
           Every change is built in an isolated copy of the repository and checked
@@ -282,7 +283,7 @@ const tools: {
           pace that takes very little of my own time.
         </p>
 
-        <p class="ai-diagram-intro">
+        <p>
           I am not an engineer by education. After 13 years in marketing,
           customer experience, and operations, I built this site as a live
           example of my research into AI systems, and of how far you can go by
@@ -292,7 +293,7 @@ const tools: {
           which keeps costs down.
         </p>
 
-        <p class="ai-diagram-intro">
+        <p>
           The agents write the code and run the checks. I stay on judgement,
           voice, and taste, and I remain accountable for every decision on the
           page.
@@ -301,8 +302,8 @@ const tools: {
         <div class="ai-stats" role="group" aria-label="Repository numbers">
           <div class="ai-stat-card" data-stat="shipped">
             <div class="ai-stat-head">
-              <span class="t-label ai-stat-title">Changes shipped</span>
-              <span class="t-mono ai-stat-value ai-stat-value--shipped">
+              <span class="ai-stat-title">Changes shipped</span>
+              <span class="ai-stat-value ai-stat-value--shipped">
                 {stats.pullRequests.mergedCount} merged pull requests
               </span>
             </div>
@@ -327,7 +328,7 @@ const tools: {
                 height="8"
               />
             </svg>
-            <p class="t-mono small ai-meter-caption">
+            <p class="ai-meter-caption">
               {stats.pullRequests.mergedCount} merged ({prMeter.primaryPercent}%) · {stats.pullRequests.closedUnmergedCount} closed unmerged · {stats.commits.totalCommits} commits on main
             </p>
             <p class="ai-stat-meta">
@@ -339,12 +340,12 @@ const tools: {
 
           <div class="ai-stat-card" data-stat="returned">
             <div class="ai-stat-head">
-              <span class="t-label ai-stat-title">Changes sent back</span>
-              <span class="t-mono ai-stat-value ai-stat-value--returned">
+              <span class="ai-stat-title">Changes sent back</span>
+              <span class="ai-stat-value">
                 {stats.pullRequests.closedUnmergedCount} closed without merging
               </span>
             </div>
-            <p class="t-mono small ai-meter-caption">
+            <p class="ai-meter-caption">
               {stats.commits.noMistakesRounds} automated pipeline fix rounds across {stats.commits.noMistakesCommits} merged pull requests ({formatHumanDateRange(stats.commits.recentRange)})
             </p>
             <p class="ai-stat-meta">
@@ -357,8 +358,8 @@ const tools: {
 
           <div class="ai-stat-card" data-stat="models">
             <div class="ai-stat-head">
-              <span class="t-label ai-stat-title">Models used</span>
-              <span class="t-mono ai-stat-value">
+              <span class="ai-stat-title">Models used</span>
+              <span class="ai-stat-value">
                 {stats.commits.modelTrailerCommits} of {stats.commits.totalCommits} commits name a model in git
               </span>
             </div>
@@ -383,7 +384,7 @@ const tools: {
                 height="8"
               />
             </svg>
-            <p class="t-mono small ai-meter-caption">
+            <p class="ai-meter-caption">
               {stats.commits.modelTrailerCommits} commits with a Claude trailer ({modelMeter.primaryPercent}%) · {stats.commits.unattributedRecentCommits} commits since {formatHumanDate(stats.commits.recentRange.startDate)} with no model tag in git
             </p>
             <p class="ai-stat-meta">
@@ -401,26 +402,26 @@ const tools: {
     {commits.length > 0 && (
       <section aria-labelledby="build-log" class="build-log">
         <h2 id="build-log">Build log</h2>
-        <p class="build-log-lede">Every change to this site, in the open.</p>
+        <p>Every change to this site, in the open.</p>
 
         {/* featured is always defined here: commits.length > 0 guarantees it */}
         <div class="commit-featured">
           <div class="commit-featured-top">
-            <span class="commit-sha t-mono">{featured.shortSha}</span>
-            <time class="commit-when t-mono" datetime={featured.date}>
+            <span class="commit-sha">{featured.shortSha}</span>
+            <time class="commit-when" datetime={featured.date}>
               shipped {formatCommitDate(featured.date)}
             </time>
           </div>
-          <p class="commit-featured-subject t-mono">{featured.subject}</p>
+          <p class="commit-featured-subject">{featured.subject}</p>
         </div>
 
         {rest.length > 0 && (
           <ol class="commit-list" aria-label="Earlier commits">
             {rest.map((commit) => (
               <li class="commit">
-                <span class="commit-sha t-mono">{commit.shortSha}</span>
-                <span class="commit-subject t-mono">{commit.subject}</span>
-                <time class="commit-date t-mono" datetime={commit.date}>
+                <span class="commit-sha">{commit.shortSha}</span>
+                <span class="commit-subject">{commit.subject}</span>
+                <time class="commit-date" datetime={commit.date}>
                   {formatCommitDate(commit.date)}
                 </time>
               </li>
@@ -430,7 +431,7 @@ const tools: {
 
         {/* R14: the one visible confirmation that the portrait's glance is
             deliberate, for a visitor who noticed it. No hype, no em dash. */}
-        <p class="t-mono small build-log-note">
+        <p class="colophon-note">
           the About portrait's gaze follows your cursor on purpose: a measured,
           test-covered rig that rests for reduced-motion and touch.
         </p>
@@ -468,41 +469,65 @@ const tools: {
         {" "}
         <a href="mailto:hello@korabeland.com">hello@korabeland.com</a>.
       </p>
-      <p class="t-mono small">
+      <p class="colophon-note">
         The outcome ledger on the home page will keep filling in as the work does.
       </p>
     </section>
+    </div>
   </article>
 </BaseLayout>
 
 <style>
   .colophon {
+    padding: var(--s-5) var(--s-4) var(--s-8);
+  }
+
+  .colophon-head {
+    margin: 0 0 var(--s-7);
+  }
+
+  .colophon-head .t-label {
+    margin: 0 0 var(--s-4);
+  }
+
+  .colophon-lede {
+    margin: var(--s-5) 0 0;
+    max-width: 34em;
+    font-weight: 500;
+    font-size: clamp(18px, 1.6vw, 23px);
+    line-height: 1.42;
+    color: var(--ink);
+  }
+
+  .colophon-body {
     max-width: var(--w-prose);
     margin-inline: auto;
-    padding-block: var(--s-5) var(--s-8);
   }
 
-  .colophon .t-mono {
-    margin: 0 0 var(--s-3);
+  .colophon-body > section:first-child > h2 {
+    margin-top: 0;
   }
 
-  .colophon .lede {
-    margin: 0 0 var(--s-5);
+  .colophon-body section > :last-child {
+    margin-bottom: 0;
+  }
+
+  .colophon-body .colophon-note {
+    margin: var(--s-5) 0 0;
+    max-width: 62ch;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink-soft);
   }
 
   /* ─── Built with AI, decided by me ───────────────────────────────────── */
 
-  .ai-diagram-intro {
-    margin: 0 0 var(--s-4);
-  }
-
   .ai-crew-diagram {
-    margin: var(--s-4) 0 var(--s-5);
+    margin: var(--s-6) 0;
   }
 
   .ai-crew-diagram figcaption {
-    margin: 0 0 var(--s-2);
-    color: var(--ink-soft);
+    margin: 0 0 var(--s-3);
   }
 
   .ai-crew-diagram picture,
@@ -514,12 +539,6 @@ const tools: {
 
   .ai-crew-diagram img {
     aspect-ratio: 3 / 1;
-  }
-
-  @media (max-width: 680px) {
-    .ai-crew-diagram img {
-      aspect-ratio: 2 / 3;
-    }
   }
 
   .ai-crew-diagram-dark {
@@ -538,52 +557,46 @@ const tools: {
     display: flex;
     flex-direction: column;
     gap: var(--s-4);
-    margin: var(--s-5) 0 0;
+    margin: var(--s-6) 0 0;
   }
 
   .ai-stat-card {
-    border: 1px solid var(--rule);
-    padding: var(--s-4);
-    background: var(--paper);
+    padding: var(--s-5);
+    background: var(--paper-2);
   }
 
   .ai-stat-head {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: var(--s-2) var(--s-4);
-    margin: 0 0 var(--s-3);
+    flex-direction: column;
+    gap: var(--s-1);
+    margin: 0 0 var(--s-4);
   }
 
-  .ai-split .ai-stat-title {
-    margin: 0;
+  .ai-stat-title {
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink-soft);
+  }
+
+  .ai-stat-value {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
     color: var(--ink);
   }
 
-  .ai-split .ai-stat-value {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 500;
-    text-transform: none;
-    color: var(--ink);
-  }
-
-  .ai-split .ai-stat-value--shipped {
+  .ai-stat-value--shipped {
     color: var(--moss);
-  }
-
-  .ai-split .ai-stat-value--returned {
-    color: var(--ink);
   }
 
   .ai-meter-svg {
     display: block;
     width: 100%;
     height: 8px;
-    margin: 0 0 var(--s-2);
+    margin: 0 0 var(--s-3);
     border: 1px solid var(--rule);
-    background: var(--paper-2);
+    background: var(--paper);
   }
 
   .ai-meter-shipped {
@@ -600,14 +613,14 @@ const tools: {
     fill: var(--rule);
   }
 
-  .ai-split .ai-meter-caption {
-    margin: 0 0 var(--s-3);
-    color: var(--ink-soft);
-    text-transform: none;
+  .colophon-body .ai-meter-caption {
+    margin: 0 0 var(--s-4);
+    font-size: 15px;
     line-height: 1.5;
+    color: var(--ink);
   }
 
-  .ai-split .ai-stat-meta {
+  .colophon-body .ai-stat-meta {
     margin: 0;
     padding-top: var(--s-3);
     border-top: 1px solid var(--rule);
@@ -616,34 +629,17 @@ const tools: {
     color: var(--ink-soft);
   }
 
-  .ai-split .ai-stat-meta strong {
+  .ai-stat-meta strong {
     color: var(--ink);
-    font-weight: 500;
   }
 
-  /* ─── Build log — the lead section: this site's own commits ─────────── */
+  /* ─── Build log: this site's own commits ─────────────────────────────── */
 
-  .build-log-lede {
-    margin: 0 0 var(--s-4);
-    color: var(--ink-soft);
-  }
-
-  /* Quiet provenance line closing the build log — recedes to meta weight. */
-  .build-log-note {
-    margin: var(--s-4) 0 0;
-    color: var(--ink-soft);
-    max-width: 62ch;
-    line-height: 1.5;
-    text-transform: none;
-  }
-
-  /* Featured latest commit — the most recent ship, enlarged and accent-marked
-     so its calendar date reads at a glance. */
   .commit-featured {
-    border: 1px solid var(--rule);
-    border-left: 2px solid var(--signal-edge);
-    padding: var(--s-4);
+    padding: var(--s-5);
     margin: 0 0 var(--s-5);
+    background: var(--paper-2);
+    border-left: 2px solid var(--signal-edge);
   }
 
   .commit-featured-top {
@@ -654,76 +650,83 @@ const tools: {
     margin: 0 0 var(--s-2);
   }
 
-  .commit-featured .commit-sha {
-    margin: 0;
-    color: var(--moss);
-    font-size: 12px;
-  }
-
-  /* Compound selector beats `.colophon .t-mono` (0,2,0) so the reset actually
-     wins — a bare `.commit-when` (0,1,0) leaves a stray bottom margin on the
-     featured row's <time>, padding the space before the subject. */
-  .commit-featured .commit-when {
-    margin: 0;
-    color: var(--ink-soft);
-    font-size: 12px;
+  .commit-sha,
+  .commit-when,
+  .commit-date {
+    font-size: 14px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
+    color: var(--ink-soft);
   }
 
-  .commit-featured-subject {
+  .commit-sha {
+    color: var(--moss);
+  }
+
+  .colophon-body .commit-featured-subject {
     margin: 0;
-    font-size: 15px;
-    line-height: 1.55;
-    color: var(--ink);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
     overflow-wrap: anywhere;
   }
 
-  /* Earlier commits — a bigger, breathier list than the old 12px grid. */
-  .build-log .commit-list {
+  .colophon-body .commit-list {
     list-style: none;
     padding: 0;
     margin: 0;
     border-top: 1px solid var(--rule);
   }
 
-  .build-log .commit {
+  .colophon-body .commit {
     display: grid;
-    grid-template-columns: 76px 1fr auto;
+    grid-template-columns: 76px minmax(0, 1fr) auto;
     gap: var(--s-4);
     align-items: baseline;
-    padding: 12px 0;
+    padding-block: var(--s-3);
     border-bottom: 1px solid var(--rule);
-    font-size: 13px;
+    font-size: 16px;
     line-height: 1.5;
   }
 
-  /* Override the 11px .t-mono pin so the promoted list actually reads larger. */
-  .build-log .commit-sha {
-    margin: 0;
-    color: var(--moss);
-    font-size: 13px;
-  }
-
-  .build-log .commit-subject {
-    margin: 0;
-    color: var(--ink-soft);
+  .commit-subject {
     overflow-wrap: anywhere;
-    font-size: 13px;
   }
 
-  .build-log .commit-date {
-    margin: 0;
-    color: var(--ink-soft);
-    font-size: 12px;
-    white-space: nowrap;
+  /* Same left edge as the title until the centred indent reads as one, as in
+     ReadingRoom. */
+  @media (max-width: 1023px) {
+    .colophon-body {
+      margin-inline-start: 0;
+    }
   }
 
   @media (max-width: 680px) {
-    .build-log .commit {
-      grid-template-columns: 68px 1fr;
+    .colophon {
+      padding: var(--s-3) 0 var(--s-8);
     }
-    .build-log .commit-date {
-      grid-column: 1 / -1;
+
+    .colophon-head {
+      margin-bottom: var(--s-6);
+    }
+
+    .ai-crew-diagram img {
+      aspect-ratio: 2 / 3;
+    }
+
+    .ai-stat-card,
+    .commit-featured {
+      padding: var(--s-4);
+    }
+
+    .colophon-body .commit {
+      grid-template-columns: 76px minmax(0, 1fr);
+      gap: var(--s-1) var(--s-4);
+    }
+
+    .commit-date {
+      grid-column: 2;
     }
   }
 </style>
