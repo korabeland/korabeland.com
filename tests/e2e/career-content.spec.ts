@@ -52,7 +52,7 @@ test("About publishes the approved career history and linked endorsements", asyn
   }
   await expect(section).not.toContainText("—");
   await expect(page.locator(".about-authorization")).toContainText(
-    "washington dc",
+    "Washington, DC",
   );
   await expect(
     page.locator(".about-operate + .experience-section + .skills-section"),
@@ -82,7 +82,7 @@ test("About separates education from certificates and displays the current base"
   await expect(certificates.getByRole("link")).toHaveCount(6);
   await expect(certificates).not.toContainText("Bachelor");
   await expect(page.locator(".about-authorization")).toHaveText(
-    "washington dc · us and australian citizen",
+    "Washington, DC · US and Australian citizen",
   );
   await expect(page.locator(".about-body")).toContainText(
     "I spent over a decade moving through that arc, first at Plattform Education, which became Keypath Education, and then at Keypath: media buyer, digital media specialist, marketing manager, marketing and CX manager, and finally CX manager for the Australian portfolio.",

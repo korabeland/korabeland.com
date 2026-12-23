@@ -1,8 +1,8 @@
 # Component Reference — korabeland.com
 
-System: **The Operator's Console** (locked 2026-07-03). This file documents the
+System: **Working Systems** (adopted 2026-12-22). This file documents the
 component layer — the reusable Astro components and global CSS primitives that
-render the console. It is the missing middle between the two existing sources of
+render the design. It is the missing middle between the two existing sources of
 truth:
 
 | Layer | Source of truth | This file's relationship |
@@ -50,15 +50,16 @@ re-pins the hues.
 
 | Token | Role | Night | Day |
 |---|---|---|---|
-| `--paper` / `--paper-2` | ground / raised panel | #16181c / #1d2026 | #f2f1ea / #e9e7de |
+| `--paper` / `--paper-2` | ground / raised panel | #000000 / #141416 | #ffffff / #f5f5f7 |
 | `--ink` / `--ink-soft` / `--ink-mute` | text / secondary / recessive | light greys | dark greys |
-| `--rule` | 1px hairlines | #2c3037 | #dbd9cf |
-| `--signal` | **the** accent: status, active, focus | amber #d99a3c | indigo #3a55b1 |
-| `--moss` | semantic "shipped / positive" **only** | #6a8f6a | #4a6f4d |
+| `--rule` | 1px hairlines | #2e2e33 | #dcdce0 |
+| `--signal` | **the** accent, as a fill, dot or underline | #ffd21f | #ffc400 |
+| `--signal-edge` | meaningful borders and strokes | #ffd21f | #111111 |
+| `--on-signal` | text on an accent fill | #111111 | #111111 |
+| `--moss` | semantic "shipped / positive" **only** | #5fd08a | #1a7f45 |
 
-Two hard rules, both WCAG AA: `--signal` is the *only* accent (moss is a
-semantic state, not decoration); small mono text (≤13px) sits on `--ink-soft`,
-never `--ink-mute`.
+Two hard rules, both WCAG AA: the accent never colours text, and yellow never
+carries meaning on white without a `--signal-edge` outline.
 
 **Spacing** — 4px base, Tailwind-aligned: `--s-1` 4px → `--s-10` 128px.
 **Widths** — three container measures, nothing else (`DESIGN.md` §4): `--w-prose`
@@ -68,13 +69,13 @@ never `--ink-mute`.
 column collapse is the one documented exception.
 **Radii** — sharp by default: `--r-0` 0 (cards/buttons), `--r-1` 2px, `--r-2` 4px,
 `--r-pill` 9999px (dots only).
-**Type** — Schibsted Grotesk (display + body), JetBrains Mono (every number,
-label, status, eyebrow; `tabular-nums`).
-**Focus** — `--focus-ring` = `0 0 0 2px var(--paper), 0 0 0 4px var(--signal)`,
-applied globally to `:focus-visible`. Forced colors (Windows high contrast) drops
+**Type** — Atkinson Hyperlegible Next for everything but code (`--font-code`,
+system monospace). Sentence case, nothing below 12px, `tabular-nums` for figures.
+**Focus** — `--focus-ring` = `0 0 0 2px var(--paper), 0 0 0 4px var(--signal)`
+at night and `var(--ink)` by day, applied globally to `:focus-visible`. Forced colors (Windows high contrast) drops
 shadows, so one rule in `global.css` swaps in a `CanvasText` outline there; components
 add no forced-colors focus styles of their own.
-**Motion** — see the site-wide contract in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget--eight-moments) (eight existing moments, 150 to 200ms hover/focus transitions, and the approved `expressive-micro` rule allowing 200 to 350ms eased transitions on new data bars and scroll-in panels).
+**Motion** — see the site-wide contract in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget-eight-moments-plus-the-toggle) (eight existing moments, 150 to 200ms hover/focus transitions, and the approved `expressive-micro` rule allowing 200 to 350ms eased transitions on new data bars and scroll-in panels).
 The global reduced-motion guard lives in `global.css`.
 
 ---
@@ -87,11 +88,11 @@ Utility classes from `src/styles/global.css`. No import; use directly in markup.
 
 | Class | Renders | Use for |
 |---|---|---|
-| `.t-mono` | JetBrains Mono 11px, uppercase, `tabular-nums`, `--ink-soft` | Meta, data, status text |
-| `.t-mono.small` | as above at 10.5px | Tighter captions |
-| `.t-label` | Mono 10.5px/500, 0.12em tracking, uppercase | Section eyebrows (`experience`, `outcome`) |
+| `.t-mono` | Body face 13px, `tabular-nums`, `--ink-soft` (no longer monospace; the class name stayed) | Meta, data, status text |
+| `.t-mono.small` | as above at 12px | Tighter captions |
+| `.t-label` | Body face 13px/700 | Section eyebrows (`Experience`, `Outcome`) |
 | `.lede` | Display italic 18px, `--ink-soft` | Opening standfirst |
-| `.t-display` | Display 700, tight tracking | Big headings (paired with clamp size) |
+| `.t-display` | Display 800, tight tracking | Big headings (paired with clamp size) |
 | `.t-serif` / `.italic-serif` | Display 400 (roman / italic) | Quotes, rare emphasis |
 | `.prose *` | Full article type scale (h1/h2/p/ul/a/code) | Long-form bodies not inside ReadingRoom |
 
@@ -99,14 +100,14 @@ Utility classes from `src/styles/global.css`. No import; use directly in markup.
 
 | Class | What it is | States / notes |
 |---|---|---|
-| `.btn` | Inline mono button, 1px `--ink` border | `:hover`/`:focus-visible` inverts (ink fill, paper text) |
+| `.btn` | Inline button, 1px `--ink` border | `:hover`/`:focus-visible` inverts (ink fill, paper text) |
 | `.btn.ghost` | Recessive button, `--rule` border, `--ink-soft` text | `:hover`/`:focus-visible` promotes border/text to `--ink` |
 | `.sr-only` | Visually hidden, announced to AT | The one site-wide definition — never redeclare per component |
-| `.tag` | Mono 10px pill, `--rule` border, `--ink-soft` | Static; the neutral cousin of `StatusChip --chip` |
+| `.tag` | 12px pill, `--rule` border, `--ink-soft` | Static; the neutral cousin of `StatusChip --chip` |
 | `.fig` | Diagonal-hatch figure placeholder | Content stand-in |
-| `.pullquote` | Display italic 24px, `--signal` left border | In-article pull quote |
-| `.mnote` | Mono 11px margin note; `sup` is `--signal` | Powers `ReadingRoom` RightSidebar |
-| `.fn` | Superscript `--signal` footnote anchor | Inline reference marker |
+| `.pullquote` | Display italic 24px, `--signal-edge` left border | In-article pull quote |
+| `.mnote` | 12px margin note; `sup` is `--ink` | Powers `ReadingRoom` RightSidebar |
+| `.fn` | Superscript `--ink` footnote anchor | Inline reference marker |
 | `.rule-soft` | 1px `--rule` horizontal divider | Section breaks |
 
 > **`.tag` vs `StatusChip`** — two pill-shaped things, different jobs. `.tag` =
@@ -135,15 +136,15 @@ colour is locked to semantics, not chosen per-site.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `status` | `"available" \| "in-flight" \| "current" \| "shipped"` | — (required) | Drives tone + default label |
-| `variant` | `"chip" \| "pulse"` | `"chip"` | Bordered mono pill vs breathing dot + text |
-| `label` | `string` | canonical word per status | Override copy (availability lines need this) |
+| `variant` | `"chip" \| "pulse"` | `"chip"` | Bordered pill vs breathing dot + text |
+| `label` | `string` | canonical word per status; shown with a capital first letter | Override copy (availability lines need this) |
 | `class` | `string` | — | Extra classes, merged via `class:list` |
 
 **Variants**
 
 | Variant | Visual | Use when |
 |---|---|---|
-| `chip` | Bordered mono pill, tone-coloured text + border | Ledger rows, inline status |
+| `chip` | Bordered pill; `shipped` has green text and border, the accent tones have ink text and an accent edge | Ledger rows, inline status |
 | `pulse` | 7px breathing dot + inline text | Availability lines ("open to roles") |
 
 **Tone map** (locked, not configurable): `available` / `in-flight` / `current`
@@ -169,7 +170,7 @@ never colour alone. Contrast holds in both shifts.
 
 ```astro
 <StatusChip status="shipped" />
-<StatusChip status="available" variant="pulse" label="open to roles" />
+<StatusChip status="available" variant="pulse" label="Open to roles" />
 ```
 
 ---
@@ -177,14 +178,15 @@ never colour alone. Contrast holds in both shifts.
 ### ShiftToggle
 
 `components/ShiftToggle/ShiftToggle.astro` — the night/day shift control (R7). A
-sliding sun/moon switch. **Lives in the chrome** (`BaseLayout` header), so it is
-present on every route; you never place it yourself.
+drawing with no words: a plank tips and the ball rolls from the sun to the moon.
+**Lives in the chrome** (`BaseLayout` header), so it is present on every route;
+you never place it yourself.
 
 **Props** — none.
 
-**Behaviour** — knob position and icon are driven purely by
+**Behaviour** — plank, ball and sun/moon are driven purely by
 `:root[data-time]` in CSS, set by the pre-paint head script in `BaseLayout`
-*before* any stylesheet applies. So the switch renders in its correct position at
+*before* any stylesheet applies. So the drawing renders in its correct position at
 first paint with no flash, independent of this component's own script.
 
 **States**
@@ -194,8 +196,8 @@ first paint with no flash, independent of this component's own script.
 | No-JS | Server-renders `hidden`; a no-JS visitor never sees a dead control |
 | JS ready | Script reveals the button, syncs `aria-pressed` / `title` to `data-time` |
 | Click | Flips `data-time`, persists to `localStorage` (explicit choice), updates `theme-color` |
-| Hover / focus | Border promotes to `--signal`; `:focus-visible` shows `--focus-ring` |
-| Reduced motion | Knob `transition` removed; position still correct |
+| Focus | `:focus-visible` shows `--focus-ring` |
+| Reduced motion | Transitions removed; the drawing changes in one step |
 
 **Accessibility** — `aria-label` stays the stable name ("Day shift"); state rides
 `aria-pressed`. `title` names the action (icon-only control needs the hint).
@@ -214,13 +216,13 @@ Storage/attribute contract is locked across units — see `src/lib/shift.ts` and
 ### SectionHead
 
 `components/SectionHead.astro` — the section-head grammar (`DESIGN.md` §4): a
-`t-label` `<h2>` over a 1px `--ink` underline, with an optional mono more-link
+`t-label` `<h2>` over a 1px `--ink` underline, with an optional more-link
 on the right. Consumers: `index.astro` (shift log, recent notes, close),
 `ProjectLedger`, `ExperienceLedger`, `for/[slug]` (selected work), `CaseStudy`
 (outcome / field log / reflection). Previously re-implemented near-verbatim at
 each of those sites.
 
-**Use when** opening any content section with the underlined mono heading.
+**Use when** opening any content section with the underlined heading.
 Don't hand-roll the pattern again; different heading treatments (e.g. the
 tailored CTA's top-rule head) are different patterns, not variants of this one.
 
@@ -230,7 +232,7 @@ tailored CTA's top-rule head) are different patterns, not variants of this one.
 |---|---|---|---|
 | `id` | `string` | — (required) | Heading id — target for the owning section's `aria-labelledby` |
 | `text` | `string` | — (required) | Heading copy (rendered as `t-label`) |
-| `more` | `{ href, label, rel? }` | — | Optional mono more-link, right-aligned (`all notes →`) |
+| `more` | `{ href, label, rel? }` | — | Optional more-link, right-aligned (`All notes →`) |
 
 **Spacing/width contract** — the component ships margin `0` and no width cap.
 Callers tune both via inherited custom properties set on any ancestor (scoped
@@ -243,10 +245,10 @@ case-study bodies).
 ### ProjectLedger
 
 `components/ProjectLedger/index.astro` — the outcome-ledger list (`title ·
-body-size outcome with signal-coloured headline metric · optional status chip`).
+body-size outcome with a bold headline metric · optional status chip`).
 One component serving the homepage bands, `/work`, and `/lab` (previously
 hand-duplicated). Leading numeric tokens are split via `format-outcome.ts` so
-rows with a headline number highlight it in `--signal` while nonnumeric
+rows with a headline number highlight it while nonnumeric
 outcomes render unhighlighted. Route-agnostic: the caller supplies `href`.
 
 **Use when** rendering a scannable list of case studies or projects with an
@@ -260,7 +262,7 @@ does; work items omit it.
 | `items` | Array of rows | — (required) | Rows (see shape below) |
 | `headingText` | `string` | — (required) | Section heading (`.t-label`) |
 | `headingId` | `string` | `"ledger-heading"` | Shared by heading + `aria-labelledby` |
-| `moreLink` | `{ href, label }` | — | Home-only "all case studies →" link |
+| `moreLink` | `{ href, label }` | — | Home-only "All case studies →" link |
 | `emptyMessage` | `string` | — (required) | Empty-state copy; differs per surface, kept verbatim |
 | `stagger` | `boolean` | `false` | Home-only per-row stagger-in reveal |
 
@@ -301,8 +303,8 @@ sorts; the component renders. Publication constraints and approved exceptions
 live in the [disclosure rules](../plans/2026-07-03-console-mvp.md#disclosure-rules-hard-constraints--audit-before-every-commit-touching-content).
 
 **Structure** — `<ol>` of roles; each row = id line (role + company + optional location),
-`StatusChip status="current"` when active, mono period, bullet list with `›`
-markers and optional mono metric, optional testimonial `<figure>` with attribution
+`StatusChip status="current"` when active, period, bullet list with `›`
+markers and optional metric, optional testimonial `<figure>` with attribution
 linked when `testimonial.sourceUrl` is set.
 
 **Accessibility** — `<section aria-labelledby="experience-heading">`; semantic
@@ -325,7 +327,7 @@ Consumers: `about.astro`, `for/[slug].astro`, `dev/skills-preview.astro`.
 
 **States** — categories, optional education and certifications each render only when non-empty;
 whole section is gated by `readSkills()` at the page. Cert names link when
-`cert.url` is set (`:hover` → `--signal`).
+`cert.url` is set.
 
 **Accessibility** — `<section aria-labelledby="skills-heading">`; semantic `<dl>`
 for categories, separately labelled `<ul>` lists for education and certifications.
@@ -343,7 +345,7 @@ are documented in the [PR 2 decision](../decisions/2026-10-14-ask-search-and-dai
 
 ### CaseStudy
 
-`components/CaseStudy/index.astro` — the case-study page layout (console skin).
+`components/CaseStudy/index.astro` — the case-study page layout .
 Composes three sub-components below. Consumers: `work/[slug].astro`,
 `lab/[slug].astro`. Body content arrives via `<slot>`. Work pages show a fact
 strip; Lab pages omit it. A short results strip follows when outcome metrics
@@ -355,15 +357,15 @@ exist; the full outcome remains after the story.
 |---|---|---|---|
 | `title` | `string` | — | Page title (`.t-display`) |
 | `subtitle` | `string` | — | Standfirst |
-| `status` | `string` | — | Optional chip; `"shipped"` → moss, anything else → signal |
+| `status` | `string` | — | Optional chip; `"shipped"` → moss, anything else → accent edge |
 | `facts` | `Fact[]` | `[]` | Feeds `FactStrip` when non-empty |
 | `heroImage` / `heroImageAlt` | `string` | `""` | Keystatic filename → `public/work/` variants via `hero-picture.ts` |
 | `fieldLog` | `LogEntry[]` | `[]` | Feeds `FieldLog` (renders section only if non-empty) |
 | `outcomeMetrics` | `Metric[]` | `[]` | Feeds `OutcomeMetrics` |
 | `reflection` | `string` | — | Reflection paragraph |
 | `nextProject` | `{ href, title }` | — | Next-in-category link (must stay in-category) |
-| `backHref` / `backLabel` | `string` | `/work` / `← all case studies` | Return link |
-| `eyebrowLabel` | `string` | `"case study"` | Also used in "next {eyebrowLabel}" |
+| `backHref` / `backLabel` | `string` | `/work` / `← All case studies` | Return link |
+| `eyebrowLabel` | `string` | `"Case study"` | Also used in "Next {eyebrowLabel}" |
 
 **Motion** — a fixed reading-progress meter (motion budget moment #3), CSS
 scroll-driven via `@supports (animation-timeline: scroll())`; a static bar is the
@@ -374,7 +376,7 @@ track is `aria-hidden`. Prose targets generic `<p>/<h2>/<ul>/<blockquote>`.
 
 **Sub-components** (not used standalone):
 
-- **FactStrip** (`CaseStudy/FactStrip.astro`) — bordered mono grid, `facts:
+- **FactStrip** (`CaseStudy/FactStrip.astro`) — bordered grid, `facts:
   { label, value }[]`. Role, Team, Span and Result use 4 columns → 2 columns under 800px. Values use `.t-label`
   + `.t-mono`.
 - **OutcomeMetrics** (`CaseStudy/OutcomeMetrics.astro`) — bordered rows,
@@ -386,7 +388,7 @@ track is `aria-hidden`. Prose targets generic `<p>/<h2>/<ul>/<blockquote>`.
   disclosure. `.sr-only` span names the toggle without clobbering the summary's
   computed name.
 - **FieldLog** (`CaseStudy/FieldLog.astro`) — chronological build entries,
-  `entries: { week, title, body }[]`. Mono week column (`--signal`) + display
+  `entries: { week, title, body }[]`. Week column (`--ink`) + display
   title + prose body; collapses to one column under 640px.
 
 **Do / Don't** — keep `nextProject` in-category (work↔work, lab↔lab); work
@@ -403,8 +405,8 @@ signal).
 metadata rail · 620px reading column · 260px margin-notes rail. Collapses to one
 column under 1200px. Consumers: `notes/[slug].astro`. Body via `<slot>`.
 
-**Props** (index) — `title` (required), plus `eyebrow` (`"§ field notes"`),
-`titleEm` (signal-coloured tail of the title), `subtitle`, `noteNumber`, `date`,
+**Props** (index) — `title` (required), plus `eyebrow` (`"§ · Field notes"`),
+`titleEm` (tail of the title), `subtitle`, `noteNumber`, `date`,
 `readTime`, `wordCount`, `tags[]`, `contents[]`, `marginNotes[]`, `backHref`
 (`/notes`), `backLabel`, `heroImage` / `heroImageAlt`.
 
@@ -425,13 +427,12 @@ targets generic tags (Markdoc output).
 
 ### ShiftLog
 
-`components/ShiftLog/ShiftLog.astro` — GitHub contribution grid in console
-grammar (R9). Consumer: `index.astro`.
+`components/ShiftLog/ShiftLog.astro` — GitHub contribution grid (R9). Consumer: `index.astro`.
 
 **Props** — `data: ContributionData` (from `src/lib/shift-log.ts`; never
 hardcoded).
 
-**Structure** — a mono **summary line** (recent-window total · busiest week ·
+**Structure** — a **summary line** (recent-window total · busiest week ·
 streak) computed from the real data, a staleness caption, and a 30×7 cell grid
 inside a recessed instrument panel (`--paper-2`, `--rule`, `--r-2`). Cells carry
 an intensity class 0–4; the ramp mixes `--signal` over `--paper` in **oklab**
@@ -444,10 +445,10 @@ legend reuses the swatches.
 grid untouched. Cell centres are cached from layout-derived `offset*` (scroll-
 and transform-immune); the bloom is cleared on `mouseleave`.
 
-**Accessibility** — the mono summary line *is* the accessible representation; the
-grid, ticks, and legend are `aria-hidden` decoration on top of it. Small mono
+**Accessibility** — the summary line *is* the accessible representation; the
+grid, ticks, and legend are `aria-hidden` decoration on top of it. Small text
 uses `--ink-soft` for AA in both shifts. (The cursor torch is documented as
-motion budget moment #6 in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget--eight-moments).)
+motion budget moment #6 in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget-eight-moments-plus-the-toggle).)
 
 ---
 
@@ -540,7 +541,7 @@ readout as the slider moves.
 
 Policy (approved 2026-12-20): native HTML controls and site tokens come first;
 copy-in shadcn/ui layouts are used selectively when a boxed layout or pattern
-helps, styled with Operator's Console tokens and adding no extra runtime
+helps, styled with these design tokens and adding no extra runtime
 packages. When a new UI component is needed, shortlist public options after
 checking accessibility, licence, dependencies, and design fit so the right
 component is chosen deliberately.
@@ -580,7 +581,7 @@ route via `?from=<slug>`).
 studies") get a subline "…: not live yet"; any unknown value falls back to
 generic copy.
 
-**Structure** — mono `no signal` eyebrow (`--signal`), one display line, optional
+**Structure** — `No signal` eyebrow, one display line, optional
 subline, and a `.btn` back to `/`. `<section aria-labelledby="off-trail-title">`.
 
 ---
@@ -631,7 +632,7 @@ reduced-motion guard. No charting library: the figures are HTML and CSS.
 | `TraceChain` | Selects an illustrative finding and reads its linked synthesis, function, workshop, and question | tabs, progressively enhanced |
 | `CutoffDial` | Drags a cutoff along a ranked population; sees the band only the fine scale can cut | reveals the range input, moves the cutoff |
 
-**Figure** — props `id`, optional `label` (mono eyebrow; omit when the header carries only the `Illustrative` chip), `title` (the question the figure answers),
+**Figure** — props `id`, optional `label` (eyebrow; omit when the header carries only the `Illustrative` chip), `title` (the question the figure answers),
 `measured?`, `illustrative?` (`string | boolean`; presence adds the chip, and a
 string also renders the Illustrative foot row). A `<figure>` with a
 `<figcaption>`; the foot is a `<dl>` rendered only when `measured` or a string
@@ -740,16 +741,15 @@ compose, but the contract every page renders inside.
 |---|---|---|---|
 | `title` | `string` | — (required) | `<title>` + `og:title` |
 | `description` | `string` | site default | Meta + OG description |
-| `active` | `"home" \| "notes" \| "projects" \| "work" \| "lab" \| "about" \| "colophon"` | — | Matching primary nav items get the signal underline + `aria-current="page"`; other values leave the nav unmarked |
+| `active` | `"home" \| "notes" \| "projects" \| "work" \| "lab" \| "about" \| "colophon"` | — | Matching primary nav items get an accent dot + `aria-current="page"`; other values leave the nav unmarked |
 | `ogImage` / `ogType` | `string` | `"/og.png"` / `"website"` | Default share image for every page, with a `summary_large_image` Twitter card; pages may override the image |
 | `noindex` | `boolean` | — | Utility/preview routes |
 | `fullBleed` | `boolean` | `false` | `<main>` edge-to-edge (home kiosk owns its containers) |
 | `hideFooter` | `boolean` | `false` | Home renders its own closing strip |
 
 **Provides** — skip link (`#main`), chrome sticky above 680 px and scrolling at
-680 px and below (wordmark · mono nav · `ShiftToggle` · signal-filled `get in touch` CTA), `<main class="page-main">`
-(max-width 1280, or full-bleed), and the default footer with the availability
-echo. Slots: `head`, `jsonld`.
+680 px and below (name · nav · accent-filled `Get in touch` CTA · contact details · `ShiftToggle`), `<main class="page-main">`
+(max-width 1280, or full-bleed), and the default footer. Slots: `head`, `jsonld`.
 
 **The shift script** — a render-blocking `is:inline` head script (first node in
 `<head>`) resolves the shift before any stylesheet applies: `?shift=` query →
@@ -758,7 +758,7 @@ echo. Slots: `head`, `jsonld`.
 `src/lib/shift.ts` `resolveShift` exactly; the copies are kept in lockstep by
 `tests/shift-parity.test.ts` (do not edit one without the other).
 
-**Nav** — the `NAV_LINKS` array (`work · lab · notes · about`) is the
+**Nav** — the `NAV_LINKS` array (`Work · Lab · Notes · About`) is the
 single source; Colophon is linked in the footer.
 
 ---
@@ -783,7 +783,7 @@ status, active, focus. `--moss` means "shipped/positive" and nothing else. Don't
 introduce a third accent or recolour for decoration.
 
 **Motion budget (`DESIGN.md` §9).** The site-wide motion contract lives in
-[`DESIGN.md`](../../DESIGN.md#9-motion-budget--eight-moments) (eight existing
+[`DESIGN.md`](../../DESIGN.md#9-motion-budget-eight-moments-plus-the-toggle) (eight existing
 moments, 150 to 200ms hover/focus transitions, and the approved
 `expressive-micro` rule allowing 200 to 350ms eased transitions on new data bars
 and scroll-in panels). Reduced motion: CSS moments respect the global guard
@@ -791,7 +791,7 @@ and scroll-in panels). Reduced motion: CSS moments respect the global guard
 
 **Accessibility baseline (`DESIGN.md` §11).** WCAG AA in *both* shifts (axe +
 manual before release), skip link, visible `--focus-ring`, semantic HTML,
-decorative layers `aria-hidden` with the meaning in adjacent text. Small mono
+decorative layers `aria-hidden` with the meaning in adjacent text. Small text
 (≤13px) sits on `--ink-soft`, never `--ink-mute`.
 
 **Contract locks.** Some values are enforced across files: the shift storage
@@ -818,7 +818,7 @@ breakpoint consolidated onto `--w-prose`/`--w-shell`/`--w-page` + a single
 680px breakpoint (2026-07-12). `DESIGN.md` §9 now lists all eight motion moments
 plus the `expressive-micro` rule for new data bars and scroll-in panels, and
 the `.pullquote`, `.mnote`, and `.fn` rows above now match `global.css`
-(`--signal`, not `--moss`).
+(since restyled, not `--moss`).
 
 Remaining — not code bugs, worth a future tidy:
 

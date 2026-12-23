@@ -1,5 +1,5 @@
 ---
-// Home — the console. Positioning first, then the outcome ledger (real
+// Home. Positioning first, then the outcome ledger (real
 // case studies from the projects collection), recent notes, and a quiet
 // contact line. See docs/plans/2026-07-03-console-mvp.md.
 
@@ -123,7 +123,7 @@ const jsonLd = {
 };
 
 // Social marks for the portrait caption — filled brand glyphs, inlined so they
-// inherit currentColor (they track --ink-soft/--signal on hover). Same
+// inherit currentColor (they track --ink-soft, --ink on hover). Same
 // icon-const idiom as ShiftToggle. Order: email, LinkedIn, GitHub, X.
 const X_ICON =
   '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
@@ -208,8 +208,8 @@ const MAIL_ICON =
     <!-- ─── Outcome ledger ────────────────────────────────────────────── -->
     <ProjectLedger
       items={ledgerItems}
-      headingText="work · outcome ledger"
-      moreLink={{ href: "/work", label: "all case studies →" }}
+      headingText="Work · outcome ledger"
+      moreLink={{ href: "/work", label: "All case studies →" }}
       emptyMessage="first case studies being written up · check back shortly"
       stagger
     />
@@ -220,8 +220,8 @@ const MAIL_ICON =
         <ProjectLedger
           items={labItems}
           headingId="lab-heading"
-          headingText="lab · AI code tinkering"
-          moreLink={{ href: "/lab", label: "all tinkering →" }}
+          headingText="Lab · AI code tinkering"
+          moreLink={{ href: "/lab", label: "All tinkering →" }}
           emptyMessage="first tinkering project being written up."
         />
       )
@@ -233,8 +233,8 @@ const MAIL_ICON =
         <section class="notes-section" aria-labelledby="notes-heading">
           <SectionHead
             id="notes-heading"
-            text="recent notes"
-            more={{ href: "/notes", label: "all notes →" }}
+            text="Recent notes"
+            more={{ href: "/notes", label: "All notes →" }}
           />
           <ul class="notes-list">
             {posts.map((post) => (
@@ -258,10 +258,10 @@ const MAIL_ICON =
         <section class="shift-section" aria-labelledby="shift-heading">
           <SectionHead
             id="shift-heading"
-            text="shift log · recent months"
+            text="Shift log · recent months"
             more={{
               href: "https://github.com/korabeland",
-              label: "on github →",
+              label: "On GitHub →",
               rel: "me",
             }}
           />
@@ -272,7 +272,7 @@ const MAIL_ICON =
 
     <!-- ─── About teaser + contact ────────────────────────────────────── -->
     <section class="close-section" aria-labelledby="close-heading">
-      <SectionHead id="close-heading" text="the short version" />
+      <SectionHead id="close-heading" text="The short version" />
       <p class="close-body">
         Media buyer, then marketer, then CX manager. I built AI systems against real business
         problems. I lead with evidence and design pilots that survive the handoff. Everything
@@ -351,7 +351,7 @@ const MAIL_ICON =
   }
 
   .hero-ship {
-    color: var(--signal);
+    color: var(--ink);
   }
 
   .hero-ship-word {
@@ -387,8 +387,7 @@ const MAIL_ICON =
   }
 
   /* Social marks — a quiet row of brand glyphs on the right of the caption,
-     opposite the name. They sit at --ink-soft and warm to --signal on hover,
-     the same signal-on-hover idiom the rest of the console uses. */
+     opposite the name. They sit at --ink-soft and warm to --ink on hover. */
   .hero-social {
     display: inline-flex;
     align-items: center;
@@ -403,7 +402,7 @@ const MAIL_ICON =
 
   .hero-social-link:hover,
   .hero-social-link:focus-visible {
-    color: var(--signal);
+    color: var(--ink);
   }
 
   .hero-social-link :global(svg) {
@@ -455,7 +454,6 @@ const MAIL_ICON =
 
   .notes-meta {
     text-transform: none;
-    letter-spacing: 0.02em;
     color: var(--ink-soft);
     white-space: nowrap;
   }
@@ -479,13 +477,12 @@ const MAIL_ICON =
 
   .close-body a:hover,
   .close-body a:focus-visible {
-    color: var(--signal);
+    color: var(--ink);
   }
 
   .close-contact {
     margin: var(--s-4) 0 0;
     text-transform: none;
-    letter-spacing: 0.02em;
   }
 
   .close-contact a {
@@ -497,8 +494,8 @@ const MAIL_ICON =
 
   .close-contact a:hover,
   .close-contact a:focus-visible {
-    color: var(--signal);
-    border-bottom-color: var(--signal);
+    color: var(--ink);
+    border-bottom-color: var(--signal-edge);
   }
 
   @media (max-width: 680px) {

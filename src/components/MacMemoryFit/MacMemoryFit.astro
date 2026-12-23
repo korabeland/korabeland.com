@@ -540,10 +540,8 @@ const groups = ["best", "chat", "small"] as const;
   }
 
   .device-inputs label {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
+    font-family: var(--font-body);
+    font-size: 12px;
     color: var(--ink-soft);
   }
 
@@ -553,7 +551,7 @@ const groups = ["best", "chat", "small"] as const;
     background: var(--paper-2);
     border: 1px solid var(--rule);
     color: var(--ink);
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 14px;
     min-height: 44px;
   }
@@ -576,7 +574,7 @@ const groups = ["best", "chat", "small"] as const;
     background: transparent;
     border: 1px solid var(--ink-soft);
     color: var(--ink-soft);
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 12px;
     cursor: pointer;
     min-height: 44px;
@@ -646,7 +644,7 @@ const groups = ["best", "chat", "small"] as const;
     border: none;
     border-bottom: 2px solid transparent;
     color: var(--ink-soft);
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 13px;
     cursor: pointer;
     min-height: 44px;
@@ -655,7 +653,7 @@ const groups = ["best", "chat", "small"] as const;
 
   .tab-list button[aria-selected="true"] {
     color: var(--ink);
-    border-bottom-color: var(--signal);
+    border-bottom-color: var(--signal-edge);
   }
 
   .tab-list button:hover:not(:disabled),
@@ -703,15 +701,15 @@ const groups = ["best", "chat", "small"] as const;
   }
 
   .model-name {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 14px;
     color: var(--ink);
     font-weight: 500;
   }
 
   .model-speed {
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-family: var(--font-body);
+    font-size: 12px;
     color: var(--ink-soft);
   }
 
@@ -722,23 +720,21 @@ const groups = ["best", "chat", "small"] as const;
   }
 
   .model-memory {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 12px;
     color: var(--ink);
     font-variant-numeric: tabular-nums;
   }
 
   .model-fit {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font-family: var(--font-body);
+    font-size: 12px;
     color: var(--ink-soft);
   }
 
   .model-command {
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-family: var(--font-body);
+    font-size: 12px;
     color: var(--ink-soft);
     background: var(--paper);
     padding: var(--s-1) var(--s-2);
@@ -751,7 +747,7 @@ const groups = ["best", "chat", "small"] as const;
     color: var(--ink-soft);
     padding: var(--s-3);
     background: var(--paper-2);
-    border-left: 3px solid var(--signal);
+    border-left: 3px solid var(--signal-edge);
   }
 
   @media (max-width: 680px) {
@@ -767,7 +763,7 @@ const groups = ["best", "chat", "small"] as const;
     }
 
     .tab-list button[aria-selected="true"] {
-      border-left-color: var(--signal);
+      border-left-color: var(--signal-edge);
       border-bottom-color: var(--rule);
     }
   }

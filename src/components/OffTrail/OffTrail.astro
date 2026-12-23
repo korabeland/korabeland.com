@@ -5,7 +5,7 @@
 // src/pages/off-trail.astro (known but unshipped route, signalled by
 // `?from=<slug>`).
 //
-// Minimal console empty state: mono eyebrow, one understated line, an
+// Minimal empty state: eyebrow, one understated line, an
 // optional subline naming the destination, and a button back to /.
 
 interface Props {
@@ -31,10 +31,10 @@ const subline = destinationLabel
 ---
 
 <section class="off-trail" aria-labelledby="off-trail-title">
-  <p class="t-label eyebrow">no signal</p>
+  <p class="t-label eyebrow">No signal</p>
   <h1 class="dek" id="off-trail-title">This page does not exist.</h1>
   {hasSubline && <p class="t-mono subline">{subline}</p>}
-  <a class="btn return-btn" href="/">back to the console</a>
+  <a class="btn return-btn" href="/">Back to home</a>
 </section>
 
 <style>
@@ -48,7 +48,7 @@ const subline = destinationLabel
   }
 
   .eyebrow {
-    color: var(--signal);
+    color: var(--ink);
   }
 
   .dek {

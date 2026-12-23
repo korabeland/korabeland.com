@@ -103,7 +103,7 @@ test("colophon renders the 'Built with AI, decided by me' section with live stat
   const returned = section.locator('.ai-stat-card[data-stat="returned"]');
   const models = section.locator('.ai-stat-card[data-stat="models"]');
 
-  await expect(shipped.locator(".ai-stat-title")).toHaveText("changes shipped");
+  await expect(shipped.locator(".ai-stat-title")).toHaveText("Changes shipped");
   await expect(shipped.locator(".ai-stat-value")).toContainText(
     /\d+ merged pull requests/,
   );
@@ -118,7 +118,7 @@ test("colophon renders the 'Built with AI, decided by me' section with live stat
   );
 
   await expect(returned.locator(".ai-stat-title")).toHaveText(
-    "changes sent back",
+    "Changes sent back",
   );
   await expect(returned.locator(".ai-stat-value")).toContainText(
     /\d+ closed without merging/,
@@ -133,7 +133,7 @@ test("colophon renders the 'Built with AI, decided by me' section with live stat
     /Live as of|Snapshot as of/,
   );
 
-  await expect(models.locator(".ai-stat-title")).toHaveText("models used");
+  await expect(models.locator(".ai-stat-title")).toHaveText("Models used");
   await expect(models.locator(".ai-stat-value")).toContainText(
     /\d+ of \d+ commits name a model in git/,
   );

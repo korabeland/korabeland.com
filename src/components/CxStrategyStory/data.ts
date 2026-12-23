@@ -28,7 +28,7 @@ export function formatCxStrategySpan(
 
 export const EVIDENCE_FUNNEL_FIGURE = {
   id: "figure-evidence-funnel",
-  label: "figure 01 · evidence funnel",
+  label: "Figure 01 · evidence funnel",
   title: "Step through how 4,363 data points became a cited report.",
   measured:
     "Counts from the 8 July 2026 discovery numbers file and the 7 July 2026 checkpoint summaries.",
@@ -80,7 +80,7 @@ export const CHALLENGE_BRANCH: ChallengeBranch = {
 
 export const TEAM_SUPPORT_FIGURE = {
   id: "figure-team-support",
-  label: "figure 02 · team support",
+  label: "Figure 02 · team support",
   title: "How many of the 17 functions raised each problem.",
   measured:
     "Number of the 17 syntheses supporting each theme in the 7 July 2026 consolidation.",
@@ -134,7 +134,7 @@ export function teamSupportValue(amount: number): string {
 
 export const TRACE_FINDING_FIGURE = {
   id: "figure-trace-finding",
-  label: "trace a finding",
+  label: "Trace a finding",
   title: "Pick a finding to trace it back to the room it came from.",
   illustrative:
     "The structure is real: every finding linked back through a synthesis, a function, a workshop, and the question that prompted the note. Every label and entry in this chain is placeholder text. No real quotes, theme wording, or function names appear.",

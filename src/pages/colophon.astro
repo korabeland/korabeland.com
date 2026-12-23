@@ -156,22 +156,12 @@ const tools: {
   {
     names: [
       {
-        name: "Schibsted Grotesk",
-        repo: "https://github.com/schibsted/schibsted-grotesk",
+        name: "Atkinson Hyperlegible Next",
+        repo: "https://github.com/googlefonts/atkinson-hyperlegible-next",
       },
     ],
-    by: "Bakken & Baeck for Schibsted",
+    by: "the Braille Institute",
     note: "the typeface you are reading",
-  },
-  {
-    names: [
-      {
-        name: "JetBrains Mono",
-        repo: "https://github.com/JetBrains/JetBrainsMono",
-      },
-    ],
-    by: "Philipp Nurullin and Konstantin Bulenkov at JetBrains",
-    note: "the typeface for dates and labels",
   },
   {
     names: [
@@ -225,7 +215,7 @@ const tools: {
   <script is:inline type="application/ld+json" slot="jsonld" set:html={serializeJsonLd(jsonLd)} />
   <article class="prose colophon">
     <header>
-      <p class="t-label">§ · colophon</p>
+      <p class="t-label">§ · Colophon</p>
       <h1>Colophon</h1>
       <p class="lede">
         A record of how this site was built. For who built it, see
@@ -307,7 +297,7 @@ const tools: {
         <div class="ai-stats" role="group" aria-label="Repository numbers">
           <div class="ai-stat-card" data-stat="shipped">
             <div class="ai-stat-head">
-              <span class="t-label ai-stat-title">changes shipped</span>
+              <span class="t-label ai-stat-title">Changes shipped</span>
               <span class="t-mono ai-stat-value ai-stat-value--shipped">
                 {stats.pullRequests.mergedCount} merged pull requests
               </span>
@@ -345,7 +335,7 @@ const tools: {
 
           <div class="ai-stat-card" data-stat="returned">
             <div class="ai-stat-head">
-              <span class="t-label ai-stat-title">changes sent back</span>
+              <span class="t-label ai-stat-title">Changes sent back</span>
               <span class="t-mono ai-stat-value ai-stat-value--returned">
                 {stats.pullRequests.closedUnmergedCount} closed without merging
               </span>
@@ -363,7 +353,7 @@ const tools: {
 
           <div class="ai-stat-card" data-stat="models">
             <div class="ai-stat-head">
-              <span class="t-label ai-stat-title">models used</span>
+              <span class="t-label ai-stat-title">Models used</span>
               <span class="t-mono ai-stat-value">
                 {stats.commits.modelTrailerCommits} of {stats.commits.totalCommits} commits name a model in git
               </span>
@@ -572,7 +562,6 @@ const tools: {
     font-size: 14px;
     font-weight: 500;
     text-transform: none;
-    letter-spacing: 0.02em;
     color: var(--ink);
   }
 
@@ -581,7 +570,7 @@ const tools: {
   }
 
   .ai-split .ai-stat-value--returned {
-    color: var(--signal);
+    color: var(--ink);
   }
 
   .ai-meter-svg {
@@ -600,6 +589,7 @@ const tools: {
   .ai-meter-returned,
   .ai-meter-signal {
     fill: var(--signal);
+    stroke: var(--signal-edge);
   }
 
   .ai-meter-untagged {
@@ -610,7 +600,6 @@ const tools: {
     margin: 0 0 var(--s-3);
     color: var(--ink-soft);
     text-transform: none;
-    letter-spacing: 0.01em;
     line-height: 1.5;
   }
 
@@ -642,14 +631,13 @@ const tools: {
     max-width: 62ch;
     line-height: 1.5;
     text-transform: none;
-    letter-spacing: 0.01em;
   }
 
   /* Featured latest commit — the most recent ship, enlarged and accent-marked
      so its calendar date reads at a glance. */
   .commit-featured {
     border: 1px solid var(--rule);
-    border-left: 2px solid var(--signal);
+    border-left: 2px solid var(--signal-edge);
     padding: var(--s-4);
     margin: 0 0 var(--s-5);
   }
@@ -665,7 +653,6 @@ const tools: {
   .commit-featured .commit-sha {
     margin: 0;
     color: var(--moss);
-    letter-spacing: 0.04em;
     font-size: 12px;
   }
 
@@ -710,7 +697,6 @@ const tools: {
   .build-log .commit-sha {
     margin: 0;
     color: var(--moss);
-    letter-spacing: 0.04em;
     font-size: 13px;
   }
 

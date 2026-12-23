@@ -4,7 +4,7 @@ import { evalsDefects, evalsScorecard } from "../../lib/evals-evidence";
 
 <div class="evidence">
   <section aria-labelledby="scorecard-heading">
-    <h2 id="scorecard-heading" class="t-label">sample scorecard</h2>
+    <h2 id="scorecard-heading" class="t-label">Sample scorecard</h2>
     <p>
       {evalsScorecard.intro}
     </p>
@@ -40,7 +40,7 @@ import { evalsDefects, evalsScorecard } from "../../lib/evals-evidence";
   </section>
 
   <section aria-labelledby="defects-heading">
-    <h2 id="defects-heading" class="t-label">defects the suite exposed</h2>
+    <h2 id="defects-heading" class="t-label">Defects the suite exposed</h2>
     <ol class="defects">
       {evalsDefects.map((defect) => (
         <li>
@@ -108,8 +108,8 @@ import { evalsDefects, evalsScorecard } from "../../lib/evals-evidence";
 
   thead th {
     color: var(--ink-soft);
-    font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-family: var(--font-body);
+    font-size: 12px;
     font-weight: 500;
   }
 
@@ -118,13 +118,13 @@ import { evalsDefects, evalsScorecard } from "../../lib/evals-evidence";
   }
 
   code {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 0.92em;
     overflow-wrap: anywhere;
   }
 
   .number {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -146,7 +146,7 @@ import { evalsDefects, evalsScorecard } from "../../lib/evals-evidence";
   }
 
   .defects li {
-    border-left: 2px solid var(--signal);
+    border-left: 2px solid var(--signal-edge);
     padding-left: var(--s-4);
   }
 

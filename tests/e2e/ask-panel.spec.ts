@@ -96,7 +96,7 @@ test("an empty question asks for one and counts nothing", async ({ page }) => {
     await route.fulfill({ status: 204 });
   });
   await gotoAbout(page);
-  await page.getByRole("button", { name: "search", exact: true }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByRole("status")).toHaveText("Type a question first.");
   expect(counted.filter((b) => b.includes("question"))).toEqual([]);
 });
@@ -208,13 +208,13 @@ test("a retry stays searching until the corpus finishes loading", async ({
   await expect.poll(() => requests).toBe(1);
   await ask(page, QUESTION);
   const entry = page.locator(".ask-entry").first();
-  await expect(entry.locator(".ask-q-meta")).toHaveText("searching");
+  await expect(entry.locator(".ask-q-meta")).toHaveText("Searching");
   failFirstRequest();
   await expect(page.getByRole("status")).toContainText("Search could not load");
 
   await ask(page, "What is Perian?");
   const retryEntry = page.locator(".ask-entry").first();
-  await expect(retryEntry.locator(".ask-q-meta")).toHaveText("searching");
+  await expect(retryEntry.locator(".ask-q-meta")).toHaveText("Searching");
   await expect(page.getByRole("status")).toHaveText("Searching…");
 
   releaseRetry();
@@ -382,7 +382,7 @@ test("mobile: one tap on an example works and the page does not scroll sideways"
   await expect(page.locator(".ask-hit").first()).toBeVisible();
   const field = page.getByLabel("Or ask your own");
   await field.fill("What is Perian?");
-  await page.getByRole("button", { name: "search", exact: true }).tap();
+  await page.getByRole("button", { name: "Search", exact: true }).tap();
   await expect(page.locator(".ask-entry")).toHaveCount(2);
   const wider = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth,

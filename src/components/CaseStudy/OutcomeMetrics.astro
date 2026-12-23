@@ -1,5 +1,5 @@
 ---
-// OutcomeMetrics.astro — bordered rows: label · mono amber value. Clean numeric
+// OutcomeMetrics.astro — bordered rows: label · value. Clean numeric
 // values (e.g. "42", "90%", "3x") count up from zero when they scroll into
 // view; ranges and words render static. The server-rendered markup always
 // carries the final value, so no-JS and reduced-motion visitors see it
@@ -151,8 +151,7 @@ const rows = metrics.map((m) => ({ ...m, countUp: parseCountUp(m.value) }));
   }
   .metric-value {
     text-transform: none;
-    letter-spacing: 0.02em;
-    color: var(--signal);
+    color: var(--ink);
     font-size: 15px;
     font-weight: 500;
     white-space: nowrap;
@@ -164,10 +163,10 @@ const rows = metrics.map((m) => ({ ...m, countUp: parseCountUp(m.value) }));
   }
   .metric:hover .metric-marker,
   .metric:focus-visible .metric-marker {
-    color: var(--signal);
+    color: var(--ink);
   }
   .metric-details[open] .metric-marker {
-    color: var(--signal);
+    color: var(--ink);
   }
   .metric-provenance {
     margin: 0 0 var(--s-3);

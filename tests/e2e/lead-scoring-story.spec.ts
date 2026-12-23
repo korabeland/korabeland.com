@@ -449,7 +449,7 @@ test("rendered flagship copy keeps supported numbers and clean punctuation", asy
   await expect(page.locator(".story-closing article strong")).toHaveCount(0);
   await expect(
     page.locator(".story-closing #figure-call-effort .xf-meta .t-label"),
-  ).toHaveText("figure 03 · call effort");
+  ).toHaveText("Figure 03 · call effort");
   await expect(page.locator("#figure-tier-matrix .xf-chip")).toHaveText(
     "Illustrative",
   );
@@ -458,7 +458,7 @@ test("rendered flagship copy keeps supported numbers and clean punctuation", asy
   );
   await expect(
     page.locator("#figure-tier-matrix .pm-result .t-label"),
-  ).toHaveText("intent tiers");
+  ).toHaveText("Intent tiers");
   const sortOrder = page.locator("#figure-sort-order");
   await expect(sortOrder.locator(".xf-chip")).toHaveText("Illustrative");
   await expect(sortOrder.locator(".si-key-row")).toHaveCount(3);

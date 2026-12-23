@@ -32,7 +32,7 @@ interface Props {
 }
 
 const {
-  eyebrow = "§ · field notes",
+  eyebrow = "§ · Field notes",
   title,
   titleEm,
   subtitle,
@@ -44,7 +44,7 @@ const {
   contents = [],
   marginNotes = [],
   backHref = "/notes",
-  backLabel = "← back to notes",
+  backLabel = "← Back to notes",
   heroImage,
   heroImageAlt = "",
   heroVideo,
@@ -172,7 +172,7 @@ const videoDescription = heroVideoDescription?.trim() || undefined;
   }
   .return .t-mono:hover,
   .return .t-mono:focus-visible {
-    color: var(--signal);
+    color: var(--ink);
   }
 
   .reading-room {
@@ -196,7 +196,7 @@ const videoDescription = heroVideoDescription?.trim() || undefined;
     margin: 0 0 var(--s-5);
   }
   .title-em {
-    color: var(--signal);
+    color: var(--ink);
   }
   .subtitle {
     font-size: 17px;
@@ -239,7 +239,7 @@ const videoDescription = heroVideoDescription?.trim() || undefined;
     color: var(--ink-soft);
   }
 
-  /* Body prose — console type scale. DocumentRenderer emits plain
+  /* Body prose type scale. DocumentRenderer emits plain
      <p>/<h2>/<ul> so we target them generically. */
   .post-body :global(p) {
     font-size: 17px;
@@ -248,7 +248,7 @@ const videoDescription = heroVideoDescription?.trim() || undefined;
   }
   .post-body :global(h2) {
     font-family: var(--font-display);
-    font-weight: 700;
+    font-weight: 800;
     font-size: 28px;
     letter-spacing: -0.02em;
     margin: var(--s-8) 0 var(--s-4);
@@ -270,7 +270,7 @@ const videoDescription = heroVideoDescription?.trim() || undefined;
   }
   .post-body :global(a:hover),
   .post-body :global(a:focus-visible) {
-    color: var(--signal);
+    color: var(--ink);
   }
   .post-body :global(blockquote) {
     font-family: var(--font-display);
@@ -279,16 +279,15 @@ const videoDescription = heroVideoDescription?.trim() || undefined;
     line-height: 1.45;
     margin: var(--s-7) 0;
     padding-left: var(--s-5);
-    border-left: 2px solid var(--signal);
+    border-left: 2px solid var(--signal-edge);
     color: var(--ink-soft);
   }
   .post-body :global(figure) {
     margin: var(--s-7) 0;
   }
   .post-body :global(figcaption) {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.08em;
+    font-family: var(--font-body);
+    font-size: 12px;
     color: var(--ink-soft);
     margin-top: var(--s-2);
   }

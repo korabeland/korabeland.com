@@ -81,9 +81,7 @@ export function formatNoteMonth(iso: string | null): string {
     timeZone: "UTC",
     year: "numeric",
     month: "short",
-  })
-    .format(d)
-    .toLowerCase();
+  }).format(d);
 }
 
 /**

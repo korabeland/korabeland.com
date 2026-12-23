@@ -43,7 +43,7 @@ const depthCells = Array.from(
   </div>
 
   <div class="block">
-    <div class="t-label">reading depth</div>
+    <div class="t-label">Reading depth</div>
     <div class="depth-bar" aria-hidden="true">
       {depthCells.map((filled) => (
         <div class:list={["depth-cell", { "depth-cell--filled": filled }]}></div>
@@ -56,7 +56,7 @@ const depthCells = Array.from(
 
   {tags.length > 0 && (
     <div class="block">
-      <div class="t-label">filed under</div>
+      <div class="t-label">Filed under</div>
       <div class="tags">
         {tags.map((t) => <span class="tag">{t}</span>)}
       </div>
@@ -65,7 +65,7 @@ const depthCells = Array.from(
 
   {contents.length > 0 && (
     <div class="block">
-      <div class="t-label">contents</div>
+      <div class="t-label">Contents</div>
       <ol class="toc">
         {contents.map((entry, i) => (
           <li class="toc-item">

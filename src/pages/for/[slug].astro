@@ -54,7 +54,7 @@ const intro = page.intro
     {
       page.projects.length > 0 && (
         <section class="tailored-work" aria-labelledby="tailored-work-heading">
-          <SectionHead id="tailored-work-heading" text="selected work" />
+          <SectionHead id="tailored-work-heading" text="Selected work" />
           <ol class="tailored-ledger">
             {page.projects.map((p) => (
               <li class="tailored-row">
@@ -86,15 +86,15 @@ const intro = page.intro
     }
 
     <section class="tailored-cta" aria-labelledby="tailored-cta-heading">
-      <h2 id="tailored-cta-heading" class="t-label">get in touch</h2>
+      <h2 id="tailored-cta-heading" class="t-label">Get in touch</h2>
       <p class="tailored-cta-body">
         If this is the shape of what you need, I'd welcome a conversation.
       </p>
       <p class="t-mono tailored-contact">
         <a href="mailto:hello@korabeland.com">hello@korabeland.com</a> ·
-        <a href="https://www.linkedin.com/in/korabeland" rel="me">linkedin</a>
+        <a href="https://www.linkedin.com/in/korabeland" rel="me">LinkedIn</a>
       </p>
-      <p class="tailored-home"><a href="/">← korab eland</a></p>
+      <p class="tailored-home"><a href="/">← Korab Eland</a></p>
     </section>
   </div>
 </BaseLayout>
@@ -162,7 +162,6 @@ const intro = page.intro
   }
   .tailored-datum {
     text-transform: none;
-    letter-spacing: 0.02em;
     color: var(--ink-soft);
   }
 
@@ -184,7 +183,6 @@ const intro = page.intro
   }
   .tailored-contact {
     text-transform: none;
-    letter-spacing: 0.02em;
     margin: 0 0 var(--s-5);
   }
   .tailored-contact a {
@@ -197,19 +195,18 @@ const intro = page.intro
   }
   .tailored-contact a:hover,
   .tailored-contact a:focus-visible {
-    color: var(--signal);
-    border-bottom-color: var(--signal);
+    color: var(--ink);
+    border-bottom-color: var(--signal-edge);
   }
   .tailored-home a {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 12px;
-    letter-spacing: 0.06em;
     color: var(--ink-soft);
     text-decoration: none;
   }
   .tailored-home a:hover,
   .tailored-home a:focus-visible {
-    color: var(--signal);
+    color: var(--ink);
   }
 
   @media (max-width: 680px) {

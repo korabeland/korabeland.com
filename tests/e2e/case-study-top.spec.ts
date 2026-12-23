@@ -30,10 +30,10 @@ for (const [route, result] of cases) {
       ).toBeLessThanOrEqual(40);
     } else {
       await expect(page.locator(".strip .fact-label")).toHaveText([
-        "role",
-        "team",
-        "span",
-        "result",
+        "Role",
+        "Team",
+        "Span",
+        "Result",
       ]);
       await expect(page.locator(".strip")).not.toContainText("Not specified");
       if (route === "/work/ai-chatbot") {
@@ -70,10 +70,10 @@ for (const route of ["/work/ai-sms-pilot"]) {
   }) => {
     await page.goto(route);
     await expect(page.locator(".strip .fact-label")).toHaveText([
-      "role",
-      "team",
-      "span",
-      "result",
+      "Role",
+      "Team",
+      "Span",
+      "Result",
     ]);
     await expect(page.locator(".strip")).not.toContainText("—");
   });

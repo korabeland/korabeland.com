@@ -251,6 +251,7 @@ const startState = states[steps - start.cut];
     border: 2px solid var(--paper);
     border-radius: var(--r-pill);
     background: var(--signal);
+    box-shadow: 0 0 0 1px var(--signal-edge);
   }
   .cd-control input::-moz-range-thumb {
     width: calc(var(--thumb) - 4px);
@@ -258,6 +259,7 @@ const startState = states[steps - start.cut];
     border: 2px solid var(--paper);
     border-radius: var(--r-pill);
     background: var(--signal);
+    box-shadow: 0 0 0 1px var(--signal-edge);
   }
   .cd-control input:focus-visible {
     box-shadow: none;
@@ -274,10 +276,8 @@ const startState = states[steps - start.cut];
     justify-content: space-between;
     gap: var(--s-3);
     padding: var(--s-2) 0 var(--s-3);
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: 12px;
     color: var(--ink-soft);
   }
 
@@ -291,10 +291,8 @@ const startState = states[steps - start.cut];
     display: flex;
     align-items: center;
     padding-inline: var(--s-2);
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: 12px;
     white-space: nowrap;
     overflow: hidden;
   }
@@ -319,7 +317,7 @@ const startState = states[steps - start.cut];
     left: var(--kept);
     width: 2px;
     margin-left: -1px;
-    background: var(--signal);
+    background: var(--signal-edge);
     pointer-events: none;
     z-index: 1;
   }
@@ -344,10 +342,9 @@ const startState = states[steps - start.cut];
     border-top: 1px solid var(--rule);
   }
   .cd-read-main {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 13px;
     line-height: 1.5;
-    letter-spacing: 0.02em;
     font-variant-numeric: tabular-nums;
     color: var(--ink);
   }
@@ -391,7 +388,7 @@ const startState = states[steps - start.cut];
   }
   .cd-key-band {
     border-color: transparent;
-    border-left: 2px solid var(--signal);
+    border-left: 2px solid var(--signal-edge);
     background: color-mix(in oklch, var(--signal) 16%, transparent);
   }
   .cd-key-cut {

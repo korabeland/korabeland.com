@@ -172,19 +172,17 @@ const limitPct = isOverflow ? pct(Math.max(0, totalRamGb)) : undefined;
   }
 
   .fit-chip {
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-family: var(--font-body);
+    font-size: 12px;
     font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     padding: 2px var(--s-2);
     border: 1px solid var(--ink-soft);
     color: var(--ink);
   }
 
   .budget-bar[data-fit="Won't fit"] .fit-chip {
-    border-color: var(--signal);
-    color: var(--signal);
+    border-color: var(--signal-edge);
+    color: var(--ink);
   }
 
   .bar-frame {
@@ -224,6 +222,7 @@ const limitPct = isOverflow ? pct(Math.max(0, totalRamGb)) : undefined;
 
   .bar-segment[data-segment="overflow"] {
     background: var(--signal);
+    box-shadow: inset 0 0 0 1px var(--signal-edge);
   }
 
   .limit-line {
@@ -252,8 +251,8 @@ const limitPct = isOverflow ? pct(Math.max(0, totalRamGb)) : undefined;
     display: inline-flex;
     align-items: center;
     gap: var(--s-2);
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-family: var(--font-body);
+    font-size: 12px;
     color: var(--ink-soft);
   }
 
@@ -279,20 +278,21 @@ const limitPct = isOverflow ? pct(Math.max(0, totalRamGb)) : undefined;
 
   .swatch[data-swatch="overflow"] {
     background: var(--signal);
-    border-color: var(--signal);
+    box-shadow: inset 0 0 0 1px var(--signal-edge);
+    border-color: var(--signal-edge);
   }
 
   .legend-value {
     margin: 0;
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-family: var(--font-body);
+    font-size: 12px;
     font-variant-numeric: tabular-nums;
     color: var(--ink);
     white-space: nowrap;
   }
 
   .readout {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 13px;
     font-variant-numeric: tabular-nums;
     color: var(--ink-soft);
@@ -308,8 +308,8 @@ const limitPct = isOverflow ? pct(Math.max(0, totalRamGb)) : undefined;
   }
 
   .note {
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-family: var(--font-body);
+    font-size: 12px;
     color: var(--ink-soft);
     margin: 0;
   }

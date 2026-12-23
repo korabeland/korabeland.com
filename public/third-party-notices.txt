@@ -1,7 +1,7 @@
 Third-party notices for korabeland.com
 
 This site and its public repository include copies of the work below.
-The first three are licensed under the MIT License and the two fonts under the
+The first three are licensed under the MIT License and the font under the
 SIL Open Font License 1.1. Each licence is printed once at the end.
 
 
@@ -23,17 +23,10 @@ Copyright (c) Tailwind Labs, Inc.
 Used for: base styles in the site's stylesheet.
 
 
-JetBrains Mono
-https://github.com/JetBrains/JetBrainsMono
-Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
-Used for: the font for dates and labels, served from this site.
-Licence: SIL Open Font License 1.1
-
-
-Schibsted Grotesk
-https://github.com/schibsted/schibsted-grotesk
-Copyright 2023 The Schibsted-Grotesk Project Authors (https://github.com/schibsted/schibsted-grotesk)
-Used for: the font for text and headings, served from this site.
+Atkinson Hyperlegible Next
+https://github.com/googlefonts/atkinson-hyperlegible-next
+Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
+Used for: the font for text, headings and labels, served from this site.
 Licence: SIL Open Font License 1.1
 
 

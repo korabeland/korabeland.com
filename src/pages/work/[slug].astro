@@ -68,13 +68,13 @@ const factSpan =
       ? formatMonthSpan(project.startedAt, project.shippedAt)
       : span;
 const facts = [
-  { label: "role", value: project.role || "Not specified" },
-  { label: "team", value: project.team || "Not specified" },
+  { label: "Role", value: project.role || "Not specified" },
+  { label: "Team", value: project.team || "Not specified" },
   {
-    label: "span",
+    label: "Span",
     value: factSpan || project.shippedAt?.slice(0, 4) || "Not specified",
   },
-  { label: "result", value: project.outcome || "Not specified" },
+  { label: "Result", value: project.outcome || "Not specified" },
 ];
 
 const outcomeMetrics = mapMetrics(slug, project.outcomeMetrics);

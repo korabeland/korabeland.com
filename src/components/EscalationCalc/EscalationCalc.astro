@@ -227,7 +227,7 @@ const presetLabel = (label: string) => label.replace(/\s*\(default\)$/, "");
     gap: var(--s-2);
   }
   .preset-btn {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 0.75rem;
     padding: var(--s-2) var(--s-2);
     border: 1px solid var(--rule);
@@ -246,9 +246,9 @@ const presetLabel = (label: string) => label.replace(/\s*\(default\)$/, "");
     box-shadow: var(--focus-ring);
   }
   .preset-btn[aria-pressed="true"] {
-    border-color: var(--signal);
+    border-color: var(--signal-edge);
     background: var(--signal);
-    color: var(--paper);
+    color: var(--on-signal);
   }
   .sliders {
     display: grid;

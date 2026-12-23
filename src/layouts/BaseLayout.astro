@@ -1,22 +1,21 @@
 ---
 // BaseLayout.astro — page shell for every route.
 //
-// The Operator's Console (DESIGN.md 2026-07-03): the chrome is a clean
-// rail — wordmark + mono nav labels, plus a small portrait badge on
-// interior pages (the "logged-in operator").
+// The chrome (DESIGN.md §5): name on the left; page links, the contact button
+// and the drawn day and night toggle on the right.
 
 import ContactLinks from "../components/ContactLinks/ContactLinks.astro";
 import ShiftToggle from "../components/ShiftToggle/ShiftToggle.astro";
 import "../styles/global.css";
 // Critical font files, preloaded so first paint already has them (CLS).
-import mono400 from "@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url";
-import grotesk400 from "@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-400-normal.woff2?url";
-import grotesk700 from "@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-700-normal.woff2?url";
+import sans400 from "@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-400-normal.woff2?url";
+import sans700 from "@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-700-normal.woff2?url";
+import sans800 from "@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-800-normal.woff2?url";
 
 interface Props {
   title: string;
   description?: string;
-  /** Which nav item, if any, is "active" — controls the amber underline. */
+  /** Which nav item, if any, is "active" — controls the accent dot. */
   active?:
     | "home"
     | "notes"
@@ -74,15 +73,15 @@ interface NavLink {
 }
 
 const NAV_LINKS: readonly NavLink[] = [
-  { key: "work", href: "/work", label: "work" },
-  { key: "lab", href: "/lab", label: "lab" },
+  { key: "work", href: "/work", label: "Work" },
+  { key: "lab", href: "/lab", label: "Lab" },
   {
     key: "notes",
     href: "/notes",
-    label: "notes",
+    label: "Notes",
     ariaLabel: "field notes",
   },
-  { key: "about", href: "/about", label: "about" },
+  { key: "about", href: "/about", label: "About" },
 ] as const;
 ---
 
@@ -96,7 +95,7 @@ const NAV_LINKS: readonly NavLink[] = [
          on day resolution, so the element has to already exist in the DOM when
          the script runs. Default is night; the script swaps it to the day
          value when the resolved shift is day. -->
-    <meta name="theme-color" content="#16181c" />
+    <meta name="theme-color" content="#000000" />
     <!-- Pre-paint shift resolution (R7) — must run before any stylesheet
          applies so there is no flash of the wrong palette. Astro injects the
          global.css link into <head> regardless of import position, so the
@@ -119,8 +118,8 @@ const NAV_LINKS: readonly NavLink[] = [
       (function () {
         var SHIFT_KEY = "korab-shift";
         var SESSION_KEY = "korab-shift-session";
-        var NIGHT_COLOR = "#16181c";
-        var DAY_COLOR = "#f2f1ea";
+        var NIGHT_COLOR = "#000000";
+        var DAY_COLOR = "#ffffff";
 
         function isValidShift(v) {
           return v === "day" || v === "night";
@@ -190,9 +189,9 @@ const NAV_LINKS: readonly NavLink[] = [
     <link rel="apple-touch-icon" href="/apple-touch-icon-180.png" />
     <!-- Fonts are self-hosted; preload the critical weights so they land
          before first paint (no swap, no layout shift). -->
-    <link rel="preload" href={grotesk400} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={grotesk700} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={mono400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sans400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sans700} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sans800} as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
     <!-- Open Graph -->
     <meta property="og:type" content={ogType} />
@@ -214,13 +213,12 @@ const NAV_LINKS: readonly NavLink[] = [
     <slot name="head" />
   </head>
   <body>
-    <a class="skip-link" href="#main">skip to content</a>
+    <a class="skip-link" href="#main">Skip to content</a>
     <header class="chrome">
       <div class="chrome-inner">
         <div class="chrome-left">
-          <ShiftToggle />
           <a class="chrome-brand" href="/" aria-label="Korab Eland, home">
-            <span class="chrome-brand-text">korab eland</span>
+            <span class="chrome-brand-text">Korab Eland</span>
           </a>
         </div>
 
@@ -242,11 +240,12 @@ const NAV_LINKS: readonly NavLink[] = [
             </ul>
           </nav>
           <details class="chrome-contact" data-chrome-contact>
-            <summary class="chrome-cta">get in touch</summary>
+            <summary class="chrome-cta">Get in touch</summary>
             <div class="chrome-contact-panel">
               <ContactLinks stacked />
             </div>
           </details>
+          <ShiftToggle />
         </div>
 
       </div>
@@ -259,10 +258,10 @@ const NAV_LINKS: readonly NavLink[] = [
     {!hideFooter && (
       <footer class="site-footer">
         <div class="site-footer-inner">
-          <span class="site-footer-brand">korab eland</span>
+          <span class="site-footer-brand">Korab Eland</span>
           <span class="t-mono site-footer-links">
-            <ContactLinks emailLabel="email" compact /> ·{" "}
-            <a href="/colophon">colophon</a> · © {year}
+            <ContactLinks emailLabel="Email" compact /> ·{" "}
+            <a href="/colophon">Colophon</a> · © {year}
           </span>
         </div>
       </footer>
@@ -350,10 +349,9 @@ const NAV_LINKS: readonly NavLink[] = [
     color: var(--ink);
     padding: 6px 12px;
     border: 1px solid var(--ink);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 700;
     text-decoration: none;
     transform: translateY(-200%);
     transition: transform 200ms ease;
@@ -375,16 +373,10 @@ const NAV_LINKS: readonly NavLink[] = [
     max-width: var(--w-page);
     margin-inline: auto;
     padding: var(--s-4) var(--s-6);
-    display: grid;
-    grid-template-columns: auto 1fr;
+    display: flex;
+    justify-content: space-between;
     align-items: center;
     gap: var(--s-5);
-  }
-
-  .chrome-left {
-    display: flex;
-    align-items: center;
-    gap: var(--s-3);
   }
 
   .chrome-brand {
@@ -395,10 +387,8 @@ const NAV_LINKS: readonly NavLink[] = [
   }
 
   .chrome-brand-text {
-    font-family: var(--font-display);
-    font-weight: 500;
+    font-weight: 800;
     font-size: 18px;
-    letter-spacing: -0.01em;
     white-space: nowrap;
   }
 
@@ -412,37 +402,40 @@ const NAV_LINKS: readonly NavLink[] = [
   }
 
   .chrome-nav a {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
     text-decoration: none;
-    padding-bottom: 3px;
-    border-bottom: 1px solid transparent;
-    transition: color 200ms ease, border-color 200ms ease;
   }
 
-  .chrome-nav a:hover,
-  .chrome-nav a:focus-visible {
-    color: var(--ink);
+  .chrome-nav a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
   }
 
-  .chrome-nav a.is-active {
-    color: var(--ink);
-    border-bottom-color: var(--signal);
+  /* The current page wears the accent dot. ::after is the hit-area pad. */
+  .chrome-nav a.is-active::before {
+    content: "";
+    position: absolute;
+    left: -13px;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    margin-top: -4.5px;
+    border-radius: var(--r-pill);
+    background: var(--signal);
+    box-shadow: 0 0 0 1.5px var(--signal-edge);
   }
 
   .chrome-nav-row {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: var(--s-5);
+    gap: var(--s-6);
   }
 
-  /* Primary contact CTA — the one signal-filled control in the chrome. It
-     carries --paper as its text (paper flips with the shift, so it stays the
-     correct inverse of --signal in both day and night). Hover hollows it out. */
   .chrome-contact {
     position: relative;
   }
@@ -450,16 +443,13 @@ const NAV_LINKS: readonly NavLink[] = [
   .chrome-cta {
     list-style: none;
     cursor: pointer;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 14px;
+    font-weight: 700;
     white-space: nowrap;
-    padding: 9px 15px;
+    padding: 7px 14px;
     background: var(--signal);
-    color: var(--paper);
-    border: 1px solid var(--signal);
-    text-decoration: none;
+    color: var(--on-signal);
+    border: 1.5px solid var(--signal-edge);
     transition:
       background 200ms ease,
       color 200ms ease;
@@ -470,10 +460,9 @@ const NAV_LINKS: readonly NavLink[] = [
   }
 
   .chrome-cta:hover,
-  .chrome-cta:focus-visible,
   .chrome-contact[open] > .chrome-cta {
     background: transparent;
-    color: var(--signal);
+    color: var(--ink);
   }
 
   .chrome-contact-panel {
@@ -485,10 +474,7 @@ const NAV_LINKS: readonly NavLink[] = [
     padding: var(--s-3) var(--s-4);
     background: var(--paper-2);
     border: 1px solid var(--rule);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    text-transform: none;
-    letter-spacing: 0.02em;
+    font-size: 14px;
   }
 
   .page-main {
@@ -525,23 +511,21 @@ const NAV_LINKS: readonly NavLink[] = [
   }
 
   .site-footer-brand {
-    font-family: var(--font-display);
-    font-weight: 500;
+    font-weight: 800;
     font-size: 16px;
-    letter-spacing: -0.01em;
     color: var(--ink);
   }
 
   .site-footer a {
     color: var(--ink-soft);
     text-decoration: none;
-    border-bottom: 1px solid transparent;
+    border-bottom: 3px solid transparent;
     transition: border-color 200ms ease, color 200ms ease;
   }
   .site-footer a:hover,
   .site-footer a:focus-visible {
     color: var(--ink);
-    border-bottom-color: var(--signal);
+    border-bottom-color: var(--signal-edge);
   }
 
   @media (max-width: 680px) {
@@ -549,12 +533,10 @@ const NAV_LINKS: readonly NavLink[] = [
       position: static;
     }
     .chrome-inner {
-      grid-template-columns: 1fr auto;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
       gap: 0 var(--s-2);
       padding: var(--s-2) var(--s-4);
-    }
-    .chrome-left {
-      gap: var(--s-2);
     }
     .chrome-brand {
       min-height: 44px;
@@ -567,6 +549,10 @@ const NAV_LINKS: readonly NavLink[] = [
     }
     .chrome-contact {
       grid-column: 2;
+      grid-row: 1;
+    }
+    .chrome-nav-row :global(.shift-toggle) {
+      grid-column: 3;
       grid-row: 1;
     }
     .chrome-cta {
@@ -592,14 +578,16 @@ const NAV_LINKS: readonly NavLink[] = [
       min-height: 44px;
       box-sizing: border-box;
     }
-    .chrome-nav a.is-active {
-      border-bottom-color: transparent;
-      text-decoration: underline;
-      text-decoration-color: var(--signal);
-      text-underline-offset: 3px;
-    }
     .chrome-nav a::after {
       content: none;
+    }
+    /* The end links sit on the page gutter, so a dot beside them would touch the screen edge. */
+    .chrome-nav a.is-active::before {
+      left: 50%;
+      margin-left: -4.5px;
+      top: auto;
+      bottom: 1px;
+      margin-top: 0;
     }
   }
 </style>

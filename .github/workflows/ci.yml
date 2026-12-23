@@ -1,15 +1,16 @@
 name: CI
 on:
-  # Only on main for pushes — a PR from a branch in this repo would otherwise
-  # run the full job twice per commit (once for push, once for pull_request).
+  # Pushes only on the long-lived branches — a PR from a branch in this repo would
+  # otherwise run the full job twice per commit (once for push, once for
+  # pull_request). staging holds work that is not ready for the live site.
   push:
-    branches: [main]
+    branches: [main, staging]
   pull_request:
-    branches: [main]
+    branches: [main, staging]
 permissions:
   contents: read
-# One run per PR (a new push supersedes the old one); pushes to main get a
-# unique group per commit and are never cancelled.
+# One run per PR (a new push supersedes the old one); pushes to main or staging
+# get a unique group per commit and are never cancelled.
 concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}

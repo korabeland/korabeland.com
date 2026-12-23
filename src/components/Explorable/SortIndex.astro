@@ -105,7 +105,7 @@ const { indexLabel, levels, queueLabel, caption, rows } = Astro.props;
   }
 
   .si .si-keys .si-key-row[data-primary] {
-    border-left: 2px solid var(--signal);
+    border-left: 2px solid var(--signal-edge);
   }
 
   .si .si-keys .si-key-row:not([data-primary])::before {
@@ -124,8 +124,8 @@ const { indexLabel, levels, queueLabel, caption, rows } = Astro.props;
     place-items: center;
     width: 24px;
     height: 24px;
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-family: var(--font-body);
+    font-size: 12px;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     color: var(--ink-soft);
@@ -134,8 +134,8 @@ const { indexLabel, levels, queueLabel, caption, rows } = Astro.props;
   }
 
   .si-key-row[data-primary] .si-level {
-    color: var(--signal);
-    border-color: var(--signal);
+    color: var(--ink);
+    border-color: var(--signal-edge);
   }
 
   .si-key-body {
@@ -175,17 +175,15 @@ const { indexLabel, levels, queueLabel, caption, rows } = Astro.props;
   }
 
   .si-table thead th {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-family: var(--font-body);
+    font-size: 12px;
     font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--ink-soft);
   }
 
   .si-table tbody th,
   .si-table tbody td {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 12px;
     line-height: 1.45;
     font-variant-numeric: tabular-nums;
@@ -215,11 +213,11 @@ const { indexLabel, levels, queueLabel, caption, rows } = Astro.props;
   }
 
   .si-table tbody tr[data-focus] th.si-lead {
-    border-left: 2px solid var(--signal);
+    border-left: 2px solid var(--signal-edge);
   }
 
   .si-table tbody tr[data-focus] td.si-tier {
-    color: var(--signal);
+    color: var(--ink);
     font-weight: 500;
   }
 
@@ -268,11 +266,11 @@ const { indexLabel, levels, queueLabel, caption, rows } = Astro.props;
     .si-table tbody td {
       border-bottom: 0;
       padding: 2px var(--s-1);
-      font-size: 11.5px;
+      font-size: 12px;
     }
 
     .si-table tbody tr[data-focus] {
-      border-left: 2px solid var(--signal);
+      border-left: 2px solid var(--signal-edge);
       padding-left: var(--s-1);
     }
 

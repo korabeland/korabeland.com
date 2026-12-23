@@ -36,12 +36,12 @@ test("/nonexistent route returns 404 with OffTrail component", async ({
   await expect(page.locator("h1#off-trail-title")).toHaveText(
     "This page does not exist.",
   );
-  await expect(page.locator(".off-trail .eyebrow")).toHaveText("no signal");
+  await expect(page.locator(".off-trail .eyebrow")).toHaveText("No signal");
 });
 
-// / — home console renders the hero, outcome ledger, shift-log band, recent
+// / renders the hero, outcome ledger, shift-log band, recent
 // notes, and close.
-test("/ renders the operator's console home", async ({ page }) => {
+test("/ renders the home page", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
   await expect(page.locator("h1#hero-heading")).toContainText("scale");
@@ -100,7 +100,7 @@ test("/ renders the operator's console home", async ({ page }) => {
     sectionOrder.indexOf("notes-heading"),
   );
   await expect(page.locator("#close-heading")).toContainText(
-    "the short version",
+    "The short version",
   );
 });
 
@@ -185,7 +185,7 @@ test("/work renders the case-study index", async ({ page }) => {
   const response = await page.goto("/work");
   expect(response?.status()).toBe(200);
   await expect(page.locator(".work-eyebrow")).toContainText(
-    "work · case studies",
+    "Work · case studies",
   );
   await expect(page.locator("h1.work-title")).toHaveText("Case studies.");
   await expect(page.locator('a[href="/work/lead-scoring"]')).toBeVisible();
@@ -211,7 +211,7 @@ test("/lab renders the tinkering index, work case studies absent", async ({
   const response = await page.goto("/lab");
   expect(response?.status()).toBe(200);
   await expect(page.locator(".work-eyebrow")).toContainText(
-    "lab · AI code tinkering",
+    "Lab · AI code tinkering",
   );
   await expect(page.locator("h1.work-title")).toHaveText("Side projects.");
   // Every side project gets a row; the count is the lab slice, not all projects.
@@ -247,7 +247,7 @@ test("/lab/relocation-playbook renders the five inline diagrams without overflow
     }
   }
   await expect(page.locator(".strip")).toHaveCount(0);
-  await expect(page.locator(".head-meta .statuschip")).toHaveText("complete");
+  await expect(page.locator(".head-meta .statuschip")).toHaveText("Complete");
   await expect(
     page.locator('a[href="https://github.com/korabeland/relocation-playbook"]'),
   ).toBeVisible();
@@ -336,7 +336,7 @@ test("/notes renders the field notes index", async ({ page }) => {
   const response = await page.goto("/notes");
   expect(response?.status()).toBe(200);
   await expect(page.locator(".notes-head .eyebrow")).toContainText(
-    "field notes",
+    "Field notes",
   );
   await expect(page.locator("h1.title")).toContainText("Field notes");
   await expect(page.locator(`a[href="/notes/hello-world"]`)).toBeVisible();
@@ -458,18 +458,18 @@ test("/off-trail with an unknown from= value falls back to generic copy", async 
   await expect(page.locator(".dek")).toContainText("This page does not exist");
 });
 
-// The header rail is identical on every page: the shift toggle sits to the
-// left of the wordmark (the old logo/badge was removed), and the contact CTA
-// anchors the right. The hero shows the shift-aware portrait.
+// The header rail is identical on every page: the wordmark, the contact CTA,
+// the page links and the shift toggle, with no logo or badge. The hero shows
+// the shift-aware portrait.
 test("home hero renders the portrait and header rail", async ({ page }) => {
   await page.goto("/");
   // Portrait swaps with the shift: night (this test's pinned palette) shows
   // the orange variant; the blue day variant is present but hidden until day.
   await expect(page.locator(".hero-portrait .portrait-night")).toBeVisible();
   await expect(page.locator(".hero-portrait .portrait-day")).toBeHidden();
-  // Logo/badge removed from the rail; the toggle takes its place, left of the name.
+  // Logo/badge removed from the rail; the toggle sits after the page links.
   await expect(page.locator(".chrome-mark, .chrome-badge")).toHaveCount(0);
-  await expect(page.locator(".chrome-left .shift-toggle")).toBeVisible();
+  await expect(page.locator(".chrome-nav-row .shift-toggle")).toBeVisible();
 });
 
 test("header shows the contact CTA and shift toggle", async ({ page }) => {
@@ -483,13 +483,13 @@ test("header shows the contact CTA and shift toggle", async ({ page }) => {
     panel.getByRole("link", { name: "hello@korabeland.com" }),
   ).toHaveAttribute("href", "mailto:hello@korabeland.com");
   await expect(
-    panel.getByRole("button", { name: "copy address" }),
+    panel.getByRole("button", { name: "Copy address" }),
   ).toBeVisible();
-  await expect(panel.getByRole("link", { name: "linkedin" })).toHaveAttribute(
+  await expect(panel.getByRole("link", { name: "LinkedIn" })).toHaveAttribute(
     "href",
     "https://www.linkedin.com/in/korabeland",
   );
-  await expect(page.locator(".chrome-left .shift-toggle")).toBeVisible();
+  await expect(page.locator(".chrome-nav-row .shift-toggle")).toBeVisible();
 });
 
 const NAV_ACTIVE_CASES = [
@@ -538,7 +538,7 @@ test("/dev/experience-preview renders roles, a current chip, and conditional tes
   await expect(page.locator(".experience-row")).toHaveCount(2);
   await expect(
     page.locator(".experience-row").first().locator(".statuschip"),
-  ).toContainText("current");
+  ).toContainText("Current");
   await expect(page.locator(".experience-period").first()).toHaveText(
     "2021–present",
   );

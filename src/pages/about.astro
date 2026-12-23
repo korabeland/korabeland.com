@@ -49,14 +49,14 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
 
   <article class="about">
     <header class="about-header">
-      <p class="t-label">§ · about</p>
+      <p class="t-label">§ · About</p>
       <h1 class="t-display about-title">Turning ambiguous problems into systems</h1>
     </header>
 
     <figure class="about-portrait">
       <Portrait sizes={PORTRAIT_SIZES} />
       <figcaption class="t-mono about-portrait-cap">
-        <span>korab eland</span>
+        <span>Korab Eland</span>
         <span class="about-portrait-loc">{STATUS.baseReadout}</span>
       </figcaption>
     </figure>
@@ -67,7 +67,7 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
     </section>
 
     <section class="about-hiring" aria-labelledby={ABOUT_ANCHORS.hiring}>
-      <h2 id={ABOUT_ANCHORS.hiring} class="t-label">hiring details</h2>
+      <h2 id={ABOUT_ANCHORS.hiring} class="t-label">Hiring details</h2>
       <dl class="about-hiring-list">
         {ABOUT_HIRING.map((item) => (
           <div class="about-hiring-row">
@@ -87,7 +87,7 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
     <AskSection />
 
     <section class="about-operate" aria-labelledby={ABOUT_ANCHORS.operate}>
-      <h2 id={ABOUT_ANCHORS.operate} class="t-label">how I operate</h2>
+      <h2 id={ABOUT_ANCHORS.operate} class="t-label">How I operate</h2>
       <p>
         {ABOUT_OPERATE.before}{" "}
         <a href={ABOUT_OPERATE.link.href}>{ABOUT_OPERATE.link.text}</a>{" "}
@@ -136,7 +136,7 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
   }
 
   .about-portrait-loc {
-    color: var(--signal);
+    color: var(--ink);
   }
 
   @media (max-width: 680px) {
@@ -197,7 +197,7 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
 
   .about-operate a:hover,
   .about-operate a:focus-visible {
-    color: var(--signal);
+    color: var(--ink);
   }
 
   .about-hiring {
@@ -226,7 +226,6 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
 
   .about-hiring-row dt {
     text-transform: none;
-    letter-spacing: 0.02em;
     color: var(--ink-soft);
     font-size: 13px;
     line-height: 1.5;
@@ -261,7 +260,6 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
 
   .about-authorization {
     text-transform: none;
-    letter-spacing: 0.02em;
     color: var(--ink-soft);
     font-size: 13px;
     line-height: 1.5;
@@ -270,7 +268,6 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
 
   .about-links {
     text-transform: none;
-    letter-spacing: 0.02em;
   }
 
   .about-links a {
@@ -282,8 +279,8 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
 
   .about-links a:hover,
   .about-links a:focus-visible {
-    color: var(--signal);
-    border-bottom-color: var(--signal);
+    color: var(--ink);
+    border-bottom-color: var(--signal-edge);
   }
 
 </style>
