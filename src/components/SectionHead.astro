@@ -4,11 +4,9 @@
 // more-link on the right. Previously re-implemented near-verbatim on the
 // homepage, ProjectLedger, ExperienceLedger, /for pages and case studies.
 //
-// Spacing and width are the caller's call, made through inherited custom
-// properties set on any ancestor (scoped styles can't reach a child
-// component's root):
+// Spacing is the caller's call, made through an inherited custom property set
+// on any ancestor (scoped styles can't reach a child component's root):
 //   --section-head-margin      outer margin (default 0)
-//   --section-head-max-width   cap for prose-width contexts (default none)
 
 interface Props {
   /** Heading id — target for the owning section's aria-labelledby. */
@@ -42,7 +40,6 @@ const { id, text, more } = Astro.props;
     border-bottom: 1px solid var(--ink);
     padding-bottom: var(--s-2);
     margin: var(--section-head-margin, 0);
-    max-width: var(--section-head-max-width, none);
   }
 
   .section-head h2 {

@@ -5,7 +5,7 @@
 // values stay relative on purpose — they resolve against the /notes/<slug>
 // or /work/<slug> URL exactly like the original bare <img src> did. The two
 // components keep their own `sizes` contracts (620px reading column vs
-// 1000px case-study header) — only the variant plumbing is shared.
+// 680px case-study column) — only the variant plumbing is shared.
 
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";

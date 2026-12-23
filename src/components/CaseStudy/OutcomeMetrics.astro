@@ -110,7 +110,6 @@ const rows = metrics.map((m) => ({ ...m, countUp: parseCountUp(m.value) }));
   .metrics {
     display: flex;
     flex-direction: column;
-    max-width: var(--w-prose);
   }
   .metric-details {
     border-bottom: 1px solid var(--rule);
@@ -138,7 +137,7 @@ const rows = metrics.map((m) => ({ ...m, countUp: parseCountUp(m.value) }));
     box-shadow: var(--focus-ring);
   }
   .metric-label {
-    font-size: 15px;
+    font-size: 17px;
     color: var(--ink-soft);
     min-width: 0;
   }
@@ -152,8 +151,8 @@ const rows = metrics.map((m) => ({ ...m, countUp: parseCountUp(m.value) }));
   .metric-value {
     text-transform: none;
     color: var(--ink);
-    font-size: 15px;
-    font-weight: 500;
+    font-size: 17px;
+    font-weight: 800;
     white-space: nowrap;
   }
   .metric-marker {
