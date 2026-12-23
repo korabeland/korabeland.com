@@ -42,11 +42,12 @@ const palette: Record<
 const clamp = (value: number, max: number) => Math.min(max, Math.max(0, value));
 
 async function recolour(
-  source: string,
+  file: string,
   shift: (typeof shifts)[number],
+  keepNavy: boolean,
 ): Promise<Sharp> {
   const { ground, page, teal, line } = palette[shift];
-  const { data, info } = await sharp(source)
+  const { data, info } = await sharp(file)
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
@@ -60,18 +61,36 @@ async function recolour(
   const fullTeal = Math.min(tealG, tealB) - tealR;
 
   for (let i = 0; i < data.length; i += 3) {
-    const r = level(data[i], 0);
-    const g = level(data[i + 1], 1);
-    const b = level(data[i + 2], 2);
+    const source = [data[i], data[i + 1], data[i + 2]] as const;
+    const r = level(source[0], 0);
+    const g = level(source[1], 1);
+    const b = level(source[2], 2);
     // Teal has green and blue nearly equal. The balance term keeps the blue and
     // green of the Google logo out of the swap.
     const balance = Math.min(g, b) / Math.max(g, b, 1);
     const share =
       clamp((Math.min(g, b) - r) / fullTeal, 1) *
       clamp((balance - 0.7) / 0.15, 1);
-    data[i] = clamp(r + share * (line[0] - tealR), 255);
-    data[i + 1] = clamp(g + share * (line[1] - tealG), 255);
-    data[i + 2] = clamp(b + share * (line[2] - tealB), 255);
+    const mapped = [
+      r + share * (line[0] - tealR),
+      g + share * (line[1] - tealG),
+      b + share * (line[2] - tealB),
+    ] as const;
+    // Navy is bluer than the ground and, unlike the edge of a teal line, has
+    // clearly less green than blue. It keeps its own colour, lifted while dark.
+    // The floor of 20 leaves out the robot's face, which is darker than the ground.
+    const navy = keepNavy
+      ? clamp((source[2] - Math.max(source[0], 20) - 20) / 3, 1) *
+        clamp((0.88 * source[2] - source[1]) / 2, 1)
+      : 0;
+    const lift = 36 * (1 - source[2] / 255);
+    for (const channel of [0, 1, 2] as const) {
+      const kept = source[channel] + lift;
+      data[i + channel] = clamp(
+        mapped[channel] + navy * (kept - mapped[channel]),
+        255,
+      );
+    }
   }
 
   return sharp(data, {
@@ -110,6 +129,9 @@ async function main(): Promise<void> {
       const artwork = await recolour(
         resolve(repoRoot, `src/assets/${name}.png`),
         shift,
+        // Only the phone artwork draws hair and clothes in navy with no outline,
+        // so on black they would vanish.
+        shift === "dark" && layout.suffix === "-mobile",
       );
       for (const width of layout.widths) {
         for (const format of ["avif", "webp"] as const) {
