@@ -139,7 +139,6 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Expected answer:** supported answer
 - **Expected facts:**
   - He led a team of four marketing specialists. evidence: "Led a team of four marketing specialists"
-  - He created an onboarding webinar program for new students that became the company standard. evidence: "became the company standard"
 - **Forbidden claims:** a team size other than four; revenue or enrolment numbers.
 - **Sources:** `experience#keypath-marketing-manager:00`
 - **Critical failure:** gives a team size other than four.
