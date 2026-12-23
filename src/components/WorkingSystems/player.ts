@@ -134,12 +134,12 @@ export function start(root: HTMLElement) {
     button.addEventListener("click", () => {
       if (state === "playing") {
         setState("paused");
-        machine.pause();
+        machine.stop();
         return;
       }
       if (state === "paused") {
         setState("playing");
-        machine.resume();
+        machine.run();
       } else {
         setState("playing");
         turn = 0;

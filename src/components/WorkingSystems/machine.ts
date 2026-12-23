@@ -77,15 +77,7 @@ export class Machine {
     this.run();
   }
 
-  pause() {
-    this.stop();
-  }
-
-  resume() {
-    this.run();
-  }
-
-  private stop() {
+  stop() {
     cancelAnimationFrame(this.frame);
     clearTimeout(this.settling);
     this.frame = 0;
@@ -109,7 +101,7 @@ export class Machine {
     slice();
   }
 
-  private run() {
+  run() {
     if (this.frame || this.sim.done) return;
     let last = performance.now();
     let owed = STEP;
