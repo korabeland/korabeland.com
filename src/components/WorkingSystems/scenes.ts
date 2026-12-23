@@ -1,4 +1,4 @@
-// The home page's small machines: what each step says and the shapes its balls
+// One small machine per project: what each step says and the shapes its balls
 // meet. Geometry is in stage units and there are only two stages, so a
 // scene behaves the same at every screen size; drawing only scales it.
 //

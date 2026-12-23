@@ -246,10 +246,10 @@ Contrast against paper, night / day: `--ink` 19.29 / 18.88, `--ink-soft` 8.57 / 
 
 - **Header**: name, navigation (Work, Lab, Notes, About), a "Get in touch" button on an accent fill, contact details, and the day and night toggle. The current page has an accent dot before its name. On phones the toggle sits beside the contact button and the navigation takes its own row.
 - **Footer**: name and plain links; hover draws an accent underline.
-- **Home opening**: headline and intro, the project picker, a full-width drawing, then a `--paper-2` panel holding the steps, caption and "Read about" link. Work proof follows directly. On phones the picker becomes previous and next buttons inside the panel.
+- **Home opening**: headline, intro and project picker on the left, one tree on the right standing on the edge of a full-width `--paper-2` panel holding the steps, caption and "Read about" link. Work proof follows directly. On phones the picker becomes previous and next buttons inside the panel.
 - **Outcome ledger**: the home project lists are rows of `name · datum · optional status chip`, hairline-separated, tabular numerals.
 - **Lab topics**: `/lab` opens with what the lab is, then one section per topic. The topic's pick is a `--paper-2` panel with a picture beside its name, datum, kind and optional status chip, stacked on phones. The rest are hairline rows of `name · kind · optional status chip`.
-- **Machine panels**: `/work` is the same list as `--paper-2` panels, two across and one on phones. Each panel shows its project's home page machine at its last step, as a still picture, above the name and datum. A project with no machine takes a full-width panel of words.
+- **Machine panels**: `/work` is the same list as `--paper-2` panels, two across and one on phones. Each panel shows its project's small machine at its last step, as a still picture, above the name and datum. A project with no machine takes a full-width panel of words.
 - **Case study page**: the title and intro start at the page's left edge, up to 80px. Everything under them sits in one centred reading column, body copy 20px, 18px on phones. Only a wide diagram may run past the column, and never past the page. Up to 900px wide the column starts at the title's edge, because centring would leave a step of only a few pixels.
 - **Fact strip**: top of each work case study, Role / Team / Span / Result, one hairline row each. Lab projects omit it.
 - **Results strip**: a short selection of outcome metrics follows the intro and, on work case studies, the fact strip. The full metrics block stays after the story, with measurement details.
@@ -292,7 +292,7 @@ Props, variants, states and accessibility notes live in `docs/design/components.
 1. Ledger rows stagger in once on page load (about 40ms a row, opacity and 4px rise).
 2. The availability status dot breathes, the `StatusChip` pulse variant.
 3. Reading-progress meter on case-study pages.
-4. The home page machines: a small physics scene (matter-js) of balls, gates and dominoes for each project. They play through the five projects once, from AI Chatbot to Relocation Playbook, and stop; a visitor can pause, pick a project or step through it. With reduced motion each scene is drawn finished and nothing plays by itself. Without JavaScript a plain list of the projects takes their place.
+4. The home page tree: one tree changes shape for each project, and d3-force keeps its leaves apart. It plays through the five projects once, from AI Chatbot to Relocation Playbook, and stops; a visitor can pause, pick a project or step through it. Leaves move aside for a mouse and come back. With reduced motion each shape is drawn finished and nothing plays by itself. In high contrast mode the drawing keeps the site's own colours and ground. Without JavaScript a plain list of the projects takes their place.
 5. Metric readouts count up when scrolled into view.
 6. The About page portrait returns a glance: its painted eyes track a fine pointer near the image and make eye contact when it pauses or crosses the face.
    - **Envelope.** About page only. A proximity band around the image bounds engagement, travel eases with distance and is capped so it reads as a glance.
@@ -315,4 +315,4 @@ WCAG AA contrast, skip link, visible focus ring, 44px touch targets, keyboard na
 
 ---
 
-*History: v1 Inter and amber "calm front door" (2026-03), trail-map system (2026-04), The Operator's Console (2026-07-03), Working Systems (2026-12-22): white and black surfaces, one yellow accent, Atkinson Hyperlegible Next, sentence case and a drawn day and night toggle. The notes, About, colophon and not-found layouts followed on 2026-12-23.*
+*History: v1 Inter and amber "calm front door" (2026-03), trail-map system (2026-04), The Operator's Console (2026-07-03), Working Systems (2026-12-22): white and black surfaces, one yellow accent, Atkinson Hyperlegible Next, sentence case and a drawn day and night toggle. The notes, About, colophon and not-found layouts followed on 2026-12-23, and so did the home page tree, in place of the machines.*

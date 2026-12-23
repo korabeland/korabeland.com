@@ -33,9 +33,9 @@ The system has two layers:
 
 Every component is server-rendered and ships **zero client JS by default**.
 Three components are deliberate exceptions. `OutcomeMetrics` and `ShiftToggle`
-enhance only when JS + capability + motion permit. [`WorkingSystems`](#workingsystems)
+enhance only when JS + capability + motion permit. [`ProjectTree`](#projecttree)
 draws with script, so without it a plain list of the projects takes the
-drawing's place; with reduced motion the scenes are drawn finished. Its still
+drawing's place; with reduced motion each shape is drawn finished. The still
 pictures on `/work` need no script. Two [Explorable](#explorable) figures
 (`PairingMatrix`, `CutoffDial`) follow the same rule: the server render is the
 complete no-script figure, and a small script reveals native form controls. See [Cross-cutting conventions](#cross-cutting-conventions).
@@ -440,38 +440,69 @@ labelled "Field note metadata"; the dots are `aria-hidden`.
 
 ---
 
+### ProjectTree
+
+`components/ProjectTree/TreeOpening.astro`: the home page opening. It holds the
+headline, the default slot for the intro, and one tree that changes shape for
+each project. Consumer: `index.astro`.
+
+**Parts**: `scenes.ts` (captions and shapes, checked by
+`tests/project-tree.test.ts`), `geometry.ts` (curves), `tree.ts` (grows, bends
+and settles the tree; d3-force keeps the leaves apart), `paint.ts` (how each part
+looks, in the current palette) and `open.ts` (joins the tree to the
+[player](#workingsystems)). `open.ts` loads after the page does, as one file.
+
+**Shapes**: a shape is limbs in numbered slots, leaves, and extras such as the
+ground or the cutoff line, all in a 700 by 720 box. A limb bends into the one that
+has its slot in the next shape. A computer's tree has 300 leaves and a phone's
+150, so a shape is a function of the number of leaves.
+
+**Contract**: plays once and stops; starts finished with reduced motion; a plain
+project list replaces the drawing without JavaScript. The canvas carries
+`data-settled` once the tree stands finished, which is what a test waits for.
+Solid, empty and yellow leaves differ in length and width as well as colour, and
+yellow marks only the one group that matters. Leaves are illustrations; the only real
+figures are in the captions. Every step has its own text alternative, `alt`,
+saying what its finished drawing shows.
+
+**High contrast**: the canvas opts out of forced colours and keeps its own
+`--paper` ground, so the drawing looks the same. The dots that mark the chosen
+project and step are filled with `Highlight`.
+
 ### WorkingSystems
 
-`components/WorkingSystems/WorkingSystems.astro` — the home page opening: the
-headline, the default slot for the intro, and one small machine per project.
-Consumer: `index.astro`.
+`components/WorkingSystems/`: one small machine per project, and the player that
+steps through any project drawing.
 
-**Parts** — `scenes.ts` (captions and geometry, two fixed stages), `sim.ts`
-(matter-js physics, no DOM, checked by `tests/working-systems.test.ts`),
-`draw.ts` (how a scene looks, whatever draws it), `machine.ts` (the canvas, in
-the current palette), `player.ts` (controls and the single play-through).
-`player.ts` and matter-js load after the page does.
+**Player**: `player.ts` exports `start(root, projects, draw)`. It runs the
+controls inside `root` and the single play-through, and asks `draw` for a
+`Drawing`: `show(step, still)`, `stop()`, `run()` and `done`. The markup needs a
+`canvas`, `[data-steps]` and `[data-say]`. With one project, leave out the picker
+(`[data-pick]`), arrows (`[data-prev]`, `[data-next]`), `[data-now]`,
+`[data-count]` and `[data-read]`; the replay button then says "Play again".
+Consumer: `ProjectTree`.
 
-**Still pictures** — `MachinePicture.astro` shows one project's machine at its
+**Machines**: `scenes.ts` (captions and geometry, two fixed stages), `sim.ts`
+(matter-js physics, no DOM, checked by `tests/working-systems.test.ts`) and
+`draw.ts` (how a scene looks, whatever draws it).
+
+**Still pictures**: `MachinePicture.astro` shows one project's machine at its
 last step. `still.ts` settles the scene while the site is built and writes it as
-SVG through the same `draw.ts`, coloured by tokens, so the picture matches the
-home page, follows both shifts and ships no script. Prop: `project`, one entry of
-`PROJECTS`. Its ground is `--paper-2`, so give it a panel of that colour. High
-contrast mode leaves both the picture's colours and its ground alone. Consumer:
-`ProjectLedger` panels.
+SVG through `draw.ts`, coloured by tokens, so the picture follows both shifts and
+ships no script. Prop: `project`, one entry of `PROJECTS`. Its ground is
+`--paper-2`, so give it a panel of that colour. High contrast mode leaves both
+the picture's colours and its ground alone. Consumer: `ProjectLedger` panels.
 
-**Projects** — AI Chatbot (a plank closes a gap), Call Tiering (gates sort balls
+**Projects**: AI Chatbot (a plank closes a gap), Call Tiering (gates sort balls
 into tiers), Lead Scoring (ten equal bins and a cutoff), AI SMS Pilot (a gate and
 pegs split one group at random, 80% to 20%) and Relocation Playbook (dominoes,
 then posts that catch them). To add one, add its scenes and a `PROJECTS` entry:
 name, link, steps and the steps the play-through shows. A step that carries on
 from another sets `continues`, so its balls stay where they lie.
 
-**Contract** — plays once and stops; starts finished with reduced motion; a
-plain project list replaces the drawing without JavaScript. Each ball group has
-its own mark, so colour is never the only difference. Balls are illustrations;
-the only real figures are in the captions. Every step has its own text
-alternative, `alt`, saying what its finished drawing shows.
+Each ball group has its own mark, so colour is never the only difference. Balls
+are illustrations; the only real figures are in the captions. Every step has its
+own text alternative, `alt`, saying what its finished drawing shows.
 
 ### Portrait
 
@@ -828,8 +859,8 @@ Patterns every component obeys. Enforced by review, tests, and the global CSS.
 count-up and `ShiftToggle` each render their
 final/static state first and enhance only when capability and
 `prefers-reduced-motion` allow. Portrait image activation and its no-JS fallback
-follow the [Portrait contract](#portrait). The `WorkingSystems` drawing is the
-one surface the server cannot render while it plays: its canvas needs script, and
+follow the [Portrait contract](#portrait). The `ProjectTree` drawing is the
+one surface the server cannot render: its canvas needs script, and
 `scripting: none` swaps in a list of the projects. New JS needs the same
 justification.
 
