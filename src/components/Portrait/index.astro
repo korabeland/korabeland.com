@@ -287,7 +287,7 @@ const rigVariants: RigVariant[] = gaze
       } from "../../lib/portrait-gaze";
       import { isValidShift, type Shift } from "../../lib/shift";
 
-      // Double gate first (the repo's ShiftLog-torch convention). The script is
+      // Double gate first: fine pointer and motion allowed. The script is
       // hoisted for EVERY Portrait render, so the `[data-portrait-rig]` null
       // guard is load-bearing for /about, which renders the component rig-free.
       const rig = document.querySelector<HTMLElement>("[data-portrait-rig]");

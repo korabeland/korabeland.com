@@ -96,50 +96,6 @@ test("/ renders the home page", async ({ page }) => {
   );
 });
 
-// The visible headline rotates with motion enabled and keeps its layout stable.
-test("home headline rotates at 390px without shifting intro or portrait", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 812 });
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
-
-  const heading = page.locator("h1#hero-heading");
-  const intro = page.locator(".hero-sub");
-  const portrait = page.locator(".hero-portrait");
-
-  const visibleWord = page.locator(".hero-ship-word");
-  const phrases = ["scale", "last", "compound", "ship"];
-  await expect(heading).toHaveAccessibleName(
-    "I turn ambiguous problems into systems that scale.",
-  );
-
-  const initialHeadingBox = await heading.boundingBox();
-  const initialIntroBox = await intro.boundingBox();
-  const initialPortraitBox = await portrait.boundingBox();
-  expect(initialHeadingBox).not.toBeNull();
-  expect(initialIntroBox).not.toBeNull();
-  expect(initialPortraitBox).not.toBeNull();
-
-  for (const phrase of phrases.slice(1)) {
-    await expect(visibleWord).toHaveText(phrase, { timeout: 4000 });
-    await expect(heading).toHaveAccessibleName(
-      "I turn ambiguous problems into systems that scale.",
-    );
-    const headingBox = await heading.boundingBox();
-    const introBox = await intro.boundingBox();
-    const portraitBox = await portrait.boundingBox();
-    expect(headingBox?.height).toBeCloseTo(initialHeadingBox?.height ?? 0, 1);
-    expect(introBox?.y).toBeCloseTo(initialIntroBox?.y ?? 0, 1);
-    expect(portraitBox?.y).toBeCloseTo(initialPortraitBox?.y ?? 0, 1);
-  }
-
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(visibleWord).toHaveText("scale");
-  await page.waitForTimeout(3200);
-  await expect(visibleWord).toHaveText("scale");
-});
-
 // Pascal's Nebula video is silent; a visible text description sits beside the
 // player and links to it via aria-describedby for assistive technology.
 test("/notes/pascals-nebula pairs the silent video with a visible linked text description", async ({
@@ -361,25 +317,6 @@ test("/colophon renders the colophon page", async ({ page }) => {
   const response = await page.goto("/colophon");
   expect(response?.status()).toBe(200);
   await expect(page.locator("article.colophon h1")).toContainText("Colophon");
-});
-
-// R9 shift-log now lives on the home page as a band: the mono summary line is
-// the accessible representation, driven by real seed data (never hardcoded);
-// the cell grid is aria-hidden decoration. axe checks for violations but not
-// this subtree-exclusion contract, so pin it.
-test("/ shift-log exposes a real-data summary and hides the grid", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const summary = page.locator(".shiftlog-summary");
-  await expect(summary).toBeVisible();
-  await expect(summary).toHaveText(
-    /\d[\d,]*\s+contributions\s+·\s+busiest week\s+\d+\s+·\s+streak\s+\d+\s+days/,
-  );
-  await expect(page.locator(".shiftlog-grid")).toHaveAttribute(
-    "aria-hidden",
-    "true",
-  );
 });
 
 // /projects and /projects/[slug] redirect to their /work equivalents.

@@ -42,7 +42,6 @@ Statuses used after triage: `backlog` -> `next` | `parked` | `dropped`.
 | Periodic manual refresh of the contribution seed JSON | console UX plan deferrals | Add to a maintenance checklist (or fold into Watchtower) | backlog |
 | Day-shift visual baselines (currently axe-only) | console UX plan deferrals | Only if day-shift regressions actually occur | backlog |
 | Status vocabulary glossary (StatusChip key vs label mapping) | `docs/design/components.md` | Small docs tidy | backlog |
-| Shift-log legend wording | shift-log restyle notes | Word it or drop it | backlog |
 | Update parent `STRATEGY.md` to record the com-vs-github.io site division | experience-ledger plan follow-up | One-paragraph edit in the parent repo | backlog |
 
 ## 5. Parked (explicitly cut or deferred; triage should confirm they stay parked)

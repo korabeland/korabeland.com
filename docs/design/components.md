@@ -32,8 +32,8 @@ The system has two layers:
    Both are documented — a "section" component is still a contract.
 
 Every component is server-rendered and ships **zero client JS by default**.
-Four components are deliberate, gated exceptions (`OutcomeMetrics`,
-`ShiftToggle`, `ShiftLog`, `WorkingSystems`); each server-renders its final state and enhances only
+Three components are deliberate, gated exceptions (`OutcomeMetrics`,
+`ShiftToggle`, `WorkingSystems`); each server-renders its final state and enhances only
 when JS + capability + motion permit. Two [Explorable](#explorable) figures
 (`PairingMatrix`, `CutoffDial`) follow the same rule: the server render is the
 complete no-script figure, and a small script reveals native form controls. See [Cross-cutting conventions](#cross-cutting-conventions).
@@ -75,7 +75,7 @@ system monospace). Sentence case, nothing below 12px, `tabular-nums` for figures
 at night and `var(--ink)` by day, applied globally to `:focus-visible`. Forced colors (Windows high contrast) drops
 shadows, so one rule in `global.css` swaps in a `CanvasText` outline there; components
 add no forced-colors focus styles of their own.
-**Motion** — see the site-wide contract in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget-eight-moments-plus-the-toggle) (eight existing moments, 150 to 200ms hover/focus transitions, and the approved `expressive-micro` rule allowing 200 to 350ms eased transitions on new data bars and scroll-in panels).
+**Motion** — see the site-wide contract in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget-seven-moments-plus-the-toggle) (eight existing moments, 150 to 200ms hover/focus transitions, and the approved `expressive-micro` rule allowing 200 to 350ms eased transitions on new data bars and scroll-in panels).
 The global reduced-motion guard lives in `global.css`.
 
 ---
@@ -217,7 +217,7 @@ Storage/attribute contract is locked across units — see `src/lib/shift.ts` and
 
 `components/SectionHead.astro` — the section-head grammar (`DESIGN.md` §4): a
 `t-label` `<h2>` over a 1px `--ink` underline, with an optional more-link
-on the right. Consumers: `index.astro` (shift log, recent notes, close),
+on the right. Consumers: `index.astro` (recent notes, close),
 `ProjectLedger`, `ExperienceLedger`, `for/[slug]` (selected work), `CaseStudy`
 (outcome / field log / reflection). Previously re-implemented near-verbatim at
 each of those sites.
@@ -422,33 +422,6 @@ column under 1200px. Consumers: `notes/[slug].astro`. Body via `<slot>`.
 
 **Accessibility** — `<article>` wrapper; sidebars are `<aside>`. Body prose
 targets generic tags (Markdoc output).
-
----
-
-### ShiftLog
-
-`components/ShiftLog/ShiftLog.astro` — GitHub contribution grid (R9). Consumer: `index.astro`.
-
-**Props** — `data: ContributionData` (from `src/lib/shift-log.ts`; never
-hardcoded).
-
-**Structure** — a **summary line** (recent-window total · busiest week ·
-streak) computed from the real data, a staleness caption, and a 30×7 cell grid
-inside a recessed instrument panel (`--paper-2`, `--rule`, `--r-2`). Cells carry
-an intensity class 0–4; the ramp mixes `--signal` over `--paper` in **oklab**
-(not oklch — oklch would detour through green in both palettes). A `less → more`
-legend reuses the swatches.
-
-**JS enhancement — cursor torch.** The component's first client JS: busy cells
-(intensity 3–4) bloom toward the pointer. **Double-gated** on `pointer: fine`
-*and* motion allowed, so touch and reduced-motion visitors get the static framed
-grid untouched. Cell centres are cached from layout-derived `offset*` (scroll-
-and transform-immune); the bloom is cleared on `mouseleave`.
-
-**Accessibility** — the summary line *is* the accessible representation; the
-grid, ticks, and legend are `aria-hidden` decoration on top of it. Small text
-uses `--ink-soft` for AA in both shifts. (The cursor torch is documented as
-motion budget moment #6 in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget-eight-moments-plus-the-toggle).)
 
 ---
 
@@ -784,7 +757,7 @@ single source; Colophon is linked in the footer.
 Patterns every component obeys. Enforced by review, tests, and the global CSS.
 
 **Zero-JS default.** Components server-render complete. The `OutcomeMetrics`
-count-up, `ShiftToggle`, and `ShiftLog` torch each render their
+count-up and `ShiftToggle` each render their
 final/static state first and enhance only when capability and
 `prefers-reduced-motion` allow. Portrait image activation and its no-JS fallback
 follow the [Portrait contract](#portrait). New JS needs the same justification.
@@ -799,7 +772,7 @@ status, active, focus. `--moss` means "shipped/positive" and nothing else. Don't
 introduce a third accent or recolour for decoration.
 
 **Motion budget (`DESIGN.md` §9).** The site-wide motion contract lives in
-[`DESIGN.md`](../../DESIGN.md#9-motion-budget-eight-moments-plus-the-toggle) (eight existing
+[`DESIGN.md`](../../DESIGN.md#9-motion-budget-seven-moments-plus-the-toggle) (eight existing
 moments, 150 to 200ms hover/focus transitions, and the approved
 `expressive-micro` rule allowing 200 to 350ms eased transitions on new data bars
 and scroll-in panels). Reduced motion: CSS moments respect the global guard
@@ -819,7 +792,7 @@ the source, not the call site.
 
 ## Coverage & gaps
 
-18 component files (13 top-level + 5 sub-components) + shell documented, plus
+17 component files (12 top-level + 5 sub-components) + shell documented, plus
 the `Explorable` set, `LabTemplate` and the approved lab component selections
 (2026-12-20), `LeadScoringStory` (added 2026-11-18), and `CallTieringStory` and
 `CxStrategyStory`.

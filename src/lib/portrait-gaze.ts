@@ -1,7 +1,6 @@
 // portrait-gaze.ts — pure gaze-rig math + geometry for the About page portrait
 // (R7). No DOM access by design: the rig lives in Portrait/index.astro's
-// `<script>` and imports these helpers, exactly the way ShiftLog's cursor
-// torch imports its falloff math from shift-log.ts. Keeping the geometry,
+// `<script>` and imports these helpers. Keeping the geometry,
 // attenuation, and saccade logic here is what lets Vitest exercise every
 // bearing/clamp/threshold case without a browser (R7), and what lets the
 // manifest coverage test fail CI when a portrait variant drifts (R10 / AE6).
