@@ -7,5 +7,7 @@ interface Props {
 }
 const { min, max, step, value } = Astro.props;
 ---
-<label for="job-cost">Job cost <span>(dollars)</span></label>
-<input id="job-cost" data-job-cost type="range" disabled {min} {max} {step} {value} />
+<div class="lab-field">
+  <label for="job-cost">Job cost <span>(dollars)</span></label>
+  <input id="job-cost" data-job-cost type="range" disabled {min} {max} {step} {value} />
+</div>

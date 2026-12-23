@@ -1,0 +1,200 @@
+/* Panel, controls and labels shared by the interactive /lab tools. Each tool
+   imports this file, so it also applies on the dev previews, which render a
+   tool without the LabToolPage frame. */
+
+.lab-panel {
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--s-6);
+  display: grid;
+  /* A wide control's min-content would otherwise widen the page on phones. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-5);
+  background: var(--paper-2);
+}
+
+.lab-panel h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.lab-note {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.lab-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-5);
+}
+
+.lab-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.lab-choice:disabled {
+  cursor: default;
+}
+
+button.lab-choice:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* One mark for every pick: an ink ring, filled with the accent when chosen.
+   The paper gap keeps the yellow off the ring, so it reads on white. */
+button.lab-choice::before,
+.lab-panel :is(input[type="radio"], input[type="checkbox"]) {
+  box-sizing: border-box;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 2px solid var(--ink);
+  background: transparent;
+}
+
+button.lab-choice::before {
+  content: "";
+  border-radius: 50%;
+}
+
+button.lab-choice:is(:hover, :active):not(
+  :disabled,
+  [aria-pressed="true"]
+)::before {
+  background: var(--rule);
+  box-shadow: inset 0 0 0 3px var(--paper-2);
+}
+
+button.lab-choice[aria-pressed="true"]::before {
+  background: var(--signal);
+  box-shadow: inset 0 0 0 3px var(--paper-2);
+}
+
+.lab-panel :is(input[type="radio"], input[type="checkbox"]) {
+  appearance: none;
+  cursor: inherit;
+}
+
+.lab-panel input[type="radio"] {
+  border-radius: 50%;
+}
+
+.lab-panel :is(input[type="radio"], input[type="checkbox"]):checked {
+  background:
+    radial-gradient(var(--signal), var(--signal)) center / 10px 10px no-repeat;
+}
+
+.lab-panel input[type="radio"]:checked {
+  background: radial-gradient(circle, var(--signal) 5px, transparent 5.5px);
+}
+
+/* A ball on a rail, like the home page machines. */
+.lab-panel input[type="range"] {
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.lab-panel input[type="range"]:disabled {
+  cursor: default;
+}
+
+.lab-panel input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--ink);
+}
+
+.lab-panel input[type="range"]::-moz-range-track {
+  height: 2px;
+  background: var(--ink);
+}
+
+.lab-panel input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  margin-top: -11px;
+  border: 2px solid var(--signal-edge);
+  border-radius: 50%;
+  background: var(--signal);
+}
+
+.lab-panel input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--signal-edge);
+  border-radius: 50%;
+  background: var(--signal);
+}
+
+.lab-field {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.lab-field label {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.lab-panel :is(select, input[type="number"]) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--ink-soft);
+  border-radius: var(--r-1);
+  background: var(--paper);
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.lab-panel :is(select, input[type="number"]):is(:hover, :focus-visible) {
+  border-color: var(--ink);
+}
+
+@media (max-width: 680px) {
+  .lab-panel {
+    padding: var(--s-5) var(--s-4);
+  }
+}
+
+/* Forced colors repaints these fills, so the browser's own controls, which
+   keep their checked and thumb marks there, take over. */
+@media (forced-colors: active) {
+  .lab-panel
+    :is(input[type="radio"], input[type="checkbox"], input[type="range"]) {
+    appearance: auto;
+  }
+
+  button.lab-choice[aria-pressed="true"]::before {
+    background: Highlight;
+  }
+}
