@@ -243,14 +243,14 @@ component's root): `--section-head-margin` (e.g. `0 0 var(--s-5)`).
 
 `components/ProjectLedger/index.astro` — the outcome-ledger list (`title ·
 body-size outcome with a bold headline metric · optional status chip`).
-One component serving the homepage bands, `/work`, and `/lab` (previously
-hand-duplicated). Leading numeric tokens are split via `format-outcome.ts` so
+One component serving the homepage bands and `/work`. `/lab` has its own topic
+sections. Leading numeric tokens are split via `format-outcome.ts` so
 rows with a headline number highlight it while nonnumeric
 outcomes render unhighlighted. Route-agnostic: the caller supplies `href`.
 
 **Use when** rendering a scannable list of case studies or projects with an
-outcome datum. Provide a status only when that surface needs a chip, as `/lab`
-does; work items omit it.
+outcome datum. Provide a status only when that surface needs a chip, as the home
+lab band does; work items omit it.
 
 **Props**
 
@@ -290,7 +290,7 @@ moment #1). Gated by a `data-stagger` attribute, not a class, so `/work` rows
 
 | ✅ Do | ❌ Don't |
 |---|---|
-| Derive `href` with `projectHref` | Hardcode `/work/…` — breaks `/lab` |
+| Derive `href` with `projectHref` | Hardcode `/work/…` — breaks side-project links |
 | Reserve `stagger` for the homepage | Stagger `/work`'s index (no `--row`) |
 
 ---
@@ -543,7 +543,6 @@ readout as the slider moves.
 | `LabTemplate.astro` | Outer `<figure class="budget-demo lab-panel" data-budget-demo>` panel, caption, control, readout, and progressive-enhancement script |
 | `Control.astro` | Native `<input type="range">` with bound `<label>` inside `.lab-field`; starts `disabled` until JS hydrates |
 | `ReadoutRow.astro` | Polite live region (`aria-live="polite" aria-atomic="true"`) showing cost and verdict |
-| `LabTools.astro` | Index list linking available lab tools (`tools: LabTool[]` from `src/lib/lab-tools.ts`) |
 | `data.ts` | Example budget bounds and starting value (`min`, `max`, `step`, `cost`, `limit`) |
 | `logic.ts` | Pure `budgetVerdict()` helper split out for unit testing |
 

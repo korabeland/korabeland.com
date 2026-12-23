@@ -28,5 +28,5 @@ Korab Eland's personal site (https://korabeland.com) holds his case studies, car
 ## Optional
 
 - [Notes](https://korabeland.com/notes): Field notes on building.
-- [Lab](https://korabeland.com/lab): Personal AI projects, built to learn how these systems behave.
+- [Lab](https://korabeland.com/lab): Where I experiment with AI, grouped into everyday life, choosing models and running agents.
 - [Colophon](https://korabeland.com/colophon): How korabeland.com was built.
