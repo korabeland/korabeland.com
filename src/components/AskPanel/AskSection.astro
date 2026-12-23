@@ -22,7 +22,7 @@ import {
 import SectionHead from "../SectionHead.astro";
 ---
 
-<section class="ask" aria-labelledby="ask-heading" data-ask-section hidden>
+<section class="ask ink-links" aria-labelledby="ask-heading" data-ask-section hidden>
   <SectionHead id="ask-heading" text="Ask about my work" />
 
   <p class="ask-invite">{INVITATION}</p>
@@ -105,17 +105,32 @@ import SectionHead from "../SectionHead.astro";
 </script>
 
 <style is:global>
+  /* A page with room for two columns sets --label-columns and --label-gap: the
+     invitation then sits beside the questions, and the rest follows them. */
   .ask {
     margin-top: var(--s-7);
+    display: grid;
+    grid-template-columns: var(--label-columns, minmax(0, 1fr));
+    justify-content: space-between;
+    column-gap: var(--label-gap, 0);
+  }
+  .ask > * {
+    grid-column: -2 / -1;
+  }
+  .ask > .section-head {
+    grid-column: 1 / -1;
+  }
+  .ask > .ask-invite {
+    grid-column: 1;
   }
   .ask[hidden] {
     display: none;
   }
   .ask-invite {
-    margin: var(--s-4) 0 var(--s-4);
+    margin: 0 0 var(--s-4);
     max-width: 56ch;
-    font-size: 17px;
-    line-height: 1.6;
+    font-size: 20px;
+    line-height: 1.5;
     color: var(--ink);
   }
   .ask-note {
@@ -201,9 +216,10 @@ import SectionHead from "../SectionHead.astro";
   .ask-submit,
   .ask-clear {
     min-height: 48px;
-    padding: 0 var(--s-4);
-    font-family: var(--font-body);
-    font-size: 12px;
+    padding: 0 var(--s-5);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
     color: var(--ink);
     background: transparent;
     border: 1px solid var(--ink-soft);
@@ -221,6 +237,8 @@ import SectionHead from "../SectionHead.astro";
   .ask-clear {
     min-height: 36px;
     padding: 0 var(--s-3);
+    font-size: 14px;
+    font-weight: 400;
     border-color: var(--rule);
     color: var(--ink-soft);
   }
@@ -335,16 +353,6 @@ import SectionHead from "../SectionHead.astro";
     font-size: 15px;
     line-height: 1.6;
     color: var(--ink-soft);
-  }
-  .ask a {
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-decoration-color: var(--signal);
-    text-underline-offset: 3px;
-  }
-  .ask a:hover {
-    color: var(--ink);
   }
   .ask .ask-more {
     margin: var(--s-4) 0 0;

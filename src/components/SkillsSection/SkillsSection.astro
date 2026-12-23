@@ -4,6 +4,7 @@
 // singleton has content; the about page gates on readSkills().
 
 import type { SkillsData } from "../../lib/skills";
+import SectionHead from "../SectionHead.astro";
 
 interface Props {
   data: SkillsData;
@@ -13,15 +14,15 @@ const { data } = Astro.props;
 ---
 
 <section class="skills-section" aria-labelledby="skills-heading">
-  <h2 id="skills-heading" class="t-label">Skills · education · certifications</h2>
+  <SectionHead id="skills-heading" text="Skills · education · certifications" />
 
   {
     data.categories.length > 0 && (
       <dl class="skills-cats">
         {data.categories.map((cat) => (
-          <div class="skills-cat">
-            <dt class="skills-cat-name">{cat.name}</dt>
-            <dd class="skills-cat-items">{cat.skills.join(" · ")}</dd>
+          <div class="skills-row skills-cat">
+            <dt class="skills-row-name">{cat.name}</dt>
+            <dd class="skills-row-meta">{cat.skills.join(" · ")}</dd>
           </div>
         ))}
       </dl>
@@ -30,11 +31,11 @@ const { data } = Astro.props;
 
   {
     (data.education?.length ?? 0) > 0 && (
-      <ul class="skills-education" aria-label="Education">
+      <ul class="skills-list" aria-label="Education">
         {data.education?.map((entry) => (
-          <li class="skills-education-entry">
-            <span class="skills-cert-name">{entry.name}</span>
-            <span class="t-mono skills-education-meta">
+          <li class="skills-row">
+            <span class="skills-row-name">{entry.name}</span>
+            <span class="skills-row-meta">
               {[entry.institution, entry.year].filter(Boolean).join(" · ")}
             </span>
           </li>
@@ -45,14 +46,14 @@ const { data } = Astro.props;
 
   {
     data.certifications.length > 0 && (
-      <ul class="skills-certs" aria-label="Certifications">
+      <ul class="skills-list ink-links" aria-label="Certifications">
         {data.certifications.map((cert) => (
-          <li class="skills-cert">
-            <span class="skills-cert-name">
+          <li class="skills-row skills-cert">
+            <span class="skills-row-name">
               {cert.url ? <a href={cert.url}>{cert.name}</a> : cert.name}
             </span>
             {(cert.issuer || cert.year) && (
-              <span class="t-mono skills-cert-meta">
+              <span class="skills-row-meta">
                 {[cert.issuer, cert.year].filter(Boolean).join(" · ")}
               </span>
             )}
@@ -65,92 +66,41 @@ const { data } = Astro.props;
 
 <style>
   .skills-section {
+    --section-head-margin: 0;
     margin-top: var(--s-7);
-    padding-top: var(--s-5);
-    border-top: 1px solid var(--rule);
-  }
-
-  .skills-section .t-label {
-    display: block;
-    margin: 0 0 var(--s-4);
   }
 
   .skills-cats {
     margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-4);
   }
 
-  .skills-cat-name {
-    font-family: var(--font-body);
-    font-size: 12px;
-    color: var(--ink-soft);
-  }
-
-  .skills-cat-items {
-    margin: 2px 0 0;
-    font-size: 15px;
-    line-height: 1.55;
-    color: var(--ink-soft);
-  }
-
-  .skills-education,
-  .skills-certs {
+  .skills-list {
     list-style: none;
-    margin: var(--s-6) 0 0;
+    margin: var(--s-7) 0 0;
     padding: 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .skills-education-entry {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-2);
-    padding: var(--s-3) 0;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .skills-education-meta {
-    color: var(--ink-soft);
-    font-size: 13px;
-    text-transform: none;
-  }
-
-  .skills-cert {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: var(--s-4);
-    padding: var(--s-3) 0;
-    border-bottom: 1px solid var(--rule);
-  }
-  .skills-cert:first-child {
     border-top: 1px solid var(--rule);
   }
 
-  .skills-cert-name {
-    font-size: 15px;
+  /* One row for categories, degrees and certificates: a name, then its detail
+     beside it where the page sets --label-columns, or below it. */
+  .skills-row {
+    display: grid;
+    grid-template-columns: var(--label-columns, minmax(0, 1fr));
+    justify-content: space-between;
+    gap: var(--s-1) var(--label-gap, 0);
+    padding-block: var(--s-3);
+    border-bottom: 1px solid var(--rule);
+    font-size: 17px;
+    line-height: 1.55;
+  }
+
+  .skills-row-name {
+    font-weight: 700;
     color: var(--ink);
   }
 
-  .skills-cert a {
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-  }
-  .skills-cert a:hover,
-  .skills-cert a:focus-visible {
-    color: var(--ink);
-  }
-
-  .skills-cert-meta {
-    text-transform: none;
+  .skills-row-meta {
+    margin: 0;
     color: var(--ink-soft);
-    white-space: normal;
-    font-size: 13px;
   }
 </style>
