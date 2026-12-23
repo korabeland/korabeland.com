@@ -439,10 +439,10 @@ the single play-through). `player.ts` and matter-js load after the page does.
 
 **Projects** — AI Chatbot (a plank closes a gap), Call Tiering (gates sort balls
 into tiers), Lead Scoring (ten equal bins and a cutoff), AI SMS Pilot (a gate and
-pegs split one group at random) and Relocation Playbook (dominoes, then posts that
-catch them). To add one, add its scenes and a `PROJECTS` entry: name, link, steps
-and the steps the play-through shows. A step that carries on from another sets
-`continues`, so its balls stay where they lie.
+pegs split one group at random, 80% to 20%) and Relocation Playbook (dominoes,
+then posts that catch them). To add one, add its scenes and a `PROJECTS` entry:
+name, link, steps and the steps the play-through shows. A step that carries on
+from another sets `continues`, so its balls stay where they lie.
 
 **Contract** — plays once and stops; starts finished with reduced motion; a
 plain project list replaces the drawing without JavaScript. Each ball group has

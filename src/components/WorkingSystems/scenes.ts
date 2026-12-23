@@ -447,11 +447,21 @@ function texting(split: boolean, continues?: MakeScene): MakeScene {
   return (layout) => {
     const g = stage(layout);
     const { compact } = g;
-    const middle = g.W / 2;
-    const count = compact ? 46 : 52;
+    // Off-centre, as most of the bins' width lies to the right of the funnel.
+    const middle = compact ? 180 : 660;
+    const count = compact ? 45 : 50;
     const r = compact ? 8 : 12;
-    const binWidth = compact ? 168 : 300;
-    const binTop = compact ? 232 : 186;
+    // Room in proportion to the leads each bin takes.
+    const usual = compact ? 60 : 120;
+    const agent = usual * 4;
+    // How far left of the pegs sends one lead in five past it.
+    const divider = middle - (compact ? 50 : 25);
+    const left = divider - usual;
+    const right = divider + agent;
+    // Low enough for a ball to roll between a peg and the wall, not wedge there.
+    const dividerTop = compact ? 226 : 200;
+    // High enough to turn back a ball that bounces wide off the pegs.
+    const sideTop = compact ? 180 : 160;
     const neck = { half: compact ? 25 : 40, y: compact ? 128 : 92 };
     const mouth = { half: compact ? 150 : 320, y: compact ? 34 : -14 };
 
@@ -469,7 +479,7 @@ function texting(split: boolean, continues?: MakeScene): MakeScene {
     // The same marks on both bins, to measure one against the other.
     const marks = [-1, 1].flatMap((side) =>
       [1, 2, 3, 4, 5].map((i) => {
-        const x = middle + side * (binWidth + g.thick / 2);
+        const x = (side < 0 ? left : right) + (side * g.thick) / 2;
         const y = g.F - i * (compact ? 16 : 17);
         const end = x + side * (compact ? 8 : 16);
         return bar(x, y, end, y, compact ? 3 : 4, "wall", { ghost: true });
@@ -496,9 +506,9 @@ function texting(split: boolean, continues?: MakeScene): MakeScene {
           g.thick,
           "wall",
         ),
-        wall(g, middle - binWidth, binTop),
-        wall(g, middle, binTop - (compact ? 6 : 0)),
-        wall(g, middle + binWidth, binTop),
+        wall(g, left, sideTop),
+        wall(g, divider, dividerTop),
+        wall(g, right, sideTop),
         ...marks,
         floor(g),
       ],
@@ -529,12 +539,12 @@ function texting(split: boolean, continues?: MakeScene): MakeScene {
         opens: split,
         pegs,
         pegRadius: compact ? 3.6 : 5,
-        split: { x: middle, y: binTop + 4, left: 0, right: 2 },
+        split: { x: divider, y: dividerTop + 4, left: 0, right: 2 },
       },
       labels: split
         ? [
-            { x: middle - binWidth / 2, lines: ["Usual texts"] },
-            { x: middle + binWidth / 2, lines: ["AI agent"] },
+            { x: divider - usual / 2, lines: ["Usual texts"] },
+            { x: divider + agent / 2, lines: ["AI agent"] },
           ]
         : [{ x: middle, lines: ["Leads who enquired"] }],
       marks: [],
@@ -719,13 +729,13 @@ export const PROJECTS: Project[] = [
       {
         name: "One group of leads",
         say: "New leads who left a phone number, all waiting for a first text.",
-        alt: "Matching balls wait together in a funnel, held by a yellow gate. Two empty bins of the same size stand below.",
+        alt: "Matching balls wait together in a funnel, held by a yellow gate. Two empty bins stand below, one narrow and one wide.",
         scene: oneGroup,
       },
       {
         name: "Split at random",
-        say: "Chance decides who gets the AI agent and who keeps the usual texts, so any difference can be measured fairly.",
-        alt: "The gate is open. The balls have bounced through pegs at random into two bins of the same size, marked Usual texts and AI agent, with about as many in each.",
+        say: "Chance sends 80% of leads to the AI agent. The other 20% keep the usual texts, so any difference can be measured fairly.",
+        alt: "The gate is open. The balls have bounced through pegs at random into two bins. About one in five are in the narrow bin, marked Usual texts. The rest are in the wide bin, marked AI agent.",
         scene: texting(true, oneGroup),
       },
     ],

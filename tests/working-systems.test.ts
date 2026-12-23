@@ -3,12 +3,14 @@
 // hours, then none missed and under 5% passed to a person. Call Tiering's steps
 // are its one queue, sort by intent, and lowest tier not called. Lead Scoring's
 // are its three broad tiers, then ten equal groups, then a cutoff whose lowest
-// 19.7% of leads held 4.5% of applicants. AI SMS Pilot has no results, so its
-// split must look even. Relocation Playbook's are its captions: one moved date
-// moves everything after it, and a review catches it. A step picked before the
-// one it carries on from is done must still end where its caption says.
+// 19.7% of leads held 4.5% of applicants. AI SMS Pilot's is its case study's
+// random split of new leads, 80% to the AI agent. Relocation Playbook's are its
+// captions: one moved date moves everything after it, and a review catches it.
+// A step picked before the one it carries on from is done must still end where
+// its caption says.
 // Runs the real physics for every step on both stages.
 import { describe, expect, it } from "vitest";
+import { HOLDOUT_SPLIT } from "../src/components/SmsPilotStory/data";
 import { type Layout, PROJECTS } from "../src/components/WorkingSystems/scenes";
 import { LIMIT, Sim } from "../src/components/WorkingSystems/sim";
 
@@ -182,13 +184,19 @@ describe.each(LAYOUTS)("%s stage", (layout) => {
     ["shown on its own", undefined],
     ["carrying on from the one group", Infinity],
     ["picked while the leads still drop", 32],
-  ])("AI SMS Pilot splits every lead about evenly, %s", (_, after) => {
-    const split = settle(texting.steps[1], layout, after);
+  ])("AI SMS Pilot splits every lead as published, %s", (_, after) => {
+    const step = texting.steps[1];
+    const split = settle(step, layout, after);
     const usual = inBin(split, "Usual texts");
     const agent = inBin(split, "AI agent");
     const total = split.scene.hopper?.balls.length ?? 0;
     expect(usual.length + agent.length).toBe(total);
-    expect(Math.min(usual.length, agent.length) / total).toBeGreaterThan(0.4);
+    const [toAgent, toUsual] = HOLDOUT_SPLIT.map(({ percent }) => percent);
+    expect(step.say).toContain(`${toAgent}% of leads to the AI agent`);
+    expect(step.say).toContain(`${toUsual}% keep the usual texts`);
+    // By chance, so within five points rather than exact.
+    const share = (100 * agent.length) / total;
+    expect(Math.abs(share - toAgent)).toBeLessThanOrEqual(5);
     expect(new Set(usual.map((b) => b.group)).size).toBe(1);
     expect(new Set(agent.map((b) => b.group)).size).toBe(1);
     expect(usual[0].group).not.toBe(agent[0].group);

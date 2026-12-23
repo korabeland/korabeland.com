@@ -182,6 +182,7 @@ export class Sim {
     }
     if (this.gateShut) return;
     const { x, y, left, right } = hopper.split;
+    const neck = (hopper.gate.x1 + hopper.gate.x2) / 2;
     for (const ball of this.balls) {
       const { position, velocity } = ball.body;
       if (ball.group === left || ball.group === right) continue;
@@ -189,7 +190,8 @@ export class Sim {
       if (position.y > y) ball.group = side < 0 ? left : right;
       // Tips off a ball balanced on a peg or a wall, or wedged in the neck.
       else if (ball.body.speed < 0.25 && position.y > hopper.gate.y1 - r) {
-        const way = position.y > hopper.pegs[0].y ? side : -side;
+        const inNeck = position.y <= hopper.pegs[0].y;
+        const way = inNeck ? Math.sign(neck - position.x) || 1 : side;
         Body.setVelocity(ball.body, { x: way * 1.2, y: velocity.y });
       }
     }
