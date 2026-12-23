@@ -20,7 +20,7 @@ export interface Bar {
   kind: "ramp" | "wall" | "plate" | "drawn";
 }
 
-export interface Door {
+interface Door {
   from: number;
   to: number;
   /** Drawn as a sieve gate. An open door is a plain gap in the ramp. */
@@ -284,7 +284,7 @@ function cx(finding: 0 | 1 | 2) {
   };
 }
 
-export interface Step {
+interface Step {
   name: string;
   say: string;
   scene: (layout: Layout) => Scene;
