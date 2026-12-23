@@ -44,8 +44,12 @@ test("/ renders the home page", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
   await expect(page.locator("h1#hero-heading")).toContainText("scale");
-  const heroText = (await page.locator(".hero-text").textContent()) ?? "";
-  expect(heroText.match(/washington,?\s*dc/gi) ?? []).toHaveLength(1);
+  // Intent: search results show the same message as the introduction.
+  const introduction = await page.locator(".hero-sub").innerText();
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    introduction,
+  );
   await expect(page.locator("#ledger-heading")).toContainText("outcome ledger");
   // U8 curation: home features exactly three case studies. Scoped to the work
   // ledger section — the separate lab band below renders its own .ledger-row
