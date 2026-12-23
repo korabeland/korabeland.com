@@ -26,7 +26,7 @@ test("og.png responds 200 with a PNG body", async ({ request }) => {
 });
 
 // Intent (the captain's approved tree plan): the home page's share picture shows
-// the finished tree, with yellow on the after hours leaves that matter.
+// the finished tree, with yellow only on the one group that matters.
 test("the share picture shows the finished tree", async ({ page }) => {
   await page.goto("/colophon");
   const seen = await page.evaluate(async () => {
