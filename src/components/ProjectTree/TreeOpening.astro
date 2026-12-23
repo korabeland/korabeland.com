@@ -280,8 +280,12 @@ const opening = first.steps[first.tour[0]];
     }
   }
 
-  /* High contrast mode drops the yellow that marks the chosen ones. */
+  /* High contrast mode drops the yellow that marks the chosen ones, and the
+     drawing keeps its own ground, so the words need room before its edge. */
   @media (forced-colors: active) {
+    .tree-head {
+      padding-right: var(--s-4);
+    }
     .tree-index [aria-pressed="true"]::before,
     .tree-steps :global(button[aria-pressed="true"]::before) {
       background: Highlight;
