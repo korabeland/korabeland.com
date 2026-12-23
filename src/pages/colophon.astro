@@ -694,6 +694,14 @@ const tools: {
     overflow-wrap: anywhere;
   }
 
+  /* Same left edge as the title until the centred indent reads as one, as in
+     ReadingRoom. */
+  @media (max-width: 1023px) {
+    .colophon-body {
+      margin-inline-start: 0;
+    }
+  }
+
   @media (max-width: 680px) {
     .colophon {
       padding: var(--s-3) 0 var(--s-8);

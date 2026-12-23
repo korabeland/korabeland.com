@@ -229,6 +229,14 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
     text-decoration-color: currentColor;
   }
 
+  /* The column keeps the title's left edge until the centred indent is wide
+     enough to read as one, as in ReadingRoom. */
+  @media (max-width: 1023px) {
+    .about {
+      grid-template-columns: 0 minmax(0, var(--w-prose)) minmax(0, 1fr);
+    }
+  }
+
   /* Labels move beside their text once both columns fit whole. Every section
      reads the same two properties, so the page keeps one axis. */
   @media (min-width: 1200px) {

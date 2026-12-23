@@ -261,7 +261,7 @@ Contrast against paper, night / day: `--ink` 19.29 / 18.88, `--ink-soft` 8.57 / 
 - **About**: one column up to 1200px. From there each section puts its label on the left and its detail on the right.
 - Sharp radii (0 default), 1px hairlines, left-aligned everything.
 - **Three content widths** (`--w-prose` 680px, `--w-shell` 960px, `--w-page` 1280px). Prose, note bodies and case-study body copy sit on `--w-prose`; index shells and the case-study header on `--w-shell`; outer chrome, page titles and wide About on `--w-page`. No other container max-widths; `ch` caps on text blocks are fine.
-- **One mobile stacking breakpoint: 680px.** Custom properties cannot reach `@media`, so it is repeated literally. About's two label columns appear at 1200px, a different job, and the fact strip collapses from four columns to two at 800px.
+- **One mobile stacking breakpoint: 680px.** Custom properties cannot reach `@media`, so it is repeated literally. Note, About and colophon text keeps the title's left edge below 1024px and centres above it. About's two label columns appear at 1200px, a different job, and the fact strip collapses from four columns to two at 800px.
 
 ## 5. Elevation & depth
 

@@ -181,7 +181,7 @@ const videoDescription = heroVideoDescription?.trim() || undefined;
   }
 
   .column {
-    width: min(100% - 2 * var(--s-4), var(--w-prose));
+    width: min(100% - 2 * var(--s-6), var(--w-prose));
     margin-inline: auto;
     padding-bottom: var(--s-8);
   }
@@ -244,7 +244,19 @@ const videoDescription = heroVideoDescription?.trim() || undefined;
     color: var(--ink-soft);
   }
 
+  /* Centring here would set the column a few pixels right of the title, which
+     reads as a mistake. The indent starts once it is wide enough to be one. */
+  @media (max-width: 1023px) {
+    .column {
+      margin-inline-start: var(--s-6);
+    }
+  }
+
   @media (max-width: 680px) {
+    .column {
+      width: auto;
+      margin-inline: var(--s-4);
+    }
     .return,
     .head {
       padding-inline: var(--s-4);
