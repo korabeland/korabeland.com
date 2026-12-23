@@ -65,10 +65,11 @@
     line-height: 1.5;
   }
 
-  @media (max-width: 680px) {
+  /* Up to 900px the case-study column starts at the page's left edge instead of
+     the centre, so centring on it would push the diagram off the screen. */
+  @media (max-width: 900px) {
     .run-flow {
-      width: calc(100vw - 2 * var(--s-4));
-      margin-left: calc((100% - (100vw - 2 * var(--s-4))) / 2);
+      margin-left: calc(-1 * var(--s-4));
     }
   }
 </style>

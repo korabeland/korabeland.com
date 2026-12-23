@@ -1,7 +1,8 @@
 ---
-// CaseStudy/index.astro — case-study page layout. Fact strip
-// (Role/Team/Span/Result) for work and a short results strip up top. The complete
-// outcome metrics remain after the story, followed by field log and reflection.
+// CaseStudy/index.astro: the case-study page. A large title at the page's left
+// edge, then one centred reading column that holds everything else: the facts
+// (work only), the short results, the story, the complete outcome metrics, the
+// field log and the reflection.
 // Motion moment 3 of 3: reading-progress meter, CSS scroll-driven, guarded
 // by @supports + prefers-reduced-motion. See DESIGN.md §4 and §9.
 
@@ -68,9 +69,7 @@ const {
 const hero = heroImage
   ? loadHeroPicture("public/work", heroImage, "CaseStudy")
   : null;
-// Keyed to .head's own max-width — the --w-shell token, 960px (see below) —
-// deliberately not shared with ReadingRoom's --w-prose reading-column value.
-const HERO_SIZES = "(max-width: 960px) 100vw, 960px";
+const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
 ---
 
 <div class="progress-track" aria-hidden="true">
@@ -82,7 +81,7 @@ const HERO_SIZES = "(max-width: 960px) 100vw, 960px";
 </div>
 
 {/* HEADER */}
-<section class:list={["head", { "head-no-facts": facts.length === 0 }]}>
+<section class="head">
   <div class="head-meta">
     <span class="t-label">{eyebrowLabel}</span>
     {status && (
@@ -97,7 +96,9 @@ const HERO_SIZES = "(max-width: 960px) 100vw, 960px";
   {seriesLabel && <p class="series-line t-mono">{seriesLabel}</p>}
   <h1 class="t-display head-title">{title}</h1>
   {subtitle && <p class="head-subtitle">{subtitle}</p>}
+</section>
 
+<div class:list={["column", { "column--no-facts": facts.length === 0 }]}>
   {hero && (
     <picture>
       <source type="image/avif" srcset={hero.avifSrcset} sizes={HERO_SIZES} />
@@ -114,89 +115,97 @@ const HERO_SIZES = "(max-width: 960px) 100vw, 960px";
       />
     </picture>
   )}
-</section>
 
-{/* Fact strip: Role / Team / Span / Result */}
-{facts.length > 0 && <FactStrip facts={facts} />}
+  {facts.length > 0 && <FactStrip facts={facts} />}
 
-{outcomeMetrics.length > 0 && (
-  <section class="results-strip" aria-labelledby="results-heading">
-    <div class="results-inner">
+  {outcomeMetrics.length > 0 && (
+    <section class="results-strip" aria-labelledby="results-heading">
       <h2 id="results-heading" class="t-label">Results at a glance</h2>
       <ul>
         {outcomeMetrics.slice(0, 2).map((metric) => (
           <li><strong>{metric.value}</strong><span>{metric.label}</span></li>
         ))}
       </ul>
+    </section>
+  )}
+
+  <section class="body">
+    <div class="prose">
+      <slot />
     </div>
+
+    {outcomeMetrics.length > 0 && (
+      <section class="outcome" aria-labelledby="outcome-heading">
+        <SectionHead id="outcome-heading" text="Outcome" />
+        <OutcomeMetrics metrics={outcomeMetrics} />
+      </section>
+    )}
+
+    {fieldLog.length > 0 && (
+      <section class="field-log" aria-labelledby="log-heading">
+        <SectionHead id="log-heading" text="Field log" />
+        <FieldLog entries={fieldLog} />
+      </section>
+    )}
+
+    {reflection && (
+      <section class="reflection" aria-labelledby="reflection-heading">
+        <SectionHead id="reflection-heading" text="Reflection" />
+        <p class="reflection-body">{reflection}</p>
+      </section>
+    )}
+
+    <div class="rule-soft rule-next"></div>
+    {nextProject && (
+      <div class="next-row">
+        <span class="t-mono">Next {eyebrowLabel.toLowerCase()}</span>
+        <a class="next-link" href={nextProject.href}>{nextProject.title}</a>
+      </div>
+    )}
   </section>
-)}
-
-{/* Body */}
-<section class="body">
-  <div class="prose">
-    <slot />
-  </div>
-
-  {outcomeMetrics.length > 0 && (
-    <section class="outcome" aria-labelledby="outcome-heading">
-      <SectionHead id="outcome-heading" text="Outcome" />
-      <OutcomeMetrics metrics={outcomeMetrics} />
-    </section>
-  )}
-
-  {fieldLog.length > 0 && (
-    <section class="field-log" aria-labelledby="log-heading">
-      <SectionHead id="log-heading" text="Field log" />
-      <FieldLog entries={fieldLog} />
-    </section>
-  )}
-
-  {reflection && (
-    <section class="reflection" aria-labelledby="reflection-heading">
-      <SectionHead id="reflection-heading" text="Reflection" />
-      <p class="reflection-body">{reflection}</p>
-    </section>
-  )}
-
-  <div class="rule-soft rule-next"></div>
-  {nextProject && (
-    <div class="next-row">
-      <span class="t-mono">Next {eyebrowLabel.toLowerCase()}</span>
-      <a class="next-link" href={nextProject.href}>{nextProject.title}</a>
-    </div>
-  )}
-</section>
+</div>
 
 <style>
+  .column {
+    width: min(100% - 2 * var(--s-4), var(--w-prose));
+    margin-inline: auto;
+    --prose-size: 20px;
+    --prose-ink: var(--ink);
+  }
+
   .results-strip {
+    padding-block: var(--s-5);
     border-bottom: 1px solid var(--rule);
   }
-  .head-no-facts + .results-strip {
+  .column--no-facts .results-strip {
     border-top: 1px solid var(--rule);
   }
-  .results-inner {
-    max-width: var(--w-shell);
-    margin: 0 auto;
-    padding: var(--s-5) var(--s-4);
+  .results-strip h2 {
+    margin: 0 0 var(--s-3);
   }
-  .results-inner h2 { margin: 0 0 var(--s-3); }
-  .results-inner ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-4) var(--s-8);
+  .results-strip ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-4) var(--s-5);
     list-style: none;
     margin: 0;
     padding: 0;
   }
-  .results-inner li { display: flex; flex-direction: column; gap: var(--s-1); }
-  .results-inner strong {
-    color: var(--ink);
-    font-family: var(--font-body);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
+  .results-strip li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
   }
-  .results-inner span { color: var(--ink-soft); }
+  .results-strip strong {
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 24px;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  .results-strip span {
+    color: var(--ink-soft);
+  }
 
   /* ─── Motion moment 3 of 3: reading progress ──────────────────────────
      CSS scroll-driven animation where supported; a static, unanimated bar
@@ -242,7 +251,7 @@ const HERO_SIZES = "(max-width: 960px) 100vw, 960px";
   }
 
   .return {
-    max-width: var(--w-shell);
+    max-width: var(--w-page);
     margin: 0 auto;
     padding: var(--s-5) var(--s-4) 0;
   }
@@ -256,13 +265,9 @@ const HERO_SIZES = "(max-width: 960px) 100vw, 960px";
   }
 
   .head {
-    max-width: var(--w-shell);
+    max-width: var(--w-page);
     margin: 0 auto;
-    padding: var(--s-6) var(--s-4) var(--s-6);
-  }
-
-  .head-no-facts .head-subtitle:last-child {
-    margin-bottom: 0;
+    padding: var(--s-6) var(--s-4);
   }
 
   .head-meta {
@@ -279,17 +284,20 @@ const HERO_SIZES = "(max-width: 960px) 100vw, 960px";
   }
 
   .head-title {
-    font-size: clamp(32px, 5vw, 48px);
-    margin: 0 0 var(--s-4);
-    max-width: 20ch;
+    font-size: clamp(min(40px, 10.2vw), 5.6vw, 80px);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    max-width: 12em;
+    margin: 0 0 var(--s-5);
   }
 
   .head-subtitle {
-    font-size: 18px;
-    line-height: 1.5;
-    color: var(--ink-soft);
-    max-width: 60ch;
-    margin: 0 0 var(--s-5);
+    font-weight: 500;
+    font-size: clamp(18px, 1.6vw, 23px);
+    line-height: 1.42;
+    max-width: var(--w-prose);
+    margin: 0;
   }
 
   .head-image {
@@ -298,50 +306,52 @@ const HERO_SIZES = "(max-width: 960px) 100vw, 960px";
     object-fit: cover;
     border: 1px solid var(--rule);
     display: block;
+    margin-bottom: var(--s-6);
   }
 
   .body {
-    max-width: var(--w-shell);
-    margin: 0 auto;
-    padding: var(--s-7) var(--s-4) var(--s-8);
+    padding-block: var(--s-7) var(--s-8);
   }
-  .head-no-facts + .body {
+  .column--no-facts > .body:first-child {
     padding-top: 0;
   }
-  .head-no-facts + .body .prose > :global(:first-child) {
-    margin-top: 0;
+
+  /* A figure's words are smaller and quieter than the story around it. */
+  .prose :global(figure) {
+    --prose-size: 17px;
+    --prose-ink: var(--ink-soft);
   }
 
-  .prose {
-    max-width: var(--w-prose);
-  }
-
-  .prose :global(p) {
-    font-size: 17px;
-    line-height: 1.7;
-    color: var(--ink-soft);
+  .prose :global(p),
+  .reflection-body {
+    font-size: var(--prose-size);
+    line-height: 1.65;
+    color: var(--prose-ink);
     margin: 0 0 var(--s-5);
   }
   .prose :global(h2) {
-    font-family: var(--font-display);
     font-weight: 800;
-    font-size: 24px;
-    letter-spacing: -0.01em;
+    font-size: clamp(26px, 3.4vw, 34px);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
     color: var(--ink);
-    margin: var(--s-7) 0 var(--s-4);
+    margin: var(--s-8) 0 var(--s-4);
+  }
+  .prose > :global(:first-child),
+  .prose > :global(:first-child > h2:first-child) {
+    margin-top: 0;
   }
   .prose :global(strong) {
     color: var(--ink);
   }
   .prose :global(blockquote) {
-    font-family: var(--font-display);
     font-style: italic;
-    font-size: 20px;
-    line-height: 1.45;
+    font-size: 23px;
+    line-height: 1.42;
     margin: var(--s-6) 0;
     padding-left: var(--s-5);
     border-left: 2px solid var(--signal-edge);
-    color: var(--ink);
   }
   .prose :global(ul) {
     list-style: none;
@@ -351,29 +361,19 @@ const HERO_SIZES = "(max-width: 960px) 100vw, 960px";
   .prose :global(ul li) {
     padding-block: var(--s-2);
     border-bottom: 1px solid var(--rule);
-    font-size: 16px;
+    font-size: calc(var(--prose-size) - 1px);
     line-height: 1.6;
-    color: var(--ink-soft);
+    color: var(--prose-ink);
   }
 
   .outcome,
   .field-log,
   .reflection {
     --section-head-margin: var(--s-8) 0 var(--s-5);
-    --section-head-max-width: var(--w-prose);
-  }
-
-  .reflection-body {
-    font-size: 17px;
-    line-height: 1.7;
-    color: var(--ink-soft);
-    max-width: var(--w-prose);
-    margin: 0;
   }
 
   .rule-next {
     margin: var(--s-8) 0 var(--s-5);
-    max-width: var(--w-prose);
   }
 
   .next-row {
@@ -381,13 +381,17 @@ const HERO_SIZES = "(max-width: 960px) 100vw, 960px";
     justify-content: space-between;
     align-items: baseline;
     gap: var(--s-4);
-    max-width: var(--w-prose);
+  }
+
+  .next-row .t-mono {
+    flex-shrink: 0;
   }
 
   .next-link {
     font-family: var(--font-display);
-    font-weight: 500;
-    font-size: 18px;
+    font-weight: 800;
+    font-size: 20px;
+    line-height: 1.3;
     color: var(--ink);
     text-decoration: none;
     border-bottom: 1px solid transparent;
@@ -399,9 +403,27 @@ const HERO_SIZES = "(max-width: 960px) 100vw, 960px";
     border-bottom-color: var(--signal-edge);
   }
 
+  /* Centring would set the column only a few pixels in from the title here,
+     which reads as a mistake, so it starts at the title's edge. */
+  @media (max-width: 900px) {
+    .column {
+      margin-inline-start: var(--s-4);
+    }
+  }
+
   @media (max-width: 680px) {
+    .column {
+      --prose-size: 18px;
+    }
     .head-meta {
       flex-wrap: wrap;
+    }
+    /* Balancing a narrow title breaks it at a hyphen: "Intent-" "based". */
+    .head-title {
+      text-wrap: wrap;
+    }
+    .results-strip ul {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

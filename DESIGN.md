@@ -247,16 +247,18 @@ Contrast against paper, night / day: `--ink` 19.29 / 18.88, `--ink-soft` 8.57 / 
 - **Header**: name, navigation (Work, Lab, Notes, About), a "Get in touch" button on an accent fill, contact details, and the day and night toggle. The current page has an accent dot before its name. On phones the toggle sits beside the contact button and the navigation takes its own row.
 - **Footer**: name and plain links; hover draws an accent underline.
 - **Home opening**: headline and intro, the project picker, a full-width drawing, then a `--paper-2` panel holding the steps, caption and "Read about" link. Work proof follows directly. On phones the picker becomes previous and next buttons inside the panel.
-- **Outcome ledger**: home, `/work` and `/lab` project lists are rows of `name · datum · optional status chip`, hairline-separated, tabular numerals.
-- **Fact strip**: top of each work case study, Role / Team / Span / Result in a bordered grid. Lab projects omit it.
+- **Outcome ledger**: the home and `/lab` project lists are rows of `name · datum · optional status chip`, hairline-separated, tabular numerals.
+- **Machine panels**: `/work` is the same list as `--paper-2` panels, two across and one on phones. Each panel shows its project's home page machine at its last step, as a still picture, above the name and datum. A project with no machine takes a full-width panel of words.
+- **Case study page**: the title and intro start at the page's left edge, up to 80px. Everything under them sits in one centred reading column, body copy 20px, 18px on phones. Only a wide diagram may run past the column, and never past the page. Up to 900px wide the column starts at the title's edge, because centring would leave a step of only a few pixels.
+- **Fact strip**: top of each work case study, Role / Team / Span / Result, one hairline row each. Lab projects omit it.
 - **Results strip**: a short selection of outcome metrics follows the intro and, on work case studies, the fact strip. The full metrics block stays after the story, with measurement details.
 - **Section head**: a label heading over a 1px `--ink` underline, optional more-link on the right. One component (`src/components/SectionHead.astro`).
 - **Page title**: notes, About, the colophon and the not-found page open with a sentence-case label and one very large title at page width (`.t-title`), then a single reading column.
 - **Note facts**: a hairline row above the note's text with its date, reading depth and length.
-- **About**: one column up to 1200px. From there each section puts its label on the left and its detail on the right.
+- **About**: one reading column up to 1200px, centred from 1024px. From 1200px each section puts its label on the left and its detail on the right, inside `--w-page`.
 - Sharp radii (0 default), 1px hairlines, left-aligned everything.
-- **Three content widths** (`--w-prose` 680px, `--w-shell` 960px, `--w-page` 1280px). Prose, note bodies and case-study body copy sit on `--w-prose`; index shells and the case-study header on `--w-shell`; outer chrome, page titles and wide About on `--w-page`. No other container max-widths; `ch` caps on text blocks are fine.
-- **One mobile stacking breakpoint: 680px.** Custom properties cannot reach `@media`, so it is repeated literally. Note, About and colophon text keeps the title's left edge below 1024px and centres above it. About's two label columns appear at 1200px, a different job, and the fact strip collapses from four columns to two at 800px.
+- **Three content widths** (`--w-prose` 680px, `--w-shell` 960px, `--w-page` 1280px). Prose, note bodies, About, the colophon and case-study body copy sit on `--w-prose`; index shells on `--w-shell`; outer chrome, page titles, the reading room and case-study titles on `--w-page`. No other container max-widths; `ch` caps on text blocks are fine.
+- **One mobile stacking breakpoint: 680px.** Custom properties cannot reach `@media`, so it is repeated literally. The case-study column's 900px alignment, and note, About and colophon text keeping the title's left edge below 1024px and centring above it, are different jobs. About's two label columns appear at 1200px.
 
 ## 5. Elevation & depth
 

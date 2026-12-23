@@ -1,0 +1,37 @@
+---
+// MachinePicture: one project's machine at its last step, as a still picture.
+// It needs no script and follows the theme. Its ground is `--paper-2`, so give it
+// a panel of that colour.
+import type { Project } from "./scenes";
+import { stillPicture } from "./still";
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const step = project.steps[project.steps.length - 1];
+const scene = step.scene("compact");
+/** Stage units: 12px on screen in the narrowest picture, a 320px phone's. */
+const LABEL_SIZE = 19;
+---
+
+<svg
+  class="machine-picture"
+  viewBox={`0 0 ${scene.W} ${scene.H}`}
+  role="img"
+  aria-label={step.alt}
+  set:html={stillPicture(scene, LABEL_SIZE)}
+/>
+
+<style>
+  .machine-picture {
+    display: block;
+    width: 100%;
+    height: auto;
+    /* High contrast mode recolours the panel but not a drawing's fills, which
+       hid dark walls on black. The picture keeps its own ground instead. */
+    background: var(--paper-2);
+    forced-color-adjust: none;
+  }
+</style>
