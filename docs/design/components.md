@@ -477,9 +477,10 @@ project and step are filled with `Highlight`.
 `components/WorkingSystems/`: one small machine per project, and the player that
 steps through any project drawing.
 
-**Player**: `player.ts` exports `start(root, projects, draw)`. It runs the
+**Player**: `player.ts` exports `start(root, projects, draw, chosen?)`. It runs the
 controls inside `root` and the single play-through, and asks `draw` for a
-`Drawing`: `show(step, still)`, `stop()`, `run()` and `done`. The markup needs a
+`Drawing`: `show(step, still)`, `stop()`, `run()` and `done`. `chosen` is a step
+pressed before the player loaded; it shows in place of the play-through. The markup needs a
 `canvas`, `[data-steps]` and `[data-say]`. With one project, leave out the picker
 (`[data-pick]`), arrows (`[data-prev]`, `[data-next]`), `[data-now]`,
 `[data-count]` and `[data-read]`; the replay button then says "Play again". If the
@@ -494,7 +495,8 @@ page; a project with no machine draws nothing, and CX Strategy is the one today.
 It plays once when it comes into view and stops, with Pause and steps, and starts
 finished with reduced motion. `open.ts` joins `machine.ts` (moves a scene on the
 canvas, in the current palette) to the player. It loads, with matter-js, after the
-page does and only when a third of the canvas is in view. The canvas carries
+page does and only when a third of the canvas is in view, or when a visitor who
+comes from below presses a step first. The canvas carries
 `data-settled` once the machine stands finished, which is what a test waits for.
 Every caption is also in an unseen list that keeps room for the longest one, so a
 new step never moves the page; without JavaScript that list takes the place of

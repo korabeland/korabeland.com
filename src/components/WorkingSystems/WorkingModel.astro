@@ -67,18 +67,32 @@ const shape = (layout: Layout) => {
 }
 
 <script>
-  // The machine loads once the page has, and only when the visitor reaches it.
+  // The machine loads once the page has, and only when the visitor reaches it. A
+  // visitor who comes from below meets the steps first, so a press loads it too.
   const root = document.querySelector<HTMLElement>("[data-working-model]");
   const canvas = root?.querySelector("canvas");
-  if (root && canvas) {
+  const steps = root?.querySelectorAll("[data-steps] button");
+  if (root && canvas && steps) {
+    let loading = false;
+    let chosen: number | undefined;
+    const load = () => {
+      if (loading) return;
+      loading = true;
+      seen.disconnect();
+      void import("./open").then(({ open }) => open(root, chosen));
+    };
     const seen = new IntersectionObserver(
       (entries) => {
-        if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
-        seen.disconnect();
-        void import("./open").then(({ open }) => open(root));
+        if (entries.some(({ isIntersecting }) => isIntersecting)) load();
       },
       { threshold: 0.35 },
     );
+    steps.forEach((step, i) => {
+      step.addEventListener("click", () => {
+        chosen = i;
+        load();
+      });
+    });
     const watch = () => seen.observe(canvas);
     if (document.readyState === "complete") watch();
     else window.addEventListener("load", watch, { once: true });

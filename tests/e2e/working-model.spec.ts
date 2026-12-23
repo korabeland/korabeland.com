@@ -233,4 +233,21 @@ test.describe("with motion on", () => {
     await page.keyboard.press("Tab");
     await expect(steps(page).nth(1)).toBeFocused();
   });
+
+  // The steps once did nothing for a visitor who came to them from below, as
+  // after Back or a reload: the machine waited for its drawing to be reached.
+  test("a step works before the machine has been reached", async ({ page }) => {
+    await page.clock.install();
+    await page.goto("/work/lead-scoring");
+    const step = steps(page).filter({ hasText: "Three tiers" });
+    await step.evaluate((button) => button.scrollIntoView());
+    await expect(canvas(page)).not.toBeInViewport({ ratio: 0.35 });
+    await step.click();
+    await expect(step).toHaveAttribute("aria-pressed", "true");
+    await page.clock.runFor(15_000);
+    await expect(finished(page)).toBeAttached();
+    await expect(step).toHaveAttribute("aria-pressed", "true");
+    await expect(play(page)).toHaveText("Play again");
+    await expect(canvas(page)).not.toBeInViewport({ ratio: 0.35 });
+  });
 });

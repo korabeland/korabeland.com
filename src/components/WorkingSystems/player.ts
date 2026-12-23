@@ -31,11 +31,16 @@ export interface Showcase<Step extends StepText> {
 const DWELL = 2500;
 const POLL = 250;
 
-/** A page with one project leaves out its picker, arrows and "Read about" link. */
+/**
+ * A page with one project leaves out its picker, arrows and "Read about" link.
+ * `chosen` is the step of the first project that a visitor pressed before this
+ * loaded: it shows in place of the play-through.
+ */
 export function start<Step extends StepText>(
   root: HTMLElement,
   projects: Showcase<Step>[],
   draw: (canvas: HTMLCanvasElement) => Drawing<NoInfer<Step>>,
+  chosen?: number,
 ) {
   /** Every project and step the play-through shows, in order. */
   const tour = projects.flatMap(({ tour }, project) =>
@@ -201,6 +206,10 @@ export function start<Step extends StepText>(
     show(project, step);
   });
 
+  if (chosen !== undefined) {
+    choose(0, chosen);
+    return;
+  }
   const playThrough = !reduced.matches;
   setState(playThrough ? "playing" : "stopped");
   show(0, restStep(0));
