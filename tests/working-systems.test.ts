@@ -7,9 +7,10 @@
 // random split of new leads, 80% to the AI agent. Relocation Playbook's are its
 // captions: one moved date moves everything after it, and a review catches it.
 // A step picked before the one it carries on from is done must still end where
-// its caption says.
+// its caption says. AI SMS Pilot's leads must land the same in every browser: one
+// processor's rounding once left a lead outside its bin.
 // Runs the real physics for every step on both stages.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { HOLDOUT_SPLIT } from "../src/components/SmsPilotStory/data";
 import { type Layout, PROJECTS } from "../src/components/WorkingSystems/scenes";
 import { LIMIT, Sim } from "../src/components/WorkingSystems/sim";
@@ -194,12 +195,29 @@ describe.each(LAYOUTS)("%s stage", (layout) => {
     const [toAgent, toUsual] = HOLDOUT_SPLIT.map(({ percent }) => percent);
     expect(step.say).toContain(`${toAgent}% of leads to the AI agent`);
     expect(step.say).toContain(`${toUsual}% keep the usual texts`);
-    // Every browser settles the balls a little differently, so only an exact
-    // share shows each lead's bin is not left to the bounce.
     expect((100 * agent.length) / total).toBe(toAgent);
     expect(new Set(usual.map((b) => b.group)).size).toBe(1);
     expect(new Set(agent.map((b) => b.group)).size).toBe(1);
     expect(usual[0].group).not.toBe(agent[0].group);
+  });
+
+  it("AI SMS Pilot's leads land in the same places on every processor", () => {
+    const land = () => settle(texting.steps[1], layout).balls;
+    const here = land();
+    onTestFinished(() => void vi.restoreAllMocks());
+    // Processors disagree on the last digits of these, so this rounds them up.
+    for (const name of ["sin", "cos", "atan2"] as const) {
+      const real = Math[name] as (...args: number[]) => number;
+      vi.spyOn(Math, name).mockImplementation(
+        (...args: number[]) => real(...args) * (1 + 2 * Number.EPSILON),
+      );
+    }
+    const there = land();
+    expect(there).toHaveLength(here.length);
+    there.forEach((ball, i) => {
+      expect(ball.x).toBeCloseTo(here[i].x, 3);
+      expect(ball.y).toBeCloseTo(here[i].y, 3);
+    });
   });
 
   it("Relocation Playbook's one moved date knocks over all eight parts, still on the stage", () => {

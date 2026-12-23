@@ -244,7 +244,7 @@ export class Sim {
     const compact = this.scene.W < 900;
     const body = Bodies.polygon(x, y, 22, this.scene.r, {
       restitution: 0.42,
-      friction: 0.002,
+      friction: this.scene.hopper ? 0 : 0.002,
       frictionStatic: 0,
       frictionAir: compact ? 0.0025 : 0.001,
       // Heavy enough to push over a domino many times its size.
@@ -254,6 +254,14 @@ export class Sim {
         mask: EVERYTHING,
       },
     });
+    if (this.scene.hopper) {
+      // Processors round a turn's sines differently, and balls that spin or rub
+      // magnify that until each browser settles its own pile.
+      Body.setInertia(body, Infinity);
+      // Tilts only the drawn mark, as level bars read as minus signs. Set to
+      // different values, the two would set it spinning.
+      Object.assign(body, { angle: x, anglePrev: x });
+    }
     Composite.add(this.engine.world, body);
     this.balls.push({ body, group, door, through: false });
     return body;

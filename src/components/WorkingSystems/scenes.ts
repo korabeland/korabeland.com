@@ -526,8 +526,8 @@ function texting(split: boolean, continues?: MakeScene): MakeScene {
               (compact ? 1.05 : 1.6),
           // From out of sight, or they would hang there while the last scene clears.
           y: (compact ? -24 : -68) - Math.floor(i / 10) * (compact ? 18 : 26),
-          // One lead in five. Left to the pegs, each browser's rounding would
-          // give a different share.
+          // One lead in five. Left to the pegs, the share would be whatever the
+          // bounces gave.
           bin: i % 5 === 2 ? 0 : 1,
         })),
         gate: bar(
