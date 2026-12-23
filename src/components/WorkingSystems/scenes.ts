@@ -32,13 +32,14 @@ interface Door {
 
 /** Balls waiting in a funnel over a gate, with pegs and two bins below. */
 interface Hopper {
-  balls: { x: number; y: number }[];
+  /** Bin 0 is the left one, bin 1 the right. */
+  balls: { x: number; y: number; bin: 0 | 1 }[];
   gate: Bar;
   opens: boolean;
   pegs: { x: number; y: number }[];
   pegRadius: number;
-  /** Below y a ball belongs to the bin on its side of x, and takes that group. */
-  split: { x: number; y: number; left: Group; right: Group };
+  /** The bins meet at x and open at y. A ball takes its bin's group on the way in. */
+  split: { x: number; y: number; left: number; right: number };
 }
 
 export interface Domino {
@@ -454,14 +455,13 @@ function texting(split: boolean, continues?: MakeScene): MakeScene {
     // Room in proportion to the leads each bin takes.
     const usual = compact ? 60 : 120;
     const agent = usual * 4;
-    // How far left of the pegs sends one lead in five past it.
     const divider = middle - (compact ? 50 : 25);
     const left = divider - usual;
     const right = divider + agent;
     // Low enough for a ball to roll between a peg and the wall, not wedge there.
     const dividerTop = compact ? 226 : 200;
     // High enough to turn back a ball that bounces wide off the pegs.
-    const sideTop = compact ? 180 : 160;
+    const sideTop = compact ? 150 : 160;
     const neck = { half: compact ? 25 : 40, y: compact ? 128 : 92 };
     const mouth = { half: compact ? 150 : 320, y: compact ? 34 : -14 };
 
@@ -526,6 +526,9 @@ function texting(split: boolean, continues?: MakeScene): MakeScene {
               (compact ? 1.05 : 1.6),
           // From out of sight, or they would hang there while the last scene clears.
           y: (compact ? -24 : -68) - Math.floor(i / 10) * (compact ? 18 : 26),
+          // One lead in five. Left to the pegs, each browser's rounding would
+          // give a different share.
+          bin: i % 5 === 2 ? 0 : 1,
         })),
         gate: bar(
           middle - neck.half - 4,
@@ -539,7 +542,7 @@ function texting(split: boolean, continues?: MakeScene): MakeScene {
         opens: split,
         pegs,
         pegRadius: compact ? 3.6 : 5,
-        split: { x: divider, y: dividerTop + 4, left: 0, right: 2 },
+        split: { x: divider, y: dividerTop, left, right },
       },
       labels: split
         ? [

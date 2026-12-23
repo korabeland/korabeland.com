@@ -17,6 +17,9 @@ const EXTRA_DEPTH = 22;
 /** Steps for balls to come to rest in a hopper before its gate opens. */
 const GATE_WAIT = 150;
 
+/** Sideways speed a step adds to a ball falling from a hopper, toward its bin. */
+const LEAN = 0.2;
+
 const EVERYTHING = 0x7fffffff;
 const SCENERY = 1;
 const LOOSE = 2 << 21;
@@ -137,6 +140,12 @@ export class Sim {
     }
 
     if (hopper) {
+      const { x: divider, y: top, left, right } = hopper.split;
+      const lid = (bin: number, x1: number, x2: number) =>
+        barBody(
+          { x1, y1: top, x2, y2: top, thick: 1, kind: "ramp" },
+          doorCategory(bin),
+        );
       // Runs on under the funnel's sides, so a ball cannot be forced off its end.
       this.gate = barBody(hopper.gate, EVERYTHING, scene.r * 6);
       this.gateShut = true;
@@ -149,6 +158,9 @@ export class Sim {
             friction: 0,
           }),
         ),
+        // Unseen, and shut only to the balls bound for the other bin.
+        lid(1, left, divider),
+        lid(0, divider, right),
       ]);
       // Balls carried over are already at rest, so the gate need not wait.
       if (hopper.opens) this.gateOpens = from ? 10 : GATE_WAIT;
@@ -159,7 +171,7 @@ export class Sim {
       this.fed = scene.feed.length;
       this.balls.push(...from.balls);
     } else {
-      for (const { x, y } of hopper?.balls ?? []) this.add(x, y, 1, -1);
+      for (const { x, y, bin } of hopper?.balls ?? []) this.add(x, y, 1, bin);
     }
   }
 
@@ -181,18 +193,32 @@ export class Sim {
       Composite.remove(this.engine.world, this.gate);
     }
     if (this.gateShut) return;
-    const { x, y, left, right } = hopper.split;
+    const { x, y } = hopper.split;
     const neck = (hopper.gate.x1 + hopper.gate.x2) / 2;
     for (const ball of this.balls) {
-      const { position, velocity } = ball.body;
-      if (ball.group === left || ball.group === right) continue;
-      const side = position.x < x ? -1 : 1;
-      if (position.y > y) ball.group = side < 0 ? left : right;
-      // Tips off a ball balanced on a peg or a wall, or wedged in the neck.
-      else if (ball.body.speed < 0.25 && position.y > hopper.gate.y1 - r) {
-        const inNeck = position.y <= hopper.pegs[0].y;
-        const way = inNeck ? Math.sign(neck - position.x) || 1 : side;
-        Body.setVelocity(ball.body, { x: way * 1.2, y: velocity.y });
+      const { position, velocity, speed, collisionFilter } = ball.body;
+      if (ball.group !== 1 || position.y < hopper.gate.y1 - r) continue;
+      const side = ball.door === 0 ? -1 : 1;
+      if (position.y > y) {
+        ball.group = ball.door === 0 ? 0 : 2;
+        collisionFilter.mask = EVERYTHING;
+      } else if (position.y <= hopper.pegs[0].y) {
+        // Frees a ball wedged in the neck.
+        if (speed < 0.25) {
+          const way = Math.sign(neck - position.x) || 1;
+          Body.setVelocity(ball.body, { x: way * 1.2, y: velocity.y });
+        }
+      } else {
+        const over = (position.x - x) * side >= r;
+        // Balls crossing to opposite bins would jam above the divider.
+        collisionFilter.mask = over ? EVERYTHING : SCENERY;
+        // Capped, or a ball gathers enough speed to clear the outer wall.
+        if (speed < 0.25 || (!over && velocity.x * side < 2)) {
+          Body.setVelocity(ball.body, {
+            x: velocity.x + side * LEAN,
+            y: velocity.y,
+          });
+        }
       }
     }
   }
@@ -261,8 +287,8 @@ export class Sim {
     }
     for (const ball of this.balls) {
       const { door: index, body } = ball;
-      if (index < 0 || body.collisionFilter.category === LOOSE) continue;
       const door = scene.doors[index];
+      if (!door || body.collisionFilter.category === LOOSE) continue;
       const { x, y } = body.position;
       if (x >= door.to + r * 0.5 || y <= rampAt(x) - r * 3) continue;
       // Over its own door a ball ignores the others, so the queue behind it

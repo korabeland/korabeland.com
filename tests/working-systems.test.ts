@@ -194,9 +194,9 @@ describe.each(LAYOUTS)("%s stage", (layout) => {
     const [toAgent, toUsual] = HOLDOUT_SPLIT.map(({ percent }) => percent);
     expect(step.say).toContain(`${toAgent}% of leads to the AI agent`);
     expect(step.say).toContain(`${toUsual}% keep the usual texts`);
-    // By chance, so within five points rather than exact.
-    const share = (100 * agent.length) / total;
-    expect(Math.abs(share - toAgent)).toBeLessThanOrEqual(5);
+    // Every browser settles the balls a little differently, so only an exact
+    // share shows each lead's bin is not left to the bounce.
+    expect((100 * agent.length) / total).toBe(toAgent);
     expect(new Set(usual.map((b) => b.group)).size).toBe(1);
     expect(new Set(agent.map((b) => b.group)).size).toBe(1);
     expect(usual[0].group).not.toBe(agent[0].group);
