@@ -453,7 +453,8 @@ looks, in the current palette) and `open.ts` (joins the tree to the
 [player](#workingsystems)). `open.ts` loads after the page does, as one file.
 
 **Share picture**: `picture.ts` writes the finished tree (AI Chatbot's "After")
-as SVG at build time, with the same shapes, leaf forces and painting as the page,
+as SVG at build time, with the same shapes, leaf forces and painting as the page
+and the [still pictures](#workingsystems)' SVG pen,
 and `pages/og.png.ts` sets it beside the name. It draws limbs and leaves only,
 which is all that shape has.
 

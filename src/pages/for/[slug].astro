@@ -158,9 +158,11 @@ const ledgerItems = page.projects.map((p) => ({
     color: var(--ink);
   }
 
-  @media (max-width: 680px) {
-    .tailored .reading {
-      --prose-size: 18px;
+  /* The column keeps the title's left edge until the centred indent is wide
+     enough to read as one, as on About. */
+  @media (max-width: 1023px) {
+    .tailored {
+      grid-template-columns: 0 minmax(0, var(--w-prose)) minmax(0, 1fr);
     }
   }
 </style>

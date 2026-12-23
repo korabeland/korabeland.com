@@ -15,12 +15,16 @@ const PALETTE = {
   font: "var(--font-body)",
 };
 
-const round = (n: number) => String(Math.round(n * 10) / 10);
 const escapeText = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
 
-/** The canvas calls `drawScene` makes, written down as SVG elements. */
-class SvgPen implements Pen {
+/** The canvas calls of a scene, or of a tree's limbs and leaves, as SVG. */
+export class SvgPen implements Pen {
+  /** `per` is the steps written in one unit: ten keeps one decimal. */
+  constructor(private readonly per = 10) {}
+
+  private readonly round = (n: number) =>
+    String(Math.round(n * this.per) / this.per);
   readonly elements: string[] = [];
   fillStyle = "";
   strokeStyle = "";
@@ -57,15 +61,25 @@ class SvgPen implements Pen {
   /** Only ever a whole circle. */
   arc(x: number, y: number, r: number) {
     const { x: cx, y: cy } = this.place(x, y);
-    this.shape = `circle cx="${round(cx)}" cy="${round(cy)}" r="${round(r)}"`;
+    this.shape = `circle cx="${this.round(cx)}" cy="${this.round(cy)}" r="${this.round(r)}"`;
   }
 
   moveTo(x: number, y: number) {
     this.shape = `path d="M${this.point(x, y)}"`;
   }
 
+  /** As on a canvas, a line with no path yet only starts one. */
   lineTo(x: number, y: number) {
-    this.shape = `${this.shape.slice(0, -1)}L${this.point(x, y)}"`;
+    if (this.shape) this.extend(`L${this.point(x, y)}`);
+    else this.moveTo(x, y);
+  }
+
+  bezierCurveTo(...[a, b, c, d, x, y]: number[]) {
+    this.extend(`C${this.point(a, b)} ${this.point(c, d)} ${this.point(x, y)}`);
+  }
+
+  closePath() {
+    this.extend("Z");
   }
 
   fill() {
@@ -74,7 +88,7 @@ class SvgPen implements Pen {
   }
 
   stroke() {
-    const line = `stroke="${this.strokeStyle}" stroke-width="${round(this.lineWidth)}"`;
+    const line = `stroke="${this.strokeStyle}" stroke-width="${this.round(this.lineWidth)}"`;
     if (this.filled) {
       this.elements.push(
         this.elements.pop()?.replace("/>", ` ${line}/>`) ?? "",
@@ -96,12 +110,17 @@ class SvgPen implements Pen {
     const { x: tx, y: ty } = this.place(x, y);
     const degrees = (this.at.angle * 180) / Math.PI;
     const turn = degrees
-      ? ` transform="rotate(${[degrees, tx, ty].map(round)})"`
+      ? ` transform="rotate(${[degrees, tx, ty].map(this.round)})"`
       : "";
     const anchor = this.textAlign === "center" ? "middle" : "start";
     this.elements.push(
-      `<text x="${round(tx)}" y="${round(ty)}"${turn} fill="${this.fillStyle}" text-anchor="${anchor}" dominant-baseline="central" style="font:${this.font}">${escapeText(text)}</text>`,
+      `<text x="${this.round(tx)}" y="${this.round(ty)}"${turn} fill="${this.fillStyle}" text-anchor="${anchor}" dominant-baseline="central" style="font:${this.font}">${escapeText(text)}</text>`,
     );
+  }
+
+  /** Adds to the path's data, inside its closing quote. */
+  private extend(data: string) {
+    this.shape = `${this.shape.slice(0, -1)}${data}"`;
   }
 
   private box(x: number, y: number, width: number, height: number) {
@@ -126,7 +145,7 @@ class SvgPen implements Pen {
 
   private point(x: number, y: number) {
     const placed = this.place(x, y);
-    return `${round(placed.x)} ${round(placed.y)}`;
+    return `${this.round(placed.x)} ${this.round(placed.y)}`;
   }
 }
 

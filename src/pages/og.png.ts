@@ -42,9 +42,11 @@ const NIGHT = {
   font: "Atkinson Hyperlegible Next",
 };
 
-/** Pixels in one tree unit, and where the tree's 700 by 720 box starts. */
+/** Pixels in one tree unit, and the pixel row the tree stands on. */
 const SCALE = 0.76;
-const TREE = { left: 624, top: 630 - 62 - 720 * SCALE };
+const GROUND = 568;
+/** Where the tree's 700 by 720 box starts. */
+const TREE = { left: 624, top: GROUND - 720 * SCALE };
 
 const text = (style: Record<string, unknown>, children: string) => ({
   type: "div",
@@ -56,7 +58,8 @@ const text = (style: Record<string, unknown>, children: string) => ({
 
 export const GET: APIRoute = async () => {
   const tree = finishedTree(NIGHT, SCALE);
-  const drawing = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><g transform="translate(${TREE.left} ${TREE.top}) scale(${SCALE})">${tree.paths}</g></svg>`;
+  // Ending at the ground cuts the trunk's foot flat, as the page's canvas does.
+  const drawing = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="${GROUND}"><g transform="translate(${TREE.left} ${TREE.top}) scale(${SCALE})">${tree.paths}</g></svg>`;
 
   const vnode = {
     type: "div",
@@ -73,7 +76,7 @@ export const GET: APIRoute = async () => {
         text(
           {
             left: "80px",
-            top: "571px",
+            top: `${GROUND}px`,
             width: "1040px",
             height: "1px",
             background: "#2e2e33",
@@ -85,7 +88,7 @@ export const GET: APIRoute = async () => {
           props: {
             src: `data:image/svg+xml;base64,${Buffer.from(drawing).toString("base64")}`,
             width: 1200,
-            height: 630,
+            height: GROUND,
             style: { position: "absolute", left: 0, top: 0 },
           },
         },

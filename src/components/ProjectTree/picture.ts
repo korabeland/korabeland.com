@@ -1,8 +1,10 @@
-// The home page's finished tree as a still SVG, for the share picture. It is
-// built by the code that draws the tree on the page, so the two cannot drift.
+// The home page's finished tree as a still SVG, for the share picture. The
+// shapes, leaf forces and painting are the page's own; the starting scatter and
+// the settling loop are this file's.
 
+import { SvgPen } from "../WorkingSystems/still";
 import { random } from "./geometry";
-import { type Brush, paintLeaf, paintLimb, paintRootTip } from "./paint";
+import { type Brush, paintLeaf, paintLimb } from "./paint";
 import { type Leaf, PROJECTS, type Shape } from "./scenes";
 import {
   heldAngle,
@@ -17,64 +19,6 @@ import {
 const FINISHED = PROJECTS[0].steps[PROJECTS[0].steps.length - 1];
 
 const LEAVES = 300;
-
-/** The canvas calls that limbs and leaves are painted with, written as SVG. */
-function svgPen() {
-  const parts: string[] = [];
-  let path = "";
-  let transform = "";
-  const saved: string[] = [];
-  const at = (x: number, y: number) => `${x.toFixed(2)} ${y.toFixed(2)}`;
-  const add = (paint: string) => {
-    const moved = transform && ` transform="${transform.trim()}"`;
-    parts.push(`<path d="${path}" ${paint}${moved}/>`);
-  };
-  const pen = {
-    fillStyle: "",
-    strokeStyle: "",
-    lineWidth: 1,
-    beginPath() {
-      path = "";
-    },
-    moveTo(x: number, y: number) {
-      path += `M${at(x, y)}`;
-    },
-    lineTo(x: number, y: number) {
-      path += `${path ? "L" : "M"}${at(x, y)}`;
-    },
-    bezierCurveTo(...[a, b, c, d, x, y]: number[]) {
-      path += `C${at(a, b)} ${at(c, d)} ${at(x, y)}`;
-    },
-    // Only whole circles are painted here.
-    arc(x: number, y: number, r: number) {
-      path = `M${at(x - r, y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
-    },
-    closePath() {
-      path += "Z";
-    },
-    fill() {
-      add(`fill="${pen.fillStyle}"`);
-    },
-    stroke() {
-      add(
-        `fill="none" stroke="${pen.strokeStyle}" stroke-width="${pen.lineWidth.toFixed(2)}"`,
-      );
-    },
-    save() {
-      saved.push(transform);
-    },
-    restore() {
-      transform = saved.pop() ?? "";
-    },
-    translate(x: number, y: number) {
-      transform += ` translate(${at(x, y)})`;
-    },
-    rotate(angle: number) {
-      transform += ` rotate(${((angle * 180) / Math.PI).toFixed(2)})`;
-    },
-  };
-  return { pen, parts };
-}
 
 /** Each leaf near its place, then pushed apart as the page does for a still tree. */
 function settle(shape: Shape) {
@@ -103,16 +47,12 @@ function settle(shape: Shape) {
  */
 export function finishedTree(palette: Brush["palette"], scale: number) {
   const shape = FINISHED.shape(LEAVES);
-  const { pen, parts } = svgPen();
+  // Two decimals: at one, the share picture's PNG passes the 200 KB budget.
+  const pen = new SvgPen(100);
   // Limbs and leaves only: the willow has no ground, roots, stub or cutoff.
-  const brush = {
-    c: pen as unknown as CanvasRenderingContext2D,
-    palette,
-    scale,
-  };
+  const brush = { c: pen, palette, scale };
   for (const limb of shape.limbs.values()) {
     paintLimb(brush, limb.curve, limb.width, limb.flare ?? 0);
-    if (limb.dot) paintRootTip(brush, limb.curve, limb.dot);
   }
   const { leaves, radius } = settle(shape);
   for (const leaf of leaves) {
@@ -120,5 +60,5 @@ export function finishedTree(palette: Brush["palette"], scale: number) {
     const angle = heldAngle(place, leaf);
     paintLeaf(brush, place.kind, { x, y, angle, turned: 1 }, radius);
   }
-  return { paths: parts.join(""), labels: FINISHED.labels };
+  return { paths: pen.elements.join(""), labels: FINISHED.labels };
 }

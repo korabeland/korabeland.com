@@ -4,8 +4,28 @@ import type { Palette } from "../WorkingSystems/draw";
 import { along, type Curve, lerp } from "./geometry";
 import type { Extras, LeafKind, Step } from "./scenes";
 
-export interface Brush {
-  c: CanvasRenderingContext2D;
+/** The calls limbs and leaves are painted with, which SVG can write down too. */
+type ShapePen = Pick<
+  CanvasRenderingContext2D,
+  | "fillStyle"
+  | "strokeStyle"
+  | "lineWidth"
+  | "save"
+  | "restore"
+  | "translate"
+  | "rotate"
+  | "beginPath"
+  | "arc"
+  | "moveTo"
+  | "lineTo"
+  | "bezierCurveTo"
+  | "closePath"
+  | "fill"
+  | "stroke"
+>;
+
+export interface Brush<Pen extends ShapePen = CanvasRenderingContext2D> {
+  c: Pen;
   palette: Palette;
   /** Pixels in one tree unit. */
   scale: number;
@@ -28,12 +48,7 @@ const leafColours = (
     { fill: signal, edge: signalEdge, vein: onSignal },
   ][kind];
 
-const circle = (
-  c: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  radius: number,
-) => {
+const circle = (c: ShapePen, x: number, y: number, radius: number) => {
   c.beginPath();
   c.arc(x, y, radius, 0, Math.PI * 2);
 };
@@ -52,7 +67,7 @@ export function readPalette(canvas: HTMLCanvasElement): Palette {
 }
 
 export function paintLimb(
-  { c, palette }: Brush,
+  { c, palette }: Brush<ShapePen>,
   curve: Curve,
   [start, end]: [number, number],
   flare: number,
@@ -97,7 +112,7 @@ export function paintRootTip(
 
 /** `turned` runs from 0 to 1 while a leaf turns over; it is edge on half way. */
 export function paintLeaf(
-  { c, palette, scale }: Brush,
+  { c, palette, scale }: Brush<ShapePen>,
   kind: LeafKind,
   at: { x: number; y: number; angle: number; turned: number },
   radius: number,
