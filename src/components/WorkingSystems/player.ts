@@ -39,11 +39,9 @@ export function start(root: HTMLElement) {
   const setState = (next: typeof state) => {
     state = next;
     window.clearTimeout(timer);
-    const label = {
-      playing: "Pause",
-      paused: "Play",
-      stopped: PROJECTS.length === 2 ? "Play both" : "Play all",
-    }[next];
+    const label = { playing: "Pause", paused: "Play", stopped: "Play all" }[
+      next
+    ];
     for (const button of plays) {
       button.textContent = label;
       button.hidden = reduced.matches;
@@ -63,9 +61,9 @@ export function start(root: HTMLElement) {
     }
     now.textContent = current.name;
     count.textContent = `${project + 1} of ${PROJECTS.length}`;
-    canvas.setAttribute("aria-label", current.alt);
-    if (steps.dataset.project !== current.slug) {
-      steps.dataset.project = current.slug;
+    canvas.setAttribute("aria-label", current.steps[step].alt);
+    if (steps.dataset.project !== current.name) {
+      steps.dataset.project = current.name;
       steps.replaceChildren(
         ...current.steps.map((entry, i) => {
           const button = document.createElement("button");
@@ -83,7 +81,7 @@ export function start(root: HTMLElement) {
     say.setAttribute("aria-live", byVisitor ? "polite" : "off");
     say.textContent = current.steps[step].say;
     read.textContent = `Read about ${current.name}`;
-    read.href = `/work/${current.slug}`;
+    read.href = current.href;
   };
 
   const show = (p: number, s: number, byVisitor = false) => {
@@ -136,12 +134,12 @@ export function start(root: HTMLElement) {
     button.addEventListener("click", () => {
       if (state === "playing") {
         setState("paused");
-        machine.pause();
+        machine.stop();
         return;
       }
       if (state === "paused") {
         setState("playing");
-        machine.resume();
+        machine.run();
       } else {
         setState("playing");
         turn = 0;

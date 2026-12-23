@@ -36,7 +36,8 @@ import {
   vergedOffsets,
 } from "@/lib/portrait-gaze";
 
-// A 340×340 portrait box at (200, 120) — the home hero's rough desktop size.
+// A square box like the About portrait's, set away from the origin so a dropped
+// offset shows.
 const RECT: Rect = { left: 200, top: 120, width: 340, height: 340 };
 const HALF_W = 340 / 2; // 170 — inscribed-circle radius the band/attenuation key off
 

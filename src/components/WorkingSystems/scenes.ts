@@ -1,9 +1,9 @@
 // The home page's small machines: what each step says and the shapes its balls
-// fall through. Geometry is in stage units and there are only two stages, so a
+// meet. Geometry is in stage units and there are only two stages, so a
 // scene behaves the same at every screen size; drawing only scales it.
 //
-// Balls are illustrations, never real counts. A share a caption gives, such as
-// 20% to 50% unanswered, is a range the balls stay inside.
+// Balls are illustrations, never real counts. Where a caption gives a share, the
+// balls keep to it: inside a range, or as near a figure as whole balls allow.
 
 export type Layout = "wide" | "compact";
 
@@ -16,8 +16,11 @@ export interface Bar {
   x2: number;
   y2: number;
   thick: number;
-  /** A ramp's top face is the line; a wall centres on it; drawn has no body. A plank is a ramp in the accent. */
-  kind: "ramp" | "plank" | "wall" | "drawn";
+  /** A ramp's top face is the line; a wall centres on it. */
+  kind: "ramp" | "wall";
+  accent?: boolean;
+  /** Only drawn: balls pass straight through it. */
+  ghost?: boolean;
 }
 
 interface Door {
@@ -26,6 +29,28 @@ interface Door {
   /** Open is a plain gap. A sieve and a flap are floor to every ball but their own. */
   kind: "open" | "sieve" | "flap";
 }
+
+/** Balls waiting in a funnel over a gate, with pegs and two bins below. */
+interface Hopper {
+  /** Bin 0 is the left one, bin 1 the right. */
+  balls: { x: number; y: number; bin: 0 | 1 }[];
+  gate: Bar;
+  opens: boolean;
+  pegs: { x: number; y: number }[];
+  pegRadius: number;
+  /** The bins meet at x and open at y. A ball takes its bin's group on the way in. */
+  split: { x: number; y: number; left: number; right: number };
+}
+
+export interface Domino {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  text: string;
+}
+
+type MakeScene = (layout: Layout) => Scene;
 
 export interface Scene {
   W: number;
@@ -41,9 +66,17 @@ export interface Scene {
   feed: { group: Group; door: number }[];
   feedEvery: number;
   feedSpeed: number;
+  /** Steps before the first ball, so what it is about to hit can be read. */
+  feedAfter?: number;
   doors: Door[];
   /** Height of the ramp surface at x. */
   rampAt: (x: number) => number;
+  /** Where the floor starts; to the left of it balls drop out of sight. */
+  floorFrom?: number;
+  hopper?: Hopper;
+  dominoes?: Domino[];
+  /** The step this one carries on from, keeping its balls where they lie. */
+  continues?: MakeScene;
   /** Text under the floor, one entry per line on the compact stage. */
   labels: { x: number; lines: string[] }[];
   marks: { x: number; y: number; text: string }[];
@@ -69,9 +102,12 @@ const bar = (
   y2: number,
   thick: number,
   kind: Bar["kind"],
-): Bar => ({ x1, y1, x2, y2, thick, kind });
+  look: Pick<Bar, "accent" | "ghost"> = {},
+): Bar => ({ x1, y1, x2, y2, thick, kind, ...look });
 
-const floor = (g: Stage) => bar(-60, g.F, g.W + 60, g.F, g.thick, "drawn");
+// The floor's body is one deep block the physics adds itself.
+const floor = (g: Stage, from = -60) =>
+  bar(from, g.F, g.W + 60, g.F, g.thick, "ramp", { ghost: true });
 
 const wall = (g: Stage, x: number, y: number) =>
   bar(x, y, x, g.F, g.thick, "wall");
@@ -115,8 +151,8 @@ function mix(count: number, shares: number[]): Group[] {
 
 type TierMode = "all" | "sort" | "stop";
 
-function tiering(mode: TierMode) {
-  return (layout: Layout): Scene => {
+function tiering(mode: TierMode): MakeScene {
+  return (layout) => {
     const g = stage(layout);
     const { compact } = g;
     const slope = compact ? 0.12 : 0.085;
@@ -194,8 +230,8 @@ function tiering(mode: TierMode) {
   };
 }
 
-function chatbot(after: boolean) {
-  return (layout: Layout): Scene => {
+function chatbot(after: boolean): MakeScene {
+  return (layout) => {
     const g = stage(layout);
     const { compact } = g;
     const slope = compact ? 0.12 : 0.085;
@@ -254,7 +290,8 @@ function chatbot(after: boolean) {
           gap.to,
           rampAt(gap.to),
           g.thick,
-          "plank",
+          "ramp",
+          { accent: true },
         ),
       );
     }
@@ -304,17 +341,314 @@ function chatbot(after: boolean) {
   };
 }
 
+// 120 balls, 12 in each of ten equal groups. 22 are applicants, so the one below
+// the cutoff is 4.5% of them, and the two groups below it 20% of all the balls.
+const PER_GROUP = 12;
+const APPLICANTS = [6, 4, 3, 2, 2, 2, 1, 1, 1, 0];
+const KEPT_GROUPS = 8;
+
+type ScoreMode = "tiers" | "levels" | "cutoff";
+
+function scoring(mode: ScoreMode, continues?: MakeScene): MakeScene {
+  return (layout) => {
+    const g = stage(layout);
+    const { compact } = g;
+    const slope = compact ? 0.1 : 0.07;
+    const left = compact ? 10 : g.W * 0.04;
+    const right = g.W - left;
+    const width = (right - left) / APPLICANTS.length;
+    const top = compact ? 96 : 26;
+    const rampAt = (x: number) => top + (g.W - x) * slope;
+    const edge = (group: number) => right - width * group;
+    const cut = edge(KEPT_GROUPS);
+
+    // Each bin holds the groups from its first number up to its second.
+    const bins =
+      mode === "tiers"
+        ? [
+            [0, 3],
+            [3, 7],
+            [7, 10],
+          ]
+        : APPLICANTS.map((_, i) => [i, i + 1]);
+    const middle = ([from, to]: number[]) => (edge(from) + edge(to)) / 2;
+    const [doorWidth, nudge] =
+      mode === "tiers" ? [compact ? 44 : 110, 0] : compact ? [26, 0] : [64, 10];
+    const doors = bins.map((bin) => {
+      const from = middle(bin) - doorWidth / 2 + nudge;
+      return { from, to: from + doorWidth, kind: "sieve" as const };
+    });
+
+    const feed = Array.from(
+      { length: PER_GROUP * APPLICANTS.length },
+      (_, i) => {
+        const turn = Math.floor(i / APPLICANTS.length);
+        const group = ((i % APPLICANTS.length) * 3 + turn) % APPLICANTS.length;
+        const applied = Array.from({ length: APPLICANTS[group] }, (_, a) =>
+          Math.floor(((a + 0.5) * PER_GROUP) / APPLICANTS[group]),
+        ).includes(turn);
+        return {
+          group: (applied ? 0 : 1) as Group,
+          door: bins.findIndex(([from, to]) => group >= from && group < to),
+        };
+      },
+    );
+
+    const walls = [0, ...bins.map(([, to]) => to)]
+      .filter((group) => mode !== "cutoff" || group <= KEPT_GROUPS)
+      .map((group) => {
+        const x = edge(group);
+        const y = rampAt(x) + (group === 0 ? g.thick : compact ? 24 : 46);
+        return bar(x, y, x, g.F, compact ? 5 : 8, "wall");
+      });
+    const bars = [
+      ...ramp(g, rampAt, doors),
+      ...walls,
+      floor(g, mode === "cutoff" ? cut : undefined),
+    ];
+    if (mode === "cutoff") {
+      const over = rampAt(cut) - (compact ? 46 : 62);
+      bars.push(
+        bar(cut, over, cut, g.F + g.thick, g.thick, "wall", {
+          accent: true,
+          ghost: true,
+        }),
+      );
+    }
+
+    const labels = bins.map((bin, i) => ({
+      x: middle(bin),
+      lines: [mode === "tiers" ? `Tier ${i + 1}` : String(i + 1)],
+    }));
+    if (mode === "cutoff") {
+      labels.splice(KEPT_GROUPS, labels.length, {
+        x: middle([KEPT_GROUPS, APPLICANTS.length]),
+        lines: compact ? ["Stop", "here"] : ["Stop here"],
+      });
+    }
+
+    return {
+      ...g,
+      r: compact ? 7.6 : 12.5,
+      bars,
+      feed,
+      feedEvery: compact ? 5.6 : 4.4,
+      feedSpeed: compact ? -3.3 : -7,
+      doors,
+      rampAt,
+      floorFrom: mode === "cutoff" ? cut : undefined,
+      labels,
+      marks: [],
+      continues,
+    };
+  };
+}
+
+function texting(split: boolean, continues?: MakeScene): MakeScene {
+  return (layout) => {
+    const g = stage(layout);
+    const { compact } = g;
+    // Off-centre, as most of the bins' width lies to the right of the funnel.
+    const middle = compact ? 180 : 660;
+    const count = compact ? 45 : 50;
+    const r = compact ? 8 : 12;
+    // Room in proportion to the leads each bin takes.
+    const usual = compact ? 60 : 120;
+    const agent = usual * 4;
+    const divider = middle - (compact ? 50 : 25);
+    const left = divider - usual;
+    const right = divider + agent;
+    // Low enough for a ball to roll between a peg and the wall, not wedge there.
+    const dividerTop = compact ? 226 : 200;
+    // High enough to turn back a ball that bounces wide off the pegs.
+    const sideTop = compact ? 150 : 160;
+    const neck = { half: compact ? 25 : 40, y: compact ? 128 : 92 };
+    const mouth = { half: compact ? 150 : 320, y: compact ? 34 : -14 };
+
+    const pegs: { x: number; y: number }[] = [];
+    for (let row = 0; row < 3; row++) {
+      for (let i = 0; i <= row + 1; i++) {
+        const across = i - (row + 1) / 2;
+        pegs.push({
+          x: middle + across * (compact ? 42 : 86),
+          y: neck.y + (compact ? 26 : 28) + row * (compact ? 22 : 24),
+        });
+      }
+    }
+
+    // The same marks on both bins, to measure one against the other.
+    const marks = [-1, 1].flatMap((side) =>
+      [1, 2, 3, 4, 5].map((i) => {
+        const x = (side < 0 ? left : right) + (side * g.thick) / 2;
+        const y = g.F - i * (compact ? 16 : 17);
+        const end = x + side * (compact ? 8 : 16);
+        return bar(x, y, end, y, compact ? 3 : 4, "wall", { ghost: true });
+      }),
+    );
+
+    return {
+      ...g,
+      r,
+      bars: [
+        bar(
+          middle - mouth.half,
+          mouth.y,
+          middle - neck.half,
+          neck.y,
+          g.thick,
+          "wall",
+        ),
+        bar(
+          middle + neck.half,
+          neck.y,
+          middle + mouth.half,
+          mouth.y,
+          g.thick,
+          "wall",
+        ),
+        wall(g, left, sideTop),
+        wall(g, divider, dividerTop),
+        wall(g, right, sideTop),
+        ...marks,
+        floor(g),
+      ],
+      feed: [],
+      feedEvery: 0,
+      feedSpeed: 0,
+      doors: [],
+      rampAt: () => 0,
+      hopper: {
+        balls: Array.from({ length: count }, (_, i) => ({
+          x:
+            middle +
+            (((i * 37) % count) / count - 0.5) *
+              mouth.half *
+              (compact ? 1.05 : 1.6),
+          // From out of sight, or they would hang there while the last scene clears.
+          y: (compact ? -24 : -68) - Math.floor(i / 10) * (compact ? 18 : 26),
+          // One lead in five. Left to the pegs, the share would be whatever the
+          // bounces gave.
+          bin: i % 5 === 2 ? 0 : 1,
+        })),
+        gate: bar(
+          middle - neck.half - 4,
+          neck.y,
+          middle + neck.half + 4,
+          neck.y,
+          g.thick,
+          "ramp",
+          { accent: true },
+        ),
+        opens: split,
+        pegs,
+        pegRadius: compact ? 3.6 : 5,
+        split: { x: divider, y: dividerTop, left, right },
+      },
+      labels: split
+        ? [
+            { x: divider - usual / 2, lines: ["Usual texts"] },
+            { x: divider + agent / 2, lines: ["AI agent"] },
+          ]
+        : [{ x: middle, lines: ["Leads who enquired"] }],
+      marks: [],
+      continues,
+    };
+  };
+}
+
+const MOVE = [
+  "Lease",
+  "Home",
+  "Work",
+  "Health",
+  "ID",
+  "Tax",
+  "Shipping",
+  "Selling",
+];
+
+function moving(reviewed: boolean): MakeScene {
+  return (layout) => {
+    const g = stage(layout);
+    const { compact } = g;
+    const width = compact ? 16 : 44;
+    const height = compact ? 92 : 200;
+    const spacing = compact ? 29 : 118;
+    const first = compact ? g.W - 60 : g.W * 0.8;
+    const dominoes = MOVE.map((text, i) => ({
+      x: first - spacing * i,
+      y: g.F - height / 2,
+      width,
+      height,
+      text,
+    }));
+
+    // A short ramp that ends level with the upper part of the first domino.
+    const lip = first + (compact ? 26 : 56);
+    const lipY = g.F - height + (compact ? 34 : 58);
+    const slope = compact ? 0.2 : 0.1;
+    const rampAt = (x: number) => lipY - (x - lip) * slope;
+    const end = g.W + 90;
+
+    const bars = [bar(lip, lipY, end, rampAt(end), g.thick, "ramp"), floor(g)];
+    if (reviewed) {
+      for (const { x } of dominoes) {
+        const post = x - width / 2 - (compact ? 6 : 14);
+        const top = g.F - height * (compact ? 0.5 : 0.46);
+        bars.push(
+          bar(post, top, post, g.F, compact ? 6 : 10, "wall", { accent: true }),
+        );
+      }
+    }
+
+    return {
+      ...g,
+      r: compact ? 15 : 25,
+      bars,
+      feed: [{ group: 2, door: -1 }],
+      feedEvery: 0,
+      feedSpeed: compact ? -5.6 : -5,
+      feedAfter: 60,
+      doors: [],
+      rampAt,
+      dominoes,
+      labels: [
+        {
+          x: (dominoes[0].x + dominoes[MOVE.length - 1].x) / 2,
+          lines: [
+            reviewed
+              ? "A weekly review catches the change"
+              : compact
+                ? "Eight things that depend on each other"
+                : "Eight parts of the move, each depending on the next",
+          ],
+        },
+      ],
+      marks: [
+        {
+          x: compact ? g.W - 62 : lip + 90,
+          y: lipY - (compact ? 58 : 80),
+          text: "A date moves",
+        },
+      ],
+    };
+  };
+}
+
+const tenLevels = scoring("levels");
+const oneGroup = texting(false);
+
 interface Step {
   name: string;
   say: string;
-  scene: (layout: Layout) => Scene;
+  /** Text alternative: what the drawing shows once this step comes to rest. */
+  alt: string;
+  scene: MakeScene;
 }
 
 export interface Project {
-  slug: string;
   name: string;
-  /** Text alternative for the drawing. */
-  alt: string;
+  href: string;
   steps: Step[];
   /** The steps the play-through shows for this project, in order. */
   tour: number[];
@@ -322,43 +656,109 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
-    slug: "ai-chatbot",
     name: "AI Chatbot",
-    alt: "Balls roll down a ramp with a gap in it. A yellow plank marked Chatbot closes the gap.",
+    href: "/work/ai-chatbot",
     tour: [0, 1],
     steps: [
       {
         name: "Before",
         say: "20% to 50% of chats went unanswered, depending on the team. Solid balls came in after hours, the gap that mattered.",
+        alt: "Balls roll down a ramp with a gap in it. About a third fall through into a bin marked Missed, most of them solid. The rest reach a bin marked Answered.",
         scene: chatbot(false),
       },
       {
         name: "After",
         say: "The chatbot closes the gap. No after-hours chat was missed, and under 5% of its chats needed a person.",
+        alt: "A yellow plank marked Chatbot closes the gap, so the bin under it stays empty. Almost every ball reaches a bin marked Answered by the chatbot. One or two drop into a bin for an advisor.",
         scene: chatbot(true),
       },
     ],
   },
   {
-    slug: "call-tiering",
     name: "Call Tiering",
-    alt: "Balls roll down a ramp. Gates drop each one into the bin for its tier.",
+    href: "/work/call-tiering",
     tour: [2],
     steps: [
       {
         name: "Call everyone",
         say: "One queue. Everyone gets the same effort, and the backlog keeps growing.",
+        alt: "Balls roll down a ramp and all drop through one gap into a single full bin marked One queue.",
         scene: tiering("all"),
       },
       {
         name: "Sort by intent",
         say: "Each lead is assigned a tier based on intent signals, so the strongest leads are called first.",
+        alt: "Gates in the ramp drop each ball into the bin for its tier. Tier 1 is called first, Tier 2 next and Tier 3 last.",
         scene: tiering("sort"),
       },
       {
         name: "Focus sales effort on high-intent leads",
         say: "The lowest tier rolls past. Calls spent on it fell from about 30% to under 1%, and conversion held.",
+        alt: "Gates drop balls into the bins for Tier 1 and Tier 2. Tier 3 has no gate, so its balls roll past and its bin, marked not called, stays empty.",
         scene: tiering("stop"),
+      },
+    ],
+  },
+  {
+    name: "Lead Scoring",
+    href: "/work/lead-scoring",
+    tour: [1, 2],
+    steps: [
+      {
+        name: "Three tiers",
+        say: "Solid balls are leads who applied. Three tiers were too broad to show where calling should stop.",
+        alt: "Gates in a ramp drop balls into three wide bins, Tier 1 to Tier 3. Most of the solid balls are in Tier 1, but every bin has some.",
+        scene: scoring("tiers"),
+      },
+      {
+        name: "Ten levels",
+        say: "Ten equal groups, ranked by chance of applying. Group 1 is the most likely. Solid balls are leads who applied.",
+        alt: "Gates in a ramp drop balls into ten bins, numbered 1 to 10, with the same number in each. Bin 1 has the most solid balls, and bin 10 has none.",
+        scene: tenLevels,
+      },
+      {
+        name: "Find the cutoff",
+        say: "In testing, the lowest 19.7% of leads held only 4.5% of the applicants. That is where calling could stop.",
+        alt: "A yellow line marked Stop here stands after bin 8. The balls from the last two bins have dropped out of sight, with only one solid ball among them.",
+        scene: scoring("cutoff", tenLevels),
+      },
+    ],
+  },
+  {
+    name: "AI SMS Pilot",
+    href: "/work/ai-sms-pilot",
+    tour: [0, 1],
+    steps: [
+      {
+        name: "One group of leads",
+        say: "New leads who left a phone number, all waiting for a first text.",
+        alt: "Matching balls wait together in a funnel, held by a yellow gate. Two empty bins stand below, one narrow and one wide.",
+        scene: oneGroup,
+      },
+      {
+        name: "Split at random",
+        say: "Chance sends 80% of leads to the AI agent. The other 20% keep the usual texts, so any difference can be measured fairly.",
+        alt: "The gate is open. The balls have bounced through pegs at random into two bins. About one in five are in the narrow bin, marked Usual texts. The rest are in the wide bin, marked AI agent.",
+        scene: texting(true, oneGroup),
+      },
+    ],
+  },
+  {
+    name: "Relocation Playbook",
+    href: "/lab/relocation-playbook",
+    tour: [0, 1],
+    steps: [
+      {
+        name: "One date moves",
+        say: "An international move is dozens of problems that depend on each other. Shift one date and the rest move too.",
+        alt: "A ball marked A date moves has knocked over a row of eight dominoes, one after another. They are named Lease, Home, Work, Health, ID, Tax, Shipping and Selling.",
+        scene: moving(false),
+      },
+      {
+        name: "With the playbook",
+        say: "Every fact and deadline sits in one plan, checked in a weekly review. The method is now a free, open-source kit.",
+        alt: "The same eight dominoes, now with a yellow post behind each one. The ball has tipped the first against its post, and the other seven still stand.",
+        scene: moving(true),
       },
     ],
   },
