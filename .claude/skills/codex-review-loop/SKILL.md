@@ -40,8 +40,7 @@ Two properties make this safe to run headless:
   primary-reviewer role on such branches (see the codex-authored prerequisite below).
 - **`verify` gates every change.** Nothing converges or opens a PR on a red suite.
 
-This layer is local and pre-PR. It complements, and does not replace, `verify:all`
-and the remote Devin Review gate that still runs on the PR.
+This layer is local and pre-PR. It complements, and does not replace, `verify:all`.
 
 ## Prerequisites (check first)
 
@@ -146,7 +145,7 @@ Do these in order (details in `references/loop-details.md`):
 4. **Present escalations to Korab** if any. He decides on those before the PR opens —
    the loop does not apply them.
 
-Then open the PR as usual. Devin reviews it remotely.
+Then open the PR as usual.
 
 ## Enforcement
 

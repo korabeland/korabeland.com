@@ -54,7 +54,7 @@ The distinctive thing about this repo is *how* it's maintained. Korab works it s
 
 Quality gates run on every PR before anything merges: Biome + `tsc` + `astro check`, Vitest, Playwright visual + accessibility (axe) tests, Lighthouse, and an automated code review. Nothing lands red.
 
-The conventions the AI team follows — directory layout, file-ownership rules, the change-trigger matrix, the merge workflow — live in [`AGENTS.md`](AGENTS.md). Start there to understand the codebase.
+The conventions the AI team follows — directory layout, parallel-safe directories, the change-trigger matrix, the merge workflow — live in [`AGENTS.md`](AGENTS.md). Start there to understand the codebase.
 
 ---
 
