@@ -100,6 +100,15 @@ for (const route of ROUTES) {
       await page.locator("canvas[data-settled]").waitFor();
     }
 
+    if (route === "/lab") {
+      // Its drawings are lazy, so the page counts as loaded without them.
+      await page
+        .locator("main img:visible")
+        .evaluateAll((images: HTMLImageElement[]) =>
+          Promise.all(images.map((image) => image.decode())),
+        );
+    }
+
     if (route === "/work/ai-sms-pilot") {
       await page
         .locator("#figure-sample-conversation .sample-still")
