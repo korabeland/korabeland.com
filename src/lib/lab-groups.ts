@@ -18,7 +18,9 @@ export interface LabTopic {
   id: string;
   name: string;
   line: string;
-  /** Links in page order. The first is the pick: shown large, with a picture. */
+  /** Links in page order. The first is the pick: shown large, with a picture
+   *  that src/pages/lab/index.astro chooses by link, so a new pick needs one
+   *  added there. */
   hrefs: readonly [string, ...string[]];
 }
 
