@@ -25,7 +25,7 @@ const presetLabel = (label: string) => label.replace(/\s*\(default\)$/, "");
     {presets.map((p) => (
       <button
         type="button"
-        class="lab-choice"
+        class="lab-choice preset-btn"
         disabled
         data-preset={p.id}
         data-monitor={p.monitorCost}

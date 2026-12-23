@@ -4,14 +4,13 @@ interface Props {
   base: string;
   alt: string;
   caption?: string;
-  /** Size of the 1248-wide artwork, for its aspect ratio. */
-  width?: number;
-  height?: number;
+  /** Height of the 1248-wide artwork, for its aspect ratio. */
+  height: number;
   /** Size of the optional `<base>-{day,night}-stacked.{avif,webp}` phone artwork. */
   stacked?: { width: number; height: number };
 }
 
-const { base, alt, caption, width = 1248, height = 832, stacked } = Astro.props;
+const { base, alt, caption, height, stacked } = Astro.props;
 const captionId = caption ? `${base.split("/").pop()}-caption` : undefined;
 const shifts = ["day", "night"] as const;
 ---
@@ -44,7 +43,7 @@ const shifts = ["day", "night"] as const;
           <img
             src={`${base}-${shift}-680.webp`}
             alt={alt}
-            width={width}
+            width="1248"
             height={height}
             loading="lazy"
             decoding="async"
