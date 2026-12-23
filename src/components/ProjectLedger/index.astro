@@ -1,7 +1,7 @@
 ---
 // ProjectLedger — the outcome ledger list (title / body-size outcome datum with
 // a bold headline metric / optional status chip). Shared by the homepage's
-// "work · outcome ledger" section, /work, and /lab. Surface differences are
+// "work · outcome ledger" section and /work. Surface differences are
 // parameters: heading copy, optional more-link, empty-state copy (differs per
 // page — preserved verbatim), the home-only per-row stagger-in reveal, and
 // /work's panels with a machine picture in each.
@@ -20,7 +20,7 @@ interface LedgerItem {
   statusLabel?: string;
   /** Destination — category-aware (`/work/<slug>` or `/lab/<slug>`); the
    *  caller derives it via projectHref so this component stays route-agnostic
-   *  and the same ledger serves the work index, the /lab index, and both
+   *  and the same ledger serves the work index and both
    *  homepage bands. */
   href: string;
 }

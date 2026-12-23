@@ -15,6 +15,7 @@ import {
 import { ABOUT_NARRATIVE } from "../about";
 import { evalsEvidenceBlocks } from "../evals-evidence";
 import { listExperience } from "../experience";
+import { projectsWithResultOnLab } from "../lab-groups";
 import { formatNoteDate, listPosts, readPost } from "../posts";
 import {
   formatMonthSpan,
@@ -86,7 +87,7 @@ export async function buildSiteCorpus(): Promise<CorpusArtifact> {
   routes.add("/lab");
   documents.push(
     projectLedgerDocument(projects, "work"),
-    projectLedgerDocument(projects, "side"),
+    projectLedgerDocument(projectsWithResultOnLab(projects), "side"),
   );
 
   for (const project of projects) {

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { labTools } from "../../src/lib/lab-tools";
 import { postRoutesSync, projectRoutesSync } from "../lib/collection-routes";
 
 // Every published project/post route, derived from the same content the site
@@ -154,27 +155,40 @@ test("/work renders the case-study index", async ({ page }) => {
   );
 });
 
-// /lab — AI-tinkering index, a separate route so personal projects never
-// interleave with client case studies. Renders the same ledger grammar with
-// the side-category slice only.
-test("/lab renders the tinkering index, work case studies absent", async ({
+// /lab: what the lab is, then each side project and tool once, under a topic,
+// with its kind. Source: the owner's ask to rethink the page.
+test("/lab explains itself, then lists each entry once with its kind", async ({
   page,
 }) => {
-  const response = await page.goto("/lab");
-  expect(response?.status()).toBe(200);
-  await expect(page.locator(".work-eyebrow")).toContainText(
-    "Lab · AI code tinkering",
-  );
-  await expect(page.locator("h1.work-title")).toHaveText("Side projects.");
-  // Every side project gets a row; the count is the lab slice, not all projects.
-  await expect(page.locator(".ledger-row")).toHaveCount(
-    labProjectRoutes.length,
-  );
-  await expect(
-    page.locator('a[href="/lab/relocation-playbook"]'),
-  ).toBeVisible();
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 812 });
+    const response = await page.goto("/lab");
+    expect(response?.status()).toBe(200);
+    const intro = await page.locator(".lab-head").boundingBox();
+    const first = await page.locator(".lab-group").first().boundingBox();
+    expect(intro && first && intro.y + intro.height <= first.y).toBe(true);
+  }
+  const entries = page.locator(".lab-group a");
+  await expect(entries).toHaveCount(labProjectRoutes.length + labTools.length);
+  for (const route of labProjectRoutes) {
+    const link = page.locator(`.lab-group a[href="${route}"]`);
+    await expect(link).toHaveCount(1);
+    const entry = page.locator(".pick, .rest li").filter({
+      has: page.locator(`a[href="${route}"]`),
+    });
+    await expect(entry.locator(".kind")).toHaveText("Case study");
+    await expect(entry.locator(".statuschip")).toHaveText(/Shipped|In flight/);
+  }
+  for (const tool of labTools) {
+    const entry = page
+      .locator(".pick, .rest li")
+      .filter({ has: page.locator(`a[href="${tool.href}"]`) });
+    await expect(entry.locator(".kind")).toHaveText(
+      tool.href.startsWith("https://") ? "Code" : "Interactive",
+    );
+  }
   // Hard split: no work case study leaks onto /lab.
-  await expect(page.locator('a[href^="/work/"]')).toHaveCount(0);
+  await expect(page.locator('.lab a[href^="/work/"]')).toHaveCount(0);
 });
 
 test("/lab/relocation-playbook renders the five inline diagrams without overflow on phone or desktop in both shifts", async ({

@@ -125,8 +125,7 @@ const generatedProjectRoutes: SeoRouteCase[] = projects
         ? `${p.title} · lab · korab eland`
         : `${p.title} · case study · korab eland`,
       descriptionFragment: escapeRegExp(
-        p.description ||
-          (isLab ? `AI code tinkering: ${p.title}` : `Case study: ${p.title}`),
+        p.description || (isLab ? p.title : `Case study: ${p.title}`),
       ),
       ogType: "article",
       noindex: false,
