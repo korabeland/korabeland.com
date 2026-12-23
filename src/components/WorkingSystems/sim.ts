@@ -71,10 +71,10 @@ export class Sim {
   private nextFeed: number;
   private idle = 0;
 
-  /** `from` is the finished step this scene carries on from; it gives up its balls. */
+  /** `from` is the step this scene carries on from, done or not; it gives up its balls. */
   constructor(
     readonly scene: Scene,
-    from?: Sim,
+    private from?: Sim,
   ) {
     const { W, F, bars, doors, rampAt, hopper, dominoes = [] } = scene;
     const world = this.engine.world;
@@ -157,13 +157,15 @@ export class Sim {
     this.nextFeed = scene.feedAfter ?? 0;
     if (from) {
       this.fed = scene.feed.length;
-      for (const ball of from.balls) {
-        this.balls.push(ball);
-        Composite.add(world, ball.body);
-      }
+      this.balls.push(...from.balls);
     } else {
       for (const { x, y } of hopper?.balls ?? []) this.add(x, y, 1, -1);
     }
+  }
+
+  /** The scene to draw. The earlier step stays up until it has finished. */
+  get stage() {
+    return this.from?.scene ?? this.scene;
   }
 
   /** Every ball is on the stage, so another step can take them over. */
@@ -230,6 +232,18 @@ export class Sim {
   }
 
   step() {
+    if (this.from) {
+      // Balls taken over while they still move come to rest in the wrong places.
+      if (!this.from.done) {
+        this.from.step();
+        return;
+      }
+      Composite.add(
+        this.engine.world,
+        this.balls.map(({ body }) => body),
+      );
+      this.from = undefined;
+    }
     const { scene } = this;
     const { r, feed, rampAt } = scene;
     this.steps++;

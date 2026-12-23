@@ -5,7 +5,8 @@
 // are its three broad tiers, then ten equal groups, then a cutoff whose lowest
 // 19.7% of leads held 4.5% of applicants. AI SMS Pilot has no results, so its
 // split must look even. Relocation Playbook's are its captions: one moved date
-// moves everything after it, and a review catches it.
+// moves everything after it, and a review catches it. A step picked before the
+// one it carries on from is done must still end where its caption says.
 // Runs the real physics for every step on both stages.
 import { describe, expect, it } from "vitest";
 import { type Layout, PROJECTS } from "../src/components/WorkingSystems/scenes";
@@ -14,19 +15,23 @@ import { LIMIT, Sim } from "../src/components/WorkingSystems/sim";
 const LAYOUTS: Layout[] = ["wide", "compact"];
 const [chatbot, tiering, scoring, texting, moving] = PROJECTS;
 
-function settle(
-  step: (typeof chatbot.steps)[number],
-  layout: Layout,
-  { carryOn = false } = {},
-) {
+type Step = (typeof chatbot.steps)[number];
+
+/** `after` is how far the earlier step had run when this one took it over. */
+function carryOn(step: Step, layout: Layout, after: number) {
   const scene = step.scene(layout);
-  if (carryOn && !scene.continues)
-    throw new Error(`${step.name} starts afresh`);
-  const from =
-    carryOn && scene.continues
-      ? new Sim(scene.continues(layout)).settle()
-      : undefined;
-  const sim = new Sim(scene, from).settle();
+  if (!scene.continues) throw new Error(`${step.name} starts afresh`);
+  const from = new Sim(scene.continues(layout));
+  while (!from.done && from.steps < after) from.step();
+  return new Sim(scene, from);
+}
+
+function settle(step: Step, layout: Layout, after?: number) {
+  const sim =
+    after === undefined
+      ? new Sim(step.scene(layout))
+      : carryOn(step, layout, after);
+  sim.settle();
   // Coming to rest by itself, not being cut off while still moving.
   expect(sim.steps).toBeLessThan(LIMIT);
   return {
@@ -133,11 +138,12 @@ describe.each(LAYOUTS)("%s stage", (layout) => {
   });
 
   it.each([
-    ["shown on its own", false],
-    ["carrying on from the ten groups", true],
-  ])("Lead Scoring's cutoff drops the two lowest groups, %s", (_, carryOn) => {
+    ["shown on its own", undefined],
+    ["carrying on from the ten groups", Infinity],
+    ["picked while the last leads still roll", 669],
+  ])("Lead Scoring's cutoff drops the two lowest groups, %s", (_, after) => {
     const { feed } = settle(scoring.steps[1], layout).scene;
-    const cutoff = settle(scoring.steps[2], layout, { carryOn });
+    const cutoff = settle(scoring.steps[2], layout, after);
     const kept = Array.from({ length: 8 }, (_, i) =>
       inBin(cutoff, String(i + 1)),
     ).flat();
@@ -158,11 +164,26 @@ describe.each(LAYOUTS)("%s stage", (layout) => {
     }
   });
 
+  it.each([0, 32])(
+    "AI SMS Pilot gathers the leads above the gate before it opens, picked %i steps into their drop",
+    (after) => {
+      const split = carryOn(texting.steps[1], layout, after);
+      while (split.gateShut) split.step();
+      expect(split.balls).toHaveLength(split.scene.hopper?.balls.length ?? 0);
+      for (const { body } of split.balls) {
+        expect(body.position.y).toBeLessThan(split.scene.hopper?.gate.y1 ?? 0);
+        // A ball still dropping moves several pixels a step.
+        expect(body.speed).toBeLessThan(1);
+      }
+    },
+  );
+
   it.each([
-    ["shown on its own", false],
-    ["carrying on from the one group", true],
-  ])("AI SMS Pilot splits every lead about evenly, %s", (_, carryOn) => {
-    const split = settle(texting.steps[1], layout, { carryOn });
+    ["shown on its own", undefined],
+    ["carrying on from the one group", Infinity],
+    ["picked while the leads still drop", 32],
+  ])("AI SMS Pilot splits every lead about evenly, %s", (_, after) => {
+    const split = settle(texting.steps[1], layout, after);
     const usual = inBin(split, "Usual texts");
     const agent = inBin(split, "AI agent");
     const total = split.scene.hopper?.balls.length ?? 0;

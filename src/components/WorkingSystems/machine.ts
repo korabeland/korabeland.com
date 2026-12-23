@@ -53,10 +53,10 @@ export class Machine {
     this.make = make;
     this.stop();
     this.sim = new Sim(scene, carriesOn ? old : undefined);
-    this.falling = [];
-    this.wait = 0;
     delete this.canvas.dataset.settled;
     if (still) {
+      this.falling = [];
+      this.wait = 0;
       this.settleThenDraw();
       return;
     }
@@ -168,7 +168,7 @@ export class Machine {
     // A still scene appears only finished, never part way through its fall.
     if (!sim || (this.settling && !sim.done)) return;
     if (sim.done) canvas.dataset.settled = "";
-    const { scene } = sim;
+    const { stage: scene } = sim;
     const style = getComputedStyle(document.documentElement);
     const token = (name: string) => style.getPropertyValue(name).trim();
     const ink = token("--ink");
