@@ -36,12 +36,23 @@ export interface Palette {
   font: string;
 }
 
+/** A piece of the last scene, on its way out of view. */
+export interface Falling {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  angle: number;
+  piece: { group: Group; r: number } | Domino;
+}
+
 /** `labelSize` is in stage units. */
 export function drawScene(
   c: Pen,
   sim: Sim,
   palette: Palette,
   labelSize: number,
+  falling: Falling[] = [],
 ) {
   const { stage: scene } = sim;
   const { ink, paper, signal, signalEdge, onSignal } = palette;
@@ -125,6 +136,10 @@ export function drawScene(
     if (accent) stroke(fill[2], thick * 0.7);
   };
 
+  for (const { x, y, angle, piece } of falling) {
+    if ("text" in piece) domino(x, y, angle, piece);
+    else ball(x, y, angle, piece.group, piece.r);
+  }
   for (const { body, group } of sim.balls) {
     ball(body.position.x, body.position.y, body.angle, group, scene.r);
   }

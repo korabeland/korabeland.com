@@ -17,6 +17,7 @@ import LeadScoringStory from "../../components/LeadScoringStory/index.astro";
 import { PostContent } from "../../components/PostContent";
 import { SMS_PILOT_SLUG } from "../../components/SmsPilotStory/data";
 import SmsPilotStory from "../../components/SmsPilotStory/index.astro";
+import WorkingModel from "../../components/WorkingSystems/WorkingModel.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { serializeJsonLd } from "../../lib/json-ld";
 import {
@@ -133,6 +134,7 @@ const jsonLd = {
     reflection={project.reflection}
     nextProject={nextProject}
   >
+    <WorkingModel slot="model" href={projectHref({ slug, category: "work" })} />
     {StoryComponent ? (
         <StoryComponent document={content} />
       ) : (

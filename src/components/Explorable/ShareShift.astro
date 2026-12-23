@@ -12,7 +12,7 @@
 // Optional enhancement (`scrollFlip`): flips once from the initial state to
 // the second state when the figure passes mid-viewport. Any manual click or
 // keyboard change locks the reader's choice; self-disables under
-// prefers-reduced-motion (DESIGN.md §9, motion moment 8).
+// prefers-reduced-motion (DESIGN.md §9, motion moment 7).
 //
 // Motion: one 200ms width transition, removed by the global reduced-motion
 // guard (DESIGN.md §9).
@@ -132,7 +132,7 @@ const segmentStyle = (segmentIndex: number) =>
 </div>
 
 <script>
-  // Optional one-way scroll flip (DESIGN.md §9, motion moment 8). Runs only
+  // Optional one-way scroll flip (DESIGN.md §9, motion moment 7). Runs only
   // when motion is allowed; any manual pointer or keyboard choice locks the
   // switch permanently so scroll never overrides the reader.
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");

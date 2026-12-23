@@ -249,7 +249,7 @@ Contrast against paper, night / day: `--ink` 19.29 / 18.88, `--ink-soft` 8.57 / 
 - **Home opening**: headline, intro and project picker on the left, one tree on the right standing on the edge of a full-width `--paper-2` panel holding the steps, caption and "Read about" link. Work proof follows directly. On phones the picker becomes previous and next buttons inside the panel.
 - **Outcome ledger**: the home and `/lab` project lists are rows of `name · datum · optional status chip`, hairline-separated, tabular numerals.
 - **Machine panels**: `/work` is the same list as `--paper-2` panels, two across and one on phones. Each panel shows its project's small machine at its last step, as a still picture, above the name and datum. A project with no machine takes a full-width panel of words.
-- **Case study page**: the title and intro start at the page's left edge, up to 80px. Everything under them sits in one centred reading column, body copy 20px, 18px on phones. Only a wide diagram may run past the column, and never past the page. Up to 900px wide the column starts at the title's edge, because centring would leave a step of only a few pixels.
+- **Case study page**: the title and intro start at the page's left edge, up to 80px. The project's working model comes next, as wide as the page: the machine on the page's own ground, then its steps and caption on a `--paper-2` panel. Everything under it sits in one centred reading column, body copy 20px, 18px on phones. Below the model, only a wide diagram may run past the column, and never past the page. Up to 900px wide the column starts at the title's edge, because centring would leave a step of only a few pixels.
 - **Fact strip**: top of each work case study, Role / Team / Span / Result, one hairline row each. Lab projects omit it.
 - **Results strip**: a short selection of outcome metrics follows the intro and, on work case studies, the fact strip. The full metrics block stays after the story, with measurement details.
 - **Section head**: a label heading over a 1px `--ink` underline, optional more-link on the right. One component (`src/components/SectionHead.astro`).
@@ -286,7 +286,7 @@ Props, variants, states and accessibility notes live in `docs/design/components.
 - **Do** check both shifts before shipping anything that touches colour.
 - **Do** run the linter after editing tokens, and change values here before `tokens.css`.
 
-## 9. Motion budget: seven moments, plus the toggle
+## 9. Motion budget: eight moments, plus the toggle
 
 1. Ledger rows stagger in once on page load (about 40ms a row, opacity and 4px rise).
 2. The availability status dot breathes, the `StatusChip` pulse variant.
@@ -299,6 +299,7 @@ Props, variants, states and accessibility notes live in `docs/design/components.
    - **Occlusion.** A painted iris and pupil sprite moves within a lid aperture, over a retouched sclera and under a fixed catchlight.
    - **Gates.** `pointer: fine` and not reduced motion. The rig mounts after load, reveals only when every layer has decoded, and the resting state is the static portrait. Image delivery follows the [Portrait contract](docs/design/components.md#portrait).
 7. The call-effort comparison figure flips once from Before to After when it passes mid-viewport; a manual click locks the choice.
+8. The working model on a project page: a small physics scene (matter-js) of balls, gates and dominoes. It loads and plays its steps once when a visitor reaches it, and stops; they can pause it, play it again or pick a step. Reduced motion and high contrast work as they do for the home page tree. Without JavaScript the steps are a plain list. CX Strategy has none.
 
 The day and night toggle's roll (about half a second) answers the press and never plays on its own.
 
@@ -314,4 +315,4 @@ WCAG AA contrast, skip link, visible focus ring, 44px touch targets, keyboard na
 
 ---
 
-*History: v1 Inter and amber "calm front door" (2026-03), trail-map system (2026-04), The Operator's Console (2026-07-03), Working Systems (2026-12-22): white and black surfaces, one yellow accent, Atkinson Hyperlegible Next, sentence case and a drawn day and night toggle. The notes, About, colophon and not-found layouts followed on 2026-12-23, and so did the home page tree, in place of the machines.*
+*History: v1 Inter and amber "calm front door" (2026-03), trail-map system (2026-04), The Operator's Console (2026-07-03), Working Systems (2026-12-22): white and black surfaces, one yellow accent, Atkinson Hyperlegible Next, sentence case and a drawn day and night toggle. The notes, About, colophon and not-found layouts followed on 2026-12-23, and so did the home page tree, in place of the machines, which moved to the project pages.*

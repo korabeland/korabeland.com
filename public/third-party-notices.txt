@@ -28,7 +28,7 @@ Licence: MIT License
 Matter.js
 https://github.com/liabru/matter-js
 Copyright (c) Liam Brummitt and contributors.
-Used for: the pictures of machines on the work page, worked out while the site is built.
+Used for: the pictures of machines on the work page, worked out while the site is built, and the moving machines on project pages.
 Licence: MIT License
 
 
