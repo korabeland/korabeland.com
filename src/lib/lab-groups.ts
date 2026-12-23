@@ -3,9 +3,9 @@
 import type { LabTool } from "./lab-tools";
 import { type ProjectSummary, projectHref, projectStatus } from "./projects";
 
-export type LabKind = "Case study" | "Interactive" | "Code";
+type LabKind = "Case study" | "Interactive" | "Code";
 
-export interface LabEntry {
+interface LabEntry {
   href: string;
   title: string;
   kind: LabKind;
