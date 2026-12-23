@@ -4,6 +4,7 @@ import { test } from "@chromatic-com/playwright";
 import { expect } from "@playwright/test";
 import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
+import { fitWindowToPage } from "../helpers/page-height";
 import {
   postRoutesSync,
   projectRoutesSync,
@@ -92,7 +93,8 @@ for (const route of ROUTES) {
     }
 
     if (route === "/") {
-      // The machine loads after the page and settles over a few tasks.
+      await fitWindowToPage(page);
+      // The tree loads after the page and settles over a few tasks.
       await page.locator("canvas[data-settled]").waitFor();
     }
 

@@ -120,8 +120,8 @@ button.lab-choice[aria-pressed="true"]::before {
   cursor: default;
 }
 
-/* A ball on a rail, like the home page machines. Forced colors would erase the
-   rail, so the browser's own slider stays there. */
+/* A ball on a rail. Forced colors would erase the rail, so the browser's own
+   slider stays there. */
 @media (forced-colors: none) {
   .lab-panel input[type="range"] {
     appearance: none;

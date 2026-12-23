@@ -21,7 +21,8 @@ src/
   assets/        — build-time image imports (illustrated portrait)
   components/    — Astro/React components, one subfolder per component
                    (CaseStudy, ExperienceLedger, SkillsSection, StatusChip,
-                   ShiftToggle, WorkingSystems, ReadingRoom, OffTrail)
+                   ShiftToggle, ProjectTree, WorkingSystems, ReadingRoom,
+                   OffTrail)
   content/       — Keystatic content + two generated datasets (see below)
   layouts/       — BaseLayout.astro
   lib/           — readers for each Keystatic collection (experience, skills,

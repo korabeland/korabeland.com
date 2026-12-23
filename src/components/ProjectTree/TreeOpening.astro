@@ -1,6 +1,6 @@
 ---
-// WorkingSystems — the home page opening: the headline and a small machine for
-// each project. The default slot holds the intro under the headline.
+// The home page opening: one tree that changes shape for each project. The
+// default slot holds the intro under the headline.
 //
 // Without scripting the controls and canvas give way to a plain list of the
 // projects, through CSS alone, so nothing shifts when scripting is on.
@@ -10,38 +10,37 @@ const first = PROJECTS[0];
 const opening = first.steps[first.tour[0]];
 ---
 
-<section class="ws" aria-labelledby="hero-heading" data-working-systems>
-  <div class="ws-head">
-    <div class="hero-text">
-      <h1 id="hero-heading" class="t-display ws-title">
+<section class="tree" aria-labelledby="hero-heading" data-project-tree>
+  <div class="tree-stage">
+    <div class="tree-head">
+      <h1 id="hero-heading" class="t-display tree-title">
         I turn ambiguous problems into systems that scale.
       </h1>
       <slot />
-    </div>
-    <div class="ws-index ws-live">
-      <div role="group" aria-label="Choose a project to watch">
-        {
-          PROJECTS.map((project, i) => (
-            <button type="button" data-pick={i} aria-pressed={i === 0 ? "true" : "false"}>
-              {project.name}
-            </button>
-          ))
-        }
+      <div class="tree-index tree-live">
+        <div role="group" aria-label="Choose a project to watch">
+          {
+            PROJECTS.map((project, i) => (
+              <button type="button" data-pick={i} aria-pressed={i === 0 ? "true" : "false"}>
+                {project.name}
+              </button>
+            ))
+          }
+        </div>
+        <button type="button" class="tree-play" data-play hidden></button>
       </div>
-      <button type="button" class="ws-play" data-play hidden></button>
     </div>
+    <canvas class="tree-live" role="img" aria-label={opening.alt}></canvas>
   </div>
 
-  <canvas class="ws-live" role="img" aria-label={opening.alt}></canvas>
-
-  <div class="ws-panel ws-live">
-    <div class="ws-panel-inner">
-      <div class="ws-switch">
+  <div class="tree-panel tree-live">
+    <div class="tree-panel-inner">
+      <div class="tree-switch">
         <button type="button" data-prev aria-label="Previous project">←</button>
         <p><b data-now>{first.name}</b><span data-count>1 of {PROJECTS.length}</span></p>
         <button type="button" data-next aria-label="Next project">→</button>
       </div>
-      <div class="ws-steps" data-steps role="group" aria-label="Steps">
+      <div class="tree-steps" data-steps role="group" aria-label="Steps">
         {
           first.steps.map((step, i) => (
             <button type="button" aria-pressed={i === first.tour[0] ? "true" : "false"}>
@@ -50,15 +49,15 @@ const opening = first.steps[first.tour[0]];
           ))
         }
       </div>
-      <div class="ws-say">
+      <div class="tree-say">
         <p data-say>{opening.say}</p>
         <a data-read href={first.href}>Read about {first.name}</a>
       </div>
-      <button type="button" class="ws-play" data-play hidden></button>
+      <button type="button" class="tree-play" data-play hidden></button>
     </div>
   </div>
 
-  <ul class="ws-fallback">
+  <ul class="tree-fallback">
     {
       PROJECTS.map((project) => (
         <li>
@@ -71,34 +70,38 @@ const opening = first.steps[first.tour[0]];
 </section>
 
 <script>
-  // Loaded after the page so the physics library never delays the headline.
-  const root = document.querySelector<HTMLElement>("[data-working-systems]");
+  // Loaded after the page so the leaf layout never delays the headline.
+  const root = document.querySelector<HTMLElement>("[data-project-tree]");
   if (root) {
-    const load = () =>
-      void import("./player").then(({ start }) => start(root));
+    const load = () => void import("./open").then(({ open }) => open(root));
     if (document.readyState === "complete") load();
     else window.addEventListener("load", load, { once: true });
   }
 </script>
 
 <style>
-  .ws {
+  .tree {
+    container-type: inline-size;
     border-bottom: 1px solid var(--rule);
   }
 
-  .ws-head {
+  /* Words on the left, the tree on the right standing on the panel's edge. */
+  .tree-stage {
     box-sizing: border-box;
     max-width: var(--w-page);
     margin-inline: auto;
-    padding: var(--s-5) var(--s-6) 0;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--s-6);
-    align-items: start;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
   }
 
-  .ws-title {
-    font-size: clamp(34px, 4.4vw, 52px);
+  .tree-head {
+    box-sizing: border-box;
+    align-self: center;
+    padding: var(--s-5) 0 var(--s-5) var(--s-6);
+  }
+
+  .tree-title {
+    font-size: clamp(34px, 4.4cqw, 56px);
     line-height: 1.05;
     margin: 0 0 var(--s-3);
     max-width: 20em;
@@ -115,18 +118,22 @@ const opening = first.steps[first.tour[0]];
     cursor: pointer;
   }
 
-  .ws button:focus-visible {
+  .tree button:focus-visible {
     outline: none;
     box-shadow: var(--focus-ring);
   }
 
-  .ws-index [role="group"] {
+  .tree-index {
+    margin-top: var(--s-6);
+  }
+
+  .tree-index [role="group"] {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
   }
 
-  .ws-index [data-pick] {
+  .tree-index [data-pick] {
     position: relative;
     min-height: 44px;
     padding-left: var(--s-5);
@@ -135,7 +142,7 @@ const opening = first.steps[first.tour[0]];
     text-align: left;
   }
 
-  .ws-index [aria-pressed="true"]::before {
+  .tree-index [aria-pressed="true"]::before {
     content: "";
     position: absolute;
     left: 0;
@@ -147,8 +154,8 @@ const opening = first.steps[first.tour[0]];
     background: var(--signal);
   }
 
-  .ws-play,
-  .ws-say a {
+  .tree-play,
+  .tree-say a {
     min-height: 44px;
     font-weight: 700;
     color: var(--ink);
@@ -158,14 +165,14 @@ const opening = first.steps[first.tour[0]];
     text-underline-offset: 0.25em;
   }
 
-  .ws-index .ws-play {
+  .tree-index .tree-play {
     margin-left: var(--s-5);
   }
 
-  /* Six rows at touch height push the machine off a laptop's first screen. */
+  /* Six rows at touch height are taller than the tree on a laptop. */
   @media (pointer: fine) {
-    .ws-index [data-pick],
-    .ws-index .ws-play {
+    .tree-index [data-pick],
+    .tree-index .tree-play {
       min-height: 36px;
     }
   }
@@ -173,15 +180,20 @@ const opening = first.steps[first.tour[0]];
   canvas {
     display: block;
     width: 100%;
-    aspect-ratio: 1440 / 380;
-    margin-top: var(--s-2);
+    /* The tree fills the first screen, less the header and the panel. */
+    height: clamp(460px, calc(100svh - 210px), 680px);
+    align-self: end;
+    /* High contrast mode swaps the page's colours but not what is drawn, so the
+       drawing keeps its own ground. */
+    background: var(--paper);
+    forced-color-adjust: none;
   }
 
-  .ws-panel {
+  .tree-panel {
     background: var(--paper-2);
   }
 
-  .ws-panel-inner {
+  .tree-panel-inner {
     box-sizing: border-box;
     max-width: var(--w-page);
     margin-inline: auto;
@@ -192,18 +204,18 @@ const opening = first.steps[first.tour[0]];
     align-items: center;
   }
 
-  .ws-switch,
-  .ws-panel .ws-play {
+  .tree-switch,
+  .tree-panel .tree-play {
     display: none;
   }
 
-  .ws-steps {
+  .tree-steps {
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--s-5);
   }
 
-  .ws-steps :global(button) {
+  .tree-steps :global(button) {
     display: inline-flex;
     align-items: center;
     gap: var(--s-2);
@@ -217,7 +229,7 @@ const opening = first.steps[first.tour[0]];
     cursor: pointer;
   }
 
-  .ws-steps :global(button::before) {
+  .tree-steps :global(button::before) {
     content: "";
     box-sizing: border-box;
     width: 20px;
@@ -226,32 +238,32 @@ const opening = first.steps[first.tour[0]];
     border-radius: 50%;
   }
 
-  .ws-steps :global(button[aria-pressed="true"]::before) {
+  .tree-steps :global(button[aria-pressed="true"]::before) {
     background: var(--signal);
     box-shadow: inset 0 0 0 3px var(--paper-2);
   }
 
-  .ws-steps :global(button:focus-visible) {
+  .tree-steps :global(button:focus-visible) {
     outline: none;
     box-shadow: var(--focus-ring);
   }
 
-  .ws-say p {
+  .tree-say p {
     margin: 0;
     line-height: 1.5;
   }
 
   /* Room for the longest caption, so a new step does not move the page. */
-  .ws-say [data-say] {
+  .tree-say [data-say] {
     min-height: 3em;
   }
 
-  .ws-say a {
+  .tree-say a {
     display: inline-flex;
     align-items: center;
   }
 
-  .ws-fallback {
+  .tree-fallback {
     display: none;
     list-style: none;
     max-width: var(--w-page);
@@ -260,62 +272,75 @@ const opening = first.steps[first.tour[0]];
   }
 
   @media (scripting: none) {
-    .ws-live {
+    .tree-live {
       display: none !important;
     }
-    .ws-fallback {
+    .tree-fallback {
       display: block;
     }
   }
 
-  @media (max-width: 960px) {
-    .ws-say [data-say] {
+  /* High contrast mode drops the yellow that marks the chosen ones. */
+  @media (forced-colors: active) {
+    .tree-index [aria-pressed="true"]::before,
+    .tree-steps :global(button[aria-pressed="true"]::before) {
+      background: Highlight;
+    }
+  }
+
+  @container (max-width: 960px) {
+    .tree-say [data-say] {
       min-height: 4.5em;
     }
   }
 
-  @media (max-width: 680px) {
-    .ws-head {
+  @container (max-width: 680px) {
+    .tree-stage {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .tree-head {
       padding: var(--s-5) var(--s-4) 0;
     }
-    .ws-index {
+    .tree-index {
       display: none;
     }
     canvas {
+      height: auto;
+      min-height: 0;
       aspect-ratio: 390 / 410;
       max-height: 480px;
+      margin-top: var(--s-2);
     }
-    .ws-panel-inner {
+    .tree-panel-inner {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--s-3);
       padding: var(--s-3) var(--s-4) var(--s-4);
     }
-    .ws-switch {
+    .tree-switch {
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
-    .ws-switch button {
+    .tree-switch button {
       width: 44px;
       height: 44px;
       font-size: 22px;
     }
-    .ws-switch p {
+    .tree-switch p {
       margin: 0;
       text-align: center;
       font-size: 20px;
       line-height: 1.2;
     }
-    .ws-switch span {
+    .tree-switch span {
       display: block;
       font-size: 13px;
       color: var(--ink-soft);
     }
-    .ws-say [data-say] {
+    .tree-say [data-say] {
       min-height: 6em;
     }
-    .ws-panel .ws-play:not([hidden]) {
+    .tree-panel .tree-play:not([hidden]) {
       display: inline-block;
       justify-self: start;
     }

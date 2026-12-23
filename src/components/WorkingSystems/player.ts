@@ -1,33 +1,61 @@
-// The controls around the machine: pick a project, step through it, pause, and
-// one play-through that stops by itself.
+// The controls around a drawing: pick a project, step through it, pause, and one
+// play-through that stops by itself.
 
-import { Machine } from "./machine";
-import { PROJECTS } from "./scenes";
+/** What the controls need from whatever draws the steps. */
+export interface Drawing<Step> {
+  /** At rest, so the play-through may move on. */
+  readonly done: boolean;
+  /** `still` shows the finished step without moving anything on the way. */
+  show(step: Step, still: boolean): void;
+  stop(): void;
+  run(): void;
+}
+
+interface StepText {
+  name: string;
+  /** The caption. */
+  say: string;
+  /** What the finished drawing shows, for a screen reader. */
+  alt: string;
+}
+
+export interface Showcase<Step extends StepText> {
+  name: string;
+  href: string;
+  steps: Step[];
+  /** The steps the play-through shows, in order. */
+  tour: number[];
+}
 
 /** Quiet time on a finished scene before the play-through moves on. */
 const DWELL = 2500;
 const POLL = 250;
-/** Every project and step the play-through shows, in order. */
-const TOUR = PROJECTS.flatMap(({ tour }, project) =>
-  tour.map((step): [number, number] => [project, step]),
-);
 
-export function start(root: HTMLElement) {
+/** A page with one project leaves out its picker, arrows and "Read about" link. */
+export function start<Step extends StepText>(
+  root: HTMLElement,
+  projects: Showcase<Step>[],
+  draw: (canvas: HTMLCanvasElement) => Drawing<Step>,
+) {
+  /** Every project and step the play-through shows, in order. */
+  const tour = projects.flatMap(({ tour }, project) =>
+    tour.map((step): [number, number] => [project, step]),
+  );
   const find = <T extends Element>(selector: string) => {
     const found = root.querySelector<T>(selector);
-    if (!found) throw new Error(`working systems: missing ${selector}`);
+    if (!found) throw new Error(`player: missing ${selector}`);
     return found;
   };
   const canvas = find<HTMLCanvasElement>("canvas");
   const steps = find<HTMLElement>("[data-steps]");
   const say = find<HTMLElement>("[data-say]");
-  const read = find<HTMLAnchorElement>("[data-read]");
-  const now = find<HTMLElement>("[data-now]");
-  const count = find<HTMLElement>("[data-count]");
+  const read = root.querySelector<HTMLAnchorElement>("[data-read]");
+  const now = root.querySelector<HTMLElement>("[data-now]");
+  const count = root.querySelector<HTMLElement>("[data-count]");
   const picks = [...root.querySelectorAll<HTMLButtonElement>("[data-pick]")];
   const plays = [...root.querySelectorAll<HTMLButtonElement>("[data-play]")];
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const machine = new Machine(canvas);
+  const drawing = draw(canvas);
 
   let project = 0;
   let step = 0;
@@ -39,9 +67,11 @@ export function start(root: HTMLElement) {
   const setState = (next: typeof state) => {
     state = next;
     window.clearTimeout(timer);
-    const label = { playing: "Pause", paused: "Play", stopped: "Play all" }[
-      next
-    ];
+    const label = {
+      playing: "Pause",
+      paused: "Play",
+      stopped: projects.length > 1 ? "Play all" : "Play again",
+    }[next];
     for (const button of plays) {
       button.textContent = label;
       button.hidden = reduced.matches;
@@ -49,18 +79,18 @@ export function start(root: HTMLElement) {
   };
 
   const restStep = (p: number) =>
-    reduced.matches ? PROJECTS[p].steps.length - 1 : PROJECTS[p].tour[0];
+    reduced.matches ? projects[p].steps.length - 1 : projects[p].tour[0];
 
   const render = (byVisitor: boolean) => {
-    const current = PROJECTS[project];
+    const current = projects[project];
     for (const pick of picks) {
       pick.setAttribute(
         "aria-pressed",
         String(Number(pick.dataset.pick) === project),
       );
     }
-    now.textContent = current.name;
-    count.textContent = `${project + 1} of ${PROJECTS.length}`;
+    if (now) now.textContent = current.name;
+    if (count) count.textContent = `${project + 1} of ${projects.length}`;
     canvas.setAttribute("aria-label", current.steps[step].alt);
     if (steps.dataset.project !== current.name) {
       steps.dataset.project = current.name;
@@ -80,15 +110,17 @@ export function start(root: HTMLElement) {
     // Announced only when the visitor asked for it, not on every auto advance.
     say.setAttribute("aria-live", byVisitor ? "polite" : "off");
     say.textContent = current.steps[step].say;
-    read.textContent = `Read about ${current.name}`;
-    read.href = current.href;
+    if (read) {
+      read.textContent = `Read about ${current.name}`;
+      read.href = current.href;
+    }
   };
 
   const show = (p: number, s: number, byVisitor = false) => {
     project = p;
     step = s;
     render(byVisitor);
-    machine.show(PROJECTS[p].steps[s].scene, reduced.matches);
+    drawing.show(projects[p].steps[s], reduced.matches);
   };
 
   const choose = (p: number, s: number) => {
@@ -99,14 +131,14 @@ export function start(root: HTMLElement) {
   const advance = () => {
     let quiet = 0;
     const poll = () => {
-      quiet = machine.done ? quiet + POLL : 0;
+      quiet = drawing.done ? quiet + POLL : 0;
       if (quiet < DWELL) {
         timer = window.setTimeout(poll, POLL);
         return;
       }
       turn++;
-      if (turn < TOUR.length) {
-        show(...TOUR[turn]);
+      if (turn < tour.length) {
+        show(...tour[turn]);
         advance();
       } else {
         setState("stopped");
@@ -125,8 +157,8 @@ export function start(root: HTMLElement) {
     ["[data-prev]", -1],
     ["[data-next]", 1],
   ] as const) {
-    find<HTMLButtonElement>(selector).addEventListener("click", () => {
-      const p = (project + by + PROJECTS.length) % PROJECTS.length;
+    root.querySelector(selector)?.addEventListener("click", () => {
+      const p = (project + by + projects.length) % projects.length;
       choose(p, restStep(p));
     });
   }
@@ -134,16 +166,16 @@ export function start(root: HTMLElement) {
     button.addEventListener("click", () => {
       if (state === "playing") {
         setState("paused");
-        machine.stop();
+        drawing.stop();
         return;
       }
       if (state === "paused") {
         setState("playing");
-        machine.run();
+        drawing.run();
       } else {
         setState("playing");
         turn = 0;
-        show(...TOUR[turn]);
+        show(...tour[turn]);
       }
       advance();
     });
