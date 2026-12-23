@@ -132,9 +132,10 @@ body {
 }
 
 /* ─── Page title and reading column ──────────────────────────────────────
-   Notes, About, the colophon and the not-found page share these two. `.reading`
-   sits on the same element as `.prose` and must stay below it: the selectors
-   weigh the same, so order decides. */
+   `.t-title` opens notes, About, the colophon and the not-found page. `.reading`
+   is the larger text of notes, About and the colophon. Notes and the colophon
+   put it on the same element as `.prose`, so it must stay below: the selectors
+   weigh the same and order decides. */
 
 .t-title {
   font-family: var(--font-display);
