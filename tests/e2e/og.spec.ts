@@ -24,3 +24,52 @@ test("og.png responds 200 with a PNG body", async ({ request }) => {
   // PNG magic number.
   expect(body.subarray(0, 4).toString("hex")).toBe("89504e47");
 });
+
+// Intent (the captain's approved tree plan): the home page's share picture shows
+// the finished tree, with yellow on the after hours leaves that matter.
+test("the share picture shows the finished tree", async ({ page }) => {
+  await page.goto("/colophon");
+  const seen = await page.evaluate(async () => {
+    const picture = await createImageBitmap(
+      await (await fetch("/og.png")).blob(),
+    );
+    const canvas = new OffscreenCanvas(picture.width, picture.height);
+    const context = canvas.getContext(
+      "2d",
+    ) as OffscreenCanvasRenderingContext2D;
+    context.drawImage(picture, 0, 0);
+    /** Pixels close to a colour inside a box. */
+    const count = (
+      [r, g, b]: number[],
+      x: number,
+      y: number,
+      width: number,
+      height: number,
+    ) => {
+      const { data } = context.getImageData(x, y, width, height);
+      let found = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        const off =
+          Math.abs(data[i] - r) +
+          Math.abs(data[i + 1] - g) +
+          Math.abs(data[i + 2] - b);
+        if (off < 30) found++;
+      }
+      return found;
+    };
+    const yellow = [0xff, 0xd2, 0x1f];
+    const ink = [0xf5, 0xf5, 0xf7];
+    return {
+      size: [picture.width, picture.height],
+      // The words' side, the after hours side of the tree, and its trunk.
+      yellowByWords: count(yellow, 0, 0, 600, 630),
+      yellowAfterHours: count(yellow, 960, 100, 200, 370),
+      trunk: count(ink, 870, 480, 40, 60),
+    };
+  });
+  expect(seen.size).toEqual([1200, 630]);
+  expect(seen.yellowByWords).toBe(0);
+  expect(seen.yellowAfterHours).toBeGreaterThan(2000);
+  // A 26 px trunk or thicker runs through the whole 60 px of that box.
+  expect(seen.trunk).toBeGreaterThan(1200);
+});

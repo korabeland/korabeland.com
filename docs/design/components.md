@@ -123,7 +123,7 @@ Ordered most-reusable first. Import paths are relative to `src/`.
 
 `components/StatusChip/StatusChip.astro` — the single status / availability
 primitive. Consolidated three drifted inline copies (hero dot, about dot, ledger
-chip). Consumers: `index.astro`, `about.astro`, `for/[slug].astro`,
+chip). Consumers: `index.astro`, `about.astro`,
 `ProjectLedger`, `ExperienceLedger`.
 
 **Use when** you need to show a status word whose colour carries meaning. The
@@ -216,14 +216,14 @@ Storage/attribute contract is locked across units — see `src/lib/shift.ts` and
 `components/SectionHead.astro` — the section-head grammar (`DESIGN.md` §4): a
 `t-label` `<h2>` over a 1px `--ink` underline, with an optional more-link
 on the right. Consumers: `index.astro` (recent notes, close),
-`ProjectLedger`, `ExperienceLedger`, `for/[slug]` (selected work), `CaseStudy`
+`ProjectLedger`, `ExperienceLedger`, `CaseStudy`
 (outcome / field log / reflection), `about.astro` (hiring details, how I
 operate), `SkillsSection`, `AskSection`. Previously re-implemented near-verbatim
 at each of those sites.
 
 **Use when** opening any content section with the underlined heading.
-Don't hand-roll the pattern again; different heading treatments (e.g. the
-tailored CTA's top-rule head) are different patterns, not variants of this one.
+Don't hand-roll the pattern again; a different heading treatment is a different
+pattern, not a variant of this one.
 
 **Props**
 
@@ -243,8 +243,8 @@ component's root): `--section-head-margin` (e.g. `0 0 var(--s-5)`).
 
 `components/ProjectLedger/index.astro` — the outcome-ledger list (`title ·
 body-size outcome with a bold headline metric · optional status chip`).
-One component serving the homepage bands, `/work`, and `/lab` (previously
-hand-duplicated). Leading numeric tokens are split via `format-outcome.ts` so
+One component serving the homepage bands, `/work`, `/lab` and the selected work
+on `/for/[slug]`. Leading numeric tokens are split via `format-outcome.ts` so
 rows with a headline number highlight it while nonnumeric
 outcomes render unhighlighted. Route-agnostic: the caller supplies `href`.
 
@@ -262,7 +262,7 @@ does; work items omit it.
 | `moreLink` | `{ href, label }` | — | Home-only "All case studies →" link |
 | `emptyMessage` | `string` | — (required) | Empty-state copy; differs per surface, kept verbatim |
 | `stagger` | `boolean` | `false` | Home-only per-row stagger-in reveal |
-| `tiles` | `boolean` | `false` | `/work` only: panels, each with its project's [machine](#workingsystems) as a still picture |
+| `tiles` | `boolean` | `false` | `/work` and `/for/[slug]`: panels, each with its project's [machine](#workingsystems) as a still picture |
 
 **Panels** — a row finds its machine by matching `href` against `PROJECTS` in
 `WorkingSystems/scenes.ts`, so adding a machine there adds its picture here. A
@@ -451,6 +451,11 @@ each project. Consumer: `index.astro`.
 and settles the tree; d3-force keeps the leaves apart), `paint.ts` (how each part
 looks, in the current palette) and `open.ts` (joins the tree to the
 [player](#workingsystems)). `open.ts` loads after the page does, as one file.
+
+**Share picture**: `picture.ts` writes the finished tree (AI Chatbot's "After")
+as SVG at build time, with the same shapes, leaf forces and painting as the page,
+and `pages/og.png.ts` sets it beside the name. It draws limbs and leaves only,
+which is all that shape has.
 
 **Shapes**: a shape is limbs in numbered slots, leaves, and extras such as the
 ground or the cutoff line, all in a 700 by 720 box. A limb bends into the one that

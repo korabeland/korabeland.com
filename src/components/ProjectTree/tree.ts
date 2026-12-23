@@ -38,7 +38,7 @@ import {
 /** Milliseconds in one frame of movement, whatever the screen's own rate. */
 const FRAME = 16.6;
 /** Frames a finished shape takes to work out, with nothing shown on the way. */
-const SETTLE = 240;
+export const SETTLE = 240;
 /** Under this many pixels the canvas is a phone's, and takes half the leaves. */
 const PHONE = 520;
 
@@ -74,6 +74,58 @@ interface MovingLimb {
   to: Required<Limb>;
   now: Required<Limb>;
 }
+
+// The share picture settles the same leaves at build time, with no canvas, so
+// what decides a finished tree's look is exported.
+
+export const leafRadius = (count: number) => 9.9 * Math.sqrt(300 / count);
+
+/** The space a leaf in its place keeps to itself. */
+export const leafRoom = (radius: number, leafScale: number, place: Leaf) =>
+  radius * leafScale * (place.size ?? 1.04);
+
+/** A held leaf's angle: away from its branch, never quite the same twice. */
+export const heldAngle = (
+  { facing }: Leaf,
+  { x, y, tilt }: { x: number; y: number; tilt: number },
+) =>
+  typeof facing === "number"
+    ? facing + tilt * 0.12
+    : Math.atan2(y - facing[1], x - facing[0]) + tilt * 0.45;
+
+/** d3-force keeps leaves apart while drawing each towards its place. */
+export function leafForces<
+  T extends SimulationNodeDatum & {
+    place: Leaf;
+    radius: number;
+    state: string;
+  },
+>(hold: () => number) {
+  return forceSimulation<T>()
+    .stop()
+    .velocityDecay(0.38)
+    .force(
+      "apart",
+      forceCollide<T>((leaf) => leaf.radius)
+        .strength(0.8)
+        .iterations(2),
+    )
+    .force(
+      "across",
+      forceX<T>((leaf) => leaf.place.x).strength((leaf) =>
+        leaf.state === "held" ? 0.055 * hold() : 0,
+      ),
+    )
+    .force(
+      "up",
+      forceY<T>((leaf) => leaf.place.y).strength((leaf) =>
+        leaf.state === "held" ? 0.075 * hold() : 0,
+      ),
+    );
+}
+
+/** How hot the simulation runs `done` ticks into settling a still shape. */
+export const settleAlpha = (done: number) => Math.max(0.03, 1 - done / 180);
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
@@ -156,27 +208,7 @@ export class Tree implements Drawing<Step> {
   private scale = 1;
   private offset = { x: 0, y: 0 };
   private readonly context: CanvasRenderingContext2D;
-  private readonly simulation = forceSimulation<MovingLeaf>()
-    .stop()
-    .velocityDecay(0.38)
-    .force(
-      "apart",
-      forceCollide<MovingLeaf>((leaf) => leaf.radius)
-        .strength(0.8)
-        .iterations(2),
-    )
-    .force(
-      "across",
-      forceX<MovingLeaf>((leaf) => leaf.place.x).strength((leaf) =>
-        leaf.state === "held" ? 0.055 * this.shape.hold : 0,
-      ),
-    )
-    .force(
-      "up",
-      forceY<MovingLeaf>((leaf) => leaf.place.y).strength((leaf) =>
-        leaf.state === "held" ? 0.075 * this.shape.hold : 0,
-      ),
-    );
+  private readonly simulation = leafForces<MovingLeaf>(() => this.shape.hold);
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     const context = canvas.getContext("2d");
@@ -250,7 +282,7 @@ export class Tree implements Drawing<Step> {
     const shape = this.step?.shape(count);
     if (!shape) return;
     this.shape = shape;
-    this.leafRadius = 9.9 * Math.sqrt(300 / count);
+    this.leafRadius = leafRadius(count);
     this.time = 0;
     this.grown = this.still ? 1 : 0;
     this.bent = 1;
@@ -340,7 +372,7 @@ export class Tree implements Drawing<Step> {
     const slice = () => {
       const until = performance.now() + 10;
       while (done < SETTLE && performance.now() < until) {
-        this.simulation.alpha(Math.max(0.03, 1 - done / 180)).tick();
+        this.simulation.alpha(settleAlpha(done)).tick();
         done++;
       }
       if (done < SETTLE) {
@@ -532,12 +564,9 @@ export class Tree implements Drawing<Step> {
   private aim(leaf: MovingLeaf): number {
     const { facing } = leaf.place;
     if (leaf.state === "waiting") return leaf.angle ?? 0;
-    if (typeof facing !== "number") {
-      return (
-        Math.atan2(leaf.y - facing[1], leaf.x - facing[0]) + leaf.tilt * 0.45
-      );
+    if (leaf.state === "held" || typeof facing !== "number") {
+      return heldAngle(leaf.place, leaf);
     }
-    if (leaf.state === "held") return facing + leaf.tilt * 0.12;
     const flutter = Math.sin(leaf.fallen * 9 + leaf.chance * 6) * 1.6;
     return facing + (1 - leaf.fallen) * flutter;
   }
@@ -549,10 +578,8 @@ export class Tree implements Drawing<Step> {
       // A leaf crossing the tree slips between the others.
       leaf.radius =
         state === "held"
-          ? this.leafRadius *
-            this.leafScale *
+          ? leafRoom(this.leafRadius, this.leafScale, place) *
             grown *
-            (place.size ?? 1.04) *
             (far ? 0.3 : 1)
           : 0;
     }

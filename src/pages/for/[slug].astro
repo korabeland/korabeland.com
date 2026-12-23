@@ -6,9 +6,8 @@
 
 import type { GetStaticPaths } from "astro";
 import ExperienceLedger from "../../components/ExperienceLedger/ExperienceLedger.astro";
-import SectionHead from "../../components/SectionHead.astro";
+import ProjectLedger from "../../components/ProjectLedger/index.astro";
 import SkillsSection from "../../components/SkillsSection/SkillsSection.astro";
-import StatusChip from "../../components/StatusChip/StatusChip.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import {
   projectHref,
@@ -34,6 +33,18 @@ const intro = page.intro
   .split(/\n{2,}/)
   .map((p) => p.trim())
   .filter(Boolean);
+
+// Side projects say what state they are in; work projects carry no chip.
+const ledgerItems = page.projects.map((p) => ({
+  slug: p.slug,
+  title: p.title,
+  outcome: p.outcome,
+  href: projectHref(p),
+  ...(p.category === "side" && {
+    status: projectStatus(p),
+    statusLabel: projectStatusLabel(p),
+  }),
+}));
 ---
 
 <BaseLayout
@@ -41,39 +52,28 @@ const intro = page.intro
   description={`A tailored overview of Korab Eland's work, prepared for ${page.displayName}.`}
   noindex={true}
 >
-  <div class="tailored">
+  <article class="tailored">
     <header class="tailored-head">
-      <h1 class="t-label tailored-eyebrow">prepared for {page.displayName}</h1>
-      <div class="tailored-intro">
-        {intro.map((para) => <p>{para}</p>)}
-      </div>
+      <h1 class="t-title">Prepared for {page.displayName}</h1>
     </header>
+
+    <div class="reading tailored-intro">
+      {intro.map((para) => <p>{para}</p>)}
+    </div>
 
     {page.experience.length > 0 && <ExperienceLedger roles={page.experience} />}
 
     {
-      page.projects.length > 0 && (
-        <section class="tailored-work" aria-labelledby="tailored-work-heading">
-          <SectionHead id="tailored-work-heading" text="Selected work" />
-          <ol class="tailored-ledger">
-            {page.projects.map((p) => (
-              <li class="tailored-row">
-                <a class="tailored-link" href={projectHref(p)}>
-                  <span class="tailored-name">{p.title}</span>
-                  <span class="t-mono tailored-datum">{p.outcome}</span>
-                  {p.category === "side" && (
-                    <StatusChip
-                      status={projectStatus(p)}
-                      variant="chip"
-                      label={projectStatusLabel(p)}
-                      wrapLabel
-                    />
-                  )}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </section>
+      ledgerItems.length > 0 && (
+        <div class="tailored-work">
+          <ProjectLedger
+            items={ledgerItems}
+            headingText="Selected work"
+            headingId="tailored-work-heading"
+            emptyMessage=""
+            tiles
+          />
+        </div>
       )
     }
 
@@ -85,122 +85,71 @@ const intro = page.intro
       )
     }
 
-    <section class="tailored-cta" aria-labelledby="tailored-cta-heading">
-      <h2 id="tailored-cta-heading" class="t-label">Get in touch</h2>
-      <p class="tailored-cta-body">
-        If this is the shape of what you need, I'd welcome a conversation.
-      </p>
-      <p class="t-mono tailored-contact">
+    <section class="reading tailored-cta" aria-labelledby="tailored-cta-heading">
+      <h2 id="tailored-cta-heading">Get in touch</h2>
+      <p>If this is the shape of what you need, I'd welcome a conversation.</p>
+      <p class="ink-links">
         <a href="mailto:hello@korabeland.com">hello@korabeland.com</a> ·
         <a href="https://www.linkedin.com/in/korabeland" rel="me">LinkedIn</a>
       </p>
       <p class="tailored-home"><a href="/">← Korab Eland</a></p>
     </section>
-  </div>
+  </article>
 </BaseLayout>
 
 <style>
+  /* About's layout: the title at page width, then one centred reading column.
+     The work panels run to the index width, as on /work. */
   .tailored {
-    max-width: var(--w-prose);
-    margin-inline: auto;
-    padding: var(--s-7) var(--s-4) var(--s-8);
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-7);
+    --section-head-margin: 0 0 var(--s-4);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--w-prose)) minmax(0, 1fr);
+    padding: var(--s-5) var(--s-4) var(--s-8);
   }
 
-  .tailored-eyebrow {
-    color: var(--ink-soft);
-    margin: 0 0 var(--s-4);
+  .tailored > :global(*) {
+    grid-column: 2;
   }
 
-  .tailored-intro {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-4);
+  .tailored > .tailored-head,
+  .tailored > .tailored-work {
+    grid-column: 1 / -1;
   }
-  .tailored-intro p {
-    font-size: 18px;
-    line-height: 1.6;
-    color: var(--ink);
-    max-width: 60ch;
-    margin: 0;
+
+  .tailored-head {
+    margin-bottom: var(--s-7);
+  }
+
+  /* A long company name wraps rather than widening the page. */
+  .tailored-head h1 {
+    overflow-wrap: anywhere;
+  }
+
+  .tailored-intro > :last-child {
+    margin-bottom: 0;
   }
 
   .tailored-work {
-    --section-head-margin: 0 0 var(--s-4);
+    width: 100%;
+    max-width: var(--w-shell);
+    margin-inline: auto;
   }
 
-  .tailored-ledger {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .tailored-row {
-    border-bottom: 1px solid var(--rule);
-  }
-  .tailored-link {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
-    align-items: baseline;
-    gap: var(--s-5);
-    padding: var(--s-4) var(--s-2);
-    text-decoration: none;
-    transition: background 150ms ease;
-  }
-  @media (hover: hover) {
-    .tailored-link:hover {
-      background: var(--paper-2);
-    }
-  }
-  .tailored-name {
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: 17px;
-    color: var(--ink);
-    line-height: 1.35;
-  }
-  .tailored-datum {
-    text-transform: none;
-    color: var(--ink-soft);
+  .tailored > :global(section),
+  .tailored-work {
+    margin-top: var(--s-8);
   }
 
-  .tailored-cta {
-    border-top: 1px solid var(--rule);
-    padding-top: var(--s-5);
+  .tailored-cta h2 {
+    margin-top: 0;
   }
-  .tailored-cta .t-label {
-    display: block;
-    margin: 0 0 var(--s-3);
-    color: var(--ink-soft);
-  }
-  .tailored-cta-body {
+
+  .tailored-cta .tailored-home {
+    margin: var(--s-7) 0 0;
     font-size: 16px;
-    line-height: 1.6;
-    color: var(--ink-soft);
-    max-width: 54ch;
-    margin: 0 0 var(--s-4);
   }
-  .tailored-contact {
-    text-transform: none;
-    margin: 0 0 var(--s-5);
-  }
-  .tailored-contact a {
-    color: var(--ink-soft);
-    text-decoration: none;
-    border-bottom: 1px solid var(--rule);
-    transition:
-      color 150ms ease,
-      border-color 150ms ease;
-  }
-  .tailored-contact a:hover,
-  .tailored-contact a:focus-visible {
-    color: var(--ink);
-    border-bottom-color: var(--signal-edge);
-  }
+
   .tailored-home a {
-    font-family: var(--font-body);
-    font-size: 12px;
     color: var(--ink-soft);
     text-decoration: none;
   }
@@ -210,12 +159,8 @@ const intro = page.intro
   }
 
   @media (max-width: 680px) {
-    .tailored-link {
-      grid-template-columns: 1fr auto;
-    }
-    .tailored-datum {
-      grid-column: 1 / -1;
-      order: 3;
+    .tailored .reading {
+      --prose-size: 18px;
     }
   }
 </style>

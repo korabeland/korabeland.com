@@ -3,12 +3,16 @@ import { resolve } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import type { APIRoute } from "astro";
 import satori from "satori";
+import { finishedTree } from "../components/ProjectTree/picture";
 
 // Prerendered by default under `output: "static"` — emitted as a static
 // /og.png at build time, so satori + resvg never reach the server function.
 
+// The home page's finished tree beside the name, on the night shift's black. The
+// accent is only on the tree's one group that matters.
+
 // Load Atkinson Hyperlegible Next WOFFs once at module init — avoids re-reading on
-// each request. Black ground with one accent mark beside the name.
+// each request.
 // Keep the Buffers as-is: `.buffer` would hand satori the whole underlying
 // (possibly pooled) ArrayBuffer, not just this file's bytes.
 const sans400 = readFileSync(
@@ -28,95 +32,106 @@ const sans800 = readFileSync(
 // object and cast via unknown since the runtime shape is correct.
 type SatoriInput = Parameters<typeof satori>[0];
 
+/** tokens.css, night shift. */
+const NIGHT = {
+  paper: "#000000",
+  ink: "#f5f5f7",
+  signal: "#ffd21f",
+  signalEdge: "#ffd21f",
+  onSignal: "#111111",
+  font: "Atkinson Hyperlegible Next",
+};
+
+/** Pixels in one tree unit, and where the tree's 700 by 720 box starts. */
+const SCALE = 0.76;
+const TREE = { left: 624, top: 630 - 62 - 720 * SCALE };
+
+const text = (style: Record<string, unknown>, children: string) => ({
+  type: "div",
+  props: {
+    style: { fontFamily: NIGHT.font, position: "absolute", ...style },
+    children,
+  },
+});
+
 export const GET: APIRoute = async () => {
+  const tree = finishedTree(NIGHT, SCALE);
+  const drawing = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><g transform="translate(${TREE.left} ${TREE.top}) scale(${SCALE})">${tree.paths}</g></svg>`;
+
   const vnode = {
     type: "div",
     props: {
       style: {
         display: "flex",
-        flexDirection: "column",
-        alignItems: "flex-start",
-        justifyContent: "center",
         width: "1200px",
         height: "630px",
-        background: "#000000",
-        padding: "80px 96px",
+        background: NIGHT.paper,
         position: "relative",
       },
       children: [
-        // Accent mark
+        // The ground the tree stands on
+        text(
+          {
+            left: "80px",
+            top: "571px",
+            width: "1040px",
+            height: "1px",
+            background: "#2e2e33",
+          },
+          "",
+        ),
         {
-          type: "div",
+          type: "img",
           props: {
-            style: {
-              width: "40px",
-              height: "40px",
-              borderRadius: "20px",
-              background: "#ffd21f",
-              marginBottom: "36px",
-            },
+            src: `data:image/svg+xml;base64,${Buffer.from(drawing).toString("base64")}`,
+            width: 1200,
+            height: 630,
+            style: { position: "absolute", left: 0, top: 0 },
           },
         },
-        // Wordmark
-        {
-          type: "div",
-          props: {
-            style: {
-              fontFamily: "Atkinson Hyperlegible Next",
-              fontSize: "92px",
-              fontWeight: 800,
-              color: "#f5f5f7",
-              letterSpacing: "-0.02em",
-              lineHeight: 1,
-              marginBottom: "28px",
-            },
-            children: "Korab Eland",
-          },
-        },
-        // Positioning line
-        {
-          type: "div",
-          props: {
-            style: {
-              fontFamily: "Atkinson Hyperlegible Next",
-              fontSize: "26px",
-              fontWeight: 400,
-              color: "#a5a5ab",
-              lineHeight: 1.4,
-            },
-            children: "I turn ambiguous problems into systems that ship.",
-          },
-        },
-        // Collar rule + domain — absolute bottom, full width
-        {
-          type: "div",
-          props: {
-            style: {
-              position: "absolute",
-              bottom: "52px",
-              left: "96px",
-              right: "96px",
+        ...tree.labels.map(({ x, y, text: label }) =>
+          text(
+            {
+              left: `${TREE.left + x * SCALE - 110}px`,
+              top: `${TREE.top + y * SCALE - 14}px`,
+              width: "220px",
               display: "flex",
-              justifyContent: "flex-end",
-              alignItems: "center",
-              borderTop: "1px solid #2e2e33",
-              paddingTop: "20px",
+              justifyContent: "center",
+              fontSize: "22px",
+              fontWeight: 800,
+              color: NIGHT.ink,
+              lineHeight: 1.25,
             },
-            children: [
-              {
-                type: "div",
-                props: {
-                  style: {
-                    fontFamily: "Atkinson Hyperlegible Next",
-                    fontSize: "15px",
-                    color: "#8e8e94",
-                  },
-                  children: "korabeland.com",
-                },
-              },
-            ],
+            label,
+          ),
+        ),
+        text(
+          {
+            left: "80px",
+            top: "176px",
+            fontSize: "80px",
+            fontWeight: 800,
+            color: NIGHT.ink,
+            letterSpacing: "-0.02em",
+            lineHeight: 1,
           },
-        },
+          "Korab Eland",
+        ),
+        text(
+          {
+            left: "80px",
+            top: "292px",
+            width: "460px",
+            fontSize: "36px",
+            color: "#a5a5ab",
+            lineHeight: 1.35,
+          },
+          "I turn ambiguous problems into systems that ship.",
+        ),
+        text(
+          { left: "80px", top: "584px", fontSize: "20px", color: "#8e8e94" },
+          "korabeland.com",
+        ),
       ],
     },
   } as unknown as SatoriInput;
