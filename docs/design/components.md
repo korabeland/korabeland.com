@@ -446,7 +446,7 @@ the only real figures are in the captions.
 
 `components/Portrait/index.astro` — the day/night illustrated-portrait
 `<picture>` pair, selected by CSS off `data-time` with a client-managed hold
-while the incoming image loads (orange field by night, blue by day). Consumers:
+while the incoming image loads (near-black field by night, off-white by day, matching the panel colour). Consumers:
 `about.astro`.
 
 **Props** — `sizes` (required, per-surface), `alt` (default "Illustrated portrait
