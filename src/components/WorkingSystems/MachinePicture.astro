@@ -1,0 +1,32 @@
+---
+// MachinePicture: one project's machine at its last step, as a still picture.
+// It needs no script and follows the theme. Give it a `--paper-2` panel.
+import type { Project } from "./scenes";
+import { stillPicture } from "./still";
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const step = project.steps[project.steps.length - 1];
+const scene = step.scene("compact");
+/** Stage units: 12px on screen in the narrowest picture, a 320px phone's. */
+const LABEL_SIZE = 19;
+---
+
+<svg
+  class="machine-picture"
+  viewBox={`0 0 ${scene.W} ${scene.H}`}
+  role="img"
+  aria-label={step.alt}
+  set:html={stillPicture(scene, LABEL_SIZE)}
+/>
+
+<style>
+  .machine-picture {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

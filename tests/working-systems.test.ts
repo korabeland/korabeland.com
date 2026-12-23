@@ -9,11 +9,14 @@
 // A step picked before the one it carries on from is done must still end where
 // its caption says. AI SMS Pilot's leads must land the same in every browser: one
 // processor's rounding once left a lead outside its bin.
+// The work list's still pictures (the approved rebrand: "machine pictures in the
+// list") show each project's machine as its last step leaves it.
 // Runs the real physics for every step on both stages.
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { HOLDOUT_SPLIT } from "../src/components/SmsPilotStory/data";
 import { type Layout, PROJECTS } from "../src/components/WorkingSystems/scenes";
 import { LIMIT, Sim } from "../src/components/WorkingSystems/sim";
+import { stillPicture } from "../src/components/WorkingSystems/still";
 
 const LAYOUTS: Layout[] = ["wide", "compact"];
 const [chatbot, tiering, scoring, texting, moving] = PROJECTS;
@@ -238,4 +241,47 @@ describe.each(LAYOUTS)("%s stage", (layout) => {
     expect(rest).toHaveLength(7);
     for (const { lean } of rest) expect(lean).toBeLessThan(3);
   });
+});
+
+describe("still pictures", () => {
+  it.each(PROJECTS.filter(({ href }) => href.startsWith("/work/")))(
+    "$name's shows every ball and its mark where the last step leaves them, and every label",
+    ({ steps }) => {
+      const last = steps[steps.length - 1];
+      const { scene, balls } = settle(last, "compact");
+      const picture = new DOMParser().parseFromString(
+        `<svg xmlns="http://www.w3.org/2000/svg">${stillPicture(scene, 19)}</svg>`,
+        "image/svg+xml",
+      );
+      const centres = Array.from(
+        picture.querySelectorAll("circle, path"),
+        (shape) => {
+          const at = (name: string) => Number(shape.getAttribute(name));
+          if (shape.tagName === "circle") return { x: at("cx"), y: at("cy") };
+          const corners = (shape.getAttribute("d") ?? "")
+            .split(/[MLZ]/)
+            .filter(Boolean)
+            .map((corner) => corner.split(" ").map(Number));
+          const middle = (axis: number) =>
+            corners.reduce((sum, corner) => sum + corner[axis], 0) /
+            corners.length;
+          return { x: middle(0), y: middle(1) };
+        },
+      );
+      expect(balls.length).toBeGreaterThan(0);
+      // Two shapes each: the ball, and the mark that tells its group apart.
+      expect(
+        balls.filter(
+          ({ x, y }) =>
+            centres.filter((c) => Math.hypot(c.x - x, c.y - y) < 0.2).length !==
+            2,
+        ),
+      ).toEqual([]);
+      expect(
+        Array.from(picture.querySelectorAll("text"), (t) => t.textContent),
+      ).toEqual(
+        expect.arrayContaining(scene.labels.flatMap(({ lines }) => lines)),
+      );
+    },
+  );
 });
