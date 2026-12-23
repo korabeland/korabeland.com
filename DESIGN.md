@@ -49,11 +49,6 @@ typography:
     fontWeight: 800
     lineHeight: 1.25
     letterSpacing: -0.01em
-  lede:
-    fontFamily: Atkinson Hyperlegible Next
-    fontSize: 18px
-    fontWeight: 400
-    lineHeight: 1.55
   body-lg:
     fontFamily: Atkinson Hyperlegible Next
     fontSize: 17px
@@ -244,7 +239,7 @@ Contrast against paper, night / day: `--ink` 19.29 / 18.88, `--ink-soft` 8.57 / 
 - `--font-code` is the system monospace, for real code only. No monospace web font ships, and labels, numbers and status text use the body face with `font-variant-numeric: tabular-nums` wherever digits align.
 - **Sentence case.** No `text-transform: uppercase` and no added letter spacing on labels. Data from content and git keeps the case it was written in.
 - Nothing below 12px.
-- Italic is rare: ledes and quotes only.
+- Italic is rare: quotes only.
 - A metric-matched Arial fallback ("Atkinson Fallback", `src/styles/global.css`) keeps the font swap from shifting layout.
 
 ## 4. Layout grammar
@@ -256,9 +251,12 @@ Contrast against paper, night / day: `--ink` 19.29 / 18.88, `--ink-soft` 8.57 / 
 - **Fact strip**: top of each work case study, Role / Team / Span / Result in a bordered grid. Lab projects omit it.
 - **Results strip**: a short selection of outcome metrics follows the intro and, on work case studies, the fact strip. The full metrics block stays after the story, with measurement details.
 - **Section head**: a label heading over a 1px `--ink` underline, optional more-link on the right. One component (`src/components/SectionHead.astro`).
+- **Page title**: notes, About, the colophon and the not-found page open with a sentence-case label and one very large title at page width (`.t-title`), then a single reading column.
+- **Note facts**: a hairline row above the note's text with its date, reading depth and length.
+- **About**: one column up to 1200px. From there each section puts its label on the left and its detail on the right.
 - Sharp radii (0 default), 1px hairlines, left-aligned everything.
-- **Three content widths** (`--w-prose` 680px, `--w-shell` 960px, `--w-page` 1280px). Prose pages and case-study body copy sit on `--w-prose`; index shells and the case-study header on `--w-shell`; outer chrome on `--w-page`. No other container max-widths; `ch` caps on text blocks are fine.
-- **One mobile stacking breakpoint: 680px.** Custom properties cannot reach `@media`, so it is repeated literally. Sidebar collapses (reading room, 1200px) are a different job, and the fact strip collapses from four columns to two at 800px.
+- **Three content widths** (`--w-prose` 680px, `--w-shell` 960px, `--w-page` 1280px). Prose, note bodies and case-study body copy sit on `--w-prose`; index shells and the case-study header on `--w-shell`; outer chrome, page titles and wide About on `--w-page`. No other container max-widths; `ch` caps on text blocks are fine.
+- **One mobile stacking breakpoint: 680px.** Custom properties cannot reach `@media`, so it is repeated literally. Note, About and colophon text keeps the title's left edge below 1024px and centres above it. About's two label columns appear at 1200px, a different job, and the fact strip collapses from four columns to two at 800px.
 
 ## 5. Elevation & depth
 
@@ -314,4 +312,4 @@ WCAG AA contrast, skip link, visible focus ring, 44px touch targets, keyboard na
 
 ---
 
-*History: v1 Inter and amber "calm front door" (2026-03), trail-map system (2026-04), The Operator's Console (2026-07-03), Working Systems (2026-12-22): white and black surfaces, one yellow accent, Atkinson Hyperlegible Next, sentence case and a drawn day and night toggle, with page layouts unchanged.*
+*History: v1 Inter and amber "calm front door" (2026-03), trail-map system (2026-04), The Operator's Console (2026-07-03), Working Systems (2026-12-22): white and black surfaces, one yellow accent, Atkinson Hyperlegible Next, sentence case and a drawn day and night toggle. The notes, About, colophon and not-found layouts followed on 2026-12-23.*
