@@ -864,10 +864,10 @@ the source, not the call site.
 
 ## Coverage & gaps
 
-`src/components` holds 54 component files (27 top-level, 27 sub-components; `.astro` and `.tsx`). This page documents the shared ones and these families:
+`src/components` holds 54 component files: 2 loose files and 52 in 27 folders (`.astro` and `.tsx`). This page covers the shared components and these families:
 the `Explorable` set, `LabTemplate`, `LabToolPage` and the approved lab
 component selections (2026-12-20), `LeadScoringStory` (added 2026-11-18), and `CallTieringStory` and
-`CxStrategyStory`.
+`CxStrategyStory`. It does not yet document AgentFleetDay, AiChatbotStory, ContactLinks, EscalationCalc, EvalsEvidence, EvalsRunFlow, MacMemoryFit or RelocationSystemDiagram.
 
 **Resolved:** the duplicate status chip in `CaseStudy/index.astro` was folded
 into `StatusChip` (styling was already byte-identical); the dead
