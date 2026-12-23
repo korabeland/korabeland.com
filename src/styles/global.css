@@ -63,10 +63,6 @@ body {
   color: var(--ink-soft);
 }
 
-.t-mono.small {
-  font-size: 12px;
-}
-
 .t-label {
   font-family: var(--font-body);
   font-size: 13px;
@@ -74,24 +70,6 @@ body {
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
-}
-
-.lede {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 18px;
-  line-height: 1.55;
-  color: var(--ink-soft);
-}
-
-.prose h1 {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 40px;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  margin-block: var(--s-5) var(--s-4);
 }
 
 .prose h2 {
@@ -151,10 +129,6 @@ body {
   padding: 1px 4px;
   background: var(--paper-2);
   border: 1px solid var(--rule);
-}
-
-.prose header {
-  margin-bottom: var(--s-6);
 }
 
 /* ─── Page title and reading column ──────────────────────────────────────
@@ -426,16 +400,6 @@ body {
   border-color: var(--ink);
   color: var(--ink);
   background: transparent;
-}
-
-/* ─── Tag chip ───────────────────────────────────────────────────────── */
-
-.tag {
-  font-family: var(--font-body);
-  font-size: 12px;
-  padding: 3px 8px;
-  border: 1px solid var(--rule);
-  color: var(--ink-soft);
 }
 
 /* ─── Figure placeholder ─────────────────────────────────────────────── */

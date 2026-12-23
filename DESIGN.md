@@ -49,11 +49,6 @@ typography:
     fontWeight: 800
     lineHeight: 1.25
     letterSpacing: -0.01em
-  lede:
-    fontFamily: Atkinson Hyperlegible Next
-    fontSize: 18px
-    fontWeight: 400
-    lineHeight: 1.55
   body-lg:
     fontFamily: Atkinson Hyperlegible Next
     fontSize: 17px
@@ -244,7 +239,7 @@ Contrast against paper, night / day: `--ink` 19.29 / 18.88, `--ink-soft` 8.57 / 
 - `--font-code` is the system monospace, for real code only. No monospace web font ships, and labels, numbers and status text use the body face with `font-variant-numeric: tabular-nums` wherever digits align.
 - **Sentence case.** No `text-transform: uppercase` and no added letter spacing on labels. Data from content and git keeps the case it was written in.
 - Nothing below 12px.
-- Italic is rare: ledes and quotes only.
+- Italic is rare: quotes only.
 - A metric-matched Arial fallback ("Atkinson Fallback", `src/styles/global.css`) keeps the font swap from shifting layout.
 
 ## 4. Layout grammar

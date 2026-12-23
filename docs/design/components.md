@@ -24,7 +24,7 @@ stale — fix it.
 The system has two layers:
 
 1. **Global CSS primitives** — utility classes in `src/styles/global.css`
-   (`.btn`, `.tag`, `.t-mono`, `.prose`, …). No import; available everywhere.
+   (`.btn`, `.t-mono`, `.prose`, …). No import; available everywhere.
    Use these before reaching for a component.
 2. **Astro components** — `src/components/*`. Some are genuine reusables
    (`StatusChip`, `ProjectLedger`); most are single-owner page sections promoted
@@ -92,13 +92,11 @@ Utility classes from `src/styles/global.css`. No import; use directly in markup.
 | Class | Renders | Use for |
 |---|---|---|
 | `.t-mono` | Body face 13px, `tabular-nums`, `--ink-soft` (no longer monospace; the class name stayed) | Meta, data, status text |
-| `.t-mono.small` | as above at 12px | Tighter captions |
 | `.t-label` | Body face 13px/700 | Section eyebrows (`Experience`, `Outcome`) |
-| `.lede` | Display italic 18px, `--ink-soft` | Opening standfirst |
 | `.t-display` | Display 800, tight tracking | Big headings (paired with clamp size) |
 | `.t-serif` / `.italic-serif` | Display 400 (roman / italic) | Quotes, rare emphasis |
 | `.t-title` | Display 800 at 40 to 80px, `--ink`, capped at 12em | The one `<h1>` on a note, the notes list, About, colophon and the not-found page |
-| `.prose *` | Full article type scale (h1/h2/p/ul/a/code) | Long-form bodies |
+| `.prose *` | Full article type scale (h2/p/ul/a/code) | Long-form bodies |
 | `.prose.reading` | Larger article text: 20px (18px on phones), `--ink` body, numbered lists, quotes, figures | Note bodies, About introduction, colophon body |
 | `.ink-links` | On a container: every link inside is ink with a `--signal` underline | Links outside `.prose`, such as hiring details, certifications and Ask |
 
@@ -109,16 +107,10 @@ Utility classes from `src/styles/global.css`. No import; use directly in markup.
 | `.btn` | Inline button, 1px `--ink` border | `:hover`/`:focus-visible` inverts (ink fill, paper text) |
 | `.btn.ghost` | Recessive button, `--rule` border, `--ink-soft` text | `:hover`/`:focus-visible` promotes border/text to `--ink` |
 | `.sr-only` | Visually hidden, announced to AT | The one site-wide definition — never redeclare per component |
-| `.tag` | 12px pill, `--rule` border, `--ink-soft` | Static; the neutral cousin of `StatusChip --chip` |
 | `.fig` | Diagonal-hatch figure placeholder | Content stand-in |
 | `.pullquote` | Display italic 24px, `--signal-edge` left border | In-article pull quote |
 | `.fn` | Superscript `--ink` footnote anchor | Inline reference marker |
 | `.rule-soft` | 1px `--rule` horizontal divider | Section breaks |
-
-> **`.tag` vs `StatusChip`** — two pill-shaped things, different jobs. `.tag` =
-> neutral metadata (filed-under; no semantic colour). `StatusChip --chip` =
-> *semantic status* where signal/moss carry meaning. Reach for `StatusChip`
-> whenever the colour is supposed to mean something.
 
 ---
 
