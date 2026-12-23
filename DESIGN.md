@@ -254,13 +254,13 @@ Contrast against paper, night / day: `--ink` 19.29 / 18.88, `--ink-soft` 8.57 / 
 - **Home opening**: headline and intro, the project picker, a full-width drawing, then a `--paper-2` panel holding the steps, caption and "Read about" link. Work proof follows directly. On phones the picker becomes previous and next buttons inside the panel.
 - **Outcome ledger**: the home and `/lab` project lists are rows of `name · datum · optional status chip`, hairline-separated, tabular numerals.
 - **Machine panels**: `/work` is the same list as `--paper-2` panels, two across and one on phones. Each panel shows its project's home page machine at its last step, as a still picture, above the name and datum. A project with no machine takes a full-width panel of words.
-- **Case study page**: the title and intro start at the page's left edge, up to 80px. Everything under them sits in one centred reading column, body copy 20px, 18px on phones.
+- **Case study page**: the title and intro start at the page's left edge, up to 80px. Everything under them sits in one centred reading column, body copy 20px, 18px on phones. Up to 900px wide the column starts at the title's edge, because centring would leave a step of only a few pixels.
 - **Fact strip**: top of each work case study, Role / Team / Span / Result, one hairline row each. Lab projects omit it.
 - **Results strip**: a short selection of outcome metrics follows the intro and, on work case studies, the fact strip. The full metrics block stays after the story, with measurement details.
 - **Section head**: a label heading over a 1px `--ink` underline, optional more-link on the right. One component (`src/components/SectionHead.astro`).
 - Sharp radii (0 default), 1px hairlines, left-aligned everything.
 - **Three content widths** (`--w-prose` 680px, `--w-shell` 960px, `--w-page` 1280px). Prose pages and the case-study column sit on `--w-prose`; index shells on `--w-shell`; outer chrome and the case-study title on `--w-page`. No other container max-widths; `ch` caps on text blocks are fine.
-- **One mobile stacking breakpoint: 680px.** Custom properties cannot reach `@media`, so it is repeated literally. Sidebar collapses (reading room, 1200px) are a different job.
+- **One mobile stacking breakpoint: 680px.** Custom properties cannot reach `@media`, so it is repeated literally. Sidebar collapses (reading room, 1200px) and the case-study column's 900px alignment are different jobs.
 
 ## 5. Elevation & depth
 
