@@ -522,10 +522,12 @@ test("/for/demo renders the tailored page with its case-study exits", async ({
   await page.setViewportSize({ width: 375, height: 812 });
   const response = await page.goto("/for/demo");
   expect(response?.status()).toBe(200);
-  await expect(page.locator(".tailored-eyebrow")).toContainText("Demo Company");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Prepared for Demo Company",
+  );
   await expect(page.locator('a[href="/work/lead-scoring"]')).toBeVisible();
   await expect(page.locator('a[href="/work/ai-sms-pilot"]')).toBeVisible();
-  await expect(page.locator(".tailored-ledger .statuschip")).toHaveCount(0);
+  await expect(page.locator(".tailored .statuschip")).toHaveCount(0);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
     /noindex/,
