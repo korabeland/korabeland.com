@@ -18,7 +18,7 @@ runs only the quick checks locally:
   as `DEV_PORT=4399 pnpm exec playwright test tests/e2e/shift.spec.ts --project=e2e`.
   When a fix can change a page's look, also run that page's screenshot tests, such as
   `DEV_PORT=4399 pnpm exec playwright test tests/visual/screenshot.test.ts -g "screenshot: /about"`:
-  GitHub takes the pictures without comparing them, so nothing later catches the shift.
+  GitHub's "Page pictures" comment names a shift later, but never fails a check.
   The PR must not open unless these are green.
 
 If GitHub's `verify-all` then fails on something the fast gate missed (an accessibility
