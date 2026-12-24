@@ -224,8 +224,18 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           pattern: chromatic-archives-*
-          path: test-results/chromatic-archives
-          merge-multiple: true
+          path: chromatic-parts
+      # All window widths of a page write one story file of the same name, so two
+      # parts can hold different versions of it. Copying in part order lets the
+      # widest window win. The download step's own merge writes every part at
+      # once, which can mix two versions. It adds no folder per part when only one
+      # part has archives, hence the search for the `archive` folders.
+      - name: Join the parts
+        run: |
+          mkdir -p test-results/chromatic-archives
+          find chromatic-parts -maxdepth 2 -type d -name archive | sort | while read -r archive; do
+            cp -R "$archive/../." test-results/chromatic-archives/
+          done
       - name: Publish Chromatic build
         # Bound the step so a Chromatic Capture-Cloud stall fails fast instead
         # of hanging until the 6h job default. This happened three times on
