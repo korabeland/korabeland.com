@@ -10,7 +10,7 @@ const repoRoot = resolve(process.cwd());
 const outputDir = resolve(repoRoot, "public/diagrams");
 const shifts = ["day", "dark"] as const;
 const layouts = [
-  { suffix: "", widths: [680, 1360] as const },
+  { suffix: "", widths: [680, 1360, 2172] as const },
   { suffix: "-mobile", widths: [375, 750] as const },
 ] as const;
 const maxBytes = 200 * 1024;

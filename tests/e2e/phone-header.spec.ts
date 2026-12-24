@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+// Intent: the approved phone header. Two rows that scroll away, every page one
+// tap away, the shift toggle centred on the screen, and the contact button
+// under the home page's social icons instead of in the header.
+
 test("approved phone header scrolls away and keeps Colophon in the footer", async ({
   page,
 }) => {
@@ -39,6 +43,89 @@ test("compact navigation fits a 320px phone", async ({ page }) => {
   expect(fits).toBe(true);
 });
 
+for (const width of [320, 390, 430]) {
+  test(`approved phone header centres the toggle and leaves out contact at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/work");
+    const header = page.locator("header.chrome");
+    await expect(header.locator(".chrome-cta")).toBeHidden();
+    await expect(
+      page.locator('footer a[href="mailto:hello@korabeland.com"]'),
+    ).toBeVisible();
+    const toggle = await header.locator(".shift-toggle").boundingBox();
+    if (!toggle) throw new Error("The shift toggle has no box.");
+    expect(toggle.x + toggle.width / 2).toBeCloseTo(width / 2, 0);
+    expect((await header.boundingBox())?.height).toBe(105);
+  });
+
+  test(`home contact button stands under the social icons at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const button = page.locator(".chrome-cta:visible");
+    await expect(button).toHaveCount(1);
+    const box = await button.boundingBox();
+    const icons = await page.locator(".hero-social").boundingBox();
+    const headline = await page
+      .getByRole("heading", { level: 1 })
+      .boundingBox();
+    if (!box || !icons || !headline) throw new Error("The opening has no box.");
+    expect(box.y - (icons.y + icons.height)).toBeCloseTo(16, 0);
+    expect(box.x).toBeCloseTo(headline.x, 0);
+    expect(box.height).toBeCloseTo(44, 0);
+  });
+}
+
+test("the header keeps its contact button above 680px and the home page takes it below", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const headerButton = page.locator("header.chrome .chrome-cta");
+  const homeButton = page.locator(".hero-contact .chrome-cta");
+
+  await page.setViewportSize({ width: 681, height: 844 });
+  await expect(headerButton).toBeVisible();
+  await expect(homeButton).toBeHidden();
+
+  await page.setViewportSize({ width: 680, height: 844 });
+  await expect(headerButton).toBeHidden();
+  await expect(homeButton).toBeVisible();
+});
+
+test("home contact button closes on Escape and on a tap outside it", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 320, height: 720 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
+  await page.goto("/");
+  const button = page.locator(".chrome-cta:visible");
+  const email = page
+    .locator(".hero-contact")
+    .getByRole("link", { name: "hello@korabeland.com" });
+
+  await button.tap();
+  await expect(email).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Escape");
+  await expect(email).toBeHidden();
+  await expect(button).toBeFocused();
+
+  await button.tap();
+  await expect(email).toBeVisible();
+  // Blank page beside the button, level with it.
+  const box = await button.boundingBox();
+  if (!box) throw new Error("The contact button has no box.");
+  await page.touchscreen.tap(box.x + box.width + 40, box.y + box.height / 2);
+  await expect(email).toBeHidden();
+  await context.close();
+});
+
 test("approved phone touch targets have independent 44px hit areas", async ({
   browser,
 }) => {
@@ -55,6 +142,7 @@ test("approved phone touch targets have independent 44px hit areas", async ({
     ["/", ".chrome-nav a"],
     ["/", ".shift-toggle"],
     ["/", ".hero-social-link"],
+    ["/", ".hero-contact .chrome-cta"],
     ["/", ".close-contact .contact-links :is(a, button)"],
     ["/about", ".about-jump a"],
     ["/about", ".about .contact-links :is(a, button)"],

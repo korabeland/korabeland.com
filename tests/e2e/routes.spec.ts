@@ -4,7 +4,7 @@ import { postRoutesSync, projectRoutesSync } from "../lib/collection-routes";
 
 // Every published project/post route, derived from the same content the site
 // reads — so a new case study or post gets at least generic coverage below
-// without a spec edit. lead-scoring, ai-sms-pilot, and hello-world keep their
+// without a spec edit. lead-scoring, ai-sms-pilot, and cognitive-debt keep their
 // route-specific assertions further down and are excluded from the generic
 // loops to avoid double-testing the same route. Sync (not the async
 // reader-based helper): Playwright transforms spec files to CJS, where a
@@ -23,7 +23,7 @@ const SPOT_CHECKED_PROJECT_ROUTES = new Set([
   "/work/lead-scoring",
   "/work/ai-sms-pilot",
 ]);
-const SPOT_CHECKED_POST_ROUTES = new Set(["/notes/hello-world"]);
+const SPOT_CHECKED_POST_ROUTES = new Set(["/notes/cognitive-debt"]);
 
 // /404 — unknown route serves OffTrail component with HTTP 404
 test("/nonexistent route returns 404 with OffTrail component", async ({
@@ -213,7 +213,7 @@ test("/lab/relocation-playbook renders the five inline diagrams without overflow
     }
   }
   await expect(page.locator(".strip")).toHaveCount(0);
-  await expect(page.locator(".head-meta .statuschip")).toHaveText("Complete");
+  await expect(page.locator(".head-meta .statuschip")).toHaveText("Shipped");
   await expect(
     page.locator('a[href="https://github.com/korabeland/relocation-playbook"]'),
   ).toBeVisible();
@@ -297,7 +297,7 @@ test("/about renders the about page", async ({ page }) => {
 });
 
 // /notes — field notes index renders the eyebrow, title, and at least the
-// hello-world row.
+// cognitive-debt row.
 test("/notes renders the field notes index", async ({ page }) => {
   const response = await page.goto("/notes");
   expect(response?.status()).toBe(200);
@@ -305,16 +305,16 @@ test("/notes renders the field notes index", async ({ page }) => {
     "Field notes",
   );
   await expect(page.locator("h1.title")).toContainText("Field notes");
-  await expect(page.locator(`a[href="/notes/hello-world"]`)).toBeVisible();
+  await expect(page.locator(`a[href="/notes/cognitive-debt"]`)).toBeVisible();
 });
 
-// /notes/hello-world — reading-room page renders the post title and the body
+// /notes/cognitive-debt — reading-room page renders the post title and the body
 // prose container.
-test("/notes/hello-world renders in the reading room", async ({ page }) => {
-  const response = await page.goto("/notes/hello-world");
+test("/notes/cognitive-debt renders in the reading room", async ({ page }) => {
+  const response = await page.goto("/notes/cognitive-debt");
   expect(response?.status()).toBe(200);
   await expect(page.locator("article.reading-room h1.title")).toContainText(
-    "Hello",
+    "Cognitive Debt",
   );
   await expect(page.locator(".post-body")).toBeVisible();
 });

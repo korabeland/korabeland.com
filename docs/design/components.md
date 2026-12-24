@@ -220,6 +220,28 @@ Storage/attribute contract is locked across units — see `src/lib/shift.ts` and
 
 ---
 
+### ContactDisclosure
+
+`components/ContactDisclosure/ContactDisclosure.astro`: the accent-filled
+"Get in touch" button and the contact details it opens, a native `<details>`
+around `ContactLinks`. It has two consumers, and only one shows at a time.
+
+| Consumer | Shows |
+|---|---|
+| `BaseLayout` header | Above 680 px, on every page. The panel lines up with the button's right edge |
+| `index.astro`, under the social icons | At 680 px and below. The button is 44 px tall and the panel lines up with its left edge |
+
+**Props**: none.
+
+**Behaviour**: Escape closes the panel and returns focus to the button. A press
+outside it, or focus moving out of it, also closes it. Without JavaScript the
+button still opens and closes the panel.
+
+**Don't** add it to a page without hiding it above 680 px: the header already
+shows one there.
+
+---
+
 ### SectionHead
 
 `components/SectionHead.astro` — the section-head grammar (`DESIGN.md` §4): a
@@ -889,8 +911,10 @@ compose, but the contract every page renders inside.
 | `hideFooter` | `boolean` | `false` | Home renders its own closing strip |
 
 **Provides** — skip link (`#main`), chrome sticky above 680 px and scrolling at
-680 px and below (name · nav · accent-filled `Get in touch` CTA · contact details · `ShiftToggle`), `<main class="page-main">`
+680 px and below (name · nav · `ContactDisclosure` · `ShiftToggle`), `<main class="page-main">`
 (max-width 1280, or full-bleed), and the default footer. Slots: `head`, `jsonld`.
+At 680 px and below the chrome hides its `ContactDisclosure`, centres the toggle
+on the screen beside the name, and gives the nav its own row.
 
 **The shift script** — a render-blocking `is:inline` head script (first node in
 `<head>`) resolves the shift before any stylesheet applies: `?shift=` query →
@@ -947,7 +971,7 @@ the source, not the call site.
 
 ## Coverage & gaps
 
-`src/components` holds 55 component files: 2 loose files and 53 in 27 folders (`.astro` and `.tsx`). This page covers the shared components and these families:
+`src/components` holds 56 component files: 2 loose files and 54 in 29 folders (`.astro` and `.tsx`). This page covers the shared components and these families:
 the `Explorable` set, `LabTemplate`, `LabToolPage` and the approved lab
 component selections (2026-12-20), `LeadScoringStory` (added 2026-11-18), and `CallTieringStory` and
 `CxStrategyStory`. It does not yet document AgentFleetDay, AiChatbotStory, ContactLinks, EscalationCalc, EvalsEvidence, EvalsRunFlow, MacMemoryFit or RelocationSystemDiagram.

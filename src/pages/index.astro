@@ -3,6 +3,7 @@
 // case studies from the projects collection), recent notes, and a quiet
 // contact line. See docs/plans/2026-07-03-console-mvp.md.
 
+import ContactDisclosure from "../components/ContactDisclosure/ContactDisclosure.astro";
 import ContactLinks from "../components/ContactLinks/ContactLinks.astro";
 import ProjectLedger from "../components/ProjectLedger/index.astro";
 import TreeOpening from "../components/ProjectTree/TreeOpening.astro";
@@ -138,6 +139,9 @@ const INTRODUCTION =
         set:html={X_ICON}
       />
     </p>
+    <div class="hero-contact">
+      <ContactDisclosure />
+    </div>
   </TreeOpening>
 
   <div class="home">
@@ -247,6 +251,18 @@ const INTRODUCTION =
     display: block;
     width: 18px;
     height: 18px;
+  }
+
+  /* Wider screens have the button in the header. */
+  .hero-contact {
+    display: none;
+  }
+
+  @media (max-width: 680px) {
+    .hero-contact {
+      display: block;
+      margin-top: var(--s-4);
+    }
   }
 
   /* ─── Recent notes ─────────────────────────────────────────────────── */

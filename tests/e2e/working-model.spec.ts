@@ -251,3 +251,34 @@ test.describe("with motion on", () => {
     await expect(canvas(page)).not.toBeInViewport({ ratio: 0.35 });
   });
 });
+
+// Intent: no caption on the Relocation Playbook's drawing loses a letter on a
+// phone (the fault listed after the site went live).
+for (const width of [320, 390]) {
+  test(`the Relocation Playbook's captions stay inside its drawing at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await open(page, "/lab/relocation-playbook");
+    for (const step of await steps(page).all()) {
+      await step.click();
+      await finished(page).waitFor();
+      const inked = await canvas(page).evaluate((c) => {
+        const { width: w, height: h } = c as HTMLCanvasElement;
+        const pen = (c as HTMLCanvasElement).getContext("2d");
+        if (!pen) throw new Error("no canvas context");
+        // The right-hand edge of the rows that hold only words: the mark above
+        // the ramp, and the caption under the floor.
+        return [
+          [0.18, 0.32],
+          [0.82, 1],
+        ].map(([from, to]) =>
+          pen
+            .getImageData(w - 2, h * from, 2, h * (to - from))
+            .data.some((value, i) => i % 4 === 3 && value > 0),
+        );
+      });
+      expect(inked).toEqual([false, false]);
+    }
+  });
+}

@@ -83,4 +83,13 @@ import { EVALS_RUN_FLOW_ALT } from "../../lib/diagram-alts";
       margin-left: calc(-1 * var(--s-4));
     }
   }
+
+  /* On a phone the figure keeps the text's margins, so neither the drawing nor
+     its caption sits against the screen edge. */
+  @media (max-width: 680px) {
+    .run-flow {
+      width: 100%;
+      margin-left: 0;
+    }
+  }
 </style>
