@@ -180,9 +180,9 @@ describe("buildStoryParts: figure placements remain attached to the copy", () =>
   });
 
   it("splits Lead Scoring into one figure chapter and a close", () => {
-    const parts = buildStoryParts(Markdoc.parse(leadBody), [13]);
+    const parts = buildStoryParts(Markdoc.parse(leadBody), [12]);
     expect(parts.chapters).toHaveLength(1);
-    expect(parts.chapters[0].before.children).toHaveLength(13);
+    expect(parts.chapters[0].before.children).toHaveLength(12);
     expect(parts.chapters[0].after.children.length).toBeGreaterThan(0);
     expect(parts.closing.children[0].type).toBe("heading");
   });

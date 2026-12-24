@@ -39,11 +39,9 @@ The early business case assumed about 300,000 leads a year and about 45 minutes 
 
 ### Aligning the design and building the dataset
 
-I gathered requirements from six people across admissions, marketing, paid media and data engineering. Senior leaders backed a design that ranked leads in ten deciles, equal groups ordered by their chance of applying. Advisers also needed to see what drove each score, such as recent activity or signs of intent.
+I gathered requirements from six people across admissions, marketing, paid media and data engineering. Senior leaders backed a design that ranked leads in ten deciles, equal groups ordered by their chance of applying. Advisors also needed to see what drove each score, such as recent activity or signs of intent.
 
-With Claude, I checked the warehouse schema and wrote a SQL query to extract the records, remove duplicates and used historical records to reconstruct each lead's details as they stood at enquiry.
-
-I removed duplicates and used historical records to reconstruct each lead's details as they stood at enquiry.
+With Claude, I checked the warehouse schema and wrote a SQL query to extract the records. I removed duplicates and used historical records to reconstruct each lead's details as they stood at enquiry.
 
 Through a data platform migration, I kept the query and records current as new data became available. With Claude, I wrote a script that replaced values in six identifying columns with SHA256 codes. By May 2026, the dataset held **628,176 distinct leads** over two years, with 120 columns per lead.
 

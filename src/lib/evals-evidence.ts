@@ -30,6 +30,8 @@ export const evalsScorecard = {
     "These are observed results, not a controlled head-to-head experiment. Runs span different dates and conditions.",
 } as const;
 
+// `source` records where each defect is documented. The files it names are not
+// public, so it stays out of the page and the Ask index.
 export const evalsDefects = [
   {
     title: "A model reply limit was dropped",
@@ -72,7 +74,7 @@ export function evalsEvidenceBlocks(): TextBlock[] {
       { kind: "heading" as const, text: defect.title },
       {
         kind: "paragraph" as const,
-        text: `${defect.summary} Source: ${defect.source}`,
+        text: defect.summary,
       },
     ]),
   ];
