@@ -77,7 +77,7 @@ const segmentStyle = (tierIndex: number) =>
           </span>
         ))
       }
-      <span class="cv-unit">call attempts</span>
+      <span class="cv-unit">Call attempts</span>
     </span>
     {
       states.map(
@@ -239,12 +239,13 @@ const segmentStyle = (tierIndex: number) =>
   .cv-option:has(input:checked) {
     background: var(--paper-2);
     border-color: var(--ink-mute);
-    border-left-color: var(--signal);
+    border-left-color: var(--signal-edge);
   }
 
   .cv-option:has(input:checked) .cv-radio-dot {
     background: var(--signal);
-    border-color: var(--signal);
+    box-shadow: inset 0 0 0 1px var(--signal-edge);
+    border-color: var(--signal-edge);
   }
 
   .cv-option:has(input:checked) .cv-option-label {
@@ -271,7 +272,7 @@ const segmentStyle = (tierIndex: number) =>
   }
 
   .cv-num {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 28px;
     font-weight: 500;
     line-height: 1.1;
@@ -285,11 +286,10 @@ const segmentStyle = (tierIndex: number) =>
   }
 
   .cv-delta {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 12.5px;
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
-    color: var(--signal);
+    color: var(--ink);
   }
 
   /* ─── Stacked bar against 6,000 maximum ─────────────────────────────── */
@@ -321,6 +321,7 @@ const segmentStyle = (tierIndex: number) =>
   .cv-seg[data-tone="focus"],
   .cv-swatch[data-tone="focus"] {
     background: var(--signal);
+    box-shadow: inset 0 0 0 1px var(--signal-edge);
   }
 
   .cv:has([data-i="1"]:checked) .cv-seg {
@@ -355,11 +356,9 @@ const segmentStyle = (tierIndex: number) =>
   }
 
   .cv-table thead th {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-family: var(--font-body);
+    font-size: 12px;
     font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--ink-soft);
     text-align: left;
   }
@@ -386,10 +385,9 @@ const segmentStyle = (tierIndex: number) =>
 
   .cv-table th.cv-num-col,
   .cv-table td.cv-num-col {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 13px;
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
     text-align: right;
     color: var(--ink-soft);
     padding-left: var(--s-3);
@@ -397,13 +395,12 @@ const segmentStyle = (tierIndex: number) =>
   }
 
   .cv-table thead th.cv-num-col {
-    font-size: 10.5px;
-    letter-spacing: 0.08em;
+    font-size: 12px;
     text-align: right;
   }
 
   .cv-table tr[data-tone="focus"] td.cv-num-col {
-    color: var(--signal);
+    color: var(--ink);
     font-weight: 500;
   }
 
@@ -444,7 +441,7 @@ const segmentStyle = (tierIndex: number) =>
       padding-left: var(--s-2);
     }
     .cv-table thead th.cv-num-col {
-      font-size: 10px;
+      font-size: 12px;
     }
   }
 </style>

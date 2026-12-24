@@ -2,7 +2,6 @@
 // authorization, and nationality.
 //
 // Every surface that states these facts derives from HERE:
-//   - the home hero intro              (src/pages/index.astro)
 //   - the JSON-LD Person node          (src/pages/index.astro)
 //   - the about-page authorization line (src/pages/about.astro)
 //   - public/llms.txt                  (hand-written; guarded by a test)
@@ -16,7 +15,7 @@
 // Atomic facts — the only things to edit when the situation changes.
 const base = "Washington, DC";
 const baseCountryCode = "US"; // ISO 3166-1 alpha-2 country of `base`, for JSON-LD
-const baseConsole = base.toLowerCase().replaceAll(",", ""); // lowercase for the console-styled UI
+const baseConsole = base.toLowerCase().replaceAll(",", ""); // lower-case form, pinned by status-sync
 const citizenship = "US and Australian citizen";
 const authorization = "no US visa sponsorship required";
 
@@ -32,12 +31,12 @@ export const STATUS = {
   authorization,
 
   // Derived display strings — composed from the atoms above, never duplicated.
-  /** Console-style base readout (kept for status-sync; no longer rendered in the home hero). */
+  /** Lower-case base readout (kept for status-sync; no longer rendered in the home hero). */
   heroReadout: `⌖ ${baseConsole}`,
-  /** About-page portrait caption: current base, console style. */
-  baseReadout: `⌖ ${baseConsole}`,
-  /** About page: current base + citizenship, console style. */
-  aboutLine: `${baseConsole} · ${citizenship.toLowerCase()}`,
+  /** About-page portrait caption: current base. */
+  baseReadout: `⌖ ${base}`,
+  /** About page: current base + citizenship. */
+  aboutLine: `${base} · ${citizenship}`,
   /** JSON-LD Person description. */
   personDescription: `Operator with 13 years across marketing, CX and operations. Turns ambiguous problems into systems that ship, now building with AI. Based in ${base}; ${citizenship}, ${authorization}.`,
 } as const;

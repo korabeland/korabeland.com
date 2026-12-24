@@ -12,7 +12,7 @@
 // Optional enhancement (`scrollFlip`): flips once from the initial state to
 // the second state when the figure passes mid-viewport. Any manual click or
 // keyboard change locks the reader's choice; self-disables under
-// prefers-reduced-motion (DESIGN.md §9, motion moment 8).
+// prefers-reduced-motion (DESIGN.md §9, motion moment 7).
 //
 // Motion: one 200ms width transition, removed by the global reduced-motion
 // guard (DESIGN.md §9).
@@ -132,7 +132,7 @@ const segmentStyle = (segmentIndex: number) =>
 </div>
 
 <script>
-  // Optional one-way scroll flip (DESIGN.md §9, motion moment 8). Runs only
+  // Optional one-way scroll flip (DESIGN.md §9, motion moment 7). Runs only
   // when motion is allowed; any manual pointer or keyboard choice locks the
   // switch permanently so scroll never overrides the reader.
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -275,11 +275,9 @@ const segmentStyle = (segmentIndex: number) =>
   }
 
   .ss-state-label {
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-family: var(--font-body);
+    font-size: 12px;
     font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--ink-soft);
   }
   .ss-state-detail {
@@ -306,11 +304,12 @@ const segmentStyle = (segmentIndex: number) =>
   .ss-state:has(input:checked) {
     background: var(--paper-2);
     border-color: var(--ink-mute);
-    border-left-color: var(--signal);
+    border-left-color: var(--signal-edge);
   }
   .ss-state:has(input:checked) .ss-radio-dot {
     background: var(--signal);
-    border-color: var(--signal);
+    box-shadow: inset 0 0 0 1px var(--signal-edge);
+    border-color: var(--signal-edge);
   }
   .ss-state:has(input:checked) .ss-state-label,
   .ss-state:has(input:checked) .ss-state-detail {
@@ -341,6 +340,7 @@ const segmentStyle = (segmentIndex: number) =>
   }
   .ss-seg[data-focus] {
     background: var(--signal);
+    box-shadow: inset 0 0 0 1px var(--signal-edge);
   }
 
   .ss:has([data-i="1"]:checked) .ss-seg {
@@ -372,21 +372,21 @@ const segmentStyle = (segmentIndex: number) =>
   }
   .ss-legend-row[data-focus] .ss-swatch {
     background: var(--signal);
+    box-shadow: inset 0 0 0 1px var(--signal-edge);
   }
   .ss-legend-row[data-focus] .ss-legend-label {
     color: var(--ink);
   }
 
   .ss-legend-value {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 13px;
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
     color: var(--ink-soft);
   }
   .ss-legend-row[data-focus] .ss-legend-value {
     font-size: 20px;
-    color: var(--signal);
+    color: var(--ink);
   }
 
   /* ─── State-dependent text ──────────────────────────────────────────── */
@@ -404,10 +404,8 @@ const segmentStyle = (segmentIndex: number) =>
     color: var(--ink);
   }
   .ss-verdict-state {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: 12px;
     color: var(--ink-soft);
   }
 

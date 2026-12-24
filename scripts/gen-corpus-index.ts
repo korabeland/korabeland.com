@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 // Generates src/content/ask-index/corpus.json, the grounding corpus for Ask
-// the Operator. Unlike gen-trail-register and gen-shift-log there is no seed
+// the Operator. Unlike gen-trail-register there is no seed
 // fallback: this is the only source of truth for answers, so an unreadable
 // source, an unsupported content node, an oversized or unresolved passage or an
 // unknown citation fails the build instead of shipping a stale or partial

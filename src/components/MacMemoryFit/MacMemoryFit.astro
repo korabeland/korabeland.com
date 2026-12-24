@@ -4,6 +4,7 @@
 // product direction). The server render is the complete default state with
 // scripts off; a small script enables controls and updates live values.
 
+import "../LabToolPage/lab-controls.css";
 import BudgetBar from "./BudgetBar.astro";
 import { fitStatus, headroomGb, reserveGb, totalGb } from "./memory";
 import { models } from "./models";
@@ -63,51 +64,55 @@ const tabLabels = {
 const groups = ["best", "chat", "small"] as const;
 ---
 
-<section class="mac-memory-fit" data-mac-memory-fit>
+<section class="mac-memory-fit lab-panel" data-mac-memory-fit>
   <div class="intro">
-    <p class="how-to-use">
+    <p class="how-to-use lab-note">
       Choose whether your computer shares memory (Apple Silicon Mac) or keeps graphics memory separate
       (Windows or Linux PC). Then enter your memory in gigabytes (GB), or tap a quick pick. Your
       recommendations update below, starting with a default pick.
     </p>
-    <p class="estimate-note">
+    <p class="estimate-note lab-note">
       All figures are approximate estimates, not live measurements from your device. Real usage shifts
       with your operating system, open apps, local runner, and model design.
     </p>
   </div>
 
   <div class="device-inputs">
-    <label for="device-type">Device type</label>
-    <select id="device-type" name="deviceType" disabled>
-      {
-        deviceTypes.map((dt) => (
-          <option value={dt.deviceType} selected={dt.deviceType === initialDeviceType}>
-            {dt.label}
-          </option>
-        ))
-      }
-    </select>
+    <div class="lab-field">
+      <label for="device-type">Device type</label>
+      <select id="device-type" name="deviceType" disabled>
+        {
+          deviceTypes.map((dt) => (
+            <option value={dt.deviceType} selected={dt.deviceType === initialDeviceType}>
+              {dt.label}
+            </option>
+          ))
+        }
+      </select>
+    </div>
 
-    <label for="total-ram">Memory in GB</label>
-    <input
-      id="total-ram"
-      type="number"
-      name="totalRamGb"
-      min={memoryBounds.min}
-      max={memoryBounds.max}
-      step={memoryBounds.step}
-      value={initialRamGb}
-      aria-describedby="memory-error"
-      disabled
-    />
+    <div class="lab-field">
+      <label for="total-ram">Memory in GB</label>
+      <input
+        id="total-ram"
+        type="number"
+        name="totalRamGb"
+        min={memoryBounds.min}
+        max={memoryBounds.max}
+        step={memoryBounds.step}
+        value={initialRamGb}
+        aria-describedby="memory-error"
+        disabled
+      />
+    </div>
     <p id="memory-error" class="memory-error" role="alert" hidden>
       Enter a memory size from {memoryBounds.min} to {memoryBounds.max} GB.
     </p>
 
-    <div class="quick-picks">
+    <div class="quick-picks lab-choices">
       {
         quickPickRamGb.map((gb) => (
-          <button type="button" data-ram-gb={gb} aria-pressed={gb === initialRamGb ? "true" : "false"} disabled>
+          <button type="button" class="lab-choice" data-ram-gb={gb} aria-pressed={gb === initialRamGb ? "true" : "false"} disabled>
             {gb} GB
           </button>
         ))
@@ -126,7 +131,7 @@ const groups = ["best", "chat", "small"] as const;
     modelName={models.find((m) => m.id === initialModelId)?.label ?? ""}
   />
 
-  <p class="caveat">
+  <p class="lab-note">
     Newer architectures with sliding-window attention, linear attention, or Mixture-of-Experts KV sharing
     can use less cache than the standard full-attention formula predicts.
   </p>
@@ -190,7 +195,7 @@ const groups = ["best", "chat", "small"] as const;
     </div>
   </div>
 
-  <p data-no-script-note>The calculator above shows the default state. Turn on JavaScript to change device, memory and model.</p>
+  <p class="lab-note" data-no-script-note>The calculator above shows the default state. Turn on JavaScript to change device, memory and model.</p>
 </section>
 
 <script>
@@ -514,86 +519,20 @@ const groups = ["best", "chat", "small"] as const;
 </script>
 
 <style>
-  .mac-memory-fit {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-5);
-  }
-
   .intro {
     display: grid;
     gap: var(--s-3);
   }
 
-  .how-to-use,
-  .estimate-note {
-    margin: 0;
-    font-size: 14px;
-    line-height: 1.5;
-    color: var(--ink-soft);
-  }
-
   .device-inputs {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-3);
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--s-3) var(--s-4);
   }
 
-  .device-inputs label {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--ink-soft);
-  }
-
-  .device-inputs select,
-  .device-inputs input[type="number"] {
-    padding: var(--s-3);
-    background: var(--paper-2);
-    border: 1px solid var(--rule);
-    color: var(--ink);
-    font-family: var(--font-mono);
-    font-size: 14px;
-    min-height: 44px;
-  }
-
-  .device-inputs select:focus-visible,
-  .device-inputs input[type="number"]:focus-visible {
-    outline: var(--focus-ring);
-    outline-offset: 2px;
-  }
-
+  .memory-error,
   .quick-picks {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-2);
-    margin-top: var(--s-2);
-  }
-
-  .quick-picks button {
-    padding: var(--s-3) var(--s-4);
-    background: transparent;
-    border: 1px solid var(--ink-soft);
-    color: var(--ink-soft);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    cursor: pointer;
-    min-height: 44px;
-    min-width: 60px;
-  }
-
-  .quick-picks button[aria-pressed="true"],
-  .quick-picks button:hover:not(:disabled),
-  .quick-picks button:focus-visible {
-    background: var(--ink);
-    color: var(--paper);
-    border-color: var(--ink);
-  }
-
-  .quick-picks button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+    grid-column: 1 / -1;
   }
 
   /* Forced colors repaint every button fill alike; opting out keeps the selection visible. */
@@ -602,14 +541,17 @@ const groups = ["best", "chat", "small"] as const;
       forced-color-adjust: none;
       background: Highlight;
       color: HighlightText;
-      border-color: Highlight;
     }
   }
 
   .memory-error {
-    margin: var(--s-2) 0 0;
-    font-size: 13px;
-    color: var(--danger, #b42318);
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .memory-error[hidden] {
+    display: none;
   }
 
   /* Results shown for the last valid memory value stay visible but read as stale. */
@@ -618,157 +560,125 @@ const groups = ["best", "chat", "small"] as const;
     opacity: 0.5;
   }
 
-  .caveat {
-    margin: 0;
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--ink-soft);
-    padding: var(--s-3);
-    background: var(--paper-2);
-    border-left: 3px solid var(--rule);
-  }
-
   .tabs {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-4);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
   }
 
   .tab-list {
     display: flex;
-    gap: var(--s-2);
-    border-bottom: 1px solid var(--rule);
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
   }
 
   .tab-list button {
-    padding: var(--s-3) var(--s-5);
-    background: transparent;
-    border: none;
-    border-bottom: 2px solid transparent;
-    color: var(--ink-soft);
-    font-family: var(--font-mono);
-    font-size: 13px;
-    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
     min-height: 44px;
-    transition: all 150ms ease;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    text-align: left;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: color 150ms ease;
   }
 
-  .tab-list button[aria-selected="true"] {
-    color: var(--ink);
-    border-bottom-color: var(--signal);
+  /* The home page project picker marks its row with the same dot. */
+  .tab-list button[aria-selected="true"]::before {
+    content: "";
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--signal-edge);
+    border-radius: 50%;
+    background: var(--signal);
   }
 
+  .tab-list button[aria-selected="true"],
   .tab-list button:hover:not(:disabled),
   .tab-list button:focus-visible {
     color: var(--ink);
   }
 
   .tab-list button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .panels {
-    position: relative;
+    cursor: default;
   }
 
   .model-list {
     list-style: none;
-    padding: 0;
     margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-2);
+    padding: 0;
   }
 
   .model-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s-2) var(--s-4);
-    min-height: 44px;
-    padding: var(--s-3) var(--s-4);
-    background: var(--paper-2);
-    border: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    column-gap: var(--s-3);
+    row-gap: var(--s-1);
+    align-items: baseline;
+    padding-block: var(--s-4);
+    border-top: 1px solid var(--rule);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink-soft);
     cursor: pointer;
-    transition: all 150ms ease;
-  }
-
-  .model-row:hover {
-    border-color: var(--ink-soft);
   }
 
   .model-row input[type="radio"] {
-    margin: 0;
+    align-self: start;
+    margin-top: 3px;
   }
 
   .model-name {
-    font-family: var(--font-mono);
-    font-size: 14px;
+    font-size: 17px;
+    font-weight: 700;
     color: var(--ink);
-    font-weight: 500;
-  }
-
-  .model-speed {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--ink-soft);
-  }
-
-  .model-note {
-    flex: 1 1 auto;
-    font-size: 13px;
-    color: var(--ink-soft);
   }
 
   .model-memory {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--ink);
+    grid-area: 1 / 3;
+    font-size: 17px;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    text-align: right;
   }
 
   .model-fit {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--ink-soft);
+    grid-area: 2 / 3;
+    text-align: right;
+  }
+
+  .model-speed {
+    grid-area: 2 / 2;
+  }
+
+  .model-note {
+    grid-area: 3 / 2 / auto / -1;
   }
 
   .model-command {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    color: var(--ink-soft);
-    background: var(--paper);
-    padding: var(--s-1) var(--s-2);
-    border-radius: var(--r-1);
-  }
-
-  [data-no-script-note] {
-    margin: 0;
-    font-size: 13px;
-    color: var(--ink-soft);
-    padding: var(--s-3);
-    background: var(--paper-2);
-    border-left: 3px solid var(--signal);
+    grid-area: 4 / 2 / auto / -1;
+    justify-self: start;
+    font-family: var(--font-code);
+    font-size: 14px;
+    overflow-wrap: anywhere;
   }
 
   @media (max-width: 680px) {
+    .device-inputs {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     .tab-list {
       flex-direction: column;
-      border-bottom: none;
-    }
-
-    .tab-list button {
-      border-bottom: 1px solid var(--rule);
-      border-left: 2px solid transparent;
-      text-align: left;
-    }
-
-    .tab-list button[aria-selected="true"] {
-      border-left-color: var(--signal);
-      border-bottom-color: var(--rule);
+      align-items: flex-start;
     }
   }
 </style>

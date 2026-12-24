@@ -13,7 +13,7 @@ interface Props {
 }
 
 const { document } = Astro.props;
-const parts = buildStoryParts(document, [13]);
+const parts = buildStoryParts(document, [12]);
 ---
 
 <PostContent document={parts.intro} />
@@ -22,7 +22,7 @@ const parts = buildStoryParts(document, [13]);
   <PostContent document={parts.chapters[0].before} />
   <Figure
     id="figure-cutoff"
-    label="figure 01 · stopping rule"
+    label="Figure 01 · stopping rule"
     title="Move the cutoff one decile at a time."
     measured="I assembled 628,176 leads using the details available when each lead first enquired."
     illustrative="The bars and cutoff position use example values to show how the dial works."
@@ -55,10 +55,9 @@ const parts = buildStoryParts(document, [13]);
 <style>
   .story-chapter { scroll-margin-top: var(--s-8); }
   :global(.prose #cutoff-method h3) {
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: 20px;
-    color: var(--ink);
+    font-weight: 800;
+    font-size: 22px;
+    line-height: 1.25;
     margin: var(--s-6) 0 var(--s-3);
   }
 </style>

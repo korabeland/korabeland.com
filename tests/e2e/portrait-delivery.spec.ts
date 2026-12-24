@@ -55,7 +55,8 @@ async function expectPalette(page: Page, shift: Shift) {
   }
 }
 
-for (const route of ["/", "/about"]) {
+// Intent: the portrait lives on the About page.
+for (const route of ["/about"]) {
   for (const shift of SHIFTS) {
     test.describe(`${route} portrait, ${shift} shift`, () => {
       test("fetches only the visible palette initially and starts warming at load", async ({
@@ -257,12 +258,12 @@ for (const route of ["/", "/about"]) {
       });
 
       test.describe("responsive candidate replacement", () => {
-        test.use({ deviceScaleFactor: route === "/" ? 3 : 1 });
+        test.use({ deviceScaleFactor: 1 });
         test("releases the hold when a replacement candidate decodes", async ({
           page,
         }) => {
-          const smallWidth = route === "/" ? 720 : 360;
-          const largeWidth = route === "/" ? 1040 : 720;
+          const smallWidth = 360;
+          const largeWidth = 720;
           let release!: () => void;
           let stalled = false;
           const pending = new Promise<void>((resolve) => {

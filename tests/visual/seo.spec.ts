@@ -19,8 +19,7 @@ const curatedRoutes: SeoRouteCase[] = [
   {
     path: "/",
     title: "korab eland",
-    descriptionFragment:
-      "Looking for roles in CX, marketing, product, AI and operations",
+    descriptionFragment: "13 years in marketing, CX and operations",
     ogType: "website",
     noindex: false,
   },
@@ -126,8 +125,7 @@ const generatedProjectRoutes: SeoRouteCase[] = projects
         ? `${p.title} · lab · korab eland`
         : `${p.title} · case study · korab eland`,
       descriptionFragment: escapeRegExp(
-        p.description ||
-          (isLab ? `AI code tinkering: ${p.title}` : `Case study: ${p.title}`),
+        p.description || (isLab ? p.title : `Case study: ${p.title}`),
       ),
       ogType: "article",
       noindex: false,

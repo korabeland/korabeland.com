@@ -10,6 +10,7 @@ import ContactLinks from "../components/ContactLinks/ContactLinks.astro";
 import ExperienceLedger from "../components/ExperienceLedger/ExperienceLedger.astro";
 import Portrait from "../components/Portrait/index.astro";
 import PortraitPreload from "../components/Portrait/PortraitPreload.astro";
+import SectionHead from "../components/SectionHead.astro";
 import SkillsSection from "../components/SkillsSection/SkillsSection.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import {
@@ -49,32 +50,32 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
 
   <article class="about">
     <header class="about-header">
-      <p class="t-label">§ · about</p>
-      <h1 class="t-display about-title">Turning ambiguous problems into systems</h1>
+      <p class="t-label">About</p>
+      <h1 class="t-title about-title">Turning ambiguous problems into systems</h1>
     </header>
 
     <figure class="about-portrait">
-      <Portrait sizes={PORTRAIT_SIZES} />
+      <Portrait sizes={PORTRAIT_SIZES} gaze />
       <figcaption class="t-mono about-portrait-cap">
-        <span>korab eland</span>
+        <span>Korab Eland</span>
         <span class="about-portrait-loc">{STATUS.baseReadout}</span>
       </figcaption>
     </figure>
 
-    <section class="about-body" aria-labelledby={ABOUT_ANCHORS.narrative}>
+    <section class="about-body reading" aria-labelledby={ABOUT_ANCHORS.narrative}>
       <h2 id={ABOUT_ANCHORS.narrative} class="sr-only">Career narrative</h2>
       {ABOUT_NARRATIVE.map((paragraph) => <p>{paragraph}</p>)}
     </section>
 
     <section class="about-hiring" aria-labelledby={ABOUT_ANCHORS.hiring}>
-      <h2 id={ABOUT_ANCHORS.hiring} class="t-label">hiring details</h2>
+      <SectionHead id={ABOUT_ANCHORS.hiring} text="Hiring details" />
       <dl class="about-hiring-list">
         {ABOUT_HIRING.map((item) => (
           <div class="about-hiring-row">
-            <dt class="t-mono">{item.label}</dt>
+            <dt>{item.label}</dt>
             <dd>
               {item.label === "Contact" ? (
-                <ContactLinks class="t-mono about-contact-inline" />
+                <ContactLinks class="about-contact-inline" />
               ) : (
                 item.value
               )}
@@ -87,8 +88,8 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
     <AskSection />
 
     <section class="about-operate" aria-labelledby={ABOUT_ANCHORS.operate}>
-      <h2 id={ABOUT_ANCHORS.operate} class="t-label">how I operate</h2>
-      <p>
+      <SectionHead id={ABOUT_ANCHORS.operate} text="How I operate" />
+      <p class="ink-links">
         {ABOUT_OPERATE.before}{" "}
         <a href={ABOUT_OPERATE.link.href}>{ABOUT_OPERATE.link.text}</a>{" "}
         {ABOUT_OPERATE.after}
@@ -101,8 +102,8 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
 
     <section class="about-close" aria-labelledby={ABOUT_ANCHORS.close}>
       <h2 id={ABOUT_ANCHORS.close} class="sr-only">Contact</h2>
-      <p class="t-mono about-authorization">{STATUS.aboutLine}</p>
-      <p class="t-mono about-links">
+      <p class="about-authorization">{STATUS.aboutLine}</p>
+      <p class="about-links">
         <ContactLinks />
       </p>
     </section>
@@ -112,13 +113,30 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
 
 <style>
   .about {
-    max-width: var(--w-prose);
-    margin-inline: auto;
-    padding: var(--s-7) var(--s-4) var(--s-8);
+    --section-head-margin: 0 0 var(--s-4);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--w-prose)) minmax(0, 1fr);
+    padding: var(--s-5) var(--s-4) var(--s-8);
+  }
+
+  .about > :global(*) {
+    grid-column: 2;
+  }
+
+  .about > .about-header {
+    grid-column: 1 / -1;
   }
 
   .about-header {
-    margin: 0 0 var(--s-6);
+    margin: 0 0 var(--s-7);
+  }
+
+  .about-header .t-label {
+    margin: 0 0 var(--s-4);
+  }
+  /* Balancing leaves "problems" alone on the middle line at phone widths. */
+  .about-title {
+    text-wrap: wrap;
   }
 
   .about-portrait {
@@ -136,154 +154,159 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
   }
 
   .about-portrait-loc {
-    color: var(--signal);
-  }
-
-  @media (max-width: 680px) {
-    .about-portrait {
-      max-width: 280px;
-    }
-  }
-
-  .about-header .t-label {
-    display: block;
-    margin: 0 0 var(--s-3);
-  }
-
-  .about-title {
-    font-size: clamp(28px, 5vw, 40px);
-    max-width: 18ch;
     color: var(--ink);
-    margin: 0;
   }
 
-  .about-body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-4);
+  .about-body > :last-child {
+    margin-bottom: 0;
   }
 
-  .about-body p {
-    font-size: 16px;
-    line-height: 1.7;
-    color: var(--ink-soft);
-    margin: 0;
-  }
-
-  .about-operate {
-    margin-top: var(--s-7);
-    padding-top: var(--s-5);
-    border-top: 1px solid var(--rule);
-  }
-
-  .about-operate .t-label {
-    display: block;
-    margin: 0 0 var(--s-3);
+  .about > :global(section:not(.about-body)) {
+    margin-top: var(--s-8);
   }
 
   .about-operate p {
-    font-size: 16px;
-    line-height: 1.7;
-    color: var(--ink-soft);
+    font-size: 20px;
+    line-height: 1.65;
     margin: 0;
-  }
-
-  .about-operate a {
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-  }
-
-  .about-operate a:hover,
-  .about-operate a:focus-visible {
-    color: var(--signal);
-  }
-
-  .about-hiring {
-    margin-top: var(--s-7);
-    padding-top: var(--s-5);
-    border-top: 1px solid var(--rule);
-  }
-
-  .about-hiring .t-label {
-    display: block;
-    margin: 0 0 var(--s-3);
   }
 
   .about-hiring-list {
     margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-3);
   }
 
   .about-hiring-row {
     display: grid;
-    grid-template-columns: 11rem 1fr;
-    gap: var(--s-3);
+    grid-template-columns: var(--label-columns, 13rem minmax(0, 1fr));
+    justify-content: space-between;
+    gap: var(--s-1) var(--label-gap, var(--s-4));
+    padding-block: var(--s-3);
+    border-bottom: 1px solid var(--rule);
+    font-size: 17px;
+    line-height: 1.55;
+  }
+
+  .about-hiring-row:first-child {
+    padding-top: 0;
   }
 
   .about-hiring-row dt {
-    text-transform: none;
-    letter-spacing: 0.02em;
-    color: var(--ink-soft);
-    font-size: 13px;
-    line-height: 1.5;
+    font-weight: 700;
   }
 
   .about-hiring-row dd {
     margin: 0;
-    font-size: 16px;
-    line-height: 1.6;
     color: var(--ink-soft);
-  }
-
-  @media (max-width: 680px) {
-    .about-hiring-row {
-      grid-template-columns: 1fr;
-      gap: var(--s-1);
-    }
-  }
-
-  .about :global(.experience-section) {
-    margin-top: var(--s-7);
   }
 
   .about-close {
-    margin-top: var(--s-7);
-    padding-top: var(--s-5);
-    border-top: 1px solid var(--rule);
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-3);
+    display: grid;
+    grid-template-columns: var(--label-columns, minmax(0, 1fr));
+    justify-content: space-between;
+    gap: var(--s-3) var(--label-gap, 0);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--ink);
+    font-size: 17px;
+    line-height: 1.55;
   }
 
   .about-authorization {
-    text-transform: none;
-    letter-spacing: 0.02em;
     color: var(--ink-soft);
-    font-size: 13px;
-    line-height: 1.5;
     margin: 0;
   }
 
   .about-links {
-    text-transform: none;
-    letter-spacing: 0.02em;
+    margin: 0;
   }
 
-  .about-links a {
-    color: var(--ink-soft);
-    text-decoration: none;
-    border-bottom: 1px solid var(--rule);
-    transition: color 150ms ease, border-color 150ms ease;
+  .about :global(.contact-link) {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 3px;
+    border-bottom: 0;
   }
 
-  .about-links a:hover,
-  .about-links a:focus-visible {
-    color: var(--signal);
-    border-bottom-color: var(--signal);
+  .about :global(.contact-link:hover),
+  .about :global(.contact-link:focus-visible) {
+    text-decoration-color: currentColor;
   }
 
+  /* The column keeps the title's left edge until the centred indent is wide
+     enough to read as one, as in ReadingRoom. */
+  @media (max-width: 1023px) {
+    .about {
+      grid-template-columns: 0 minmax(0, var(--w-prose)) minmax(0, 1fr);
+    }
+  }
+
+  /* Labels move beside their text once both columns fit whole. Every section
+     reads the same two properties, so the page keeps one axis. */
+  @media (min-width: 1200px) {
+    .about {
+      --label-columns: minmax(0, 440px) minmax(0, var(--w-prose));
+      --label-gap: var(--s-8);
+      --section-head-margin: 0 0 var(--s-5);
+      grid-template-columns: var(--label-columns);
+      justify-content: space-between;
+      column-gap: var(--label-gap);
+    }
+
+    .about > :global(*) {
+      grid-column: 1 / -1;
+    }
+
+    .about > .about-portrait {
+      grid-column: 1;
+      align-self: start;
+      width: 100%;
+      margin-bottom: 0;
+    }
+
+    .about > .about-body {
+      grid-column: 2;
+    }
+
+    .about > :global(section:not(.about-body)) {
+      margin-top: var(--s-9);
+    }
+
+    .about-operate {
+      display: grid;
+      grid-template-columns: var(--label-columns);
+      justify-content: space-between;
+      column-gap: var(--label-gap);
+    }
+
+    .about-operate > :global(.section-head) {
+      grid-column: 1 / -1;
+    }
+
+    .about-operate p {
+      grid-column: 2;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .about {
+      padding: var(--s-3) 0 var(--s-8);
+    }
+
+    .about-header {
+      margin-bottom: var(--s-6);
+    }
+
+    .about-portrait {
+      max-width: 280px;
+    }
+
+    .about-operate p {
+      font-size: 18px;
+    }
+
+    .about-hiring-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
 </style>

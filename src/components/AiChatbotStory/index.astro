@@ -59,6 +59,58 @@ const beforeAfter = [
       "Most chatbot leads gave only an email address, as the optional pre-chat form asked. By the August 2026 handover, the route through Zapier and the Salesforce API was proven on the two largest accounts, with rollout to other partner universities under way.",
   },
 ];
+const revenueColumns = [
+  {
+    registrations: "48",
+    revenue: "$336,000",
+    rate: "0.25%",
+    top: 214,
+    point: 217.5,
+    labelY: 200,
+  },
+  {
+    registrations: "96",
+    revenue: "$672,000",
+    rate: "0.5%",
+    top: 158,
+    point: 165,
+    labelY: 147,
+  },
+  {
+    registrations: "192",
+    revenue: "$1,344,000",
+    rate: "1%",
+    top: 46,
+    point: 60,
+    labelY: 42,
+  },
+];
+// Column centres are spaced by registrations, so 48 and 96 touch. The narrow
+// drawing is for phones, where scaling the wide one makes its text unreadable.
+const revenueCharts = [
+  {
+    size: "wide",
+    viewBox: "0 -12 720 352",
+    centres: [200, 300, 500],
+    barWidth: 100,
+    plot: [112, 612],
+    legend: [
+      [150, 0],
+      [340, 0],
+    ],
+  },
+  {
+    size: "narrow",
+    viewBox: "0 -28 300 368",
+    centres: [41, 113, 257],
+    barWidth: 72,
+    plot: [2, 298],
+    legend: [
+      [2, -22],
+      [2, 0],
+    ],
+  },
+];
 const liftRows = [
   { label: "Non-engaged visitors", value: "100", amount: 100 },
   {
@@ -113,83 +165,99 @@ const comparisonCards = [
   illustrative="Modelled scenarios apply 0.25%, 0.5%, and 1% to roughly 1,600 chats a month with an email address. Revenue uses a representative $7,000 lifetime value per student."
 >
   <div class="revenue-scenarios">
-    <div class="revenue-table-scroll" tabindex="0" aria-label="Revenue scenario table">
-      <table class="revenue-table">
-        <caption>Annual registrations and lifetime revenue by conversion-rate uplift</caption>
-        <thead>
-          <tr>
-            <th scope="col">Measure</th>
-            <th scope="col">0.25%</th>
-            <th scope="col">0.5%</th>
-            <th scope="col">1%</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">Extra registrations a year</th>
-            <td>48</td>
-            <td>96</td>
-            <td>192</td>
-          </tr>
-          <tr>
-            <th scope="row">Lifetime revenue</th>
-            <td>$336,000</td>
-            <td>$672,000</td>
-            <td>$1,344,000</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="revenue-chart-scroll" tabindex="0" aria-label="Combined chart: lifetime revenue columns and conversion-rate uplift line">
-      <svg viewBox="0 0 720 340" role="img" aria-labelledby="revenue-chart-title revenue-chart-description">
-        <title id="revenue-chart-title">Lifetime revenue and conversion-rate uplift by annual registrations</title>
-        <desc id="revenue-chart-description">Columns show $336,000, $672,000, and $1,344,000 in lifetime revenue for 48, 96, and 192 extra registrations a year. The line shows conversion-rate uplifts of 0.25%, 0.5%, and 1%.</desc>
-        <defs>
-          <pattern id="revenue-estimate-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="8" height="8" fill="var(--paper-2)" />
-            <line x1="0" y1="0" x2="0" y2="8" stroke="var(--signal)" stroke-width="2" />
-          </pattern>
-        </defs>
-        <g class="revenue-legend" aria-hidden="true">
-          <rect x="150" y="15" width="12" height="12" />
-          <text x="170" y="26">Lifetime revenue</text>
-          <line x1="340" y1="21" x2="366" y2="21" />
-          <circle cx="353" cy="21" r="4" />
-          <text x="376" y="26">Conversion-rate uplift</text>
-        </g>
-        <g class="revenue-grid" aria-hidden="true">
-          <line x1="112" y1="60" x2="612" y2="60" />
-          <line x1="112" y1="130" x2="612" y2="130" />
-          <line x1="112" y1="200" x2="612" y2="200" />
-          <line x1="112" y1="270" x2="612" y2="270" />
-          <line x1="112" y1="60" x2="112" y2="270" />
-        </g>
-        <g class="revenue-columns" aria-hidden="true">
-          <rect x="150" y="214" width="100" height="56" />
-          <rect x="250" y="158" width="100" height="112" />
-          <rect x="450" y="46" width="100" height="224" />
-          <text x="200" y="254">$336,000</text>
-          <text x="300" y="254">$672,000</text>
-          <text x="500" y="254">$1,344,000</text>
-        </g>
-        <g class="revenue-rate" aria-hidden="true">
-          <path d="M 200 217.5 L 300 165 L 500 60" />
-          <circle cx="200" cy="217.5" r="5" />
-          <circle cx="300" cy="165" r="5" />
-          <circle cx="500" cy="60" r="5" />
-          <text x="200" y="200">0.25%</text>
-          <text x="300" y="147">0.5%</text>
-          <text x="500" y="42">1%</text>
-        </g>
-        <g class="revenue-axis" aria-hidden="true">
-          <text transform="rotate(-90 22 165)" x="22" y="165">Lifetime revenue</text>
-          <text transform="rotate(90 698 165)" x="698" y="165">Conversion-rate uplift</text>
-          <text x="200" y="293">48</text>
-          <text x="300" y="293">96</text>
-          <text x="500" y="293">192</text>
-          <text x="360" y="323">Extra registrations a year</text>
-        </g>
-      </svg>
+    <table class="revenue-table">
+      <caption>Annual registrations and lifetime revenue by conversion-rate uplift</caption>
+      <thead>
+        <tr>
+          <th scope="col">Measure</th>
+          <th scope="col">0.25%</th>
+          <th scope="col">0.5%</th>
+          <th scope="col">1%</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Extra registrations a year</th>
+          <td>48</td>
+          <td>96</td>
+          <td>192</td>
+        </tr>
+        <tr>
+          <th scope="row">Lifetime revenue</th>
+          <td>$336,000</td>
+          <td>$672,000</td>
+          <td>$1,344,000</td>
+        </tr>
+      </tbody>
+    </table>
+    <svg width="0" height="0" aria-hidden="true" class="revenue-defs">
+      <defs>
+        <pattern id="revenue-estimate-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="8" height="8" fill="var(--paper-2)" />
+          <line x1="0" y1="0" x2="0" y2="8" stroke="var(--signal-edge)" stroke-width="2" />
+        </pattern>
+      </defs>
+    </svg>
+    <div class="revenue-chart">
+      {revenueCharts.map((chart) => {
+        const [first, second, third] = chart.centres;
+        return (
+          <svg class={`revenue-chart-${chart.size}`} viewBox={chart.viewBox} role="img" aria-labelledby={`revenue-${chart.size}-title revenue-${chart.size}-description`}>
+            <title id={`revenue-${chart.size}-title`}>Lifetime revenue and conversion-rate uplift by annual registrations</title>
+            <desc id={`revenue-${chart.size}-description`}>Columns show $336,000, $672,000, and $1,344,000 in lifetime revenue for 48, 96, and 192 extra registrations a year. The line shows conversion-rate uplifts of 0.25%, 0.5%, and 1%.</desc>
+            <g class="revenue-legend" aria-hidden="true" transform={`translate(${chart.legend[0].join(" ")})`}>
+              <rect x="0" y="0" width="12" height="12" />
+              <text x="20" y="11">Lifetime revenue</text>
+            </g>
+            <g class="revenue-legend" aria-hidden="true" transform={`translate(${chart.legend[1].join(" ")})`}>
+              <line x1="0" y1="6" x2="26" y2="6" />
+              <circle cx="13" cy="6" r="4" />
+              <text x="36" y="11">Conversion-rate uplift</text>
+            </g>
+            <g class="revenue-grid" aria-hidden="true">
+              {[60, 130, 200, 270].map((y) => (
+                <line x1={chart.plot[0]} y1={y} x2={chart.plot[1]} y2={y} />
+              ))}
+              <line x1={chart.plot[0]} y1="60" x2={chart.plot[0]} y2="270" />
+            </g>
+            <g class="revenue-columns" aria-hidden="true">
+              {revenueColumns.map((column, i) => (
+                <rect x={chart.centres[i] - chart.barWidth / 2} y={column.top} width={chart.barWidth} height={270 - column.top} />
+              ))}
+              {revenueColumns.map((column, i) => {
+                const width = column.revenue.length * 6.6 + 4;
+                return (
+                  <>
+                    <rect class="revenue-amount-backing" x={chart.centres[i] - width / 2} y="241" width={width} height="18" />
+                    <text x={chart.centres[i]} y="254">{column.revenue}</text>
+                  </>
+                );
+              })}
+            </g>
+            <g class="revenue-rate" aria-hidden="true">
+              <path d={`M ${first} 217.5 L ${second} 165 L ${third} 60`} />
+              {revenueColumns.map((column, i) => (
+                <>
+                  <circle cx={chart.centres[i]} cy={column.point} r="5" />
+                  <text x={chart.centres[i]} y={column.labelY}>{column.rate}</text>
+                </>
+              ))}
+            </g>
+            <g class="revenue-axis" aria-hidden="true">
+              {chart.size === "wide" && (
+                <>
+                  <text transform="rotate(-90 22 165)" x="22" y="165">Lifetime revenue</text>
+                  <text transform="rotate(90 698 165)" x="698" y="165">Conversion-rate uplift</text>
+                </>
+              )}
+              {revenueColumns.map((column, i) => (
+                <text x={chart.centres[i]} y="293">{column.registrations}</text>
+              ))}
+              <text x={(chart.plot[0] + chart.plot[1]) / 2} y="323">Extra registrations a year</text>
+            </g>
+          </svg>
+        );
+      })}
     </div>
   </div>
 </Figure>
@@ -249,29 +317,23 @@ const comparisonCards = [
       <p class="measure-label">Positive and negative share of rated chats</p>
       <section class="rating-group">
         <h3>Live advisors before chatbot</h3>
-        <div class="rating-scroll" tabindex="0">
-          <div class="rating-bar" role="img" aria-label="Live advisors before chatbot: about 60% thumbs up and about 40% thumbs down">
-            <span class="rating-up" style="--share: 60%">👍 about 60%</span>
-            <span class="rating-down" style="--share: 40%">👎 about 40%</span>
-          </div>
+        <div class="rating-bar" role="img" aria-label="Live advisors before chatbot: about 60% thumbs up and about 40% thumbs down">
+          <span class="rating-up" style="--share: 60%">👍 about 60%</span>
+          <span class="rating-down" style="--share: 40%">👎 about 40%</span>
         </div>
       </section>
       <section class="rating-group">
         <h3>Live advisors after chatbot</h3>
-        <div class="rating-scroll" tabindex="0">
-          <div class="rating-bar" role="img" aria-label="Live advisors after chatbot: about 80% thumbs up and about 20% thumbs down">
-            <span class="rating-up" style="--share: 80%">👍 about 80%</span>
-            <span class="rating-down" style="--share: 20%">👎 about 20%</span>
-          </div>
+        <div class="rating-bar" role="img" aria-label="Live advisors after chatbot: about 80% thumbs up and about 20% thumbs down">
+          <span class="rating-up" style="--share: 80%">👍 about 80%</span>
+          <span class="rating-down" style="--share: 20%">👎 about 20%</span>
         </div>
       </section>
       <section class="rating-group">
         <h3>Hybrid AI chatbot</h3>
-        <div class="rating-scroll" tabindex="0">
-          <div class="rating-bar" role="img" aria-label="Hybrid AI chatbot: 88% thumbs up and 12% thumbs down">
-            <span class="rating-up" style="--share: 88%">👍 88%</span>
-            <span class="rating-down" style="--share: 12%">👎 12%</span>
-          </div>
+        <div class="rating-bar" role="img" aria-label="Hybrid AI chatbot: 88% thumbs up and 12% thumbs down">
+          <span class="rating-up" style="--share: 88%">👍 88%</span>
+          <span class="rating-down" style="--share: 12%">👎 12%</span>
         </div>
       </section>
     </div>
@@ -365,14 +427,14 @@ const comparisonCards = [
   .switch-figure { display: grid; gap: var(--s-4); }
   .state-switch { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); margin: 0; padding: 0; border: 0; }
   .route-figure .state-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .state-switch legend { grid-column: 1 / -1; margin-bottom: var(--s-2); padding: 0; color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
+  .state-switch legend { grid-column: 1 / -1; margin-bottom: var(--s-2); padding: 0; color: var(--ink-soft); font-family: var(--font-body); font-size: 12px; }
   .state-option { position: relative; display: grid; align-content: center; min-height: 50px; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule); background: var(--paper); cursor: pointer; }
   .state-option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  .state-option span { color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
-  .state-option:has(input:checked) { border-left: 2px solid var(--signal); background: var(--paper-2); }
+  .state-option span { color: var(--ink-soft); font-family: var(--font-body); font-size: 12px; }
+  .state-option:has(input:checked) { border-left: 2px solid var(--signal-edge); background: var(--paper-2); }
   .state-option:has(input:checked) span { color: var(--ink); }
   .state-option:has(input:focus-visible) { box-shadow: var(--focus-ring); }
-  .measure-label { margin: 0; color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
+  .measure-label { margin: 0; color: var(--ink-soft); font-family: var(--font-body); font-size: 12px; }
   .state-content, .route-state { display: none; }
   .switch-figure:has(.state-switch input[value="0"]:checked) .state-content[data-state="0"], .switch-figure:has(.state-switch input[value="1"]:checked) .state-content[data-state="1"], .switch-figure:has(.state-switch input[value="2"]:checked) .state-content[data-state="2"], .switch-figure:has(.state-switch input[value="3"]:checked) .state-content[data-state="3"], .switch-figure:has(.state-switch input[value="0"]:checked) .route-state[data-state="0"], .switch-figure:has(.state-switch input[value="1"]:checked) .route-state[data-state="1"] { display: block; }
   @supports not selector(:has(*)) {
@@ -382,50 +444,73 @@ const comparisonCards = [
   .state-content h3 { margin: 0 0 var(--s-3); font-family: var(--font-display); font-weight: 500; }
   .state-content dl, .comparison-cards dl { display: grid; gap: var(--s-3); margin: 0; }
   .state-content dl div, .comparison-cards dl div { display: grid; grid-template-columns: minmax(105px, 0.35fr) minmax(0, 1fr); gap: var(--s-3); padding-bottom: var(--s-3); border-bottom: 1px solid var(--rule); }
-  .state-content dt, .comparison-cards dt { color: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
+  .state-content dt, .comparison-cards dt { color: var(--ink-soft); font-family: var(--font-body); font-size: 12px; }
   .state-content dd, .comparison-cards dd { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
   .before-bar-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-2); }
-  .entered-label { color: var(--ink-mute); font-family: var(--font-mono); font-size: 12px; }
+  .entered-label { color: var(--ink-mute); font-family: var(--font-body); font-size: 12px; }
   .split-bar { display: flex; min-height: 52px; overflow: hidden; border: 1px solid var(--rule); }
-  .split-bar span { display: grid; place-items: center; color: var(--paper); font-family: var(--font-mono); font-size: 14px; }
+  .split-bar span { display: grid; place-items: center; color: var(--paper); font-family: var(--font-body); font-size: 14px; }
   .split-bar .entered { flex: 2; background: var(--ink-mute); }
-  .split-bar .left { flex: 98; background: var(--signal); }
+  .split-bar .left { flex: 98; background: var(--signal); box-shadow: inset 0 0 0 1px var(--signal-edge); color: var(--on-signal); }
   .route-legend { display: grid; gap: var(--s-2); margin: var(--s-3) 0; padding: 0; list-style: none; color: var(--ink-soft); font-size: 14px; }
-  .route-legend strong { display: inline-block; min-width: 44px; color: var(--ink); font-family: var(--font-mono); }
+  .route-legend strong { display: inline-block; min-width: 44px; color: var(--ink); font-family: var(--font-body); }
   .route-state p, .figure-caption { margin: var(--s-3) 0 0; color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
   .comparison-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); margin-top: var(--s-5); }
   .comparison-cards article { padding: var(--s-3); border: 1px solid var(--rule); background: var(--paper-2); }
-  .comparison-cards h3 { margin: 0 0 var(--s-3); color: var(--ink); font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+  .comparison-cards h3 { margin: 0 0 var(--s-3); color: var(--ink); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
   .comparison-cards dl div { grid-template-columns: 1fr; gap: var(--s-1); }
   .rating-group { margin-top: var(--s-4); }
-  .rating-group h3 { margin: 0 0 var(--s-2); color: var(--ink); font-family: var(--font-mono); font-size: 12px; font-weight: 600; text-transform: uppercase; }
-  .rating-scroll { overflow-x: auto; }
-  .rating-bar { display: flex; width: 100%; min-width: 620px; min-height: 58px; overflow: hidden; }
-  .rating-bar span { display: flex; align-items: center; justify-content: center; flex: 0 0 var(--share); color: #fff; font-family: var(--font-mono); font-size: 13px; font-weight: 600; white-space: nowrap; }
-  .rating-up { background: #274690; }
-  .rating-down { background: #493a3a; }
+  .rating-group h3 { margin: 0 0 var(--s-2); color: var(--ink); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
+  .satisfaction-bars, .revenue-scenarios { container-type: inline-size; }
+  .rating-bar { display: flex; width: 100%; min-height: 58px; overflow: hidden; }
+  .rating-bar span { display: flex; align-items: center; justify-content: center; flex: 0 0 var(--share); font-family: var(--font-body); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .rating-bar .rating-up { background: var(--ink); color: var(--paper); }
+  .rating-bar .rating-down { background: var(--paper-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
   .revenue-scenarios { display: grid; gap: var(--s-5); }
-  .revenue-table-scroll, .revenue-chart-scroll { width: 100%; overflow-x: auto; }
-  .revenue-table { width: 100%; min-width: 520px; border-collapse: collapse; text-align: left; font-size: 13px; }
+  .revenue-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
   .revenue-table caption { padding: 0 0 var(--s-3); color: var(--ink-soft); text-align: left; font-size: 13px; }
   .revenue-table th, .revenue-table td { padding: var(--s-3) var(--s-2); border-top: 1px solid var(--rule); vertical-align: top; }
-  .revenue-table thead th { color: var(--ink-soft); font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; }
+  .revenue-table thead th { color: var(--ink-soft); font-family: var(--font-body); font-size: 12px; font-weight: 500; }
   .revenue-table tbody th { min-width: 175px; font-weight: 400; }
-  .revenue-table td { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .revenue-chart-scroll { border-top: 1px solid var(--rule); padding-top: var(--s-4); }
-  .revenue-chart-scroll svg { display: block; width: 100%; min-width: 640px; height: auto; overflow: visible; }
-  .revenue-legend text, .revenue-axis text { fill: var(--ink-soft); font-family: var(--font-mono); font-size: 11px; }
-  .revenue-legend rect { fill: url(#revenue-estimate-hatch); stroke: var(--signal); stroke-width: 1; }
+  .revenue-table td { font-family: var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .revenue-defs { position: absolute; }
+  .revenue-chart { border-top: 1px solid var(--rule); padding-top: var(--s-4); }
+  .revenue-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .revenue-chart .revenue-chart-narrow { display: none; }
+  .revenue-legend text, .revenue-axis text { fill: var(--ink-soft); font-family: var(--font-body); font-size: 12px; }
+  .revenue-legend rect { fill: url(#revenue-estimate-hatch); stroke: var(--signal-edge); stroke-width: 1; }
   .revenue-legend line { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 4; }
   .revenue-legend circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2; stroke-dasharray: 3 2; }
   .revenue-grid line { stroke: var(--rule); stroke-width: 1; }
-  .revenue-columns rect { fill: url(#revenue-estimate-hatch); stroke: var(--signal); stroke-width: 1; }
-  .revenue-columns text { fill: var(--ink); font-family: var(--font-mono); font-size: 11px; text-anchor: middle; }
+  .revenue-columns rect { fill: url(#revenue-estimate-hatch); stroke: var(--signal-edge); stroke-width: 1; }
+  .revenue-columns .revenue-amount-backing { fill: var(--paper); stroke: none; }
+  .revenue-columns text { fill: var(--ink); font-family: var(--font-body); font-size: 12px; text-anchor: middle; }
   .revenue-rate path { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 5 4; }
   .revenue-rate circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 3 2; }
-  .revenue-rate text { fill: var(--ink); font-family: var(--font-mono); font-size: 11px; font-weight: 600; text-anchor: middle; }
+  .revenue-rate text { fill: var(--ink); font-family: var(--font-body); font-size: 12px; font-weight: 600; text-anchor: middle; }
   .revenue-axis text { text-anchor: middle; }
-  .after-bar { min-height: 52px; border: 1px dashed var(--signal); background: repeating-linear-gradient(135deg, transparent, transparent 8px, color-mix(in srgb, var(--signal) 8%, transparent) 8px, color-mix(in srgb, var(--signal) 8%, transparent) 16px); }
+  .after-bar { min-height: 52px; border: 1px dashed var(--signal-edge); background: repeating-linear-gradient(135deg, transparent, transparent 8px, color-mix(in srgb, var(--signal) 8%, transparent) 8px, color-mix(in srgb, var(--signal) 8%, transparent) 16px); }
+  /* Too narrow for a label inside the smallest share: the labels move under the
+     bar and each segment keeps its true width. A label may overhang into the
+     space beside it. */
+  @container (max-width: 559px) {
+    .rating-bar { min-height: 0; overflow: visible; }
+    .rating-bar span { flex-direction: column; min-width: 0; gap: var(--s-1); }
+    .rating-bar span::before { content: ""; align-self: stretch; height: 28px; }
+    .rating-bar .rating-up, .rating-bar .rating-down { background: none; color: var(--ink); box-shadow: none; }
+    .rating-bar .rating-up { align-items: flex-start; }
+    .rating-bar .rating-down { align-items: flex-end; }
+    .rating-bar .rating-up::before { background: var(--ink); }
+    .rating-bar .rating-down::before { background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--ink); }
+  }
+  @container (max-width: 599px) {
+    .revenue-chart .revenue-chart-wide { display: none; }
+    .revenue-chart .revenue-chart-narrow { display: block; }
+    .revenue-table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .revenue-table thead th:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .revenue-table tbody th { grid-column: 1 / -1; padding-bottom: 0; }
+    .revenue-table tbody td { border-top: 0; }
+  }
   @media (max-width: 680px) {
     .state-switch, .route-figure .state-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .comparison-cards { grid-template-columns: 1fr; }

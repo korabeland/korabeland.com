@@ -167,7 +167,10 @@ test("navigation still works when the analytics collector is blocked", async ({
     }),
   ).toBeVisible();
   await expect.poll(() => collectorAborted).toBe(true);
-  await page.getByRole("link", { name: "work", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Primary" })
+    .getByRole("link", { name: "Work", exact: true })
+    .click();
   await expect(page).toHaveURL(`${browserOrigin}/work`);
   await expect(
     page.getByRole("heading", { name: "Case studies." }),

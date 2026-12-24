@@ -20,20 +20,23 @@ for (const [route, result] of cases) {
         .locator(".results-strip")
         .evaluate((el) => getComputedStyle(el).borderTopWidth);
       expect(borderTop).toBe("1px");
-      const subtitleBox = await page.locator(".head-subtitle").boundingBox();
+      // Relocation Playbook's working model stands between the two.
+      const aboveBox = await page
+        .locator(".head-subtitle, [data-working-model]")
+        .last()
+        .boundingBox();
       const stripBox = await page.locator(".results-strip").boundingBox();
-      expect(subtitleBox).not.toBeNull();
+      expect(aboveBox).not.toBeNull();
       expect(stripBox).not.toBeNull();
       expect(
-        (stripBox?.y ?? 0) -
-          ((subtitleBox?.y ?? 0) + (subtitleBox?.height ?? 0)),
+        (stripBox?.y ?? 0) - ((aboveBox?.y ?? 0) + (aboveBox?.height ?? 0)),
       ).toBeLessThanOrEqual(40);
     } else {
       await expect(page.locator(".strip .fact-label")).toHaveText([
-        "role",
-        "team",
-        "span",
-        "result",
+        "Role",
+        "Team",
+        "Span",
+        "Result",
       ]);
       await expect(page.locator(".strip")).not.toContainText("Not specified");
       if (route === "/work/ai-chatbot") {
@@ -70,10 +73,10 @@ for (const route of ["/work/ai-sms-pilot"]) {
   }) => {
     await page.goto(route);
     await expect(page.locator(".strip .fact-label")).toHaveText([
-      "role",
-      "team",
-      "span",
-      "result",
+      "Role",
+      "Team",
+      "Span",
+      "Result",
     ]);
     await expect(page.locator(".strip")).not.toContainText("—");
   });

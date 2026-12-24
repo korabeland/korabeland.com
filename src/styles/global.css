@@ -1,24 +1,23 @@
 /* Self-hosted fonts (fontsource) — served same-origin and preloaded in
    BaseLayout so they land before first paint. Fallback @font-face below
    carries measured metric overrides so a late swap shifts nothing (CLS). */
-@import "@fontsource/schibsted-grotesk/400.css";
-@import "@fontsource/schibsted-grotesk/400-italic.css";
-@import "@fontsource/schibsted-grotesk/500.css";
-@import "@fontsource/schibsted-grotesk/700.css";
-@import "@fontsource/jetbrains-mono/400.css";
-@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/atkinson-hyperlegible-next/400.css";
+@import "@fontsource/atkinson-hyperlegible-next/400-italic.css";
+@import "@fontsource/atkinson-hyperlegible-next/500.css";
+@import "@fontsource/atkinson-hyperlegible-next/700.css";
+@import "@fontsource/atkinson-hyperlegible-next/800.css";
 @import "tailwindcss";
 @import "./tokens.css";
 
-/* Metric-compatible fallback: Arial sized to Schibsted Grotesk's advance
-   widths (measured ratio 1.037) so text wraps identically before the web
+/* Metric-compatible fallback: Arial sized to Atkinson Hyperlegible Next's
+   advance widths (measured ratio 0.989) so text wraps the same before the web
    font loads. Referenced by --font-display/--font-body in tokens.css. */
 @font-face {
-  font-family: "Schibsted Grotesk Fallback";
+  font-family: "Atkinson Fallback";
   src: local("Arial"), local("Helvetica Neue"), local("Helvetica");
-  size-adjust: 103.7%;
-  ascent-override: 100%;
-  descent-override: 26%;
+  size-adjust: 98.9%;
+  ascent-override: 99.5%;
+  descent-override: 32%;
   line-gap-override: 0%;
 }
 
@@ -56,56 +55,26 @@ body {
 /* ─── Typography helpers ─────────────────────────────────────────────── */
 
 .t-mono {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: 13px;
   line-height: 1.55;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   font-variant-numeric: tabular-nums;
-  /* --ink-soft, not --ink-mute — 11px on --paper needs 4.5:1 to clear WCAG
-     AA, and --ink-mute measures 4.32:1 in the day palette (5.25:1 night), so
-     it misses in one shift. Beyond that it is a hierarchy rule: --ink-mute is
-     reserved for visually recessive meta on larger elements, bordered chips,
-     and non-text glyphs. See DESIGN.md §2 for the measured table. */
+  /* --ink-soft, not --ink-mute: small text needs 4.5:1. DESIGN.md §2. */
   color: var(--ink-soft);
-}
-
-.t-mono.small {
-  font-size: 10.5px;
 }
 
 .t-label {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
-}
-
-.lede {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 18px;
-  line-height: 1.55;
-  color: var(--ink-soft);
-}
-
-.prose h1 {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 40px;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  margin-block: var(--s-5) var(--s-4);
 }
 
 .prose h2 {
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 800;
   font-size: 24px;
   line-height: 1.25;
   letter-spacing: -0.01em;
@@ -137,31 +106,118 @@ body {
   color: var(--ink);
 }
 
-/* Ink, not moss — DESIGN.md §2 reserves moss for semantic shipped/positive
-   states; links are interaction, so they take the site idiom of ink with
-   signal on hover/focus. */
-.prose a {
+/* Links read in ink; the accent is the underline, never the letters. */
+.prose a,
+.ink-links a {
   color: var(--ink);
   text-decoration: underline;
-  text-decoration-thickness: 1px;
+  text-decoration-color: var(--signal);
+  text-decoration-thickness: 3px;
   text-underline-offset: 3px;
 }
 
 .prose a:hover,
-.prose a:focus-visible {
-  color: var(--signal);
+.prose a:focus-visible,
+.ink-links a:hover,
+.ink-links a:focus-visible {
+  text-decoration-color: currentColor;
 }
 
 .prose code {
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: 0.9em;
   padding: 1px 4px;
   background: var(--paper-2);
   border: 1px solid var(--rule);
 }
 
-.prose header {
-  margin-bottom: var(--s-6);
+/* ─── Page title and reading column ──────────────────────────────────────
+   `.t-title` opens notes, About, the colophon, tailored pages and the not-found
+   page. `.reading` is the larger text of notes, About, the colophon and
+   tailored pages. Notes and the colophon put it on the same element as
+   `.prose`, so it must stay below: the selectors weigh the same and order
+   decides. */
+
+.t-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(min(40px, 10.2vw), 5.6vw, 80px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  max-width: 12em;
+  margin: 0;
+  color: var(--ink);
+}
+
+.reading {
+  --prose-size: 20px;
+}
+
+.reading p,
+.reading ul li,
+.reading ol li {
+  font-size: var(--prose-size);
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.reading p,
+.reading ul,
+.reading ol {
+  margin: 0 0 var(--s-5);
+}
+
+.reading ol {
+  list-style: decimal outside;
+  padding-left: var(--s-5);
+}
+
+.reading h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(26px, 3.4vw, 34px);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  color: var(--ink);
+  margin: var(--s-8) 0 var(--s-4);
+}
+
+.reading h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin: var(--s-6) 0 var(--s-3);
+}
+
+.reading blockquote {
+  font-style: italic;
+  font-size: 23px;
+  line-height: 1.42;
+  margin: var(--s-6) 0;
+  padding-left: var(--s-5);
+  border-left: 2px solid var(--signal-edge);
+}
+
+.reading figure {
+  margin: var(--s-7) 0;
+}
+
+.reading figcaption {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  margin-top: var(--s-2);
+}
+
+@media (max-width: 680px) {
+  .reading {
+    --prose-size: 18px;
+  }
 }
 
 /* ─── Keyframes ──────────────────────────────────────────────────────── */
@@ -294,7 +350,7 @@ body {
 
 .t-display {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
@@ -317,10 +373,8 @@ body {
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 12px;
   padding: 10px 16px;
   border: 1px solid var(--ink);
   color: var(--ink);
@@ -350,18 +404,6 @@ body {
   background: transparent;
 }
 
-/* ─── Tag chip ───────────────────────────────────────────────────────── */
-
-.tag {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 3px 8px;
-  border: 1px solid var(--rule);
-  color: var(--ink-soft);
-}
-
 /* ─── Figure placeholder ─────────────────────────────────────────────── */
 
 .fig {
@@ -378,11 +420,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-family: var(--font-body);
+  font-size: 12px;
   color: var(--ink-soft);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 /* ─── Pullquote ──────────────────────────────────────────────────────── */
@@ -394,33 +434,16 @@ body {
   font-size: 24px;
   line-height: 1.3;
   color: var(--ink);
-  border-left: 1px solid var(--signal);
+  border-left: 1px solid var(--signal-edge);
   padding-left: var(--s-5);
   margin: var(--s-7) 0;
-}
-
-/* ─── Margin note ────────────────────────────────────────────────────── */
-
-.mnote {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.55;
-  color: var(--ink-soft);
-  letter-spacing: 0.01em;
-  text-transform: none;
-}
-
-.mnote sup {
-  color: var(--signal);
-  font-weight: 600;
-  margin-right: 4px;
 }
 
 /* ─── Footnote anchor ────────────────────────────────────────────────── */
 
 .fn {
-  color: var(--signal);
-  font-family: var(--font-mono);
+  color: var(--ink);
+  font-family: var(--font-body);
   font-size: 0.75em;
   vertical-align: super;
   cursor: pointer;
@@ -477,10 +500,6 @@ body {
 }
 
 @media (pointer: coarse) {
-  .hero-portrait-cap {
-    flex-wrap: wrap;
-  }
-
   .hero-social-link {
     width: 44px;
     height: 44px;

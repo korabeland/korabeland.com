@@ -4,6 +4,7 @@ import { test } from "@chromatic-com/playwright";
 import { expect } from "@playwright/test";
 import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
+import { fitWindowToPage } from "../helpers/page-height";
 import {
   postRoutesSync,
   projectRoutesSync,
@@ -89,6 +90,23 @@ for (const route of ROUTES) {
             ),
           );
         });
+    }
+
+    const drawn = page.locator("[data-project-tree], [data-working-model]");
+    if (await drawn.count()) {
+      await fitWindowToPage(page);
+      // The tree and the machines load after the page, a machine only once it
+      // is in view, and both settle over a few tasks.
+      await page.locator("canvas[data-settled]").waitFor();
+    }
+
+    if (route === "/lab") {
+      // Its drawings are lazy, so the page counts as loaded without them.
+      await page
+        .locator("main img:visible")
+        .evaluateAll((images: HTMLImageElement[]) =>
+          Promise.all(images.map((image) => image.decode())),
+        );
     }
 
     if (route === "/work/ai-sms-pilot") {

@@ -34,18 +34,6 @@ const prose = extractDocumentText(content);
 const wordCount = countWords(prose);
 const readTime = estimateReadTime(prose);
 
-// Split the title on the last word so we can italicise it, matching the
-// export's "Forests that scale." treatment without requiring per-post
-// frontmatter hints.
-function splitTitle(title: string): { head: string; tail?: string } {
-  const parts = title.trim().split(" ");
-  if (parts.length < 2) return { head: title };
-  const tail = parts.slice(-1)[0];
-  const head = parts.slice(0, -1).join(" ");
-  return { head, tail };
-}
-const { head, tail } = splitTitle(post.title);
-
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
@@ -77,8 +65,7 @@ const jsonLd = {
 >
   <script is:inline type="application/ld+json" slot="jsonld" set:html={serializeJsonLd(jsonLd)} />
   <ReadingRoom
-    title={head}
-    titleEm={tail}
+    title={post.title}
     subtitle={post.description}
     date={formatNoteDate(post.publishedAt)}
     readTime={readTime}

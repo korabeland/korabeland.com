@@ -27,9 +27,13 @@ const mergeLabel = summary.mergedCount === 1 ? "merge" : "merges";
   .day-summary {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s-2) var(--s-4);
-    border: 1px solid var(--rule);
-    padding: var(--s-3) var(--s-4);
+    align-items: baseline;
+    gap: var(--s-1) var(--s-5);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--rule);
+    font-size: 18px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
   }
 
   .day-summary p {
@@ -37,8 +41,8 @@ const mergeLabel = summary.mergedCount === 1 ? "merge" : "merges";
   }
 
   .day-summary [data-span] {
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
+    font-size: 15px;
+    font-weight: 400;
     color: var(--ink-soft);
   }
 </style>

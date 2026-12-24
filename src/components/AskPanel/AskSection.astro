@@ -22,8 +22,8 @@ import {
 import SectionHead from "../SectionHead.astro";
 ---
 
-<section class="ask" aria-labelledby="ask-heading" data-ask-section hidden>
-  <SectionHead id="ask-heading" text="ask about my work" />
+<section class="ask ink-links" aria-labelledby="ask-heading" data-ask-section hidden>
+  <SectionHead id="ask-heading" text="Ask about my work" />
 
   <p class="ask-invite">{INVITATION}</p>
 
@@ -53,7 +53,7 @@ import SectionHead from "../SectionHead.astro";
         enterkeyhint="search"
         data-ask-input
       />
-      <button class="ask-submit" type="submit">search</button>
+      <button class="ask-submit" type="submit">Search</button>
     </div>
   </form>
 
@@ -105,17 +105,32 @@ import SectionHead from "../SectionHead.astro";
 </script>
 
 <style is:global>
+  /* A page with room for two columns sets --label-columns and --label-gap: the
+     invitation then sits beside the questions, and the rest follows them. */
   .ask {
     margin-top: var(--s-7);
+    display: grid;
+    grid-template-columns: var(--label-columns, minmax(0, 1fr));
+    justify-content: space-between;
+    column-gap: var(--label-gap, 0);
+  }
+  .ask > * {
+    grid-column: -2 / -1;
+  }
+  .ask > .section-head {
+    grid-column: 1 / -1;
+  }
+  .ask > .ask-invite {
+    grid-column: 1;
   }
   .ask[hidden] {
     display: none;
   }
   .ask-invite {
-    margin: var(--s-4) 0 var(--s-4);
+    margin: 0 0 var(--s-4);
     max-width: 56ch;
-    font-size: 17px;
-    line-height: 1.6;
+    font-size: 20px;
+    line-height: 1.5;
     color: var(--ink);
   }
   .ask-note {
@@ -129,7 +144,6 @@ import SectionHead from "../SectionHead.astro";
     min-height: 1.2em;
     margin: var(--s-3) 0 0;
     text-transform: none;
-    letter-spacing: 0.02em;
     font-size: 12px;
     color: var(--ink-soft);
   }
@@ -173,7 +187,7 @@ import SectionHead from "../SectionHead.astro";
   }
   .ask-example:hover .ask-example-go,
   .ask-example:focus-visible .ask-example-go {
-    color: var(--signal);
+    color: var(--ink);
   }
 
   .ask-label {
@@ -202,11 +216,10 @@ import SectionHead from "../SectionHead.astro";
   .ask-submit,
   .ask-clear {
     min-height: 48px;
-    padding: 0 var(--s-4);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    padding: 0 var(--s-5);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
     color: var(--ink);
     background: transparent;
     border: 1px solid var(--ink-soft);
@@ -218,12 +231,14 @@ import SectionHead from "../SectionHead.astro";
   }
   .ask-submit:hover,
   .ask-clear:hover {
-    color: var(--signal);
-    border-color: var(--signal);
+    color: var(--ink);
+    border-color: var(--signal-edge);
   }
   .ask-clear {
     min-height: 36px;
     padding: 0 var(--s-3);
+    font-size: 14px;
+    font-weight: 400;
     border-color: var(--rule);
     color: var(--ink-soft);
   }
@@ -280,13 +295,12 @@ import SectionHead from "../SectionHead.astro";
     display: block;
     margin-top: var(--s-1);
     text-transform: none;
-    letter-spacing: 0.02em;
     font-size: 12px;
     color: var(--ink-soft);
   }
   .ask-entry:not([open]) .ask-q::after {
     content: " +";
-    color: var(--signal);
+    color: var(--ink);
   }
   .ask-hits {
     list-style: none;
@@ -308,15 +322,13 @@ import SectionHead from "../SectionHead.astro";
     margin-bottom: var(--s-1);
   }
   .ask-kind {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: 12px;
     color: var(--ink-soft);
   }
   .ask-hit-title {
     font-size: 15px;
-    font-weight: 700;
+    font-weight: 800;
   }
   .ask-excerpt {
     margin: 0 0 var(--s-2);
@@ -331,7 +343,7 @@ import SectionHead from "../SectionHead.astro";
   }
   .ask-source {
     margin: 0;
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 12px;
     color: var(--ink-soft);
     overflow-wrap: anywhere;
@@ -342,20 +354,9 @@ import SectionHead from "../SectionHead.astro";
     line-height: 1.6;
     color: var(--ink-soft);
   }
-  .ask a {
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-decoration-color: var(--signal);
-    text-underline-offset: 3px;
-  }
-  .ask a:hover {
-    color: var(--signal);
-  }
   .ask .ask-more {
     margin: var(--s-4) 0 0;
     text-transform: none;
-    letter-spacing: 0.02em;
     font-size: 13px;
     line-height: 1.8;
     color: var(--ink-soft);

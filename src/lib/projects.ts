@@ -121,7 +121,7 @@ export function projectHref(
   return `/${p.category === "side" ? "lab" : "work"}/${p.slug}`;
 }
 
-/** Console status tone from the collection's label or ship date. */
+/** Status tone from the collection's label or ship date. */
 export function projectStatus(
   project: Pick<ProjectSummary, "shippedAt" | "statusLabel">,
 ): "shipped" | "in-flight" {

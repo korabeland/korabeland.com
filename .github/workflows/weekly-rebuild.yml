@@ -1,7 +1,7 @@
 name: Weekly rebuild
 # Triggers a weekly Vercel production rebuild of main so the build-time
-# shift-log chart (scripts/gen-shift-log.ts) stays current during weeks with no
-# repository changes.
+# colophon's repository counts (scripts/gen-trail-register.ts) stay current
+# during weeks with no repository changes.
 #
 # External setup required before this workflow succeeds:
 # 1. Vercel (korabeland.com -> Settings -> Git -> Deploy Hooks): create a
@@ -9,8 +9,8 @@ name: Weekly rebuild
 # 2. GitHub (Settings -> Secrets and variables -> Actions): store the hook URL
 #    as repository secret `VERCEL_DEPLOY_HOOK_URL`.
 # 3. Vercel (Settings -> Environment Variables -> Production): ensure
-#    `GITHUB_CONTRIB_TOKEN` is set and unexpired so the rebuild fetches live
-#    GitHub contributions instead of falling back to the committed seed.
+#    `GITHUB_CONTRIB_TOKEN` is set and unexpired so the rebuild reads the
+#    GitHub API at a higher rate limit.
 on:
   schedule:
     # Weekly on Monday at 06:23 UTC (off-minute to avoid top-of-hour Actions

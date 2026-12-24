@@ -48,7 +48,7 @@ const closing = splitSectionAt(parts.closing, 2, "closing section");
 
 <Figure
   id="figure-headline-effort"
-  label="call effort by tier"
+  label="Call effort by tier"
   title="Share of call effort across all three tiers, before and after."
   measured="Weekly call attempts by tier, before (13 Aug to 12 Nov 2025) and after the 13 November 2025 change."
 >
@@ -63,7 +63,7 @@ const closing = splitSectionAt(parts.closing, 2, "closing section");
   <PostContent document={parts.chapters[0].before} />
   <Figure
     id="figure-tier-matrix"
-    label="figure 01 · intent tiers"
+    label="Figure 01 · intent tiers"
     title="Pair both answers to see the call priority."
     illustrative="Per-cell rates are illustrative because the original pairing table is not published. Individual matrix cells each had their own rate within their tier's range, which is how cells were classified into tiers; the figures shown are the tier averages (6.7%, 2.5%, 0.8%)."
   >
@@ -75,7 +75,7 @@ const closing = splitSectionAt(parts.closing, 2, "closing section");
       cells={MATRIX_CELLS}
       initial={[0, 0]}
       caption="Illustrative tier assignments pairing study timeframe with readiness to enroll (reason for enquiring)."
-      legendLabel="intent tiers"
+      legendLabel="Intent tiers"
       ratePrefix="Average conversion rate"
       rateContext="illustrative cell pairing"
     />
@@ -89,14 +89,14 @@ const closing = splitSectionAt(parts.closing, 2, "closing section");
   <PostContent document={parts.chapters[1].before} />
   <Figure
     id="figure-sort-order"
-    label="figure 02 · sort order"
+    label="Figure 02 · sort order"
     title="Nested queue order: tier, then age, then call attempts."
     illustrative="Example queue order only. The rows show how the three sort keys rank leads, not live CRM records."
   >
     <SortIndex
-      indexLabel="sort hierarchy"
+      indexLabel="Sort hierarchy"
       levels={SORT_INDEX_LEVELS}
-      queueLabel="example queue (illustrative)"
+      queueLabel="Example queue (illustrative)"
       caption="Illustrative six-row call queue ordered by tier, age, and call attempt count."
       rows={QUEUE_EXAMPLES}
     />
@@ -109,7 +109,7 @@ const closing = splitSectionAt(parts.closing, 2, "closing section");
   >
     <CallVolume
       id="call-volume"
-      switchLabel="select call strategy"
+      switchLabel="Select call strategy"
       tiers={VOLUME_TIERS}
       strategies={VOLUME_STRATEGIES}
       caption="Illustrative call attempts for 1,000 new leads under each call strategy."
@@ -124,7 +124,7 @@ const closing = splitSectionAt(parts.closing, 2, "closing section");
   <PostContent document={parts.chapters[2].before} />
   <Figure
     id="figure-efficiency-dashboard"
-    label="daily efficiency"
+    label="Daily efficiency"
     title="Daily call efficiency dashboard layout by tier."
     illustrative="This layout is drawn to show what the daily dashboard tracked for outbound sales teams: capacity used and whether leads were reached within the goal time. Every bar is hatched and no value is real."
   >
@@ -139,15 +139,15 @@ const closing = splitSectionAt(parts.closing, 2, "closing section");
   <PostContent document={closing.before} />
   <Figure
     id="figure-call-effort"
-    label="figure 03 · call effort"
+    label="Figure 03 · call effort"
     title="Comparing call effort before and after stopping Tier 3 calls."
     measured="Tier 3's share of call effort fell from about 30% to less than 1%. Conversion held, and Tier 1 applied at eight times Tier 3's rate."
     illustrative="The bar lengths use rounded proportions, while the labels show the measured shares."
   >
     <ShareShift
       id="call-effort"
-      measure="share of call effort"
-      switchLabel="select call policy"
+      measure="Share of call effort"
+      switchLabel="Select call policy"
       segments={EFFORT_SEGMENTS}
       states={EFFORT_STATES}
       scrollFlip

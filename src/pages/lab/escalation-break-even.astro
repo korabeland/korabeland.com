@@ -39,7 +39,9 @@ const jsonLd = {
 
     <ShiftDiagram
       base="/lab/escalation-break-even/routing"
-      caption="routing flow · one job, local model, cheap monitor, two outcomes"
+      height={531}
+      stacked={{ width: 900, height: 1912 }}
+      caption="Routing flow · one job, local model, cheap monitor, two outcomes"
       alt="Flow diagram showing a job with a given token size running first on a local model with low compute cost, then checked by a cheap monitor for loops or failures. On pass, it finishes locally with local plus monitor cost only. When flagged, it escalates to the cloud and adds the full cloud takeover cost."
     />
 

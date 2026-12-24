@@ -24,38 +24,28 @@ const handoffName =
 <style>
   .job-row {
     display: flex;
-    align-items: baseline;
-    /* Wraps so the row fits a phone. */
     flex-wrap: wrap;
-    gap: var(--s-1) 1rem;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .job-label {
-    font-weight: 600;
-    margin: 0;
-  }
-
-  .job-lane {
+    align-items: baseline;
+    gap: var(--s-1) var(--s-4);
+    padding-block: var(--s-3);
+    border-top: 1px solid var(--rule);
+    font-size: 15px;
     color: var(--ink-soft);
+  }
+
+  .job-row p {
     margin: 0;
+  }
+
+  /* A line of its own, so every row wraps the same way. */
+  .job-label {
+    flex-basis: 100%;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
   }
 
   .job-time {
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
-    margin: 0;
-  }
-
-  .job-handoff {
-    color: var(--ink-soft);
-    font-size: 0.875rem;
-    margin: 0;
-  }
-
-  .job-merged {
-    font-size: 0.875rem;
-    margin: 0;
+    font-variant-numeric: tabular-nums;
   }
 </style>

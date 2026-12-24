@@ -136,7 +136,7 @@ describe("Markdoc text helpers", () => {
 
 describe("formatNoteMonth", () => {
   it("formats date-only values in UTC, independent of build timezone", () => {
-    expect(formatNoteMonth("2026-01-01")).toBe("jan 2026");
+    expect(formatNoteMonth("2026-01-01")).toBe("Jan 2026");
     expect(formatNoteMonth("not-a-date")).toBe("");
   });
 });

@@ -4,7 +4,7 @@ The loop auto-applies codex's findings only when they are safe. Anything below i
 
 When a finding touches any of these, surface it (file, line, what codex suggested, why it is risky) and stop applying that finding. Keep applying the safe ones.
 
-## Protected files (from AGENTS.md §3 — orchestrator-only)
+## Protected files
 
 - `astro.config.*` (any extension)
 - `package.json`
@@ -20,7 +20,7 @@ When a finding touches any of these, surface it (file, line, what codex suggeste
 - `scripts/gen-trail-register.ts`
 - `src/content/trail-register/commits.seed.json`
 
-## Single-source-of-truth files (from AGENTS.md §6a)
+## Single-source-of-truth files (from AGENTS.md §5a)
 
 - `src/lib/status.ts` — Korab's location / relocation / citizenship / work-authorization facts. The hero readout, about page, and JSON-LD all import from it.
 - `public/llms.txt` — hand-written mirror of `STATUS`; `tests/status-sync.test.ts` fails CI if it drifts. Never let codex edit one without the other.

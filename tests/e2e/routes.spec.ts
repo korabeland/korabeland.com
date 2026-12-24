@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { labTools } from "../../src/lib/lab-tools";
 import { postRoutesSync, projectRoutesSync } from "../lib/collection-routes";
 
 // Every published project/post route, derived from the same content the site
@@ -36,17 +37,20 @@ test("/nonexistent route returns 404 with OffTrail component", async ({
   await expect(page.locator("h1#off-trail-title")).toHaveText(
     "This page does not exist.",
   );
-  await expect(page.locator(".off-trail .eyebrow")).toHaveText("no signal");
+  await expect(page.locator(".off-trail .eyebrow")).toHaveText("No signal");
 });
 
-// / — home console renders the hero, outcome ledger, shift-log band, recent
-// notes, and close.
-test("/ renders the operator's console home", async ({ page }) => {
+// / renders the opening, then the outcome ledger, lab, recent notes and close.
+test("/ renders the home page", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
   await expect(page.locator("h1#hero-heading")).toContainText("scale");
-  const heroText = (await page.locator(".hero-text").textContent()) ?? "";
-  expect(heroText.match(/washington,?\s*dc/gi) ?? []).toHaveLength(1);
+  // Intent: search results show the same message as the introduction.
+  const introduction = await page.locator(".hero-sub").innerText();
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    introduction,
+  );
   await expect(page.locator("#ledger-heading")).toContainText("outcome ledger");
   // U8 curation: home features exactly three case studies. Scoped to the work
   // ledger section — the separate lab band below renders its own .ledger-row
@@ -87,65 +91,14 @@ test("/ renders the operator's console home", async ({ page }) => {
     page.locator('section[aria-labelledby="lab-heading"] .statuschip').first(),
   ).toBeVisible();
   await expect(page.locator('a.section-more[href="/lab"]')).toBeVisible();
-  // Approved KOC-12 shift_log placement: activity grid sits below Lab and Notes.
-  const sectionOrder = await page
-    .locator(".home > section")
-    .evaluateAll((nodes) =>
-      nodes.map((node) => node.getAttribute("aria-labelledby")),
-    );
-  expect(sectionOrder.indexOf("shift-heading")).toBeGreaterThan(
-    sectionOrder.indexOf("lab-heading"),
-  );
-  expect(sectionOrder.indexOf("shift-heading")).toBeGreaterThan(
-    sectionOrder.indexOf("notes-heading"),
+  // Intent: work proof sits right below the opening.
+  await expect(page.locator(".home > section").first()).toHaveAttribute(
+    "aria-labelledby",
+    "ledger-heading",
   );
   await expect(page.locator("#close-heading")).toContainText(
-    "the short version",
+    "The short version",
   );
-});
-
-// The visible headline rotates with motion enabled and keeps its layout stable.
-test("home headline rotates at 390px without shifting intro or portrait", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 812 });
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
-
-  const heading = page.locator("h1#hero-heading");
-  const intro = page.locator(".hero-sub");
-  const portrait = page.locator(".hero-portrait");
-
-  const visibleWord = page.locator(".hero-ship-word");
-  const phrases = ["scale", "last", "compound", "ship"];
-  await expect(heading).toHaveAccessibleName(
-    "I turn ambiguous problems into systems that scale.",
-  );
-
-  const initialHeadingBox = await heading.boundingBox();
-  const initialIntroBox = await intro.boundingBox();
-  const initialPortraitBox = await portrait.boundingBox();
-  expect(initialHeadingBox).not.toBeNull();
-  expect(initialIntroBox).not.toBeNull();
-  expect(initialPortraitBox).not.toBeNull();
-
-  for (const phrase of phrases.slice(1)) {
-    await expect(visibleWord).toHaveText(phrase, { timeout: 4000 });
-    await expect(heading).toHaveAccessibleName(
-      "I turn ambiguous problems into systems that scale.",
-    );
-    const headingBox = await heading.boundingBox();
-    const introBox = await intro.boundingBox();
-    const portraitBox = await portrait.boundingBox();
-    expect(headingBox?.height).toBeCloseTo(initialHeadingBox?.height ?? 0, 1);
-    expect(introBox?.y).toBeCloseTo(initialIntroBox?.y ?? 0, 1);
-    expect(portraitBox?.y).toBeCloseTo(initialPortraitBox?.y ?? 0, 1);
-  }
-
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(visibleWord).toHaveText("scale");
-  await page.waitForTimeout(3200);
-  await expect(visibleWord).toHaveText("scale");
 });
 
 // Pascal's Nebula video is silent; a visible text description sits beside the
@@ -185,7 +138,7 @@ test("/work renders the case-study index", async ({ page }) => {
   const response = await page.goto("/work");
   expect(response?.status()).toBe(200);
   await expect(page.locator(".work-eyebrow")).toContainText(
-    "work · case studies",
+    "Work · case studies",
   );
   await expect(page.locator("h1.work-title")).toHaveText("Case studies.");
   await expect(page.locator('a[href="/work/lead-scoring"]')).toBeVisible();
@@ -202,27 +155,40 @@ test("/work renders the case-study index", async ({ page }) => {
   );
 });
 
-// /lab — AI-tinkering index, a separate route so personal projects never
-// interleave with client case studies. Renders the same ledger grammar with
-// the side-category slice only.
-test("/lab renders the tinkering index, work case studies absent", async ({
+// /lab: what the lab is, then each side project and tool once, under a topic,
+// with its kind. Source: the owner's ask to rethink the page.
+test("/lab explains itself, then lists each entry once with its kind", async ({
   page,
 }) => {
-  const response = await page.goto("/lab");
-  expect(response?.status()).toBe(200);
-  await expect(page.locator(".work-eyebrow")).toContainText(
-    "lab · AI code tinkering",
-  );
-  await expect(page.locator("h1.work-title")).toHaveText("Side projects.");
-  // Every side project gets a row; the count is the lab slice, not all projects.
-  await expect(page.locator(".ledger-row")).toHaveCount(
-    labProjectRoutes.length,
-  );
-  await expect(
-    page.locator('a[href="/lab/relocation-playbook"]'),
-  ).toBeVisible();
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 812 });
+    const response = await page.goto("/lab");
+    expect(response?.status()).toBe(200);
+    const intro = await page.locator(".lab-head").boundingBox();
+    const first = await page.locator(".lab-group").first().boundingBox();
+    expect(intro && first && intro.y + intro.height <= first.y).toBe(true);
+  }
+  const entries = page.locator(".lab-group a");
+  await expect(entries).toHaveCount(labProjectRoutes.length + labTools.length);
+  for (const route of labProjectRoutes) {
+    const link = page.locator(`.lab-group a[href="${route}"]`);
+    await expect(link).toHaveCount(1);
+    const entry = page.locator(".pick, .rest li").filter({
+      has: page.locator(`a[href="${route}"]`),
+    });
+    await expect(entry.locator(".kind")).toHaveText("Case study");
+    await expect(entry.locator(".statuschip")).toHaveText(/Shipped|In flight/);
+  }
+  for (const tool of labTools) {
+    const entry = page
+      .locator(".pick, .rest li")
+      .filter({ has: page.locator(`a[href="${tool.href}"]`) });
+    await expect(entry.locator(".kind")).toHaveText(
+      tool.href.startsWith("https://") ? "Code" : "Interactive",
+    );
+  }
   // Hard split: no work case study leaks onto /lab.
-  await expect(page.locator('a[href^="/work/"]')).toHaveCount(0);
+  await expect(page.locator('.lab a[href^="/work/"]')).toHaveCount(0);
 });
 
 test("/lab/relocation-playbook renders the five inline diagrams without overflow on phone or desktop in both shifts", async ({
@@ -247,7 +213,7 @@ test("/lab/relocation-playbook renders the five inline diagrams without overflow
     }
   }
   await expect(page.locator(".strip")).toHaveCount(0);
-  await expect(page.locator(".head-meta .statuschip")).toHaveText("complete");
+  await expect(page.locator(".head-meta .statuschip")).toHaveText("Complete");
   await expect(
     page.locator('a[href="https://github.com/korabeland/relocation-playbook"]'),
   ).toBeVisible();
@@ -336,14 +302,14 @@ test("/notes renders the field notes index", async ({ page }) => {
   const response = await page.goto("/notes");
   expect(response?.status()).toBe(200);
   await expect(page.locator(".notes-head .eyebrow")).toContainText(
-    "field notes",
+    "Field notes",
   );
   await expect(page.locator("h1.title")).toContainText("Field notes");
   await expect(page.locator(`a[href="/notes/hello-world"]`)).toBeVisible();
 });
 
-// /notes/hello-world — reading-room page renders the post title, left-rail
-// sidebar, and the body prose container.
+// /notes/hello-world — reading-room page renders the post title and the body
+// prose container.
 test("/notes/hello-world renders in the reading room", async ({ page }) => {
   const response = await page.goto("/notes/hello-world");
   expect(response?.status()).toBe(200);
@@ -369,25 +335,6 @@ test("/colophon renders the colophon page", async ({ page }) => {
   const response = await page.goto("/colophon");
   expect(response?.status()).toBe(200);
   await expect(page.locator("article.colophon h1")).toContainText("Colophon");
-});
-
-// R9 shift-log now lives on the home page as a band: the mono summary line is
-// the accessible representation, driven by real seed data (never hardcoded);
-// the cell grid is aria-hidden decoration. axe checks for violations but not
-// this subtree-exclusion contract, so pin it.
-test("/ shift-log exposes a real-data summary and hides the grid", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const summary = page.locator(".shiftlog-summary");
-  await expect(summary).toBeVisible();
-  await expect(summary).toHaveText(
-    /\d[\d,]*\s+contributions\s+·\s+busiest week\s+\d+\s+·\s+streak\s+\d+\s+days/,
-  );
-  await expect(page.locator(".shiftlog-grid")).toHaveAttribute(
-    "aria-hidden",
-    "true",
-  );
 });
 
 // /projects and /projects/[slug] redirect to their /work equivalents.
@@ -458,18 +405,18 @@ test("/off-trail with an unknown from= value falls back to generic copy", async 
   await expect(page.locator(".dek")).toContainText("This page does not exist");
 });
 
-// The header rail is identical on every page: the shift toggle sits to the
-// left of the wordmark (the old logo/badge was removed), and the contact CTA
-// anchors the right. The hero shows the shift-aware portrait.
-test("home hero renders the portrait and header rail", async ({ page }) => {
-  await page.goto("/");
+// The header rail is identical on every page: the wordmark, the contact CTA,
+// the page links and the shift toggle, with no logo or badge. About shows the
+// shift-aware portrait.
+test("about renders the portrait and header rail", async ({ page }) => {
+  await page.goto("/about");
   // Portrait swaps with the shift: night (this test's pinned palette) shows
-  // the orange variant; the blue day variant is present but hidden until day.
-  await expect(page.locator(".hero-portrait .portrait-night")).toBeVisible();
-  await expect(page.locator(".hero-portrait .portrait-day")).toBeHidden();
-  // Logo/badge removed from the rail; the toggle takes its place, left of the name.
+  // the night variant; the day variant is present but hidden until day.
+  await expect(page.locator(".about-portrait .portrait-night")).toBeVisible();
+  await expect(page.locator(".about-portrait .portrait-day")).toBeHidden();
+  // Logo/badge removed from the rail; the toggle sits after the page links.
   await expect(page.locator(".chrome-mark, .chrome-badge")).toHaveCount(0);
-  await expect(page.locator(".chrome-left .shift-toggle")).toBeVisible();
+  await expect(page.locator(".chrome-nav-row .shift-toggle")).toBeVisible();
 });
 
 test("header shows the contact CTA and shift toggle", async ({ page }) => {
@@ -483,13 +430,13 @@ test("header shows the contact CTA and shift toggle", async ({ page }) => {
     panel.getByRole("link", { name: "hello@korabeland.com" }),
   ).toHaveAttribute("href", "mailto:hello@korabeland.com");
   await expect(
-    panel.getByRole("button", { name: "copy address" }),
+    panel.getByRole("button", { name: "Copy address" }),
   ).toBeVisible();
-  await expect(panel.getByRole("link", { name: "linkedin" })).toHaveAttribute(
+  await expect(panel.getByRole("link", { name: "LinkedIn" })).toHaveAttribute(
     "href",
     "https://www.linkedin.com/in/korabeland",
   );
-  await expect(page.locator(".chrome-left .shift-toggle")).toBeVisible();
+  await expect(page.locator(".chrome-nav-row .shift-toggle")).toBeVisible();
 });
 
 const NAV_ACTIVE_CASES = [
@@ -538,7 +485,7 @@ test("/dev/experience-preview renders roles, a current chip, and conditional tes
   await expect(page.locator(".experience-row")).toHaveCount(2);
   await expect(
     page.locator(".experience-row").first().locator(".statuschip"),
-  ).toContainText("current");
+  ).toContainText("Current");
   await expect(page.locator(".experience-period").first()).toHaveText(
     "2021–present",
   );
@@ -575,10 +522,12 @@ test("/for/demo renders the tailored page with its case-study exits", async ({
   await page.setViewportSize({ width: 375, height: 812 });
   const response = await page.goto("/for/demo");
   expect(response?.status()).toBe(200);
-  await expect(page.locator(".tailored-eyebrow")).toContainText("Demo Company");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Prepared for Demo Company",
+  );
   await expect(page.locator('a[href="/work/lead-scoring"]')).toBeVisible();
   await expect(page.locator('a[href="/work/ai-sms-pilot"]')).toBeVisible();
-  await expect(page.locator(".tailored-ledger .statuschip")).toHaveCount(0);
+  await expect(page.locator(".tailored .statuschip")).toHaveCount(0);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
     /noindex/,

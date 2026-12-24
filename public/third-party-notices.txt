@@ -1,39 +1,51 @@
 Third-party notices for korabeland.com
 
 This site and its public repository include copies of the work below.
-The first three are licensed under the MIT License and the two fonts under the
-SIL Open Font License 1.1. Each licence is printed once at the end.
+Each entry names its licence, and each licence is printed once at the end.
 
 
 agent-skills
 https://github.com/addyosmani/agent-skills
 Copyright (c) 2025 Addy Osmani
 Used for: skill files under .claude/skills/ in the site's repository.
+Licence: MIT License
 
 
 Vercel Web Analytics (@vercel/analytics)
 https://github.com/vercel/analytics
 Copyright (c) 2026 Vercel, Inc.
 Used for: the visit counting script in the site's pages.
+Licence: MIT License
 
 
 Tailwind CSS
 https://github.com/tailwindlabs/tailwindcss
 Copyright (c) Tailwind Labs, Inc.
 Used for: base styles in the site's stylesheet.
+Licence: MIT License
 
 
-JetBrains Mono
-https://github.com/JetBrains/JetBrainsMono
-Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
-Used for: the font for dates and labels, served from this site.
-Licence: SIL Open Font License 1.1
+Matter.js
+https://github.com/liabru/matter-js
+Copyright (c) Liam Brummitt and contributors.
+Used for: the pictures of machines on the work page, worked out while the site is built, and the moving machines on project pages.
+Licence: MIT License
 
 
-Schibsted Grotesk
-https://github.com/schibsted/schibsted-grotesk
-Copyright 2023 The Schibsted-Grotesk Project Authors (https://github.com/schibsted/schibsted-grotesk)
-Used for: the font for text and headings, served from this site.
+d3-force, with d3-dispatch, d3-quadtree and d3-timer
+https://github.com/d3/d3-force
+https://github.com/d3/d3-dispatch
+https://github.com/d3/d3-quadtree
+https://github.com/d3/d3-timer
+Copyright 2010-2026 Mike Bostock
+Used for: the movement of the leaves on the home page.
+Licence: ISC License
+
+
+Atkinson Hyperlegible Next
+https://github.com/googlefonts/atkinson-hyperlegible-next
+Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
+Used for: the font for text, headings and labels, served from this site.
 Licence: SIL Open Font License 1.1
 
 
@@ -56,6 +68,21 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+ISC License
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
 
 
 -----------------------------------------------------------

@@ -102,8 +102,8 @@ function entryMeta(state: EntryState): string {
     const n = state.hits.length;
     return `${n} ${n === 1 ? "source" : "sources"}`;
   }
-  if (state.kind === "fallback") return "no match";
-  return state.kind === "searching" ? "searching" : "search unavailable";
+  if (state.kind === "fallback") return "No match";
+  return state.kind === "searching" ? "Searching" : "Search unavailable";
 }
 
 /** One question and what it found. The newest entry starts open; earlier ones

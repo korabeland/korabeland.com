@@ -1,8 +1,8 @@
 # Component Reference — korabeland.com
 
-System: **The Operator's Console** (locked 2026-07-03). This file documents the
+System: **Working Systems** (adopted 2026-12-22). This file documents the
 component layer — the reusable Astro components and global CSS primitives that
-render the console. It is the missing middle between the two existing sources of
+render the design. It is the missing middle between the two existing sources of
 truth:
 
 | Layer | Source of truth | This file's relationship |
@@ -24,7 +24,7 @@ stale — fix it.
 The system has two layers:
 
 1. **Global CSS primitives** — utility classes in `src/styles/global.css`
-   (`.btn`, `.tag`, `.t-mono`, `.prose`, …). No import; available everywhere.
+   (`.btn`, `.t-mono`, `.prose`, …). No import; available everywhere.
    Use these before reaching for a component.
 2. **Astro components** — `src/components/*`. Some are genuine reusables
    (`StatusChip`, `ProjectLedger`); most are single-owner page sections promoted
@@ -32,9 +32,11 @@ The system has two layers:
    Both are documented — a "section" component is still a contract.
 
 Every component is server-rendered and ships **zero client JS by default**.
-Three components are deliberate, gated exceptions (`OutcomeMetrics`,
-`ShiftToggle`, `ShiftLog`); each server-renders its final state and enhances only
-when JS + capability + motion permit. Two [Explorable](#explorable) figures
+Four components are deliberate exceptions. `OutcomeMetrics` and `ShiftToggle`
+enhance only when JS + capability + motion permit. [`ProjectTree`](#projecttree)
+and [`WorkingModel`](#workingsystems) draw with script, so without it a plain list
+takes the drawing's place; with reduced motion each step is drawn finished. The
+still pictures on `/work` need no script. Two [Explorable](#explorable) figures
 (`PairingMatrix`, `CutoffDial`) follow the same rule: the server render is the
 complete no-script figure, and a small script reveals native form controls. See [Cross-cutting conventions](#cross-cutting-conventions).
 
@@ -50,31 +52,34 @@ re-pins the hues.
 
 | Token | Role | Night | Day |
 |---|---|---|---|
-| `--paper` / `--paper-2` | ground / raised panel | #16181c / #1d2026 | #f2f1ea / #e9e7de |
+| `--paper` / `--paper-2` | ground / raised panel | #000000 / #141416 | #ffffff / #f5f5f7 |
 | `--ink` / `--ink-soft` / `--ink-mute` | text / secondary / recessive | light greys | dark greys |
-| `--rule` | 1px hairlines | #2c3037 | #dbd9cf |
-| `--signal` | **the** accent: status, active, focus | amber #d99a3c | indigo #3a55b1 |
-| `--moss` | semantic "shipped / positive" **only** | #6a8f6a | #4a6f4d |
+| `--rule` | 1px hairlines | #2e2e33 | #dcdce0 |
+| `--signal` | **the** accent, as a fill, dot or underline | #ffd21f | #ffc400 |
+| `--signal-edge` | meaningful borders and strokes | #ffd21f | #111111 |
+| `--on-signal` | text on an accent fill | #111111 | #111111 |
+| `--moss` | semantic "shipped / positive" **only** | #5fd08a | #1a7f45 |
 
-Two hard rules, both WCAG AA: `--signal` is the *only* accent (moss is a
-semantic state, not decoration); small mono text (≤13px) sits on `--ink-soft`,
-never `--ink-mute`.
+Two hard rules, both WCAG AA: the accent never colours text, and yellow never
+carries meaning on white without a `--signal-edge` outline.
 
 **Spacing** — 4px base, Tailwind-aligned: `--s-1` 4px → `--s-10` 128px.
 **Widths** — three container measures, nothing else (`DESIGN.md` §4): `--w-prose`
-680px (reading), `--w-shell` 960px (index shells, case-study head), `--w-page`
-1280px (outer chrome). Mobile stacking breakpoint: 680px, literal in every
-`@media` (custom properties can't reach media queries); `FactStrip`'s 800px
-column collapse is the one documented exception.
+680px (reading), `--w-shell` 960px (index shells), `--w-page` 1280px (outer
+chrome, case-study title). Mobile stacking breakpoint: 680px, literal in every
+`@media` (custom properties can't reach media queries). Three other widths do
+their own jobs: `FactStrip` narrows its label column at 680px, the reading column on
+notes, About and the colophon keeps the title's left edge below 1024px and centres
+above it, and About's label columns appear at 1200px, inside `--w-page`.
 **Radii** — sharp by default: `--r-0` 0 (cards/buttons), `--r-1` 2px, `--r-2` 4px,
 `--r-pill` 9999px (dots only).
-**Type** — Schibsted Grotesk (display + body), JetBrains Mono (every number,
-label, status, eyebrow; `tabular-nums`).
-**Focus** — `--focus-ring` = `0 0 0 2px var(--paper), 0 0 0 4px var(--signal)`,
-applied globally to `:focus-visible`. Forced colors (Windows high contrast) drops
+**Type** — Atkinson Hyperlegible Next for everything but code (`--font-code`,
+system monospace). Sentence case, nothing below 12px, `tabular-nums` for figures.
+**Focus** — `--focus-ring` = `0 0 0 2px var(--paper), 0 0 0 4px var(--signal)`
+at night and `var(--ink)` by day, applied globally to `:focus-visible`. Forced colors (Windows high contrast) drops
 shadows, so one rule in `global.css` swaps in a `CanvasText` outline there; components
 add no forced-colors focus styles of their own.
-**Motion** — see the site-wide contract in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget--eight-moments) (eight existing moments, 150 to 200ms hover/focus transitions, and the approved `expressive-micro` rule allowing 200 to 350ms eased transitions on new data bars and scroll-in panels).
+**Motion** — see the site-wide contract in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget-eight-moments-plus-the-toggle) (eight existing moments, 150 to 200ms hover/focus transitions, and the approved `expressive-micro` rule allowing 200 to 350ms eased transitions on new data bars and scroll-in panels).
 The global reduced-motion guard lives in `global.css`.
 
 ---
@@ -87,32 +92,26 @@ Utility classes from `src/styles/global.css`. No import; use directly in markup.
 
 | Class | Renders | Use for |
 |---|---|---|
-| `.t-mono` | JetBrains Mono 11px, uppercase, `tabular-nums`, `--ink-soft` | Meta, data, status text |
-| `.t-mono.small` | as above at 10.5px | Tighter captions |
-| `.t-label` | Mono 10.5px/500, 0.12em tracking, uppercase | Section eyebrows (`experience`, `outcome`) |
-| `.lede` | Display italic 18px, `--ink-soft` | Opening standfirst |
-| `.t-display` | Display 700, tight tracking | Big headings (paired with clamp size) |
+| `.t-mono` | Body face 13px, `tabular-nums`, `--ink-soft` (no longer monospace; the class name stayed) | Meta, data, status text |
+| `.t-label` | Body face 13px/700 | Section eyebrows (`Experience`, `Outcome`) |
+| `.t-display` | Display 800, tight tracking | Big headings (paired with clamp size) |
 | `.t-serif` / `.italic-serif` | Display 400 (roman / italic) | Quotes, rare emphasis |
-| `.prose *` | Full article type scale (h1/h2/p/ul/a/code) | Long-form bodies not inside ReadingRoom |
+| `.t-title` | Display 800 at 40 to 80px, `--ink`, capped at 12em | The one `<h1>` on a note, the notes list, About, colophon and the not-found page |
+| `.prose *` | Full article type scale (h2/p/ul/a/code) | Long-form bodies |
+| `.reading` | Larger article text: 20px (18px on phones), `--ink` body, numbered lists, quotes, figures | With `.prose` on note bodies and the colophon body; alone on the About introduction |
+| `.ink-links` | On a container: every link inside is ink with a `--signal` underline | Links outside `.prose`: About's "How I operate", the colophon introduction, certifications and Ask |
 
 ### Objects
 
 | Class | What it is | States / notes |
 |---|---|---|
-| `.btn` | Inline mono button, 1px `--ink` border | `:hover`/`:focus-visible` inverts (ink fill, paper text) |
+| `.btn` | Inline button, 1px `--ink` border | `:hover`/`:focus-visible` inverts (ink fill, paper text) |
 | `.btn.ghost` | Recessive button, `--rule` border, `--ink-soft` text | `:hover`/`:focus-visible` promotes border/text to `--ink` |
 | `.sr-only` | Visually hidden, announced to AT | The one site-wide definition — never redeclare per component |
-| `.tag` | Mono 10px pill, `--rule` border, `--ink-soft` | Static; the neutral cousin of `StatusChip --chip` |
 | `.fig` | Diagonal-hatch figure placeholder | Content stand-in |
-| `.pullquote` | Display italic 24px, `--signal` left border | In-article pull quote |
-| `.mnote` | Mono 11px margin note; `sup` is `--signal` | Powers `ReadingRoom` RightSidebar |
-| `.fn` | Superscript `--signal` footnote anchor | Inline reference marker |
+| `.pullquote` | Display italic 24px, `--signal-edge` left border | In-article pull quote |
+| `.fn` | Superscript `--ink` footnote anchor | Inline reference marker |
 | `.rule-soft` | 1px `--rule` horizontal divider | Section breaks |
-
-> **`.tag` vs `StatusChip`** — two pill-shaped things, different jobs. `.tag` =
-> neutral metadata (filed-under; no semantic colour). `StatusChip --chip` =
-> *semantic status* where signal/moss carry meaning. Reach for `StatusChip`
-> whenever the colour is supposed to mean something.
 
 ---
 
@@ -124,7 +123,7 @@ Ordered most-reusable first. Import paths are relative to `src/`.
 
 `components/StatusChip/StatusChip.astro` — the single status / availability
 primitive. Consolidated three drifted inline copies (hero dot, about dot, ledger
-chip). Consumers: `index.astro`, `about.astro`, `for/[slug].astro`,
+chip). Consumers: `index.astro`, `about.astro`,
 `ProjectLedger`, `ExperienceLedger`.
 
 **Use when** you need to show a status word whose colour carries meaning. The
@@ -135,15 +134,15 @@ colour is locked to semantics, not chosen per-site.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `status` | `"available" \| "in-flight" \| "current" \| "shipped"` | — (required) | Drives tone + default label |
-| `variant` | `"chip" \| "pulse"` | `"chip"` | Bordered mono pill vs breathing dot + text |
-| `label` | `string` | canonical word per status | Override copy (availability lines need this) |
+| `variant` | `"chip" \| "pulse"` | `"chip"` | Bordered pill vs breathing dot + text |
+| `label` | `string` | canonical word per status; shown with a capital first letter | Override copy (availability lines need this) |
 | `class` | `string` | — | Extra classes, merged via `class:list` |
 
 **Variants**
 
 | Variant | Visual | Use when |
 |---|---|---|
-| `chip` | Bordered mono pill, tone-coloured text + border | Ledger rows, inline status |
+| `chip` | Bordered pill; `shipped` has green text and border, the accent tones have ink text and an accent edge | Ledger rows, inline status |
 | `pulse` | 7px breathing dot + inline text | Availability lines ("open to roles") |
 
 **Tone map** (locked, not configurable): `available` / `in-flight` / `current`
@@ -169,7 +168,7 @@ never colour alone. Contrast holds in both shifts.
 
 ```astro
 <StatusChip status="shipped" />
-<StatusChip status="available" variant="pulse" label="open to roles" />
+<StatusChip status="available" variant="pulse" label="Open to roles" />
 ```
 
 ---
@@ -177,14 +176,15 @@ never colour alone. Contrast holds in both shifts.
 ### ShiftToggle
 
 `components/ShiftToggle/ShiftToggle.astro` — the night/day shift control (R7). A
-sliding sun/moon switch. **Lives in the chrome** (`BaseLayout` header), so it is
-present on every route; you never place it yourself.
+drawing with no words: a plank tips and the ball rolls from the sun to the moon.
+**Lives in the chrome** (`BaseLayout` header), so it is present on every route;
+you never place it yourself.
 
 **Props** — none.
 
-**Behaviour** — knob position and icon are driven purely by
+**Behaviour** — plank, ball and sun/moon are driven purely by
 `:root[data-time]` in CSS, set by the pre-paint head script in `BaseLayout`
-*before* any stylesheet applies. So the switch renders in its correct position at
+*before* any stylesheet applies. So the drawing renders in its correct position at
 first paint with no flash, independent of this component's own script.
 
 **States**
@@ -194,8 +194,8 @@ first paint with no flash, independent of this component's own script.
 | No-JS | Server-renders `hidden`; a no-JS visitor never sees a dead control |
 | JS ready | Script reveals the button, syncs `aria-pressed` / `title` to `data-time` |
 | Click | Flips `data-time`, persists to `localStorage` (explicit choice), updates `theme-color` |
-| Hover / focus | Border promotes to `--signal`; `:focus-visible` shows `--focus-ring` |
-| Reduced motion | Knob `transition` removed; position still correct |
+| Focus | `:focus-visible` shows `--focus-ring` |
+| Reduced motion | Transitions removed; the drawing changes in one step |
 
 **Accessibility** — `aria-label` stays the stable name ("Day shift"); state rides
 `aria-pressed`. `title` names the action (icon-only control needs the hint).
@@ -214,15 +214,16 @@ Storage/attribute contract is locked across units — see `src/lib/shift.ts` and
 ### SectionHead
 
 `components/SectionHead.astro` — the section-head grammar (`DESIGN.md` §4): a
-`t-label` `<h2>` over a 1px `--ink` underline, with an optional mono more-link
-on the right. Consumers: `index.astro` (shift log, recent notes, close),
-`ProjectLedger`, `ExperienceLedger`, `for/[slug]` (selected work), `CaseStudy`
-(outcome / field log / reflection). Previously re-implemented near-verbatim at
-each of those sites.
+`t-label` `<h2>` over a 1px `--ink` underline, with an optional more-link
+on the right. Consumers: `index.astro` (recent notes, close),
+`ProjectLedger`, `ExperienceLedger`, `CaseStudy`
+(outcome / field log / reflection), `about.astro` (hiring details, how I
+operate), `SkillsSection`, `AskSection`. Previously re-implemented near-verbatim
+at each of those sites.
 
-**Use when** opening any content section with the underlined mono heading.
-Don't hand-roll the pattern again; different heading treatments (e.g. the
-tailored CTA's top-rule head) are different patterns, not variants of this one.
+**Use when** opening any content section with the underlined heading.
+Don't hand-roll the pattern again; a different heading treatment is a different
+pattern, not a variant of this one.
 
 **Props**
 
@@ -230,28 +231,26 @@ tailored CTA's top-rule head) are different patterns, not variants of this one.
 |---|---|---|---|
 | `id` | `string` | — (required) | Heading id — target for the owning section's `aria-labelledby` |
 | `text` | `string` | — (required) | Heading copy (rendered as `t-label`) |
-| `more` | `{ href, label, rel? }` | — | Optional mono more-link, right-aligned (`all notes →`) |
+| `more` | `{ href, label, rel? }` | — | Optional more-link, right-aligned (`All notes →`) |
 
-**Spacing/width contract** — the component ships margin `0` and no width cap.
-Callers tune both via inherited custom properties set on any ancestor (scoped
-styles can't reach a child component's root): `--section-head-margin` (e.g.
-`0 0 var(--s-5)`) and `--section-head-max-width` (e.g. `var(--w-prose)` in
-case-study bodies).
+**Spacing contract** — the component ships margin `0`. Callers tune it via an
+inherited custom property set on any ancestor (scoped styles can't reach a child
+component's root): `--section-head-margin` (e.g. `0 0 var(--s-5)`).
 
 ---
 
 ### ProjectLedger
 
 `components/ProjectLedger/index.astro` — the outcome-ledger list (`title ·
-body-size outcome with signal-coloured headline metric · optional status chip`).
-One component serving the homepage bands, `/work`, and `/lab` (previously
-hand-duplicated). Leading numeric tokens are split via `format-outcome.ts` so
-rows with a headline number highlight it in `--signal` while nonnumeric
+body-size outcome with a bold headline metric · optional status chip`).
+One component serving the homepage bands, `/work` and the selected work on
+`/for/[slug]`. `/lab` has its own topic sections. Leading numeric tokens are split via `format-outcome.ts` so
+rows with a headline number highlight it while nonnumeric
 outcomes render unhighlighted. Route-agnostic: the caller supplies `href`.
 
 **Use when** rendering a scannable list of case studies or projects with an
-outcome datum. Provide a status only when that surface needs a chip, as `/lab`
-does; work items omit it.
+outcome datum. Provide a status only when that surface needs a chip, as the home
+lab band does; work items omit it.
 
 **Props**
 
@@ -260,9 +259,17 @@ does; work items omit it.
 | `items` | Array of rows | — (required) | Rows (see shape below) |
 | `headingText` | `string` | — (required) | Section heading (`.t-label`) |
 | `headingId` | `string` | `"ledger-heading"` | Shared by heading + `aria-labelledby` |
-| `moreLink` | `{ href, label }` | — | Home-only "all case studies →" link |
+| `moreLink` | `{ href, label }` | — | Home-only "All case studies →" link |
 | `emptyMessage` | `string` | — (required) | Empty-state copy; differs per surface, kept verbatim |
 | `stagger` | `boolean` | `false` | Home-only per-row stagger-in reveal |
+| `tiles` | `boolean` | `false` | `/work` and `/for/[slug]`: panels, each with its project's [machine](#workingsystems) as a still picture |
+
+**Panels** — a row finds its machine by matching `href` against `PROJECTS` in
+`WorkingSystems/scenes.ts`, so adding a machine there adds its picture here and
+its moving model to the project's own page. A
+project with none takes a full-width panel of words; CX Strategy is the one
+today. The whole panel is the link and shows the focus ring. The picture follows
+the link in the page, so a screen reader hears the project's name first.
 
 Each row has `slug`, `title`, `outcome`, and `href`, plus optional `status`
 (`"shipped"` or `"in-flight"`) and `statusLabel` fields. `status` sets the
@@ -284,7 +291,7 @@ moment #1). Gated by a `data-stagger` attribute, not a class, so `/work` rows
 
 | ✅ Do | ❌ Don't |
 |---|---|
-| Derive `href` with `projectHref` | Hardcode `/work/…` — breaks `/lab` |
+| Derive `href` with `projectHref` | Hardcode `/work/…` — breaks side-project links |
 | Reserve `stagger` for the homepage | Stagger `/work`'s index (no `--row`) |
 
 ---
@@ -301,12 +308,14 @@ sorts; the component renders. Publication constraints and approved exceptions
 live in the [disclosure rules](../plans/2026-07-03-console-mvp.md#disclosure-rules-hard-constraints--audit-before-every-commit-touching-content).
 
 **Structure** — `<ol>` of roles; each row = id line (role + company + optional location),
-`StatusChip status="current"` when active, mono period, bullet list with `›`
-markers and optional mono metric, optional testimonial `<figure>` with attribution
-linked when `testimonial.sourceUrl` is set.
+`StatusChip status="current"` when active, period, then `.experience-body`: a
+bullet list with round markers and optional bold metric, and an optional testimonial
+`<figure>` with attribution linked when `testimonial.sourceUrl` is set. The id line
+and the body stack by default and sit side by side on wide About
+(see [label columns](#about-label-columns)).
 
 **Accessibility** — `<section aria-labelledby="experience-heading">`; semantic
-`<ol>` / `<figure>` / `<blockquote>`. Bullet `›` is a CSS `::before` (decorative).
+`<ol>` / `<figure>` / `<blockquote>`. The marker is a CSS `::before` (decorative).
 
 **Do / Don't** — render `StatusChip` for `current`, not a bespoke badge; apply the
 disclosure rules linked above. Empty `roles` renders an empty `<ol>` — gate at
@@ -318,14 +327,15 @@ the page when no roles exist.
 
 `components/SkillsSection/SkillsSection.astro` — skills, education + certifications
 on the about page. Categorised term lists (`<dl>`), education with institution/year,
-and certifications with issuer/year.
+and certifications with issuer/year. All three share one row grammar: name in
+bold, detail beside it, hairline between rows.
 Consumers: `about.astro`, `for/[slug].astro`, `dev/skills-preview.astro`.
 
 **Props** — `data: SkillsData` (from `src/lib/skills.ts`).
 
 **States** — categories, optional education and certifications each render only when non-empty;
 whole section is gated by `readSkills()` at the page. Cert names link when
-`cert.url` is set (`:hover` → `--signal`).
+`cert.url` is set.
 
 **Accessibility** — `<section aria-labelledby="skills-heading">`; semantic `<dl>`
 for categories, separately labelled `<ul>` lists for education and certifications.
@@ -341,11 +351,26 @@ are documented in the [PR 2 decision](../decisions/2026-10-14-ask-search-and-dai
 
 ---
 
+### About label columns
+
+On screens 1200px and wider, About sets each section in two columns: a label on
+the left, the detail on the right. `about.astro` does this with two inherited
+custom properties, `--label-columns` (a `grid-template-columns` value) and
+`--label-gap`. `ExperienceLedger`, `SkillsSection` and `AskSection` read them with
+a stacked fallback, so the same components stay in one column on narrower screens
+and on `for/[slug]`, which sets neither property.
+
+---
+
 ### CaseStudy
 
-`components/CaseStudy/index.astro` — the case-study page layout (console skin).
+`components/CaseStudy/index.astro` — the case-study page layout: a large title
+and intro at the page's left edge, then the project's
+[working model](#workingsystems) where it has one, then one centred `--w-prose`
+column for everything else.
 Composes three sub-components below. Consumers: `work/[slug].astro`,
-`lab/[slug].astro`. Body content arrives via `<slot>`. Work pages show a fact
+`lab/[slug].astro`. Body content arrives via `<slot>` and the model via
+`<slot name="model">`, which runs as wide as the page. Work pages show a fact
 strip; Lab pages omit it. A short results strip follows when outcome metrics
 exist; the full outcome remains after the story.
 
@@ -355,15 +380,15 @@ exist; the full outcome remains after the story.
 |---|---|---|---|
 | `title` | `string` | — | Page title (`.t-display`) |
 | `subtitle` | `string` | — | Standfirst |
-| `status` | `string` | — | Optional chip; `"shipped"` → moss, anything else → signal |
+| `status` | `string` | — | Optional chip; `"shipped"` → moss, anything else → accent edge |
 | `facts` | `Fact[]` | `[]` | Feeds `FactStrip` when non-empty |
 | `heroImage` / `heroImageAlt` | `string` | `""` | Keystatic filename → `public/work/` variants via `hero-picture.ts` |
 | `fieldLog` | `LogEntry[]` | `[]` | Feeds `FieldLog` (renders section only if non-empty) |
 | `outcomeMetrics` | `Metric[]` | `[]` | Feeds `OutcomeMetrics` |
 | `reflection` | `string` | — | Reflection paragraph |
 | `nextProject` | `{ href, title }` | — | Next-in-category link (must stay in-category) |
-| `backHref` / `backLabel` | `string` | `/work` / `← all case studies` | Return link |
-| `eyebrowLabel` | `string` | `"case study"` | Also used in "next {eyebrowLabel}" |
+| `backHref` / `backLabel` | `string` | `/work` / `← All case studies` | Return link |
+| `eyebrowLabel` | `string` | `"Case study"` | Also used in "Next {eyebrowLabel}" |
 
 **Motion** — a fixed reading-progress meter (motion budget moment #3), CSS
 scroll-driven via `@supports (animation-timeline: scroll())`; a static bar is the
@@ -374,9 +399,9 @@ track is `aria-hidden`. Prose targets generic `<p>/<h2>/<ul>/<blockquote>`.
 
 **Sub-components** (not used standalone):
 
-- **FactStrip** (`CaseStudy/FactStrip.astro`) — bordered mono grid, `facts:
-  { label, value }[]`. Role, Team, Span and Result use 4 columns → 2 columns under 800px. Values use `.t-label`
-  + `.t-mono`.
+- **FactStrip** (`CaseStudy/FactStrip.astro`) — one hairline row per fact,
+  `facts: { label, value }[]`: Role, Team, Span and Result. The `.t-label` label
+  sits beside a body-text value at every width.
 - **OutcomeMetrics** (`CaseStudy/OutcomeMetrics.astro`) — bordered rows,
   `metrics: { value, label, provenance }[]`. **JS enhancement:** clean numeric
   values count up from zero on scroll into view (motion budget moment #5), via
@@ -386,8 +411,8 @@ track is `aria-hidden`. Prose targets generic `<p>/<h2>/<ul>/<blockquote>`.
   disclosure. `.sr-only` span names the toggle without clobbering the summary's
   computed name.
 - **FieldLog** (`CaseStudy/FieldLog.astro`) — chronological build entries,
-  `entries: { week, title, body }[]`. Mono week column (`--signal`) + display
-  title + prose body; collapses to one column under 640px.
+  `entries: { week, title, body }[]`. Week column (`--ink`) + display
+  title + prose body; collapses to one column under 680px.
 
 **Do / Don't** — keep `nextProject` in-category (work↔work, lab↔lab); work
 pages omit `status`, while lab pages may show it. Pass `status="shipped"` only
@@ -399,68 +424,135 @@ signal).
 
 ### ReadingRoom
 
-`components/ReadingRoom/index.astro` — three-column blog reading layout: 220px
-metadata rail · 620px reading column · 260px margin-notes rail. Collapses to one
-column under 1200px. Consumers: `notes/[slug].astro`. Body via `<slot>`.
+`components/ReadingRoom/index.astro` — a note: a back link and the title at page
+width, then one `--w-prose` column holding a row of facts, the hero and the body.
+Consumer: `notes/[slug].astro`. Body via `<slot>`, styled by `.prose.reading`.
 
-**Props** (index) — `title` (required), plus `eyebrow` (`"§ field notes"`),
-`titleEm` (signal-coloured tail of the title), `subtitle`, `noteNumber`, `date`,
-`readTime`, `wordCount`, `tags[]`, `contents[]`, `marginNotes[]`, `backHref`
-(`/notes`), `backLabel`, `heroImage` / `heroImageAlt`.
+**Props** — `title`, `date`, `readTime` and `wordCount` (required), plus
+`subtitle`, `heroImage` / `heroImageAlt`, `heroVideo` / `heroVideoDescription`.
 
-**Sub-components**
+**Facts row** — date, "Reading depth" as six dots, then reading time and word
+count. The dots derive from `wordCount` (about 300 words a dot, at least one).
+On phones the date and length share the first line and depth takes the second.
 
-- **LeftSidebar** (`ReadingRoom/LeftSidebar.astro`) — post metadata, a "reading
-  depth" cell bar (`depthFilled` / `depthTotal`, default 4/6), `filed under`
-  tags (`.tag`), and a `contents` TOC with `§NN` numbering. Sticky at `top:100px`;
-  static under 1200px. `aria-label="Field note metadata"`; depth bar is
-  `aria-hidden`.
-- **RightSidebar** (`ReadingRoom/RightSidebar.astro`) — margin-notes rail,
-  `marginNotes: { superscript, body }[]`, rendered as `.mnote` blocks.
+**Hero** — a picture, or a click-to-play video that uses the picture as its
+poster. The video plays once and holds on its last frame.
 
-**Accessibility** — `<article>` wrapper; sidebars are `<aside>`. Body prose
-targets generic tags (Markdoc output).
+**Accessibility** — `<article>` wrapper; the facts row is a `role="group"`
+labelled "Field note metadata"; the dots are `aria-hidden`.
 
 ---
 
-### ShiftLog
+### ProjectTree
 
-`components/ShiftLog/ShiftLog.astro` — GitHub contribution grid in console
-grammar (R9). Consumer: `index.astro`.
+`components/ProjectTree/TreeOpening.astro`: the home page opening. It holds the
+headline, the default slot for the intro, and one tree that changes shape for
+each project. Consumer: `index.astro`.
 
-**Props** — `data: ContributionData` (from `src/lib/shift-log.ts`; never
-hardcoded).
+**Parts**: `scenes.ts` (captions and shapes, checked by
+`tests/project-tree.test.ts`), `geometry.ts` (curves), `tree.ts` (grows, bends
+and settles the tree; d3-force keeps the leaves apart), `paint.ts` (how each part
+looks, in the current palette) and `open.ts` (joins the tree to the
+[player](#workingsystems)). `open.ts` loads after the page does, as one file.
 
-**Structure** — a mono **summary line** (recent-window total · busiest week ·
-streak) computed from the real data, a staleness caption, and a 30×7 cell grid
-inside a recessed instrument panel (`--paper-2`, `--rule`, `--r-2`). Cells carry
-an intensity class 0–4; the ramp mixes `--signal` over `--paper` in **oklab**
-(not oklch — oklch would detour through green in both palettes). A `less → more`
-legend reuses the swatches.
+**Share picture**: `picture.ts` writes the finished tree (AI Chatbot's "After")
+as SVG at build time, with the same shapes, leaf forces and painting as the page
+and the [still pictures](#workingsystems)' SVG pen,
+and `pages/og.png.ts` sets it beside the name. It draws limbs and leaves only,
+which is all that shape has.
 
-**JS enhancement — cursor torch.** The component's first client JS: busy cells
-(intensity 3–4) bloom toward the pointer. **Double-gated** on `pointer: fine`
-*and* motion allowed, so touch and reduced-motion visitors get the static framed
-grid untouched. Cell centres are cached from layout-derived `offset*` (scroll-
-and transform-immune); the bloom is cleared on `mouseleave`.
+**Shapes**: a shape is limbs in numbered slots, leaves, and extras such as the
+ground or the cutoff line, all in a 700 by 720 box. A limb bends into the one that
+has its slot in the next shape. A computer's tree has 300 leaves and a phone's
+150, so a shape is a function of the number of leaves.
 
-**Accessibility** — the mono summary line *is* the accessible representation; the
-grid, ticks, and legend are `aria-hidden` decoration on top of it. Small mono
-uses `--ink-soft` for AA in both shifts. (The cursor torch is documented as
-motion budget moment #6 in [`DESIGN.md` §9](../../DESIGN.md#9-motion-budget--eight-moments).)
+**Contract**: plays once and stops; starts finished with reduced motion; a plain
+project list replaces the drawing without JavaScript. The canvas carries
+`data-settled` once the tree stands finished, which is what a test waits for.
+Solid, empty and yellow leaves differ in length and width as well as colour, and
+yellow marks only the one group that matters. Leaves are illustrations; the only real
+figures are in the captions. Every step has its own text alternative, `alt`,
+saying what its finished drawing shows.
 
----
+**High contrast**: the canvas opts out of forced colours and keeps its own
+`--paper` ground, so the drawing looks the same. The dots that mark the chosen
+project and step are filled with `Highlight`.
+
+### WorkingSystems
+
+`components/WorkingSystems/`: one small machine per project, and the player that
+steps through any project drawing.
+
+**Player**: `player.ts` exports `start(root, projects, draw, chosen?)`. It runs the
+controls inside `root` and the single play-through, and asks `draw` for a
+`Drawing`: `show(step, still)`, `stop()`, `run()` and `done`. `chosen` is a step
+pressed before the player loaded; it shows in place of the play-through. The markup needs a
+`canvas`, `[data-steps]` and `[data-say]`. With one project, leave out the picker
+(`[data-pick]`), arrows (`[data-prev]`, `[data-next]`), `[data-now]`,
+`[data-count]` and `[data-read]`; the replay button then says "Play again". If the
+markup already holds one project's step buttons, name that project in
+`data-project` on `[data-steps]`: the player then keeps them, so a visitor who
+reached one with the keyboard keeps their place. Consumers: `ProjectTree` and
+`WorkingModel`.
+
+**Player styles**: both consumers import `player.css` and put `.player` on their
+section. It owns the canvas ground, the button reset and focus ring, `.player-steps`
+(the row of steps and the mark on the chosen one, high contrast included) and
+`.player-link` (the underlined replay button and "Read about" link). Layout stays
+with each component.
+
+**Moving model**: `WorkingModel.astro` puts one project's machine on its own page,
+through the `model` slot of [CaseStudy](#casestudy). Prop: `href`, the project's
+page; a project with no machine draws nothing, and CX Strategy is the one today.
+It plays once when it comes into view and stops, with Pause and steps, and starts
+finished with reduced motion. `open.ts` joins `machine.ts` (moves a scene on the
+canvas, in the current palette) to the player. It loads, with matter-js, after the
+page does and only when a third of the canvas is in view, or when a visitor who
+comes from below presses a step first. The canvas carries
+`data-settled` once the machine stands finished, which is what a test waits for.
+Every caption is also in an unseen list that keeps room for the longest one, so a
+new step never moves the page; without JavaScript that list takes the place of
+the machine and its controls. High contrast works as it does for the
+[tree](#projecttree).
+
+**Words**: `words.ts` holds what the tree and the machines both say: each
+project's name and page, its step names, and the captions with real figures.
+Captions about leaves stay in `ProjectTree/scenes.ts` and captions about balls in
+`WorkingSystems/scenes.ts`.
+
+**Machines**: `scenes.ts` (captions and geometry, on a wide stage and a compact
+one; the canvas takes its shape from the scene), `sim.ts` (matter-js physics, no
+DOM, checked by `tests/working-systems.test.ts`) and `draw.ts` (how a scene
+looks, whatever draws it).
+
+**Still pictures**: `MachinePicture.astro` shows one project's machine at its
+last step. `still.ts` settles the scene while the site is built and writes it as
+SVG through `draw.ts`, coloured by tokens, so the picture follows both shifts and
+ships no script. Prop: `project`, one entry of `PROJECTS`. Its ground is
+`--paper-2`, so give it a panel of that colour. High contrast mode leaves both
+the picture's colours and its ground alone. Consumer: `ProjectLedger` panels.
+
+**Projects**: AI Chatbot (a plank closes a gap), Call Tiering (gates sort balls
+into tiers), Lead Scoring (ten equal bins and a cutoff), AI SMS Pilot (a gate and
+pegs split one group at random, 80% to 20%) and Relocation Playbook (dominoes,
+then posts that catch them). To add one, add its scenes and a `PROJECTS` entry:
+name, link, steps and the steps the play-through shows. A step that carries on
+from another sets `continues`, so its balls stay where they lie.
+
+Each ball group has its own mark, so colour is never the only difference. Balls
+are illustrations; the only real figures are in the captions. Every step has its
+own text alternative, `alt`, saying what its finished drawing shows.
 
 ### Portrait
 
 `components/Portrait/index.astro` — the day/night illustrated-portrait
 `<picture>` pair, selected by CSS off `data-time` with a client-managed hold
-while the incoming image loads (orange field by night, blue by day). Consumers:
-`index.astro`, `about.astro`.
+while the incoming image loads (near-black field by night, off-white by day, matching the panel colour). Consumers:
+`about.astro`.
 
 **Props** — `sizes` (required, per-surface), `alt` (default "Illustrated portrait
-of Korab Eland"), `gaze?` (mount the cursor-tracking gaze rig — home hero only;
-`index.astro` passes it, `about.astro` does not).
+of Korab Eland"), `gaze?` (mount the cursor-tracking gaze rig; `about.astro`
+passes it).
 
 **Notes** — serves **static** AVIF/WebP/JPEG variants from `public/portrait/`
 (generated by `scripts/gen-hero-variants.ts`), *not* `astro:assets`: with
@@ -518,10 +610,9 @@ readout as the slider moves.
 
 | File | Role |
 |---|---|
-| `LabTemplate.astro` | Outer `<figure class="budget-demo" data-budget-demo>` container, caption, control, readout, and progressive-enhancement script |
-| `Control.astro` | Native `<input type="range">` with bound `<label>`; starts `disabled` until JS hydrates |
+| `LabTemplate.astro` | Outer `<figure class="budget-demo lab-panel" data-budget-demo>` panel, caption, control, readout, and progressive-enhancement script |
+| `Control.astro` | Native `<input type="range">` with bound `<label>` inside `.lab-field`; starts `disabled` until JS hydrates |
 | `ReadoutRow.astro` | Polite live region (`aria-live="polite" aria-atomic="true"`) showing cost and verdict |
-| `LabTools.astro` | Index list linking available lab tools (`tools: LabTool[]` from `src/lib/lab-tools.ts`) |
 | `data.ts` | Example budget bounds and starting value (`min`, `max`, `step`, `cost`, `limit`) |
 | `logic.ts` | Pure `budgetVerdict()` helper split out for unit testing |
 
@@ -532,7 +623,36 @@ readout as the slider moves.
 | No-JS / initial SSR | Displays starting cost, verdict, disabled slider, and explanatory static note |
 | JS ready | Enables slider, removes static note, updates cost and verdict on `input` |
 
-**Accessibility:** explicit `<label for="job-cost">` binding, `aria-live="polite"` with `aria-atomic="true"` on the readout, `accent-color: var(--signal)` on the native range input, and `1px solid var(--ink-soft)` hairline frame (0px corners, flat panel).
+**Accessibility:** explicit `<label for="job-cost">` binding, and `aria-live="polite"` with `aria-atomic="true"` on the readout. The panel and the range input take their look from `lab-controls.css` (see `LabToolPage`).
+
+---
+
+### LabToolPage
+
+`components/LabToolPage/`: the frame and the control styles shared by the
+interactive `/lab` tools. Consumers: `/lab/escalation-break-even`,
+`/lab/agent-fleet-day` and `/lab/will-it-fit`.
+
+**Files**
+
+| File | Role |
+|---|---|
+| `LabToolPage.astro` | Back link, eyebrow, title, lead (`lead` slot) and the `.tool-prose` text sections. Props: `title`, optional `eyebrow` (default `Lab · interactive tool`) |
+| `lab-controls.css` | `.lab-panel` and the controls inside it. Each tool component imports it itself, so it also applies on the dev previews, which render a tool without the page frame |
+
+**Classes in `lab-controls.css`**
+
+| Class | Renders | Use for |
+|---|---|---|
+| `.lab-panel` | Flat `--paper-2` box, no border | The one outer box of a tool. It also styles the radio, checkbox, range, select and number inputs inside it |
+| `.lab-note` | 15px `--ink-soft` | Help text and static notes |
+| `.lab-choices` / `.lab-choice` | Row of bold labels, each with an ink ring that fills yellow when chosen | Presets and quick picks (`button` with `aria-pressed`), filters (`label` around a checkbox) |
+| `.lab-field` | Label stacked over its control | One labelled input |
+
+Yellow marks the current choice or the slider's ball, always inside an ink ring
+or a `--signal-edge` outline. In forced-colors mode the browser's own radio,
+checkbox and slider take over, and each tool redraws its bars and swatches with
+system colors.
 
 ---
 
@@ -540,7 +660,7 @@ readout as the slider moves.
 
 Policy (approved 2026-12-20): native HTML controls and site tokens come first;
 copy-in shadcn/ui layouts are used selectively when a boxed layout or pattern
-helps, styled with Operator's Console tokens and adding no extra runtime
+helps, styled with these design tokens and adding no extra runtime
 packages. When a new UI component is needed, shortlist public options after
 checking accessibility, licence, dependencies, and design fit so the right
 component is chosen deliberately.
@@ -565,10 +685,18 @@ patterns, one shadcn/ui boxed Alert layout):
 
 `src/components/ShiftDiagram/ShiftDiagram.astro`. A diagram as committed
 artwork, one rendering per shift. Props: `base` (public path; files are
-`<base>-{day,night}-{680,1248}.{avif,webp}`, 3:2), `alt`, an optional
-`caption`, and optional `stacked` dimensions for `-stacked` artwork shown up
-to 480px wide. The shift is chosen in CSS from `html[data-time]`; no client JS.
-Used by `/lab/escalation-break-even` and `/lab/will-it-fit`.
+`<base>-{day,night}-{680,1248}.{avif,webp}`), `alt`, `height` (of the
+1248-wide artwork, for its aspect ratio), an optional `caption`, and optional
+`stacked` dimensions for `-stacked` artwork shown up to 480px wide. The shift is
+chosen in CSS from `html[data-time]`; no client JS. Used by
+`/lab/escalation-break-even`, `/lab/agent-fleet-day` and `/lab/will-it-fit`.
+
+The artwork is image-generated, then recoloured: a flat `--paper-2` panel, ink
+lines and lettering, and yellow on one step. Give wide artwork a `stacked`
+version made from the same pieces, or its labels shrink below reading size on a
+phone.
+
+---
 
 ### OffTrail
 
@@ -580,7 +708,7 @@ route via `?from=<slug>`).
 studies") get a subline "…: not live yet"; any unknown value falls back to
 generic copy.
 
-**Structure** — mono `no signal` eyebrow (`--signal`), one display line, optional
+**Structure** — `No signal` eyebrow, one `.t-title` line, optional
 subline, and a `.btn` back to `/`. `<section aria-labelledby="off-trail-title">`.
 
 ---
@@ -593,9 +721,9 @@ subline, and a `.btn` back to `/`. `<section aria-labelledby="off-trail-title">`
 flagship story components (one call per body segment).
 
 **Props** — `document: { node } | Node` (Keystatic reader output). Not a visual
-component; it emits plain `<p>/<h2>/<ul>` that the parent layout (`CaseStudy` /
-`ReadingRoom`) styles via `:global`. Styling belongs to the host layout, not
-here.
+component; it emits plain `<p>/<h2>/<ul>` that the parent layout styles:
+`CaseStudy` via `:global`, `ReadingRoom` with `.prose.reading`. Styling belongs to
+the host layout, not here.
 
 ---
 
@@ -631,7 +759,7 @@ reduced-motion guard. No charting library: the figures are HTML and CSS.
 | `TraceChain` | Selects an illustrative finding and reads its linked synthesis, function, workshop, and question | tabs, progressively enhanced |
 | `CutoffDial` | Drags a cutoff along a ranked population; sees the band only the fine scale can cut | reveals the range input, moves the cutoff |
 
-**Figure** — props `id`, optional `label` (mono eyebrow; omit when the header carries only the `Illustrative` chip), `title` (the question the figure answers),
+**Figure** — props `id`, optional `label` (eyebrow; omit when the header carries only the `Illustrative` chip), `title` (the question the figure answers),
 `measured?`, `illustrative?` (`string | boolean`; presence adds the chip, and a
 string also renders the Illustrative foot row). A `<figure>` with a
 `<figcaption>`; the foot is a `<dl>` rendered only when `measured` or a string
@@ -740,16 +868,15 @@ compose, but the contract every page renders inside.
 |---|---|---|---|
 | `title` | `string` | — (required) | `<title>` + `og:title` |
 | `description` | `string` | site default | Meta + OG description |
-| `active` | `"home" \| "notes" \| "projects" \| "work" \| "lab" \| "about" \| "colophon"` | — | Matching primary nav items get the signal underline + `aria-current="page"`; other values leave the nav unmarked |
+| `active` | `"home" \| "notes" \| "projects" \| "work" \| "lab" \| "about" \| "colophon"` | — | Matching primary nav items get an accent dot + `aria-current="page"`; other values leave the nav unmarked |
 | `ogImage` / `ogType` | `string` | `"/og.png"` / `"website"` | Default share image for every page, with a `summary_large_image` Twitter card; pages may override the image |
 | `noindex` | `boolean` | — | Utility/preview routes |
 | `fullBleed` | `boolean` | `false` | `<main>` edge-to-edge (home kiosk owns its containers) |
 | `hideFooter` | `boolean` | `false` | Home renders its own closing strip |
 
 **Provides** — skip link (`#main`), chrome sticky above 680 px and scrolling at
-680 px and below (wordmark · mono nav · `ShiftToggle` · signal-filled `get in touch` CTA), `<main class="page-main">`
-(max-width 1280, or full-bleed), and the default footer with the availability
-echo. Slots: `head`, `jsonld`.
+680 px and below (name · nav · accent-filled `Get in touch` CTA · contact details · `ShiftToggle`), `<main class="page-main">`
+(max-width 1280, or full-bleed), and the default footer. Slots: `head`, `jsonld`.
 
 **The shift script** — a render-blocking `is:inline` head script (first node in
 `<head>`) resolves the shift before any stylesheet applies: `?shift=` query →
@@ -758,7 +885,7 @@ echo. Slots: `head`, `jsonld`.
 `src/lib/shift.ts` `resolveShift` exactly; the copies are kept in lockstep by
 `tests/shift-parity.test.ts` (do not edit one without the other).
 
-**Nav** — the `NAV_LINKS` array (`work · lab · notes · about`) is the
+**Nav** — the `NAV_LINKS` array (`Work · Lab · Notes · About`) is the
 single source; Colophon is linked in the footer.
 
 ---
@@ -768,10 +895,13 @@ single source; Colophon is linked in the footer.
 Patterns every component obeys. Enforced by review, tests, and the global CSS.
 
 **Zero-JS default.** Components server-render complete. The `OutcomeMetrics`
-count-up, `ShiftToggle`, and `ShiftLog` torch each render their
+count-up and `ShiftToggle` each render their
 final/static state first and enhance only when capability and
 `prefers-reduced-motion` allow. Portrait image activation and its no-JS fallback
-follow the [Portrait contract](#portrait). New JS needs the same justification.
+follow the [Portrait contract](#portrait). The `ProjectTree` and `WorkingModel`
+drawings are the only surfaces the server cannot render: a canvas needs script, and
+`scripting: none` swaps in a list of the projects or of the steps. New JS needs the
+same justification.
 
 **Day/night shift.** One token set; `[data-time="day"]` re-pins hues. Anything
 that must differ per shift toggles off `:global(html[data-time="day"])` in CSS —
@@ -783,7 +913,7 @@ status, active, focus. `--moss` means "shipped/positive" and nothing else. Don't
 introduce a third accent or recolour for decoration.
 
 **Motion budget (`DESIGN.md` §9).** The site-wide motion contract lives in
-[`DESIGN.md`](../../DESIGN.md#9-motion-budget--eight-moments) (eight existing
+[`DESIGN.md`](../../DESIGN.md#9-motion-budget-eight-moments-plus-the-toggle) (eight existing
 moments, 150 to 200ms hover/focus transitions, and the approved
 `expressive-micro` rule allowing 200 to 350ms eased transitions on new data bars
 and scroll-in panels). Reduced motion: CSS moments respect the global guard
@@ -791,7 +921,7 @@ and scroll-in panels). Reduced motion: CSS moments respect the global guard
 
 **Accessibility baseline (`DESIGN.md` §11).** WCAG AA in *both* shifts (axe +
 manual before release), skip link, visible `--focus-ring`, semantic HTML,
-decorative layers `aria-hidden` with the meaning in adjacent text. Small mono
+decorative layers `aria-hidden` with the meaning in adjacent text. Small text
 (≤13px) sits on `--ink-soft`, never `--ink-mute`.
 
 **Contract locks.** Some values are enforced across files: the shift storage
@@ -803,10 +933,10 @@ the source, not the call site.
 
 ## Coverage & gaps
 
-17 component files (12 top-level + 5 sub-components) + shell documented, plus
-the `Explorable` set, `LabTemplate` and the approved lab component selections
-(2026-12-20), `LeadScoringStory` (added 2026-11-18), and `CallTieringStory` and
-`CxStrategyStory`.
+`src/components` holds 54 component files: 2 loose files and 52 in 27 folders (`.astro` and `.tsx`). This page covers the shared components and these families:
+the `Explorable` set, `LabTemplate`, `LabToolPage` and the approved lab
+component selections (2026-12-20), `LeadScoringStory` (added 2026-11-18), and `CallTieringStory` and
+`CxStrategyStory`. It does not yet document AgentFleetDay, AiChatbotStory, ContactLinks, EscalationCalc, EvalsEvidence, EvalsRunFlow, MacMemoryFit or RelocationSystemDiagram.
 
 **Resolved:** the duplicate status chip in `CaseStudy/index.astro` was folded
 into `StatusChip` (styling was already byte-identical); the dead
@@ -817,8 +947,9 @@ utility, and the eight ad-hoc container widths + split 640/680px stacking
 breakpoint consolidated onto `--w-prose`/`--w-shell`/`--w-page` + a single
 680px breakpoint (2026-07-12). `DESIGN.md` §9 now lists all eight motion moments
 plus the `expressive-micro` rule for new data bars and scroll-in panels, and
-the `.pullquote`, `.mnote`, and `.fn` rows above now match `global.css`
-(`--signal`, not `--moss`).
+the `.pullquote` and `.fn` rows above now match `global.css`
+(since restyled, not `--moss`). `ReadingRoom`'s two side rails, their unused
+margin-note, tag and contents features, and `.mnote` were removed (2026-12-23).
 
 Remaining — not code bugs, worth a future tidy:
 

@@ -10,6 +10,7 @@ import EvalsRunFlow from "../../components/EvalsRunFlow/EvalsRunFlow.astro";
 import { PostContent } from "../../components/PostContent";
 import RelocationSystemDiagram from "../../components/RelocationSystemDiagram/index.astro";
 import { buildRelocationStoryParts } from "../../components/RelocationSystemDiagram/segments";
+import WorkingModel from "../../components/WorkingSystems/WorkingModel.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { serializeJsonLd } from "../../lib/json-ld";
 import {
@@ -36,7 +37,7 @@ const content = await project.content();
 
 // Status derives from shippedAt: "complete" on /lab detail pages when shipped,
 // "in flight" otherwise (/work keeps "shipped").
-const status = project.shippedAt ? "complete" : "in flight";
+const status = project.shippedAt ? "Complete" : "In flight";
 
 const relocationStoryParts =
   slug === "relocation-playbook" ? buildRelocationStoryParts(content) : null;
@@ -73,7 +74,7 @@ const jsonLd = {
 
 <BaseLayout
   title={`${project.title} · lab · korab eland`}
-  description={project.description || `AI code tinkering: ${project.title}`}
+  description={project.description || project.title}
   active="lab"
   ogType="article"
 >
@@ -89,9 +90,10 @@ const jsonLd = {
     reflection={project.reflection}
     nextProject={nextProject}
     backHref="/lab"
-    backLabel="← all tinkering"
-    eyebrowLabel="project"
+    backLabel="← Back to the lab"
+    eyebrowLabel="Project"
   >
+    <WorkingModel slot="model" href={projectHref({ slug, category: "side" })} />
     {slug === "evals" && <EvalsRunFlow />}
     {relocationStoryParts ? (
       relocationStoryParts.map((part) => (

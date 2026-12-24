@@ -3,24 +3,28 @@ import { resolve } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import type { APIRoute } from "astro";
 import satori from "satori";
+import { finishedTree } from "../components/ProjectTree/picture";
 
 // Prerendered by default under `output: "static"` — emitted as a static
 // /og.png at build time, so satori + resvg never reach the server function.
 
-// Load Schibsted Grotesk WOFFs once at module init — avoids re-reading on
-// each request. Console OG: night ground, amber signal, grotesk wordmark.
+// The home page's finished tree beside the name, on the night shift's black. The
+// accent is only on the tree's one group that matters.
+
+// Load Atkinson Hyperlegible Next WOFFs once at module init — avoids re-reading on
+// each request.
 // Keep the Buffers as-is: `.buffer` would hand satori the whole underlying
 // (possibly pooled) ArrayBuffer, not just this file's bytes.
-const grotesk400 = readFileSync(
+const sans400 = readFileSync(
   resolve(
     process.cwd(),
-    "node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-400-normal.woff",
+    "node_modules/@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-400-normal.woff",
   ),
 );
-const grotesk700 = readFileSync(
+const sans800 = readFileSync(
   resolve(
     process.cwd(),
-    "node_modules/@fontsource/schibsted-grotesk/files/schibsted-grotesk-latin-700-normal.woff",
+    "node_modules/@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-800-normal.woff",
   ),
 );
 
@@ -28,83 +32,109 @@ const grotesk700 = readFileSync(
 // object and cast via unknown since the runtime shape is correct.
 type SatoriInput = Parameters<typeof satori>[0];
 
+/** tokens.css, night shift. */
+const NIGHT = {
+  paper: "#000000",
+  ink: "#f5f5f7",
+  signal: "#ffd21f",
+  signalEdge: "#ffd21f",
+  onSignal: "#111111",
+  font: "Atkinson Hyperlegible Next",
+};
+
+/** Pixels in one tree unit, and the pixel row the tree stands on. */
+const SCALE = 0.76;
+const GROUND = 568;
+/** Where the tree's 700 by 720 box starts. */
+const TREE = { left: 624, top: GROUND - 720 * SCALE };
+
+const text = (style: Record<string, unknown>, children: string) => ({
+  type: "div",
+  props: {
+    style: { fontFamily: NIGHT.font, position: "absolute", ...style },
+    children,
+  },
+});
+
 export const GET: APIRoute = async () => {
+  const tree = finishedTree(NIGHT, SCALE);
+  // Ending at the ground cuts the trunk's foot flat, as the page's canvas does.
+  const drawing = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="${GROUND}"><g transform="translate(${TREE.left} ${TREE.top}) scale(${SCALE})">${tree.paths}</g></svg>`;
+
   const vnode = {
     type: "div",
     props: {
       style: {
         display: "flex",
-        flexDirection: "column",
-        alignItems: "flex-start",
-        justifyContent: "center",
         width: "1200px",
         height: "630px",
-        background: "#16181c",
-        padding: "80px 96px",
+        background: NIGHT.paper,
         position: "relative",
       },
       children: [
-        // Wordmark
+        // The ground the tree stands on
+        text(
+          {
+            left: "80px",
+            top: `${GROUND}px`,
+            width: "1040px",
+            height: "1px",
+            background: "#2e2e33",
+          },
+          "",
+        ),
         {
-          type: "div",
+          type: "img",
           props: {
-            style: {
-              fontFamily: "Schibsted Grotesk",
-              fontSize: "92px",
-              fontWeight: 700,
-              color: "#e9e8e0",
-              letterSpacing: "-0.02em",
-              lineHeight: 1,
-              marginBottom: "28px",
-            },
-            children: "korab eland",
+            src: `data:image/svg+xml;base64,${Buffer.from(drawing).toString("base64")}`,
+            width: 1200,
+            height: GROUND,
+            style: { position: "absolute", left: 0, top: 0 },
           },
         },
-        // Positioning line
-        {
-          type: "div",
-          props: {
-            style: {
-              fontFamily: "Schibsted Grotesk",
-              fontSize: "26px",
-              fontWeight: 400,
-              color: "#a6a99c",
-              lineHeight: 1.4,
-            },
-            children: "I turn ambiguous problems into systems that ship.",
-          },
-        },
-        // Collar rule + domain — absolute bottom, full width
-        {
-          type: "div",
-          props: {
-            style: {
-              position: "absolute",
-              bottom: "52px",
-              left: "96px",
-              right: "96px",
+        ...tree.labels.map(({ x, y, text: label }) =>
+          text(
+            {
+              left: `${TREE.left + x * SCALE - 110}px`,
+              top: `${TREE.top + y * SCALE - 14}px`,
+              width: "220px",
               display: "flex",
-              justifyContent: "flex-end",
-              alignItems: "center",
-              borderTop: "1px solid #2c3037",
-              paddingTop: "20px",
+              justifyContent: "center",
+              fontSize: "22px",
+              fontWeight: 800,
+              color: NIGHT.ink,
+              lineHeight: 1.25,
             },
-            children: [
-              {
-                type: "div",
-                props: {
-                  style: {
-                    fontFamily: "Schibsted Grotesk",
-                    fontSize: "15px",
-                    color: "#8a8d81",
-                    letterSpacing: "0.08em",
-                  },
-                  children: "korabeland.com",
-                },
-              },
-            ],
+            label,
+          ),
+        ),
+        text(
+          {
+            left: "80px",
+            top: "176px",
+            fontSize: "80px",
+            fontWeight: 800,
+            color: NIGHT.ink,
+            letterSpacing: "-0.02em",
+            lineHeight: 1,
           },
-        },
+          "Korab Eland",
+        ),
+        text(
+          {
+            left: "80px",
+            top: "292px",
+            width: "460px",
+            fontSize: "36px",
+            color: "#a5a5ab",
+            lineHeight: 1.35,
+          },
+          "I turn ambiguous problems into systems that ship.",
+        ),
+        text(
+          { left: "80px", top: "584px", fontSize: "20px", color: "#8e8e94" },
+          "korabeland.com",
+        ),
       ],
     },
   } as unknown as SatoriInput;
@@ -114,15 +144,15 @@ export const GET: APIRoute = async () => {
     height: 630,
     fonts: [
       {
-        name: "Schibsted Grotesk",
-        data: grotesk400,
+        name: "Atkinson Hyperlegible Next",
+        data: sans400,
         weight: 400,
         style: "normal",
       },
       {
-        name: "Schibsted Grotesk",
-        data: grotesk700,
-        weight: 700,
+        name: "Atkinson Hyperlegible Next",
+        data: sans800,
+        weight: 800,
         style: "normal",
       },
     ],

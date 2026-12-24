@@ -1,4 +1,5 @@
 ---
+import "../LabToolPage/lab-controls.css";
 import DaySummary from "./DaySummary.astro";
 import JobRow from "./JobRow.astro";
 import ModelFilter from "./ModelFilter.astro";
@@ -19,11 +20,11 @@ const percent = (minutes: number) =>
   `${(minutes / summary.wallClockSpanMinutes) * 100}%`;
 ---
 
-<section class="fleet-day" data-fleet-day-root>
+<section class="fleet-day lab-panel" data-fleet-day-root>
   <header class="fleet-day-header">
     <h2>A day in my agent fleet</h2>
     {fleetDay.illustrative && (
-      <p class="fleet-day-note">{fleetDay.note}</p>
+      <p class="lab-note">{fleetDay.note}</p>
     )}
   </header>
 
@@ -92,57 +93,40 @@ const percent = (minutes: number) =>
 </script>
 
 <style>
-  .fleet-day {
-    display: grid;
-    gap: var(--s-4);
-  }
-
   .fleet-day-header {
     display: grid;
     gap: var(--s-2);
   }
 
-  .fleet-day h2,
   .fleet-day h3,
-  .fleet-day-note,
   .fleet-day-key,
   .fleet-day-axis {
     margin: 0;
   }
 
-  .fleet-day h2 {
-    font-size: 1.375rem;
-    font-weight: 700;
-  }
-
   .fleet-day h3 {
-    font-size: 1rem;
-    font-weight: 700;
-  }
-
-  .fleet-day-note {
-    color: var(--ink-soft);
-    font-size: 0.875rem;
+    font-size: 18px;
+    font-weight: 800;
   }
 
   .fleet-day-key {
     display: flex;
     gap: var(--s-5);
-    font-size: 0.875rem;
+    font-size: 15px;
     color: var(--ink-soft);
   }
 
   .fleet-day-key span {
     display: flex;
     align-items: center;
-    gap: var(--s-2);
+    gap: var(--s-3);
   }
 
   .fleet-day-axis {
     display: flex;
     justify-content: space-between;
-    font-family: var(--font-mono);
-    font-size: 0.875rem;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
     color: var(--ink-soft);
   }
 
@@ -153,7 +137,7 @@ const percent = (minutes: number) =>
 
   .lane {
     display: grid;
-    gap: var(--s-2);
+    gap: var(--s-3);
   }
 
   .lane[hidden] {
@@ -162,27 +146,32 @@ const percent = (minutes: number) =>
 
   .lane-track {
     position: relative;
-    height: 12px;
-    background: var(--paper-2);
+    height: 16px;
+    background: var(--paper);
   }
 
   .lane-bar {
     position: absolute;
     inset-block: 0;
-    background: var(--ink-mute);
+    background: var(--ink-soft);
   }
 
   .marker {
-    width: 4px;
+    box-sizing: border-box;
+    width: 16px;
     height: 16px;
+    border: 2px solid var(--signal-edge);
+    border-radius: 50%;
     background: var(--signal);
     /* Separates the marker from the grey bar beneath it. */
-    box-shadow: 0 0 0 2px var(--paper);
+    box-shadow: 0 0 0 2px var(--paper-2);
   }
 
   .marker[data-marker="merge"] {
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 0;
     background: var(--moss);
     rotate: 45deg;
   }
@@ -190,18 +179,18 @@ const percent = (minutes: number) =>
   /* Markers centre on the end time, so the last one needs room past the track. */
   .fleet-day-axis,
   .lane-track {
-    margin-inline-end: 10px;
+    margin-inline-end: 12px;
   }
 
   .lane-bar .marker {
     position: absolute;
-    right: -2px;
-    top: -2px;
+    right: -8px;
+    top: 0;
   }
 
   .lane-bar .marker[data-marker="merge"] {
-    right: -6px;
-    top: 0;
+    right: -7px;
+    top: 1px;
   }
 
   /* Forced colors repaints backgrounds and drops shadows, which would erase the

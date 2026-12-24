@@ -32,7 +32,6 @@ const { entries } = Astro.props;
     display: flex;
     flex-direction: column;
     gap: var(--s-5);
-    max-width: var(--w-prose);
   }
   .entry {
     display: grid;
@@ -42,19 +41,18 @@ const { entries } = Astro.props;
     border-bottom: 1px solid var(--rule);
   }
   .week {
-    color: var(--signal);
+    color: var(--ink);
     text-transform: none;
-    letter-spacing: 0.02em;
   }
   .title {
     font-family: var(--font-display);
-    font-weight: 500;
-    font-size: 16px;
+    font-weight: 800;
+    font-size: 18px;
     color: var(--ink);
     margin-bottom: 4px;
   }
   .body {
-    font-size: 15px;
+    font-size: 17px;
     color: var(--ink-soft);
     line-height: 1.6;
   }

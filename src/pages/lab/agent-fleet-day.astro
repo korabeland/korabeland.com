@@ -1,15 +1,15 @@
 ---
 import AgentFleetDay from "../../components/AgentFleetDay/AgentFleetDay.astro";
+import LabToolPage from "../../components/LabToolPage/LabToolPage.astro";
+import ShiftDiagram from "../../components/ShiftDiagram/ShiftDiagram.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { AGENT_FLEET_ALT } from "../../lib/diagram-alts";
 import { serializeJsonLd } from "../../lib/json-ld";
 
 // Copy of record: docs/lab/agent-fleet-day.md.
 const title = "A day in my agent fleet";
 const description =
   "How one plain-English goal splits across three basic AI subscriptions, then returns to me to review and merge.";
-const diagramAlt =
-  "Flow diagram. Your goal, in plain English, splits three ways: Claude Code plans and codes, Codex takes a second look and builds, Gemini handles docs and visuals. All three lead to you, who review and merge. Qwen, on a local Mac, adds small tests.";
-
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
@@ -28,70 +28,22 @@ const jsonLd = {
 >
   <script is:inline type="application/ld+json" slot="jsonld" set:html={serializeJsonLd(jsonLd)} />
 
-  <article class="tool-page">
-    <a class="t-label back-link" href="/lab">← all tinkering</a>
+  <LabToolPage title={title} eyebrow="Lab · walkthrough">
+    <Fragment slot="lead">
+      My background is in operations and customer experience, not software
+      engineering. I run a small team of AI agents across three basic
+      subscriptions: framing goals in plain English, breaking work into small
+      reviewable steps, and pairing model families to catch errors before
+      anything ships.
+    </Fragment>
 
-    <header class="tool-head">
-      <p class="t-label tool-eyebrow">lab · walkthrough</p>
-      <h1 class="t-display tool-title">{title}</h1>
-      <p class="tool-lead">
-        My background is in operations and customer experience, not software
-        engineering. I run a small team of AI agents across three basic
-        subscriptions: framing goals in plain English, breaking work into small
-        reviewable steps, and pairing model families to catch errors before
-        anything ships.
-      </p>
-    </header>
-
-    <figure class="fanout">
-      <div class="fanout-stack">
-        <picture class="fanout-picture fanout-day">
-          <source
-            type="image/avif"
-            srcset="/lab/agent-fleet-day/fanout-day-680.avif 680w, /lab/agent-fleet-day/fanout-day-1248.avif 1248w"
-            sizes="(max-width: 680px) 100vw, 680px"
-          />
-          <source
-            type="image/webp"
-            srcset="/lab/agent-fleet-day/fanout-day-680.webp 680w, /lab/agent-fleet-day/fanout-day-1248.webp 1248w"
-            sizes="(max-width: 680px) 100vw, 680px"
-          />
-          <img
-            src="/lab/agent-fleet-day/fanout-day-680.webp"
-            alt={diagramAlt}
-            width="1448"
-            height="1086"
-            loading="lazy"
-            decoding="async"
-          />
-        </picture>
-        <picture class="fanout-picture fanout-night">
-          <source
-            type="image/avif"
-            srcset="/lab/agent-fleet-day/fanout-night-680.avif 680w, /lab/agent-fleet-day/fanout-night-1248.avif 1248w"
-            sizes="(max-width: 680px) 100vw, 680px"
-          />
-          <source
-            type="image/webp"
-            srcset="/lab/agent-fleet-day/fanout-night-680.webp 680w, /lab/agent-fleet-day/fanout-night-1248.webp 1248w"
-            sizes="(max-width: 680px) 100vw, 680px"
-          />
-          <img
-            src="/lab/agent-fleet-day/fanout-night-680.webp"
-            alt={diagramAlt}
-            width="1448"
-            height="1086"
-            loading="lazy"
-            decoding="async"
-          />
-        </picture>
-      </div>
-      <figcaption class="t-label fanout-caption">
-        An illustrative view of how one plain-English goal splits across three
-        basic subscriptions, then returns to me to review and merge (publish
-        live).
-      </figcaption>
-    </figure>
+    <ShiftDiagram
+      base="/lab/agent-fleet-day/fanout"
+      height={860}
+      stacked={{ width: 900, height: 1655 }}
+      alt={AGENT_FLEET_ALT}
+      caption="An illustrative view of how one plain-English goal splits across three basic subscriptions, then returns to me to review and merge (publish live)."
+    />
 
     <AgentFleetDay />
 
@@ -197,99 +149,5 @@ const jsonLd = {
         </li>
       </ul>
     </section>
-  </article>
+  </LabToolPage>
 </BaseLayout>
-
-<style>
-  .tool-page {
-    max-width: var(--w-prose);
-    margin-inline: auto;
-    padding: var(--s-7) var(--s-4) var(--s-8);
-    display: grid;
-    gap: var(--s-6);
-  }
-  .back-link {
-    color: var(--ink-soft);
-    text-decoration: none;
-    justify-self: start;
-  }
-  .back-link:hover {
-    color: var(--ink);
-  }
-  .back-link:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-  }
-  .tool-head {
-    display: grid;
-    gap: var(--s-3);
-  }
-  .tool-eyebrow {
-    margin: 0;
-  }
-  .tool-title {
-    margin: 0;
-    font-size: clamp(28px, 4vw, 40px);
-  }
-  .tool-lead {
-    margin: 0;
-    font-size: 17px;
-    line-height: 1.6;
-    color: var(--ink-soft);
-  }
-  .tool-prose {
-    display: grid;
-    gap: var(--s-3);
-  }
-  .tool-prose h2 {
-    margin: 0;
-    font-size: 1.25rem;
-  }
-  .tool-prose p {
-    margin: 0;
-    line-height: 1.65;
-    color: var(--ink-soft);
-  }
-  .tool-prose ul {
-    display: grid;
-    gap: var(--s-3);
-    margin: 0;
-    padding-inline-start: var(--s-4);
-    line-height: 1.65;
-    color: var(--ink-soft);
-  }
-  .tool-prose a {
-    color: var(--ink);
-    text-decoration: underline;
-  }
-  .tool-prose a:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
-  }
-  .fanout {
-    margin: 0;
-    display: grid;
-    gap: var(--s-3);
-  }
-  .fanout-caption {
-    line-height: 1.6;
-  }
-  .fanout-stack {
-    border: 1px solid var(--rule);
-  }
-  .fanout-picture {
-    display: none;
-  }
-  :global(html[data-time="day"]) .fanout-night {
-    display: none;
-  }
-  :global(html[data-time="day"]) .fanout-day,
-  :global(html:not([data-time="day"])) .fanout-night {
-    display: block;
-  }
-  .fanout-picture img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-</style>

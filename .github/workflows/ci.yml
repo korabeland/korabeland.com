@@ -1,23 +1,25 @@
 name: CI
 on:
-  # Pushes to main run `post-merge` only (quick checks, build, live smoke). The
-  # slow checks (browser tests, Lighthouse) run once, on the pull request, so a
-  # merged change is never re-run in full after it lands.
+  # Pushes to main or staging run `post-merge` only (quick checks, build, live
+  # smoke). The slow checks (browser tests, Lighthouse) run once, on the pull
+  # request, so a merged change is never re-run in full after it lands. staging
+  # holds work that is not ready for the live site, so its pull requests run the
+  # same checks as main's.
   push:
-    branches: [main]
+    branches: [main, staging]
   pull_request:
-    branches: [main]
+    branches: [main, staging]
 permissions:
   contents: read
-# One run per PR (a new push supersedes the old one); pushes to main get a
-# unique group per commit and are never cancelled.
+# One run per PR (a new push supersedes the old one); pushes to main or staging
+# get a unique group per commit and are never cancelled.
 concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   verify-all:
-    # Required check on pull requests into main. Runs the full set once per
-    # change; pushes to main skip it and run `post-merge` below instead.
+    # Required check on pull requests into main or staging. Runs the full set once
+    # per change; pushes skip it and run `post-merge` below instead.
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30

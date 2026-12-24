@@ -2,7 +2,6 @@
 export const prerender = false;
 
 import LabTemplate from "../../components/LabTemplate/LabTemplate.astro";
-import LabTools from "../../components/LabTemplate/LabTools.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
 if (import.meta.env.PROD) return new Response("Not found", { status: 404 });
@@ -11,7 +10,6 @@ if (import.meta.env.PROD) return new Response("Not found", { status: 404 });
   <div class="preview">
     <h1>Lab template preview</h1>
     <LabTemplate />
-    <LabTools tools={[{ title: "Job budget example", description: "Compare a job cost with a sample budget.", href: "/dev/lab-template-preview" }]} />
   </div>
 </BaseLayout>
 <style>

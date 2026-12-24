@@ -1,13 +1,15 @@
 ---
 // ProjectLedger — the outcome ledger list (title / body-size outcome datum with
-// signal-coloured headline metric / optional status chip). Shared by the
-// homepage's "work · outcome ledger" section, /work, and /lab. Surface
-// differences are parameters: heading copy, optional more-link, empty-state
-// copy (differs per page — preserved verbatim), and the home-only per-row
-// stagger-in reveal.
+// a bold headline metric / optional status chip). Shared by the homepage's
+// "work · outcome ledger" section, /work and /for/<slug>. Surface differences are
+// parameters: heading copy, optional more-link, empty-state copy (differs per
+// page — preserved verbatim), the home-only per-row stagger-in reveal, and
+// the panels with a machine picture in each on /work and /for/<slug>.
 
 import SectionHead from "../SectionHead.astro";
 import StatusChip from "../StatusChip/StatusChip.astro";
+import MachinePicture from "../WorkingSystems/MachinePicture.astro";
+import { PROJECTS } from "../WorkingSystems/scenes";
 import { splitOutcomeHighlight } from "./format-outcome";
 
 interface LedgerItem {
@@ -18,7 +20,7 @@ interface LedgerItem {
   statusLabel?: string;
   /** Destination — category-aware (`/work/<slug>` or `/lab/<slug>`); the
    *  caller derives it via projectHref so this component stays route-agnostic
-   *  and the same ledger serves the work index, the /lab index, and both
+   *  and the same ledger serves the work index and both
    *  homepage bands. */
   href: string;
 }
@@ -37,6 +39,9 @@ interface Props {
    *  Gated by a `data-stagger` attribute rather than a class so /work's rows
    *  (no --row set) never pick up the animation via an invalid var(). */
   stagger?: boolean;
+  /** Panels instead of rows, each with its project's machine drawn above the
+   *  name. A project with no machine takes a full-width panel of words. */
+  tiles?: boolean;
 }
 
 const {
@@ -46,6 +51,7 @@ const {
   moreLink,
   emptyMessage,
   stagger = false,
+  tiles = false,
 } = Astro.props;
 
 const hasStatus = items.some((item) => Boolean(item.status));
@@ -56,12 +62,13 @@ const hasStatus = items.some((item) => Boolean(item.status));
 
   {
     items.length > 0 ? (
-      <ol class="ledger">
+      <ol class:list={["ledger", tiles && "ledger--tiles"]}>
         {items.map((item, i) => {
           const { metric, rest } = splitOutcomeHighlight(item.outcome);
+          const machine = tiles && PROJECTS.find(({ href }) => href === item.href);
           return (
             <li
-              class="ledger-row"
+              class:list={["ledger-row", tiles && !machine && "ledger-row--words"]}
               style={stagger ? `--row: ${i}` : undefined}
               data-stagger={stagger ? "" : undefined}
             >
@@ -76,6 +83,7 @@ const hasStatus = items.some((item) => Boolean(item.status));
                   <StatusChip status={item.status} variant="chip" label={item.statusLabel} wrapLabel />
                 )}
               </a>
+              {machine && <MachinePicture project={machine} />}
             </li>
           );
         })}
@@ -145,11 +153,85 @@ const hasStatus = items.some((item) => Boolean(item.status));
   .ledger-metric {
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: var(--signal);
+    color: var(--ink);
   }
 
   .ledger .statuschip--chip {
     justify-self: end;
+  }
+
+  .ledger--tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-4);
+    margin-top: var(--s-5);
+  }
+
+  .ledger--tiles .ledger-row {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    padding: var(--s-5);
+    border: 0;
+    background: var(--paper-2);
+  }
+
+  /* The name comes first in the page, so a screen reader hears which project a
+     picture belongs to before the picture is described. */
+  .ledger--tiles :global(.machine-picture) {
+    order: -1;
+  }
+
+  .ledger--tiles .ledger-link {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-2);
+    padding: 0;
+    background: none;
+  }
+
+  /* The whole panel takes the click and shows the focus ring. */
+  .ledger--tiles .ledger-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .ledger--tiles .ledger-link:focus-visible {
+    box-shadow: none;
+  }
+  .ledger--tiles .ledger-link:focus-visible::after {
+    box-shadow: var(--focus-ring);
+  }
+
+  .ledger--tiles .ledger-name {
+    font-weight: 800;
+    font-size: 24px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .ledger--tiles .ledger-link:hover .ledger-name {
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 4px;
+  }
+
+  .ledger--tiles .ledger-datum {
+    font-size: 17px;
+  }
+
+  /* Its two halves line up with the two panels above it. */
+  .ledger--tiles .ledger-row--words {
+    grid-column: 1 / -1;
+  }
+  .ledger--tiles .ledger-row--words .ledger-link {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: baseline;
+    gap: calc(var(--s-4) + 2 * var(--s-5));
   }
 
   .ledger-empty {
@@ -158,6 +240,21 @@ const hasStatus = items.some((item) => Boolean(item.status));
   }
 
   @media (max-width: 680px) {
+    .ledger--tiles,
+    .ledger--tiles .ledger-row--words .ledger-link {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ledger--tiles .ledger-row--words .ledger-link {
+      gap: var(--s-2);
+    }
+    /* The picture runs to the panel's edges, so its labels stay readable. */
+    .ledger--tiles .ledger-row {
+      padding: var(--s-4);
+    }
+    .ledger--tiles :global(.machine-picture) {
+      width: calc(100% + 2 * var(--s-4));
+      margin-inline: calc(-1 * var(--s-4));
+    }
     .ledger-link {
       grid-template-columns: 1fr;
       gap: var(--s-2);

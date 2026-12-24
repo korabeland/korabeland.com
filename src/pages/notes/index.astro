@@ -30,9 +30,9 @@ const jsonLd = {
 >
   <script is:inline type="application/ld+json" slot="jsonld" set:html={serializeJsonLd(jsonLd)} />
   <section class="notes-head">
-    <p class="t-label eyebrow">§ · field notes</p>
-    <h1 class="t-display title">Field notes.</h1>
-    <p class="lede">
+    <p class="t-label eyebrow">Field notes</p>
+    <h1 class="t-title title">Field notes.</h1>
+    <p class="intro">
       A log of what I am thinking through: systems, tools, and the small
       bets behind them.
     </p>
@@ -58,76 +58,123 @@ const jsonLd = {
 </BaseLayout>
 
 <style>
+  .notes-head,
+  .notes-list {
+    padding-inline: var(--s-4);
+  }
   .notes-head {
-    max-width: var(--w-shell);
-    margin: var(--s-7) auto var(--s-6);
+    padding-block: var(--s-5) var(--s-7);
   }
   .eyebrow {
     margin: 0 0 var(--s-4);
   }
+  /* Index pages take a smaller title than the pages they lead to. */
   .title {
-    font-size: clamp(28px, 4vw, 40px);
-    margin: 0 0 var(--s-5);
+    font-size: clamp(36px, 4vw, 60px);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
   }
-  .lede {
-    font-family: var(--font-body);
-    font-style: normal;
-    font-size: 17px;
-    line-height: 1.6;
+  .intro {
+    font-size: clamp(18px, 1.6vw, 21px);
+    line-height: 1.5;
     color: var(--ink-soft);
-    margin: 0;
+    margin: var(--s-4) 0 0;
     max-width: 52ch;
   }
 
   .notes-list {
-    max-width: var(--w-shell);
-    margin: var(--s-6) auto var(--s-9);
+    padding-bottom: var(--s-7);
   }
   .notes-list ul {
     list-style: none;
     padding: 0;
     margin: 0;
+    border-top: 1px solid var(--ink);
   }
+  /* The date is first in the markup and sits on the right, so the titles share
+     the page's left edge. */
   .row {
+    position: relative;
     display: grid;
-    grid-template-columns: 140px 1fr;
-    gap: var(--s-5);
+    grid-template-columns: minmax(0, var(--w-prose)) auto;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-6);
     padding: var(--s-5) 0;
     border-bottom: 1px solid var(--rule);
-    align-items: baseline;
+    transition: background 150ms ease;
   }
   .row-meta {
-    color: var(--ink-soft);
+    order: 1;
+    font-size: 15px;
+    white-space: nowrap;
   }
   .row-main {
     color: inherit;
     text-decoration: none;
   }
+  /* The whole row is the target. */
+  .row-main::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
   .row-title {
-    font-family: var(--font-display);
     font-weight: 700;
-    font-size: 20px;
-    margin: 0 0 6px;
+    font-size: clamp(22px, 2.2vw, 28px);
+    line-height: 1.2;
     letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 0;
     color: var(--ink);
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.2em;
   }
   .row-desc {
-    font-size: 15px;
+    font-size: 18px;
+    line-height: 1.45;
     color: var(--ink-soft);
-    margin: 0;
+    margin: var(--s-2) 0 0;
   }
-  .row-main:hover .row-title,
   .row-main:focus-visible .row-title {
-    border-bottom: 1px solid var(--signal);
-    display: inline;
+    text-decoration-line: underline;
+  }
+  .row-main:focus-visible {
+    box-shadow: none;
+  }
+  .row-main:focus-visible::after {
+    box-shadow: var(--focus-ring);
+  }
+  @media (hover: hover) {
+    .row:hover {
+      background: var(--paper-2);
+    }
+    .row:hover .row-title {
+      text-decoration-line: underline;
+    }
   }
   .empty {
     color: var(--ink-soft);
   }
+
   @media (max-width: 680px) {
+    .notes-head,
+    .notes-list {
+      padding-inline: 0;
+    }
+    .notes-head {
+      padding-block: var(--s-3) var(--s-6);
+    }
     .row {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--s-2);
+    }
+    .row-meta {
+      order: 0;
+    }
+    .row-desc {
+      font-size: 17px;
     }
   }
 </style>

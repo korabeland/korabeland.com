@@ -114,13 +114,13 @@ const widthFor = (amount: number) => `${((amount / max) * 100).toFixed(3)}%`;
   }
   .rp-row[data-low] .rp-bar {
     background: var(--signal);
+    box-shadow: inset 0 0 0 1px var(--signal-edge);
   }
 
   .rp-value {
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 13px;
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
     color: var(--ink);
     text-align: right;
   }

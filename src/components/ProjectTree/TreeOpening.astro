@@ -1,0 +1,282 @@
+---
+// The home page opening: one tree that changes shape for each project. The
+// default slot holds the intro under the headline.
+//
+// Without scripting the controls and canvas give way to a plain list of the
+// projects, through CSS alone, so nothing shifts when scripting is on.
+import "../WorkingSystems/player.css";
+import { PROJECTS } from "./scenes";
+
+const first = PROJECTS[0];
+const opening = first.steps[first.tour[0]];
+---
+
+<section class="tree player" aria-labelledby="hero-heading" data-project-tree>
+  <div class="tree-stage">
+    <div class="tree-head">
+      <h1 id="hero-heading" class="t-display tree-title">
+        I turn ambiguous problems into systems that scale.
+      </h1>
+      <slot />
+      <div class="tree-index tree-live">
+        <div role="group" aria-label="Choose a project to watch">
+          {
+            PROJECTS.map((project, i) => (
+              <button type="button" data-pick={i} aria-pressed={i === 0 ? "true" : "false"}>
+                {project.name}
+              </button>
+            ))
+          }
+        </div>
+        <button type="button" class="tree-play player-link" data-play hidden></button>
+      </div>
+    </div>
+    <canvas class="tree-live" role="img" aria-label={opening.alt}></canvas>
+  </div>
+
+  <div class="tree-panel tree-live">
+    <div class="tree-panel-inner">
+      <div class="tree-switch">
+        <button type="button" data-prev aria-label="Previous project">←</button>
+        <p><b data-now>{first.name}</b><span data-count>1 of {PROJECTS.length}</span></p>
+        <button type="button" data-next aria-label="Next project">→</button>
+      </div>
+      <div class="player-steps" data-steps role="group" aria-label="Steps">
+        {
+          first.steps.map((step, i) => (
+            <button type="button" aria-pressed={i === first.tour[0] ? "true" : "false"}>
+              {step.name}
+            </button>
+          ))
+        }
+      </div>
+      <div class="tree-say">
+        <p data-say>{opening.say}</p>
+        <a class="player-link" data-read href={first.href}>Read about {first.name}</a>
+      </div>
+      <button type="button" class="tree-play player-link" data-play hidden></button>
+    </div>
+  </div>
+
+  <ul class="tree-fallback">
+    {
+      PROJECTS.map((project) => (
+        <li>
+          <a href={project.href}>{project.name}</a>
+          <p>{project.steps[project.steps.length - 1].say}</p>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<script>
+  // Loaded after the page so the leaf layout never delays the headline.
+  const root = document.querySelector<HTMLElement>("[data-project-tree]");
+  if (root) {
+    const load = () => void import("./open").then(({ open }) => open(root));
+    if (document.readyState === "complete") load();
+    else window.addEventListener("load", load, { once: true });
+  }
+</script>
+
+<style>
+  .tree {
+    container-type: inline-size;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* Words on the left, the tree on the right standing on the panel's edge. */
+  .tree-stage {
+    box-sizing: border-box;
+    max-width: var(--w-page);
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  }
+
+  .tree-head {
+    box-sizing: border-box;
+    align-self: center;
+    padding: var(--s-5) 0 var(--s-5) var(--s-6);
+  }
+
+  .tree-title {
+    font-size: clamp(34px, 4.4cqw, 56px);
+    line-height: 1.05;
+    margin: 0 0 var(--s-3);
+    max-width: 20em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .tree-index {
+    margin-top: var(--s-6);
+  }
+
+  .tree-index [role="group"] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .tree-index [data-pick] {
+    position: relative;
+    min-height: 44px;
+    padding-left: var(--s-5);
+    font-size: 20px;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .tree-index [aria-pressed="true"]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc(50% - 6px);
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--signal-edge);
+    border-radius: 50%;
+    background: var(--signal);
+  }
+
+  .tree-index .tree-play {
+    margin-left: var(--s-5);
+  }
+
+  /* Six rows at touch height are taller than the tree on a laptop. */
+  @media (pointer: fine) {
+    .tree-index [data-pick],
+    .tree-index .tree-play {
+      min-height: 36px;
+    }
+  }
+
+  canvas {
+    /* The tree fills the first screen, less the header and the panel. */
+    height: clamp(460px, calc(100svh - 210px), 680px);
+    align-self: end;
+  }
+
+  .tree-panel {
+    background: var(--paper-2);
+  }
+
+  .tree-panel-inner {
+    box-sizing: border-box;
+    max-width: var(--w-page);
+    margin-inline: auto;
+    padding: var(--s-3) var(--s-6);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-5);
+    align-items: center;
+  }
+
+  .tree-switch,
+  .tree-panel .tree-play {
+    display: none;
+  }
+
+  .tree-say p {
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  /* Room for the longest caption, so a new step does not move the page. */
+  .tree-say [data-say] {
+    min-height: 3em;
+  }
+
+  .tree-say a {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .tree-fallback {
+    display: none;
+    list-style: none;
+    max-width: var(--w-page);
+    margin: 0 auto;
+    padding: var(--s-5) var(--s-6);
+  }
+
+  @media (scripting: none) {
+    .tree-live {
+      display: none !important;
+    }
+    .tree-fallback {
+      display: block;
+    }
+  }
+
+  /* High contrast mode drops the yellow that marks the chosen project, and the
+     drawing keeps its own ground, so the words need room before its edge. */
+  @media (forced-colors: active) {
+    .tree-head {
+      padding-right: var(--s-4);
+    }
+    .tree-index [aria-pressed="true"]::before {
+      background: Highlight;
+    }
+  }
+
+  @container (max-width: 960px) {
+    .tree-say [data-say] {
+      min-height: 4.5em;
+    }
+  }
+
+  @container (max-width: 680px) {
+    .tree-stage {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .tree-head {
+      padding: var(--s-5) var(--s-4) 0;
+    }
+    .tree-index {
+      display: none;
+    }
+    canvas {
+      height: auto;
+      min-height: 0;
+      aspect-ratio: 390 / 410;
+      max-height: 480px;
+      margin-top: var(--s-2);
+    }
+    .tree-panel-inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-3);
+      padding: var(--s-3) var(--s-4) var(--s-4);
+    }
+    .tree-switch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tree-switch button {
+      width: 44px;
+      height: 44px;
+      font-size: 22px;
+    }
+    .tree-switch p {
+      margin: 0;
+      text-align: center;
+      font-size: 20px;
+      line-height: 1.2;
+    }
+    .tree-switch span {
+      display: block;
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+    .tree-say [data-say] {
+      min-height: 6em;
+    }
+    .tree-panel .tree-play:not([hidden]) {
+      display: inline-block;
+      justify-self: start;
+    }
+  }
+</style>

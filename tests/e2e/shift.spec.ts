@@ -21,20 +21,20 @@ test.describe("shift toggle — clean storage", () => {
     await page.goto("/?shift=night");
     const toggle = page.locator(".shift-toggle");
     await expect(toggle).toBeVisible();
-    // Icon-only switch: night shows the moon on the knob, aria-pressed=false.
-    await expect(toggle.locator(".knob .knob-icon--moon")).toBeVisible();
-    await expect(toggle.locator(".knob .knob-icon--sun")).toBeHidden();
+    // Intent: the toggle is a drawing with no words. The ball shows a moon at night.
+    await expect(toggle.locator(".ball--moon")).toHaveCSS("opacity", "1");
+    await expect(toggle.locator(".ball--sun")).toHaveCSS("opacity", "0");
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
 
     await toggle.click();
 
     await expect(page.locator("html")).toHaveAttribute("data-time", "day");
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
-    await expect(toggle.locator(".knob .knob-icon--sun")).toBeVisible();
-    await expect(toggle.locator(".knob .knob-icon--moon")).toBeHidden();
+    await expect(toggle.locator(".ball--sun")).toHaveCSS("opacity", "1");
+    await expect(toggle.locator(".ball--moon")).toHaveCSS("opacity", "0");
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
       "content",
-      "#f2f1ea",
+      "#ffffff",
     );
   });
 
@@ -160,7 +160,7 @@ test.describe("shift toggle — stored night, query override", () => {
     await expect(page.locator("html")).toHaveAttribute("data-time", "day");
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute(
       "content",
-      "#f2f1ea",
+      "#ffffff",
     );
 
     // The query override neither overwrites the explicit stored choice nor

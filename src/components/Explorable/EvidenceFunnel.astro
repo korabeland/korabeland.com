@@ -105,7 +105,7 @@ const finalStep = steps[4];
     align-self: center;
     padding: var(--s-4);
     border: 1px solid var(--rule);
-    border-left: 2px solid var(--signal);
+    border-left: 2px solid var(--signal-edge);
     background: var(--paper-2);
     display: flex;
     flex-direction: column;
@@ -143,7 +143,7 @@ const finalStep = steps[4];
   }
 
   .ef .ef-steps .ef-step[data-final] {
-    border-left: 2px solid var(--signal);
+    border-left: 2px solid var(--signal-edge);
   }
 
   .ef .ef-steps .ef-step:not([data-final])::after {
@@ -163,12 +163,11 @@ const finalStep = steps[4];
   }
 
   .ef-step-num {
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-family: var(--font-body);
+    font-size: 12px;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.04em;
-    color: var(--signal);
+    color: var(--ink);
     flex: none;
   }
 
@@ -203,7 +202,7 @@ const finalStep = steps[4];
     left: calc(-1 * (100cqw - 100% - 23px));
     top: 50%;
     width: calc(100cqw - 100% - 23px);
-    border-top: 1px dashed var(--signal);
+    border-top: 1px dashed var(--signal-edge);
   }
 
   .ef-branch-heading {
@@ -227,7 +226,7 @@ const finalStep = steps[4];
   .ef .ef-branch-items li {
     padding: var(--s-1) 0;
     border-bottom: 1px solid var(--rule);
-    font-family: var(--font-mono);
+    font-family: var(--font-body);
     font-size: 12.5px;
     line-height: 1.4;
     font-variant-numeric: tabular-nums;
@@ -274,7 +273,7 @@ const finalStep = steps[4];
       width: 0;
       height: var(--s-3);
       border-top: 0;
-      border-left: 1px dashed var(--signal);
+      border-left: 1px dashed var(--signal-edge);
     }
 
     .ef .ef-steps .ef-step[data-stage="4"]::after {

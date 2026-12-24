@@ -43,7 +43,9 @@ const DEFAULT_LABEL: Record<Status, string> = {
 };
 
 const tone = TONE[status];
-const text = label ?? DEFAULT_LABEL[status];
+const raw = label ?? DEFAULT_LABEL[status];
+// Labels arrive lower-case from lib and content; sentence case is applied once, here.
+const text = raw.charAt(0).toUpperCase() + raw.slice(1);
 ---
 
 {
@@ -60,8 +62,16 @@ const text = label ?? DEFAULT_LABEL[status];
 }
 
 <style>
+  /* The accent fills the dot and border, never the words. */
   .statuschip--signal {
     --chip-tone: var(--signal);
+  }
+  .statuschip.statuschip--signal {
+    color: var(--ink);
+    border-color: var(--signal-edge);
+  }
+  .statuschip--signal .statuschip-dot {
+    outline: 1px solid var(--signal-edge);
   }
   .statuschip--moss {
     --chip-tone: var(--moss);
@@ -95,10 +105,8 @@ const text = label ?? DEFAULT_LABEL[status];
 
   /* Chip — a bordered mono pill. The ledger-row status label. */
   .statuschip--chip {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: 12px;
     padding: 3px 8px;
     border: 1px solid var(--chip-tone);
     color: var(--chip-tone);

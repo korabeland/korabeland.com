@@ -1,7 +1,6 @@
-// portrait-gaze.ts — pure gaze-rig math + geometry for the home hero portrait
+// portrait-gaze.ts — pure gaze-rig math + geometry for the About page portrait
 // (R7). No DOM access by design: the rig lives in Portrait/index.astro's
-// `<script>` and imports these helpers, exactly the way ShiftLog's cursor
-// torch imports its falloff math from shift-log.ts. Keeping the geometry,
+// `<script>` and imports these helpers. Keeping the geometry,
 // attenuation, and saccade logic here is what lets Vitest exercise every
 // bearing/clamp/threshold case without a browser (R7), and what lets the
 // manifest coverage test fail CI when a portrait variant drifts (R10 / AE6).
@@ -181,12 +180,6 @@ export const RIG = {
   /** Max inter-eye convergence angle (radians) before the vergence cap binds —
    *  keeps a near target from going comically cross-eyed (U6, tunable). */
   maxVergenceRad: 0.3,
-  /** Extra depth on a deliberate social-link glance (hover): the reach is
-   *  scaled by this above the cursor-tracking travel, so hovering a control
-   *  reads as a slightly more committed look (2026-07-13, tunable). Kept
-   *  ≤ 1/night-travelScale (≈1.54) so the night hover stays inside the
-   *  day-scale envelope the apertures are already sized to contain. */
-  hoverDepthScale: 1.4,
 } as const;
 
 /** True when a point (width-fractions, relative to the image box) is inside an

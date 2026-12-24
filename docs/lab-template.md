@@ -9,10 +9,11 @@ Copy the file matching each bounded job:
 - `src/components/LabTemplate/Control.astro`: a labelled native range input.
 - `src/components/LabTemplate/ReadoutRow.astro`: a server-rendered result.
 - `src/components/LabTemplate/LabTemplate.astro`: composition and client enhancement.
+- `src/components/LabToolPage/lab-controls.css`: the panel and control styles every tool shares. Import it from the tool component and use it as is.
 - `tests/lab-template.test.ts`: pure logic checks with worked expectations.
 - `tests/e2e/lab-template.spec.ts`: rendered interaction, themes and accessibility checks.
 
-A cloud owner creates the route and adds a published tool to `src/lib/lab-tools.ts`. `LabTools.astro` renders the shared list on the lab index and the dev-only fixture. The lab index hides the tools section while the list is empty. Preview this example at `/dev/lab-template-preview`; the route returns 404 in production.
+The route uses `src/components/LabToolPage/LabToolPage.astro` for the back link, heading and text sections. A cloud owner creates the route, adds the published tool to `src/lib/lab-tools.ts` and puts its link under a topic in `src/lib/lab-groups.ts`. An entry with no topic fails the build and the tests. The lab index hides a topic with nothing published in it. Preview this example at `/dev/lab-template-preview`; the route returns 404 in production.
 
 Checks:
 
