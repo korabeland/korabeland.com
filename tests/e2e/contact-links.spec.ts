@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 // Covers KOC-16: About hiring details moved right after the career narrative,
-// and the shared mailto + copy-address + LinkedIn contact pattern on the header
-// disclosure, About page, Home contact line, and footer.
+// and the shared mailto + copy-address + LinkedIn contact pattern on the contact
+// button (the header's, or the home page's on phones), About page, Home contact
+// line, and footer.
 
 test("About places hiring details right after the intro before experience", async ({
   page,
@@ -116,25 +117,22 @@ test("header contact disclosure keeps mailto and LinkedIn usable without JavaScr
   await context.close();
 });
 
-test("phone contact disclosure closes when Shift+Tab moves focus to nav", async ({
+test("phone contact disclosure closes when Shift+Tab moves focus to the icons", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/work");
+  await page.goto("/");
 
-  const disclosure = page.locator("details[data-chrome-contact]");
+  const disclosure = page.locator(".hero-contact details[data-chrome-contact]");
   const summary = disclosure.locator("summary.chrome-cta");
   const panel = disclosure.locator(".chrome-contact-panel");
-  const aboutLink = page
-    .getByRole("navigation", { name: "Primary" })
-    .getByRole("link", { name: "about" });
 
   await summary.focus();
   await page.keyboard.press("Enter");
   await expect(panel).toBeVisible();
 
   await page.keyboard.press("Shift+Tab");
-  await expect(aboutLink).toBeFocused();
+  await expect(page.locator(".hero-social-link").last()).toBeFocused();
   await expect(panel).toBeHidden();
 });
 
