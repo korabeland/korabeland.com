@@ -17,18 +17,18 @@ concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  verify-all:
-    # Required check on pull requests into main or staging. Runs the full set once
-    # per change; pushes skip it and run `post-merge` below instead.
+  # The checks on a pull request into main or staging run once per change, split
+  # into parts that run side by side: `quick`, `browser` and `lighthouse`. The
+  # `verify-all` job below is the one required check and answers for all of them.
+  # Pushes skip every part and run `post-merge` instead.
+  quick:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
-          # Chromatic needs full git history to find a baseline commit to
-          # diff against — the default shallow (depth-1) clone leaves it
-          # with only the current commit and it refuses to run.
+          # The new-artifact guard compares with the base branch.
           fetch-depth: 0
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
@@ -47,6 +47,36 @@ jobs:
       # advisories still fail this check.
       - name: Dependency security audit
         run: pnpm audit --prod --audit-level=high
+      # Reject newly added logs, lab capture dirs and CLI profiles (added paths
+      # only, relative to the PR base). A part of verify-all, so it gates merge.
+      - name: New-artifact guard
+        run: bash scripts/check-new-artifacts.sh --base "origin/${{ github.base_ref }}"
+      - name: Dead-code check
+        run: pnpm knip
+      - run: pnpm verify
+      - run: pnpm test
+
+  browser:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      # One failing part must not cancel the rest: a run reports every failure.
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The dev server reads git history (gen-trail-register), so a shallow
+          # clone would render the committed fallback data instead.
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: Cache Playwright browsers
         uses: actions/cache@v6
         with:
@@ -55,35 +85,73 @@ jobs:
           # lets `playwright install` skip the ~1-2 min browser download.
           key: ms-playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - run: pnpm exec playwright install --with-deps chromium
-      # Reject newly added logs, lab capture dirs and CLI profiles (added paths
-      # only, relative to the PR base). Inside verify-all so it gates merge.
-      - name: New-artifact guard
-        if: github.event_name == 'pull_request'
-        run: bash scripts/check-new-artifacts.sh --base "origin/${{ github.base_ref }}"
-      - name: Dead-code check
-        run: pnpm knip
-      - run: pnpm verify
-      - run: pnpm test
+      # `job-total` is the number of parts in the matrix above, so the parts
+      # always add up to the whole suite when that list changes. Without
+      # --fully-parallel Playwright splits by file, which leaves uneven parts.
+      #
       # Runs the screenshot project too, but only so Chromatic archives the
       # pages — the local pixelmatch diff self-skips under CI (see
       # screenshot.test.ts), so no baseline reset/reseed is needed here.
       # Chromatic (below) publishes the non-blocking visual record.
-      - run: pnpm test:visual
-      - run: pnpm run lighthouse
-      # Re-run the production handler smoke as a dedicated CI step after
-      # Lighthouse's `pnpm build`, which also runs this check in postbuild.
-      - run: pnpm smoke:production
+      - name: Browser tests, part ${{ matrix.part }} of ${{ strategy.job-total }}
+        run: pnpm test:visual --shard=${{ matrix.part }}/${{ strategy.job-total }} --fully-parallel --workers=2
       # Hand the Playwright-generated page archives to the `chromatic` job
-      # below. test:visual produced them via @chromatic-com/playwright's
-      # fixture teardown; `npx chromatic --playwright` only packages and
-      # uploads them, so the gate itself doesn't need this job's build.
+      # below, which joins the parts. test:visual produced them via
+      # @chromatic-com/playwright's fixture teardown; `npx chromatic
+      # --playwright` only packages and uploads them, so the gate itself doesn't
+      # need this job's build. Only the parts that hold screenshot tests have
+      # archives, and which parts those are moves as tests are added.
       - name: Upload Chromatic archives
-        if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7
         with:
-          name: chromatic-archives
+          name: chromatic-archives-${{ matrix.part }}
           path: test-results/chromatic-archives
+          if-no-files-found: ignore
           retention-days: 1
+
+  lighthouse:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The build reads git history (gen-trail-register).
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Lighthouse, part ${{ matrix.part }} of ${{ strategy.job-total }}
+        run: pnpm exec tsx scripts/lighthouse-part.ts ${{ matrix.part }}/${{ strategy.job-total }}
+      # Re-run the production handler smoke as a dedicated CI step after
+      # `pnpm build`, which also runs this check in postbuild.
+      - run: pnpm smoke:production
+
+  # The required check on pull requests into main or staging. GitHub counts a
+  # skipped required check as passed, and a job is skipped by default when one it
+  # needs did not succeed. So this job always runs, and passes only when every
+  # part's result is "success": failed, cancelled and skipped all fail it.
+  # List any new part in `needs`, or its failure will not block a merge.
+  verify-all:
+    if: always() && github.event_name == 'pull_request'
+    needs: [quick, browser, lighthouse]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part succeeded
+        env:
+          PARTS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$PARTS"
+          jq -e 'all(.[]; .result == "success")' <<< "$PARTS"
 
   # Runs after a change lands on main. The slow checks already ran on its pull
   # request, so this job runs only the quick checks, the production build (which
@@ -143,8 +211,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # Full history so Chromatic can locate a baseline commit, same as
-          # verify-all's checkout.
+          # Full history so Chromatic can locate a baseline commit; it refuses
+          # to run on the default shallow (depth-1) clone.
           fetch-depth: 0
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
@@ -155,8 +223,9 @@ jobs:
       - name: Download Chromatic archives
         uses: actions/download-artifact@v8
         with:
-          name: chromatic-archives
+          pattern: chromatic-archives-*
           path: test-results/chromatic-archives
+          merge-multiple: true
       - name: Publish Chromatic build
         # Bound the step so a Chromatic Capture-Cloud stall fails fast instead
         # of hanging until the 6h job default. This happened three times on
