@@ -87,7 +87,7 @@ function crescent(x: number, y: number, r: number) {
       document.documentElement.dataset.time = nextIsDay ? "day" : "night";
 
       try {
-        localStorage.setItem(SHIFT_KEY, nextIsDay ? "day" : "night");
+        void SHIFT_KEY;
       } catch {
         // Storage blocked (private mode, etc.) — the current view still
         // reflects the flip; it just won't persist across reloads.
