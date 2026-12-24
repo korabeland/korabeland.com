@@ -133,9 +133,10 @@ colour is locked to semantics, not chosen per-site.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `status` | `"available" \| "in-flight" \| "current" \| "shipped"` | — (required) | Drives tone + default label |
+| `status` | `"in-flight" \| "current" \| "shipped"` | — (required) | Drives tone + default label |
 | `variant` | `"chip" \| "pulse"` | `"chip"` | Bordered pill vs breathing dot + text |
 | `label` | `string` | canonical word per status; shown with a capital first letter | Override copy (availability lines need this) |
+| `wrapLabel` | `boolean` | `false` | Lets long labels wrap in narrow layouts |
 | `class` | `string` | — | Extra classes, merged via `class:list` |
 
 **Variants**
@@ -145,8 +146,16 @@ colour is locked to semantics, not chosen per-site.
 | `chip` | Bordered pill; `shipped` has green text and border, the accent tones have ink text and an accent edge | Ledger rows, inline status |
 | `pulse` | 7px breathing dot + inline text | Availability lines ("open to roles") |
 
-**Tone map** (locked, not configurable): `available` / `in-flight` / `current`
+**Tone map** (locked, not configurable): `in-flight` / `current`
 → `--signal`; `shipped` → `--moss`. Green means shipped, full stop.
+
+**Default labels** (`DEFAULT_LABEL`, capitalised once at render):
+
+| Status key | Label |
+|---|---|
+| `in-flight` | In flight |
+| `current` | Current |
+| `shipped` | Shipped |
 
 **States**
 
@@ -168,7 +177,7 @@ never colour alone. Contrast holds in both shifts.
 
 ```astro
 <StatusChip status="shipped" />
-<StatusChip status="available" variant="pulse" label="Open to roles" />
+<StatusChip status="current" variant="pulse" label="Open to roles" />
 ```
 
 ---
@@ -955,12 +964,6 @@ plus the `expressive-micro` rule for new data bars and scroll-in panels, and
 the `.pullquote` and `.fn` rows above now match `global.css`
 (since restyled, not `--moss`). `ReadingRoom`'s two side rails, their unused
 margin-note, tag and contents features, and `.mnote` were removed (2026-12-23).
-
-Remaining — not code bugs, worth a future tidy:
-
-| Gap | Where | Note |
-|---|---|---|
-| Status vocab split | `StatusChip` key `in-flight` vs display label "in flight" | Consistent but ad-hoc; the key-vs-label mapping is worth a single glossary. |
 
 ---
 
