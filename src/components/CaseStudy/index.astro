@@ -8,6 +8,8 @@
 // by @supports + prefers-reduced-motion. See DESIGN.md §4 and §9.
 
 import { loadHeroPicture } from "../../lib/hero-picture";
+import ContactLinks from "../ContactLinks/ContactLinks.astro";
+import OutcomeLine from "../ProjectLedger/OutcomeLine.astro";
 import SectionHead from "../SectionHead.astro";
 import StatusChip from "../StatusChip/StatusChip.astro";
 import FactStrip from "./FactStrip.astro";
@@ -45,6 +47,10 @@ interface Props {
   backLabel?: string;
   eyebrowLabel?: string;
   seriesLabel?: string;
+  /** The project's one-line result. Work pages pass it, and phones then show
+   *  it under the intro, start the page higher, point an arrow at the next case
+   *  study and end with contact links. Lab projects omit it. */
+  result?: string;
 }
 
 const {
@@ -62,6 +68,7 @@ const {
   backLabel = "← All case studies",
   eyebrowLabel = "Case study",
   seriesLabel,
+  result,
 } = Astro.props;
 
 // heroImage is the bare Keystatic filename; variants live in public/work/
@@ -77,12 +84,12 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
   <div class="progress-bar"></div>
 </div>
 
-<div class="return">
+<div class:list={["return", { "return--result": result }]}>
   <a class="t-mono" href={backHref}>{backLabel}</a>
 </div>
 
 {/* HEADER */}
-<section class="head">
+<section class:list={["head", { "head--result": result }]}>
   <div class="head-meta">
     <span class="t-label">{eyebrowLabel}</span>
     {status && (
@@ -97,6 +104,7 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
   {seriesLabel && <p class="series-line t-mono">{seriesLabel}</p>}
   <h1 class="t-display head-title">{title}</h1>
   {subtitle && <p class="head-subtitle">{subtitle}</p>}
+  {result && <p class="head-result"><OutcomeLine outcome={result} /></p>}
 </section>
 
 <slot name="model" />
@@ -162,8 +170,16 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
     {nextProject && (
       <div class="next-row">
         <span class="t-mono">Next {eyebrowLabel.toLowerCase()}</span>
-        <a class="next-link" href={nextProject.href}>{nextProject.title}</a>
+        <a class="next-link" href={nextProject.href}>
+          {nextProject.title}{result && <span class="next-arrow" aria-hidden="true">&nbsp;→</span>}
+        </a>
       </div>
+    )}
+    {result && (
+      <section class="case-contact" aria-labelledby="contact-heading">
+        <h2 id="contact-heading" class="t-label">Get in touch</h2>
+        <ContactLinks />
+      </section>
     )}
   </section>
 </div>
@@ -406,6 +422,12 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
     border-bottom-color: var(--signal-edge);
   }
 
+  .head-result,
+  .next-arrow,
+  .case-contact {
+    display: none;
+  }
+
   /* Centring would set the column only a few pixels in from the title here,
      which reads as a mistake, so it starts at the title's edge. */
   @media (max-width: 900px) {
@@ -427,6 +449,62 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
     }
     .results-strip ul {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* The top closes up by 48px, so the working model still starts on the
+       first screen of a phone with the result above it. */
+    .return--result {
+      margin-top: calc(-1 * var(--s-3));
+      padding-top: 0;
+    }
+    .head--result {
+      padding-top: calc(var(--s-6) - var(--s-3));
+    }
+    .head-result {
+      display: block;
+      margin: var(--s-4) 0 0;
+      padding-top: var(--s-3);
+      border-top: 1px solid var(--rule);
+      font-size: 18px;
+      line-height: 1.42;
+      color: var(--ink-soft);
+    }
+
+    .next-arrow {
+      display: inline;
+    }
+
+    .case-contact {
+      display: block;
+      margin-top: var(--s-6);
+      padding-top: var(--s-5);
+      border-top: 1px solid var(--ink);
+      font-size: 18px;
+    }
+    .case-contact h2 {
+      margin: 0 0 var(--s-2);
+    }
+    .case-contact :global(.contact-links) {
+      column-gap: var(--s-4);
+    }
+    /* No yellow here: the header's contact button already carries the view's. */
+    .case-contact :global(.contact-link) {
+      font-weight: 700;
+      color: var(--ink);
+      text-decoration-color: var(--rule);
+      text-decoration-thickness: 2px;
+    }
+    .case-contact :global(.contact-link:hover),
+    .case-contact :global(.contact-link:focus-visible) {
+      text-decoration-color: currentColor;
+    }
+    .case-contact :global(.contact-copy) {
+      padding-inline: var(--s-4);
+      font-size: 16px;
+    }
+    .case-contact :global(.contact-copy:not([data-copy-state="copied"])) {
+      color: var(--ink);
+      border-color: var(--ink);
     }
   }
 </style>

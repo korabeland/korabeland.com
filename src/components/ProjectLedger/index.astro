@@ -10,7 +10,7 @@ import SectionHead from "../SectionHead.astro";
 import StatusChip from "../StatusChip/StatusChip.astro";
 import MachinePicture from "../WorkingSystems/MachinePicture.astro";
 import { PROJECTS } from "../WorkingSystems/scenes";
-import { splitOutcomeHighlight } from "./format-outcome";
+import OutcomeLine from "./OutcomeLine.astro";
 
 interface LedgerItem {
   slug: string;
@@ -40,7 +40,8 @@ interface Props {
    *  (no --row set) never pick up the animation via an invalid var(). */
   stagger?: boolean;
   /** Panels instead of rows, each with its project's machine drawn above the
-   *  name. A project with no machine takes a full-width panel of words. */
+   *  name, or below the datum on phones. A project with no machine takes a
+   *  full-width panel of words. */
   tiles?: boolean;
 }
 
@@ -64,7 +65,6 @@ const hasStatus = items.some((item) => Boolean(item.status));
     items.length > 0 ? (
       <ol class:list={["ledger", tiles && "ledger--tiles"]}>
         {items.map((item, i) => {
-          const { metric, rest } = splitOutcomeHighlight(item.outcome);
           const machine = tiles && PROJECTS.find(({ href }) => href === item.href);
           return (
             <li
@@ -75,9 +75,7 @@ const hasStatus = items.some((item) => Boolean(item.status));
               <a class:list={["ledger-link", hasStatus && "ledger-link--with-status"]} href={item.href}>
                 <span class="ledger-name">{item.title}</span>
                 <span class="ledger-datum">
-                  {metric && <span class="ledger-metric">{metric}</span>}
-                  {metric && rest ? " " : ""}
-                  {rest}
+                  <OutcomeLine outcome={item.outcome} />
                 </span>
                 {item.status && (
                   <StatusChip status={item.status} variant="chip" label={item.statusLabel} wrapLabel />
@@ -148,12 +146,6 @@ const hasStatus = items.some((item) => Boolean(item.status));
     font-size: 16px;
     line-height: 1.4;
     color: var(--ink-soft);
-  }
-
-  .ledger-metric {
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink);
   }
 
   .ledger .statuschip--chip {
@@ -247,11 +239,13 @@ const hasStatus = items.some((item) => Boolean(item.status));
     .ledger--tiles .ledger-row--words .ledger-link {
       gap: var(--s-2);
     }
-    /* The picture runs to the panel's edges, so its labels stay readable. */
+    /* The picture runs to the panel's edges, so its labels stay readable. One
+       picture fills most of a phone screen, so the name and datum go first. */
     .ledger--tiles .ledger-row {
       padding: var(--s-4);
     }
     .ledger--tiles :global(.machine-picture) {
+      order: 0;
       width: calc(100% + 2 * var(--s-4));
       margin-inline: calc(-1 * var(--s-4));
     }

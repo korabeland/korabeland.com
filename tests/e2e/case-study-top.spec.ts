@@ -58,6 +58,28 @@ for (const [route, result] of cases) {
   });
 }
 
+// Intent: the approved phone audit puts each case study's result under its intro
+// with "the working model still" starting "on the first 390x699 screen". A longer
+// title, intro or result pushes it off. CX Strategy has no model, so its facts
+// stand in.
+for (const [slug, next] of [
+  ["call-tiering", "[data-working-model]"],
+  ["lead-scoring", "[data-working-model]"],
+  ["ai-sms-pilot", "[data-working-model]"],
+  ["ai-chatbot", "[data-working-model]"],
+  ["cx-strategy", ".strip"],
+]) {
+  test(`${slug} shows its result and starts its evidence on a phone's first screen`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 699 });
+    await page.goto(`/work/${slug}`);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator(".head-result")).toBeInViewport({ ratio: 1 });
+    expect((await page.locator(next).boundingBox())?.y).toBeLessThan(699);
+  });
+}
+
 test("Lead Scoring omits both results sections as requested", async ({
   page,
 }) => {

@@ -269,7 +269,11 @@ lab band does; work items omit it.
 its moving model to the project's own page. A
 project with none takes a full-width panel of words; CX Strategy is the one
 today. The whole panel is the link and shows the focus ring. The picture follows
-the link in the page, so a screen reader hears the project's name first.
+the link in the page, so a screen reader hears the project's name first. It is
+drawn above the name, and below the outcome on phones.
+
+**OutcomeLine** (`ProjectLedger/OutcomeLine.astro`) is the outcome with its
+headline number in bold. [CaseStudy](#casestudy) uses it for its phone result.
 
 Each row has `slug`, `title`, `outcome`, and `href`, plus optional `status`
 (`"shipped"` or `"in-flight"`) and `statusLabel` fields. `status` sets the
@@ -389,6 +393,7 @@ exist; the full outcome remains after the story.
 | `nextProject` | `{ href, title }` | — | Next-in-category link (must stay in-category) |
 | `backHref` / `backLabel` | `string` | `/work` / `← All case studies` | Return link |
 | `eyebrowLabel` | `string` | `"Case study"` | Also used in "Next {eyebrowLabel}" |
+| `result` | `string` | — | The project's `outcome`. On phones it shows under the intro, the top spacing tightens, the next link gains an arrow, and the page ends with the contact links. Lab pages omit it |
 
 **Motion** — a fixed reading-progress meter (motion budget moment #3), CSS
 scroll-driven via `@supports (animation-timeline: scroll())`; a static bar is the
@@ -933,7 +938,7 @@ the source, not the call site.
 
 ## Coverage & gaps
 
-`src/components` holds 54 component files: 2 loose files and 52 in 27 folders (`.astro` and `.tsx`). This page covers the shared components and these families:
+`src/components` holds 55 component files: 2 loose files and 53 in 27 folders (`.astro` and `.tsx`). This page covers the shared components and these families:
 the `Explorable` set, `LabTemplate`, `LabToolPage` and the approved lab
 component selections (2026-12-20), `LeadScoringStory` (added 2026-11-18), and `CallTieringStory` and
 `CxStrategyStory`. It does not yet document AgentFleetDay, AiChatbotStory, ContactLinks, EscalationCalc, EvalsEvidence, EvalsRunFlow, MacMemoryFit or RelocationSystemDiagram.

@@ -24,6 +24,11 @@ const {
   compact = false,
   class: className,
 } = Astro.props;
+
+const linkClass = [
+  "contact-link",
+  { "contact-link--row": !stacked && !compact },
+];
 ---
 
 <span
@@ -36,7 +41,7 @@ const {
     className,
   ]}
 >
-  <a class="contact-link" href={`mailto:${CONTACT_EMAIL}`}>{emailLabel}</a>
+  <a class:list={linkClass} href={`mailto:${CONTACT_EMAIL}`}>{emailLabel}</a>
   <button
     type="button"
     class="contact-copy"
@@ -46,7 +51,7 @@ const {
     Copy address
   </button>
   {!stacked && <span class="contact-sep" aria-hidden="true">·</span>}
-  <a class="contact-link" href={CONTACT_LINKEDIN} rel="me">{linkedinLabel}</a>
+  <a class:list={linkClass} href={CONTACT_LINKEDIN} rel="me">{linkedinLabel}</a>
   <span class="sr-only" aria-live="polite" aria-atomic="true" data-copy-status></span>
 </span>
 
@@ -224,9 +229,26 @@ const {
   }
 
   @media (max-width: 680px) {
-    .contact-links--stacked .contact-link,
-    .contact-links--stacked .contact-copy {
+    .contact-links:not(.contact-links--compact) .contact-link,
+    .contact-links:not(.contact-links--compact) .contact-copy {
       min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* A border would sit at the foot of the 44px box, away from the words. One
+       class, so a page's own underline still wins. */
+    .contact-link--row {
+      border-bottom: 0;
+      text-decoration: underline;
+      text-decoration-color: var(--rule);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 6px;
+    }
+
+    .contact-link--row:hover,
+    .contact-link--row:focus-visible {
+      text-decoration-color: var(--signal-edge);
     }
 
     .contact-copy {
