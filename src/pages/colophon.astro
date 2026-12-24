@@ -250,16 +250,16 @@ const tools: {
           <picture class="ai-crew-diagram-day">
             <source media="(max-width: 680px)" type="image/avif" srcset="/diagrams/ai-crew-flow-day-mobile.gen.375.avif 375w, /diagrams/ai-crew-flow-day-mobile.gen.750.avif 750w" sizes="100vw" />
             <source media="(max-width: 680px)" type="image/webp" srcset="/diagrams/ai-crew-flow-day-mobile.gen.375.webp 375w, /diagrams/ai-crew-flow-day-mobile.gen.750.webp 750w" sizes="100vw" />
-            <source type="image/avif" srcset="/diagrams/ai-crew-flow-day.gen.680.avif 680w, /diagrams/ai-crew-flow-day.gen.1360.avif 1360w" sizes="(max-width: 680px) 100vw, 680px" />
-            <source type="image/webp" srcset="/diagrams/ai-crew-flow-day.gen.680.webp 680w, /diagrams/ai-crew-flow-day.gen.1360.webp 1360w" sizes="(max-width: 680px) 100vw, 680px" />
-            <img src="/diagrams/ai-crew-flow-day.gen.680.webp" alt="The earlier firstmate setup: Korab sends a plain-English request to his first mate, who routed web work to a site second mate and lab work to a separate muted queue. The site second mate sent a task brief to an isolated worker agent. Automated checks and a different model family reviewed its pull request. Clear findings returned to the worker for a fix. Product or design questions and a preview returned to Korab, who approved the merge and deploy." width="2172" height="724" loading="eager" fetchpriority="high" decoding="async" sizes="(max-width: 680px) 100vw, 680px" />
+            <source type="image/avif" srcset="/diagrams/ai-crew-flow-day.gen.680.avif 680w, /diagrams/ai-crew-flow-day.gen.1360.avif 1360w, /diagrams/ai-crew-flow-day.gen.2172.avif 2172w" sizes="(max-width: 680px) 100vw, (max-width: 1280px) calc(100vw - 64px), 1216px" />
+            <source type="image/webp" srcset="/diagrams/ai-crew-flow-day.gen.680.webp 680w, /diagrams/ai-crew-flow-day.gen.1360.webp 1360w, /diagrams/ai-crew-flow-day.gen.2172.webp 2172w" sizes="(max-width: 680px) 100vw, (max-width: 1280px) calc(100vw - 64px), 1216px" />
+            <img src="/diagrams/ai-crew-flow-day.gen.680.webp" alt="The earlier firstmate setup: Korab sends a plain-English request to his first mate, who routed web work to a site second mate and lab work to a separate muted queue. The site second mate sent a task brief to an isolated worker agent. Automated checks and a different model family reviewed its pull request. Clear findings returned to the worker for a fix. Product or design questions and a preview returned to Korab, who approved the merge and deploy." width="2172" height="724" loading="eager" fetchpriority="high" decoding="async" sizes="(max-width: 680px) 100vw, (max-width: 1280px) calc(100vw - 64px), 1216px" />
           </picture>
           <picture class="ai-crew-diagram-dark">
             <source media="(max-width: 680px)" type="image/avif" srcset="/diagrams/ai-crew-flow-dark-mobile.gen.375.avif 375w, /diagrams/ai-crew-flow-dark-mobile.gen.750.avif 750w" sizes="100vw" />
             <source media="(max-width: 680px)" type="image/webp" srcset="/diagrams/ai-crew-flow-dark-mobile.gen.375.webp 375w, /diagrams/ai-crew-flow-dark-mobile.gen.750.webp 750w" sizes="100vw" />
-            <source type="image/avif" srcset="/diagrams/ai-crew-flow-dark.gen.680.avif 680w, /diagrams/ai-crew-flow-dark.gen.1360.avif 1360w" sizes="(max-width: 680px) 100vw, 680px" />
-            <source type="image/webp" srcset="/diagrams/ai-crew-flow-dark.gen.680.webp 680w, /diagrams/ai-crew-flow-dark.gen.1360.webp 1360w" sizes="(max-width: 680px) 100vw, 680px" />
-            <img src="/diagrams/ai-crew-flow-dark.gen.680.webp" alt="The earlier firstmate setup: Korab sends a plain-English request to his first mate, who routed web work to a site second mate and lab work to a separate muted queue. The site second mate sent a task brief to an isolated worker agent. Automated checks and a different model family reviewed its pull request. Clear findings returned to the worker for a fix. Product or design questions and a preview returned to Korab, who approved the merge and deploy." width="2172" height="724" loading="eager" fetchpriority="high" decoding="async" sizes="(max-width: 680px) 100vw, 680px" />
+            <source type="image/avif" srcset="/diagrams/ai-crew-flow-dark.gen.680.avif 680w, /diagrams/ai-crew-flow-dark.gen.1360.avif 1360w, /diagrams/ai-crew-flow-dark.gen.2172.avif 2172w" sizes="(max-width: 680px) 100vw, (max-width: 1280px) calc(100vw - 64px), 1216px" />
+            <source type="image/webp" srcset="/diagrams/ai-crew-flow-dark.gen.680.webp 680w, /diagrams/ai-crew-flow-dark.gen.1360.webp 1360w, /diagrams/ai-crew-flow-dark.gen.2172.webp 2172w" sizes="(max-width: 680px) 100vw, (max-width: 1280px) calc(100vw - 64px), 1216px" />
+            <img src="/diagrams/ai-crew-flow-dark.gen.680.webp" alt="The earlier firstmate setup: Korab sends a plain-English request to his first mate, who routed web work to a site second mate and lab work to a separate muted queue. The site second mate sent a task brief to an isolated worker agent. Automated checks and a different model family reviewed its pull request. Clear findings returned to the worker for a fix. Product or design questions and a preview returned to Korab, who approved the merge and deploy." width="2172" height="724" loading="eager" fetchpriority="high" decoding="async" sizes="(max-width: 680px) 100vw, (max-width: 1280px) calc(100vw - 64px), 1216px" />
           </picture>
         </figure>
 
@@ -535,6 +535,19 @@ const tools: {
     margin: 0 0 var(--s-3);
   }
 
+  /* Seven boxes in a row are unreadable in the reading column, so past the
+     phone layout the figure takes the page's width, lined up with the title. */
+  @media (min-width: 681px) {
+    .ai-crew-diagram {
+      --diagram-width: min(
+        var(--w-page) - 4 * var(--s-4),
+        100vw - 4 * var(--s-4)
+      );
+      width: var(--diagram-width);
+      margin-left: calc((100% - var(--diagram-width)) / 2);
+    }
+  }
+
   .ai-crew-diagram picture,
   .ai-crew-diagram img {
     display: block;
@@ -704,6 +717,11 @@ const tools: {
   @media (max-width: 1023px) {
     .colophon-body {
       margin-inline-start: 0;
+    }
+
+    /* The column starts at the title's edge here, so there is nothing to pull back. */
+    .ai-crew-diagram {
+      margin-left: 0;
     }
   }
 

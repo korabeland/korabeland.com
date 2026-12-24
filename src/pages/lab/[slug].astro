@@ -35,9 +35,7 @@ if (!project) throw new Error(`Project not found: ${slug}`);
 
 const content = await project.content();
 
-// Status derives from shippedAt: "complete" on /lab detail pages when shipped,
-// "in flight" otherwise (/work keeps "shipped").
-const status = project.shippedAt ? "Complete" : "In flight";
+const status = project.shippedAt ? "Shipped" : "In flight";
 
 const relocationStoryParts =
   slug === "relocation-playbook" ? buildRelocationStoryParts(content) : null;

@@ -140,11 +140,13 @@ test.describe("post hero delivery — /notes/system-designer-personal-os", () =>
   });
 });
 
-// hello-world (src/content/posts/hello-world) has no heroImage set — the
+// cognitive-debt (src/content/posts/cognitive-debt) has no heroImage set — the
 // component must skip the <figure class="hero"> entirely rather than
 // rendering a broken/empty <picture>.
 test("post without a hero renders no figure.hero", async ({ page }) => {
-  await page.goto("/notes/hello-world");
+  const response = await page.goto("/notes/cognitive-debt");
+  // An error page has no figure.hero either.
+  expect(response?.status()).toBe(200);
   await expect(page.locator("figure.hero")).toHaveCount(0);
 });
 

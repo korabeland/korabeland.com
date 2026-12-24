@@ -622,18 +622,19 @@ function moving(reviewed: boolean): MakeScene {
       labels: [
         {
           x: (dominoes[0].x + dominoes[MOVE.length - 1].x) / 2,
-          lines: [
-            reviewed
-              ? "A weekly review catches the change"
-              : compact
-                ? "Eight things that depend on each other"
-                : "Eight parts of the move, each depending on the next",
-          ],
+          // One line of either caption is wider than a phone's stage.
+          lines: reviewed
+            ? compact
+              ? ["A weekly review", "catches the change"]
+              : ["A weekly review catches the change"]
+            : compact
+              ? ["Eight things that", "depend on each other"]
+              : ["Eight parts of the move, each depending on the next"],
         },
       ],
       marks: [
         {
-          x: compact ? g.W - 62 : lip + 90,
+          x: compact ? g.W - 84 : lip + 90,
           y: lipY - (compact ? 58 : 80),
           text: "A date moves",
         },

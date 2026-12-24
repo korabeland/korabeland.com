@@ -12,7 +12,7 @@ interface SeoRouteCase {
 }
 
 // Curated: non-collection pages (no reader to derive from) plus two
-// collection-backed pages (call-tiering, lead-scoring, hello-world) kept here deliberately
+// collection-backed pages (call-tiering, lead-scoring) kept here deliberately
 // so their real, hand-verified copy stays pinned. Every other published
 // project/post gets a generic case below instead.
 const curatedRoutes: SeoRouteCase[] = [
@@ -71,13 +71,6 @@ const curatedRoutes: SeoRouteCase[] = [
     noindex: false,
   },
   {
-    path: "/notes/hello-world",
-    title: "Hello World: field notes",
-    descriptionFragment: "first post",
-    ogType: "article",
-    noindex: false,
-  },
-  {
     path: "/off-trail",
     title: "korabeland.com: page not found",
     descriptionFragment: "This page does not exist",
@@ -95,7 +88,6 @@ const curatedRoutes: SeoRouteCase[] = [
 ];
 
 const CURATED_PROJECT_SLUGS = new Set(["call-tiering", "lead-scoring"]);
-const CURATED_POST_SLUGS = new Set(["hello-world"]);
 
 // Generic cases for every project/post not curated above — the title and
 // description convention mirrors src/pages/work/[slug].astro and
@@ -132,17 +124,13 @@ const generatedProjectRoutes: SeoRouteCase[] = projects
     };
   });
 
-const generatedPostRoutes: SeoRouteCase[] = posts
-  .filter((p) => !CURATED_POST_SLUGS.has(p.slug))
-  .map((p) => ({
-    path: p.path,
-    title: `${p.title}: field notes`,
-    descriptionFragment: escapeRegExp(
-      p.description || `Field note: ${p.title}`,
-    ),
-    ogType: "article",
-    noindex: false,
-  }));
+const generatedPostRoutes: SeoRouteCase[] = posts.map((p) => ({
+  path: p.path,
+  title: `${p.title}: field notes`,
+  descriptionFragment: escapeRegExp(p.description || `Field note: ${p.title}`),
+  ogType: "article",
+  noindex: false,
+}));
 
 const routes: SeoRouteCase[] = [
   ...curatedRoutes,
@@ -322,12 +310,12 @@ test("home JSON-LD graph includes a Person node", async ({ page }) => {
 test("note JSON-LD names its own page and links the Person", async ({
   page,
 }) => {
-  await page.goto("/notes/hello-world");
+  await page.goto("/notes/cognitive-debt");
   const jsonLdText = await page
     .locator('script[type="application/ld+json"]')
     .textContent();
   const jsonLd = JSON.parse(jsonLdText ?? "{}");
-  const self = "https://korabeland.com/notes/hello-world";
+  const self = "https://korabeland.com/notes/cognitive-debt";
   expect(jsonLd["@type"]).toBe("BlogPosting");
   expect(jsonLd["@id"]).toBe(self);
   expect(jsonLd.mainEntityOfPage?.["@id"]).toBe(self);
