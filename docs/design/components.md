@@ -965,11 +965,6 @@ the `.pullquote` and `.fn` rows above now match `global.css`
 (since restyled, not `--moss`). `ReadingRoom`'s two side rails, their unused
 margin-note, tag and contents features, and `.mnote` were removed (2026-12-23).
 
-Remaining — not code bugs, worth a future tidy:
-
-| Gap | Where | Note |
-|---|---|---|
-
 ---
 
 *Generated 2026-07-11 from `src/components/` and `src/layouts/BaseLayout.astro`.
