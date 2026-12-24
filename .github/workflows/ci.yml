@@ -1,8 +1,10 @@
 name: CI
 on:
-  # Pushes only on the long-lived branches — a PR from a branch in this repo would
-  # otherwise run the full job twice per commit (once for push, once for
-  # pull_request). staging holds work that is not ready for the live site.
+  # Pushes to main or staging run `post-merge` only (quick checks, build, live
+  # smoke). The slow checks (browser tests, Lighthouse) run once, on the pull
+  # request, so a merged change is never re-run in full after it lands. staging
+  # holds work that is not ready for the live site, so its pull requests run the
+  # same checks as main's.
   push:
     branches: [main, staging]
   pull_request:
@@ -16,6 +18,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   verify-all:
+    # Required check on pull requests into main or staging. Runs the full set once
+    # per change; pushes skip it and run `post-merge` below instead.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -79,6 +84,38 @@ jobs:
           name: chromatic-archives
           path: test-results/chromatic-archives
           retention-days: 1
+
+  # Runs after a change lands on main. The slow checks already ran on its pull
+  # request, so this job runs only the quick checks, the production build (which
+  # also runs the built-site and Vercel handler checks in postbuild) and the
+  # live-site smoke. It has no required status: a failure shows on main's commit
+  # and needs a fix commit, because the pull request gate has passed.
+  post-merge:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The build reads git history (gen-trail-register), so match the
+          # full-history checkout the pull request job uses.
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Dependency security audit
+        run: pnpm audit --prod --audit-level=high
+      - name: Dead-code check
+        run: pnpm knip
+      - run: pnpm verify
+      - run: pnpm test
+      - name: Production build
+        run: pnpm build
+      - name: Live-site smoke
+        run: pnpm smoke:production
 
   # Publishes the Chromatic build as a reviewable visual record. There is NO
   # human visual-approval gate: the AI agent reviews visual changes (from the
