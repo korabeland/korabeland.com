@@ -1,0 +1,23 @@
+---
+// A project's one-line outcome with its headline number in bold ink. The
+// surrounding text takes its size and colour from the caller.
+import { splitOutcomeHighlight } from "./format-outcome";
+
+interface Props {
+  outcome: string;
+}
+
+const { metric, rest } = splitOutcomeHighlight(Astro.props.outcome);
+---
+
+{metric && <span class="ledger-metric">{metric}</span>}
+{metric && rest ? " " : ""}
+{rest}
+
+<style>
+  .ledger-metric {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+</style>

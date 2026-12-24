@@ -52,6 +52,12 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
     <header class="about-header">
       <p class="t-label">About</p>
       <h1 class="t-title about-title">Turning ambiguous problems into systems</h1>
+      <nav class="about-jump" aria-label="About">
+        <a href={`#${ABOUT_ANCHORS.hiring}`}>Hiring details</a>
+        {experience.length > 0 && <a href="#experience-heading">Experience</a>}
+        {skills && <a href="#skills-heading">Skills</a>}
+        <a href={`#${ABOUT_ANCHORS.close}`}>Contact</a>
+      </nav>
     </header>
 
     <figure class="about-portrait">
@@ -137,6 +143,11 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
   /* Balancing leaves "problems" alone on the middle line at phone widths. */
   .about-title {
     text-wrap: wrap;
+  }
+
+  /* The page's longest scroll is on phones, so only they get these links. */
+  .about-jump {
+    display: none;
   }
 
   .about-portrait {
@@ -295,6 +306,35 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
 
     .about-header {
       margin-bottom: var(--s-6);
+    }
+
+    .about-jump {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      column-gap: var(--s-2);
+      margin-top: var(--s-2);
+    }
+
+    .about-jump a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      /* 16px from 390px wide; smaller below, so the four stay on one row at 320px. */
+      font-size: clamp(14px, 4.1vw, 16px);
+      font-weight: 700;
+      color: var(--ink);
+      text-decoration: underline;
+      text-decoration-color: var(--rule);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 6px;
+    }
+
+    .about-jump a:hover,
+    .about-jump a:focus-visible {
+      text-decoration-color: currentColor;
     }
 
     .about-portrait {

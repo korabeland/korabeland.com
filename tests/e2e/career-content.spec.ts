@@ -20,6 +20,27 @@ test("About experience highlights stay readable on narrow screens", async ({
   }
 });
 
+// Intent: the approved phone audit asks for a row of links under the About
+// heading, so "job history is one tap away". A renamed heading id breaks one
+// silently.
+test("About's phone links bring their sections into view", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 699 });
+  for (const [link, target] of [
+    ["Hiring details", page.getByRole("heading", { name: "Hiring details" })],
+    ["Experience", page.getByRole("heading", { name: "Experience" })],
+    ["Skills", page.getByRole("heading", { name: /^Skills/ })],
+    ["Contact", page.locator(".about-close .contact-links")],
+  ] as const) {
+    await page.goto("/about");
+    await expect(target).not.toBeInViewport();
+    await page
+      .getByRole("navigation", { name: "About" })
+      .getByRole("link", { name: link })
+      .click();
+    await expect(target).toBeInViewport();
+  }
+});
+
 test("About publishes the approved career history and linked endorsements", async ({
   page,
 }) => {

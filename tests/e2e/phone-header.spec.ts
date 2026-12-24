@@ -48,14 +48,21 @@ test("approved phone touch targets have independent 44px hit areas", async ({
     isMobile: true,
   });
   const page = await context.newPage();
-  await page.goto("/");
-  for (const selector of [
-    ".chrome-brand",
-    ".chrome-nav a",
-    ".shift-toggle",
-    ".hero-social-link",
+  // Every contact row and About's section links: "44px links" on phones, from
+  // the approved phone audit.
+  for (const [route, selector] of [
+    ["/", ".chrome-brand"],
+    ["/", ".chrome-nav a"],
+    ["/", ".shift-toggle"],
+    ["/", ".hero-social-link"],
+    ["/", ".close-contact .contact-links :is(a, button)"],
+    ["/about", ".about-jump a"],
+    ["/about", ".about .contact-links :is(a, button)"],
+    ["/work/ai-sms-pilot", ".case-contact :is(a, button)"],
   ]) {
+    await page.goto(route);
     const controls = page.locator(selector);
+    await expect(controls, selector).not.toHaveCount(0);
     for (const control of await controls.all()) {
       await control.scrollIntoViewIfNeeded();
       const result = await control.evaluate((el) => {
