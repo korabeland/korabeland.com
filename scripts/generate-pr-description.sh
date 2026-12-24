@@ -90,19 +90,7 @@ fi
 # Chromatic project; we link to the project dashboard here.
 CHROMATIC_BUILD_URL="https://www.chromatic.com/builds?appId=chpt_c027017076d4f90"
 
-# ── 9. Lighthouse ─────────────────────────────────────────────────────────
-echo "▶ Running Lighthouse..."
-pnpm run lighthouse 2>/dev/null || true
-LHCI_REPORT=$(ls .lighthouseci/lhr-*.json 2>/dev/null | sort | tail -1 || true)
-PERF="—"; A11Y="—"; LCP="—"; CLS="—"
-if [ -n "$LHCI_REPORT" ]; then
-  PERF=$(node -e "const r=require('./${LHCI_REPORT}');process.stdout.write(Math.round(r.categories.performance.score*100)+'%')" 2>/dev/null || echo "—")
-  A11Y=$(node -e "const r=require('./${LHCI_REPORT}');process.stdout.write(Math.round(r.categories.accessibility.score*100)+'%')" 2>/dev/null || echo "—")
-  LCP=$(node -e "const r=require('./${LHCI_REPORT}');const a=r.audits['largest-contentful-paint'];process.stdout.write(a?a.displayValue:'—')" 2>/dev/null || echo "—")
-  CLS=$(node -e "const r=require('./${LHCI_REPORT}');const a=r.audits['cumulative-layout-shift'];process.stdout.write(a?a.displayValue:'—')" 2>/dev/null || echo "—")
-fi
-
-# ── 10. Claude summary ────────────────────────────────────────────────────
+# ── 9. Claude summary ─────────────────────────────────────────────────────
 SUMMARY="*(summary unavailable)*"
 if command -v claude >/dev/null 2>&1; then
   echo "▶ Generating summary with Claude..."
@@ -119,7 +107,7 @@ if command -v claude >/dev/null 2>&1; then
   fi
 fi
 
-# ── 11. Assemble .pr-description.md ──────────────────────────────────────
+# ── 10. Assemble .pr-description.md ──────────────────────────────────────
 echo "▶ Assembling .pr-description.md..."
 
 # Screenshot table
@@ -177,12 +165,7 @@ $CHROMATIC_SECTION
 
 ## Performance
 
-| Metric | Score |
-|---|---|
-| Performance | $PERF |
-| Accessibility | $A11Y |
-| LCP | $LCP |
-| CLS | $CLS |
+Lighthouse runs in this PR's checks. Each \`lighthouse\` part links a report per page in its log.
 
 ---
 

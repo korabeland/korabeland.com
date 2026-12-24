@@ -8,8 +8,8 @@
 // asserting production semantics that a static page or a dev server cannot fake.
 //
 // Run after `pnpm build` (the entry only exists once the adapter has emitted
-// `.vercel/output/`). In CI it runs in `verify-all` on pull requests, reusing
-// the build the Lighthouse step produced, and in `post-merge` after its own
+// `.vercel/output/`). In CI it runs in the `lighthouse` parts on pull requests,
+// reusing the build they measured, and in `post-merge` after its own
 // `pnpm build` on pushes to main.
 //
 import { existsSync, readFileSync } from "node:fs";

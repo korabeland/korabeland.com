@@ -20,5 +20,5 @@ Checks:
 ```sh
 pnpm exec vitest run tests/lab-template.test.ts
 DEV_PORT=4399 pnpm exec playwright test tests/e2e/lab-template.spec.ts
-pnpm verify:all
+pnpm verify
 ```

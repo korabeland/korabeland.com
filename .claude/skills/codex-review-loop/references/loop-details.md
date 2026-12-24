@@ -6,21 +6,24 @@ the PR-gate hook depends on.
 
 ## Verify strategy (cost-aware)
 
-`pnpm verify:all` chains Biome + `tsc` + Vitest + Playwright visual + Lighthouse.
-Playwright and Lighthouse take minutes; running the full chain on every pass makes
-the loop painfully slow. So split it:
+Whole browser and Lighthouse runs belong to GitHub, once per change: the required
+`verify-all` check runs them on every pull request into `main` or `staging`. The loop
+runs only the quick checks locally:
 
 - **After each apply (mid-loop):** run the fast gate — `pnpm verify` (Biome + `tsc`)
   then `pnpm test` (Vitest). This catches the overwhelming majority of breakage a
   simplification could introduce (type errors, lint, unit regressions) in seconds.
-- **Once, at the end (before writing the marker):** run the full `pnpm verify:all`.
-  This is the real gate. The PR must not open unless this is green.
+- **Once, at the end (before writing the marker):** run the fast gate on the final
+  code, plus the browser specs for any behaviour the applied fixes touch, by name, such
+  as `DEV_PORT=4399 pnpm exec playwright test tests/e2e/shift.spec.ts --project=e2e`.
+  When a fix can change a page's look, also run that page's screenshot tests, such as
+  `DEV_PORT=4399 pnpm exec playwright test tests/visual/screenshot.test.ts -g "screenshot: /about"`:
+  GitHub takes the pictures without comparing them, so nothing later catches the shift.
+  The PR must not open unless these are green.
 
-This resolves the requirements doc's open question (full vs subset per pass): fast
-subset per pass, full suite once at the end. If the final `verify:all` fails on
-something the fast gate missed (a visual baseline shift or a Lighthouse regression
-from a codex change), treat the culprit change as behaviour-changing: revert it and
-escalate, then re-run `verify:all`.
+If GitHub's `verify-all` then fails on something the fast gate missed (an accessibility
+or Lighthouse regression from a codex change), treat the culprit change as
+behaviour-changing: revert it and escalate.
 
 ## Convergence
 
@@ -77,14 +80,14 @@ against the final HEAD.
 
 ## Reverting
 
-If the fast gate (or final `verify:all`) goes red after a pass, identify the applied
+If the fast gate (or GitHub's `verify-all`) goes red after a pass, identify the applied
 change responsible, `git checkout -- <file>` (or reverse the specific edit) to undo
 just that change, record it under "Reverted" in the summary, and escalate the
 finding. Never leave the tree red.
 
 ## Finish steps (on clean, or on stop-with-escalations)
 
-1. Run the full `pnpm verify:all`. Must be green to open a PR.
+1. Run the final gate (see "Verify strategy"). Must be green to open a PR.
 2. Write the summary from `assets/summary-template.md` to
    `docs/reviews/<YYYY-MM-DD>-<branch>-codex-loop.md`.
 3. Commit the loop's applied fixes as ONE distinct, clearly labelled commit so the
