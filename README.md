@@ -75,8 +75,8 @@ Common tasks:
 | `pnpm build` | Production build (runs generators, then checks emitted site output and the Vercel handler) |
 | `pnpm verify` | Biome + `tsc --noEmit` + `astro check` |
 | `pnpm test` | Vitest (unit / logic) |
-| `pnpm test:visual` | Playwright visual + E2E + axe |
-| `pnpm run lighthouse` | Lighthouse CI (desktop + mobile) |
-| `pnpm verify:all` | Chains verify + test + test:visual + lighthouse + smoke. CI runs it once per PR into `main`; run it locally only before a PR into another branch |
+| `pnpm test:visual` | Playwright visual + E2E + axe. CI runs the whole suite; locally, run a spec by name |
+| `pnpm run lighthouse` | Lighthouse CI (desktop + mobile). Left to CI |
+| `pnpm verify:all` | Chains verify + test + test:visual + lighthouse + smoke. CI runs the same checks, split into parallel parts, once per PR into `main` or `staging` |
 
 See [`AGENTS.md`](AGENTS.md) §2 for the full command reference and testing conventions. The system's original design notes are in [`docs/setup-prompts/`](docs/setup-prompts/).

@@ -38,4 +38,4 @@ Simplifications that preserve behaviour are the safe, expected case. Escalate in
   file looks unused", "this feature seems unnecessary") — whether something belongs
   is Korab's call, not the loop's
 
-If unsure whether a finding is behaviour-preserving, treat it as behaviour-changing and escalate. `verify:all` is the backstop, but escalation is cheaper than a reverted loop.
+If unsure whether a finding is behaviour-preserving, treat it as behaviour-changing and escalate. GitHub's `verify-all` check is the backstop, but escalation is cheaper than a reverted loop.
