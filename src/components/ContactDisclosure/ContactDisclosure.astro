@@ -1,0 +1,100 @@
+---
+// ContactDisclosure — the "Get in touch" button and the contact details it
+// opens. Wide screens show the header's copy, phones the home page's: each
+// place hides its own, so only one is ever on screen.
+
+import ContactLinks from "../ContactLinks/ContactLinks.astro";
+---
+
+<details class="chrome-contact" data-chrome-contact>
+  <summary class="chrome-cta">Get in touch</summary>
+  <div class="chrome-contact-panel">
+    <ContactLinks stacked />
+  </div>
+</details>
+
+<script>
+  for (const disclosure of document.querySelectorAll<HTMLDetailsElement>(
+    "details[data-chrome-contact]",
+  )) {
+    const summary = disclosure.querySelector("summary");
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !disclosure.open) return;
+      disclosure.open = false;
+      summary?.focus();
+    });
+    document.addEventListener("click", (event) => {
+      if (!disclosure.open) return;
+      const target = event.target;
+      if (target instanceof Node && !disclosure.contains(target)) {
+        disclosure.open = false;
+      }
+    });
+    disclosure.addEventListener("focusout", (event) => {
+      if (!disclosure.open) return;
+      const next = event.relatedTarget;
+      if (next instanceof Node && !disclosure.contains(next)) {
+        disclosure.open = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  /* No wider than the button, so a press beside it counts as outside. */
+  .chrome-contact {
+    position: relative;
+    width: fit-content;
+  }
+
+  .chrome-cta {
+    list-style: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    padding: 7px 14px;
+    background: var(--signal);
+    color: var(--on-signal);
+    border: 1.5px solid var(--signal-edge);
+    transition:
+      background 200ms ease,
+      color 200ms ease;
+  }
+
+  .chrome-cta::-webkit-details-marker {
+    display: none;
+  }
+
+  .chrome-cta:hover,
+  .chrome-contact[open] > .chrome-cta {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .chrome-contact-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + var(--s-2));
+    z-index: 20;
+    min-width: 220px;
+    padding: var(--s-3) var(--s-4);
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    font-size: 14px;
+  }
+
+  /* On phones the button stands on the left page margin. */
+  @media (max-width: 680px) {
+    .chrome-cta {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      box-sizing: border-box;
+    }
+    .chrome-contact-panel {
+      right: auto;
+      left: 0;
+    }
+  }
+</style>

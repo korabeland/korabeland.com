@@ -1,9 +1,11 @@
 ---
 // BaseLayout.astro — page shell for every route.
 //
-// The chrome (DESIGN.md §5): name on the left; page links, the contact button
-// and the drawn day and night toggle on the right.
+// The chrome (DESIGN.md §4): name on the left; page links, the contact button
+// and the drawn day and night toggle on the right. Phones leave the contact
+// button to the home page and the footer.
 
+import ContactDisclosure from "../components/ContactDisclosure/ContactDisclosure.astro";
 import ContactLinks from "../components/ContactLinks/ContactLinks.astro";
 import ShiftToggle from "../components/ShiftToggle/ShiftToggle.astro";
 import "../styles/global.css";
@@ -239,12 +241,7 @@ const NAV_LINKS: readonly NavLink[] = [
               ))}
             </ul>
           </nav>
-          <details class="chrome-contact" data-chrome-contact>
-            <summary class="chrome-cta">Get in touch</summary>
-            <div class="chrome-contact-panel">
-              <ContactLinks stacked />
-            </div>
-          </details>
+          <ContactDisclosure />
           <ShiftToggle />
         </div>
 
@@ -303,32 +300,6 @@ const NAV_LINKS: readonly NavLink[] = [
         if (typeof ResizeObserver !== "undefined") {
           new ResizeObserver(syncChromeHeight).observe(chrome);
         }
-      }
-
-      const contactDisclosure = document.querySelector<HTMLDetailsElement>(
-        "details[data-chrome-contact]",
-      );
-      if (contactDisclosure) {
-        const summary = contactDisclosure.querySelector("summary");
-        document.addEventListener("keydown", (event) => {
-          if (event.key !== "Escape" || !contactDisclosure.open) return;
-          contactDisclosure.open = false;
-          summary?.focus();
-        });
-        document.addEventListener("click", (event) => {
-          if (!contactDisclosure.open) return;
-          const target = event.target;
-          if (target instanceof Node && !contactDisclosure.contains(target)) {
-            contactDisclosure.open = false;
-          }
-        });
-        contactDisclosure.addEventListener("focusout", (event) => {
-          if (!contactDisclosure.open) return;
-          const next = event.relatedTarget;
-          if (next instanceof Node && !contactDisclosure.contains(next)) {
-            contactDisclosure.open = false;
-          }
-        });
       }
     </script>
   </body>
@@ -436,47 +407,6 @@ const NAV_LINKS: readonly NavLink[] = [
     gap: var(--s-6);
   }
 
-  .chrome-contact {
-    position: relative;
-  }
-
-  .chrome-cta {
-    list-style: none;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 700;
-    white-space: nowrap;
-    padding: 7px 14px;
-    background: var(--signal);
-    color: var(--on-signal);
-    border: 1.5px solid var(--signal-edge);
-    transition:
-      background 200ms ease,
-      color 200ms ease;
-  }
-
-  .chrome-cta::-webkit-details-marker {
-    display: none;
-  }
-
-  .chrome-cta:hover,
-  .chrome-contact[open] > .chrome-cta {
-    background: transparent;
-    color: var(--ink);
-  }
-
-  .chrome-contact-panel {
-    position: absolute;
-    right: 0;
-    top: calc(100% + var(--s-2));
-    z-index: 20;
-    min-width: 220px;
-    padding: var(--s-3) var(--s-4);
-    background: var(--paper-2);
-    border: 1px solid var(--rule);
-    font-size: 14px;
-  }
-
   .page-main {
     flex: 1;
     width: 100%;
@@ -539,7 +469,7 @@ const NAV_LINKS: readonly NavLink[] = [
     }
     .chrome-inner {
       display: grid;
-      grid-template-columns: 1fr auto auto;
+      grid-template-columns: 1fr auto 1fr;
       gap: 0 var(--s-2);
       padding: var(--s-2) var(--s-4);
     }
@@ -552,20 +482,12 @@ const NAV_LINKS: readonly NavLink[] = [
     .chrome-nav-row {
       display: contents;
     }
-    .chrome-contact {
-      grid-column: 2;
-      grid-row: 1;
+    .chrome-nav-row :global(.chrome-contact) {
+      display: none;
     }
     .chrome-nav-row :global(.shift-toggle) {
-      grid-column: 3;
+      grid-column: 2;
       grid-row: 1;
-    }
-    .chrome-cta {
-      min-height: 44px;
-      display: inline-flex;
-      align-items: center;
-      box-sizing: border-box;
-      padding-inline: var(--s-2);
     }
     .chrome-nav {
       grid-column: 1 / -1;
