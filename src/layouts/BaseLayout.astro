@@ -496,13 +496,15 @@ const NAV_LINKS: readonly NavLink[] = [
 
   .site-footer {
     border-top: 1px solid var(--rule);
-    padding: var(--s-6) var(--s-4);
+    padding-block: var(--s-6);
     margin-top: var(--s-8);
   }
 
   .site-footer-inner {
     max-width: var(--w-page);
     margin-inline: auto;
+    /* The header's side padding, so the two names line up. */
+    padding-inline: var(--s-6);
     display: flex;
     justify-content: space-between;
     align-items: baseline;
@@ -529,6 +531,9 @@ const NAV_LINKS: readonly NavLink[] = [
   }
 
   @media (max-width: 680px) {
+    .site-footer-inner {
+      padding-inline: var(--s-4);
+    }
     .chrome {
       position: static;
     }

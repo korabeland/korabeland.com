@@ -77,7 +77,8 @@ describe("evalsEvidenceBlocks", () => {
       expect(tail[i * 2]).toEqual({ kind: "heading", text: defect.title });
       expect(tail[i * 2 + 1]).toEqual({
         kind: "paragraph",
-        text: `${defect.summary} Source: ${defect.source}`,
+        // Source: the owner's ask to keep internal file names off the page.
+        text: defect.summary,
       });
     });
   });

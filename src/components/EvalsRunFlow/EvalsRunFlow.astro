@@ -3,7 +3,7 @@ import { EVALS_RUN_FLOW_ALT } from "../../lib/diagram-alts";
 ---
 
 <figure class="run-flow" aria-labelledby="run-flow-caption">
-  <div class="diagram-frame" role="group" aria-label="Evaluation run flow diagram">
+  <div class="diagram-frame" role="group" aria-label="Evaluation run flow diagram" tabindex="0">
     <img
       class="diagram-day"
       src="/lab/evals/run-flow.svg"
@@ -24,9 +24,8 @@ import { EVALS_RUN_FLOW_ALT } from "../../lib/diagram-alts";
     />
   </div>
   <figcaption id="run-flow-caption">
-    One run moves from a task to a saved result. Diagram source: the supplied
-    <code>run-flow.svg</code>, recoloured for the site’s day and night shifts.
-    Scroll horizontally to follow each step.
+    One run moves from a task to a saved result.
+    <span class="scroll-hint">Scroll horizontally to follow each step.</span>
   </figcaption>
 </figure>
 
@@ -67,6 +66,14 @@ import { EVALS_RUN_FLOW_ALT } from "../../lib/diagram-alts";
     color: var(--ink-soft);
     font-size: 13px;
     line-height: 1.5;
+  }
+
+  /* The frame is the viewport less two 16px gutters and the drawing is at
+     least 760px wide, so from 792px nothing scrolls. */
+  @media (min-width: 792px) {
+    .scroll-hint {
+      display: none;
+    }
   }
 
   /* Up to 900px the case-study column starts at the page's left edge instead of

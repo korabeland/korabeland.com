@@ -46,7 +46,6 @@ import { evalsDefects, evalsScorecard } from "../../lib/evals-evidence";
         <li>
           <h3>{defect.title}</h3>
           <p>{defect.summary}</p>
-          <p class="source">Source: <code>{defect.source}</code></p>
         </li>
       ))}
     </ol>
@@ -153,19 +152,6 @@ import { evalsDefects, evalsScorecard } from "../../lib/evals-evidence";
     font-size: 22px;
     font-weight: 800;
     line-height: 1.25;
-  }
-
-  .evidence .source {
-    margin: var(--s-2) 0 0;
-    font-size: 14px;
-  }
-
-  .evidence .source code {
-    padding: 0;
-    border: 0;
-    background: none;
-    font-family: var(--font-body);
-    font-size: 1em;
   }
 
   @media (max-width: 680px) {
