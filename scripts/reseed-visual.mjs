@@ -12,21 +12,19 @@
 //                                 committed baselines by rename (no rm, no
 //                                 blind delete). --force skips the HEAD-drift guard.
 //
-// Chromatic publishes a non-blocking visual record; these local baselines are advisory only.
+// CI compares each pull request with its base branch; these local baselines are advisory only.
 
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
-  readdirSync,
   readFileSync,
   renameSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import pixelmatch from "pixelmatch";
-import { PNG } from "pngjs";
+import { comparePictures, picturesIn } from "./picture-diff.ts";
 
 const ROOT = process.cwd();
 const BASELINE_DIR = join(ROOT, "tests/visual/baselines");
@@ -44,8 +42,6 @@ const argv = new Set(process.argv.slice(2));
 const PROMOTE = argv.has("--promote");
 const FORCE = argv.has("--force");
 
-const pngsIn = (dir) =>
-  existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".png")) : [];
 const headSha = () => {
   try {
     return execFileSync("git", ["rev-parse", "HEAD"], {
@@ -62,7 +58,7 @@ const die = (msg) => {
 
 // ── promote ────────────────────────────────────────────────────────────────
 if (PROMOTE) {
-  const staged = pngsIn(PENDING_DIR);
+  const staged = picturesIn(PENDING_DIR);
   if (!existsSync(META_PATH) || staged.length === 0) {
     die("nothing staged to promote — run `pnpm reseed:visual` first.");
   }
@@ -89,7 +85,7 @@ if (PROMOTE) {
     `\n✓ Promoted ${promoted} baseline(s) into tests/visual/baselines/.`,
   );
   console.log(
-    "  Review is your responsibility (ADR Rule 1); Chromatic is a non-blocking record, not a gate.\n" +
+    "  Review is your responsibility (ADR Rule 1); CI's picture comparison is a record, not a gate.\n" +
       "  Undo before committing with: git checkout -- tests/visual/baselines",
   );
   process.exit(0);
@@ -127,8 +123,8 @@ if (run.status !== 0) {
       `  ${PENDING_DIR}`,
   );
 }
-const baselineNames = pngsIn(BASELINE_DIR);
-const pendingNames = new Set(pngsIn(PENDING_DIR));
+const baselineNames = picturesIn(BASELINE_DIR);
+const pendingNames = new Set(picturesIn(PENDING_DIR));
 const missing = baselineNames.filter((n) => !pendingNames.has(n));
 if (missing.length > 0) {
   die(
@@ -139,41 +135,17 @@ if (missing.length > 0) {
 }
 
 // ── diff report: reviewer must look at every changed baseline ────────────────
-mkdirSync(PENDING_DIFF_DIR, { recursive: true });
-const rows = [];
-for (const name of pngsIn(PENDING_DIR)) {
-  const pendingPath = join(PENDING_DIR, name);
-  const baselinePath = join(BASELINE_DIR, name);
-  if (!existsSync(baselinePath)) {
-    rows.push({ name, status: "new", ratio: Number.POSITIVE_INFINITY });
-    continue;
-  }
-  const a = PNG.sync.read(readFileSync(baselinePath));
-  const b = PNG.sync.read(readFileSync(pendingPath));
-  if (a.width !== b.width || a.height !== b.height) {
-    rows.push({ name, status: "resized", ratio: Number.POSITIVE_INFINITY });
-    continue;
-  }
-  const diff = new PNG({ width: a.width, height: a.height });
-  const mismatch = pixelmatch(a.data, b.data, diff.data, a.width, a.height, {
-    threshold: PIXELMATCH_THRESHOLD,
-  });
-  const ratio = mismatch / (a.width * a.height);
-  if (mismatch === 0) {
-    rows.push({ name, status: "identical", ratio });
-    continue;
-  }
-  // Any nonzero difference gets an overlay so a reviewer can inspect it before
-  // promoting — promote overwrites every render, so "sub-threshold" must not mean
-  // "unreviewable". `changed` clears the test's regression threshold; `noise` is
-  // below it (macOS pixel jitter) but is still shown, not silently accepted.
-  writeFileSync(join(PENDING_DIFF_DIR, `diff_${name}`), PNG.sync.write(diff));
-  rows.push({
-    name,
-    status: ratio > DIFF_THRESHOLD ? "changed" : "noise",
-    ratio,
-  });
-}
+// Any nonzero difference gets an overlay so a reviewer can inspect it before
+// promoting — promote overwrites every render, so "sub-threshold" must not mean
+// "unreviewable". `changed` clears the test's regression threshold; `noise` is
+// below it (macOS pixel jitter) but is still shown, not silently accepted.
+const rows = comparePictures(BASELINE_DIR, PENDING_DIR, PENDING_DIFF_DIR, {
+  threshold: PIXELMATCH_THRESHOLD,
+}).map((row) =>
+  row.status === "differs"
+    ? { ...row, status: row.ratio > DIFF_THRESHOLD ? "changed" : "noise" }
+    : row,
+);
 
 rows.sort((x, y) => y.ratio - x.ratio);
 const changed = rows.filter((r) => r.status === "changed");
@@ -186,9 +158,10 @@ console.log(
   "\n── Reseed diff report ─────────────────────────────────────────",
 );
 for (const r of rows) {
-  const pct = Number.isFinite(r.ratio)
-    ? `${(r.ratio * 100).toFixed(3)}%`.padStart(9)
-    : "     —   ";
+  const pct =
+    r.status === "new"
+      ? "     —   "
+      : `${(r.ratio * 100).toFixed(3)}%`.padStart(9);
   console.log(`  ${r.status.padEnd(10)} ${pct}  ${r.name}`);
 }
 console.log("───────────────────────────────────────────────────────────────");
@@ -197,7 +170,7 @@ console.log(
     `(sub-${DIFF_THRESHOLD * 100}%), ${resized.length} resized, ${added.length} new, ` +
     `${identical.length} identical.`,
 );
-if (changed.length + noise.length > 0) {
+if (changed.length + noise.length + resized.length > 0) {
   console.log(
     `  Diff overlays for every render that differs at all: ${PENDING_DIFF_DIR}`,
   );

@@ -89,23 +89,18 @@ jobs:
       # always add up to the whole suite when that list changes. Without
       # --fully-parallel Playwright splits by file, which leaves uneven parts.
       #
-      # Runs the screenshot project too, but only so Chromatic archives the
-      # pages — the local pixelmatch diff self-skips under CI (see
-      # screenshot.test.ts), so no baseline reset/reseed is needed here.
-      # Chromatic (below) publishes the non-blocking visual record.
+      # The screenshot tests save every page at each window width, in files named
+      # after both, and `pictures` below compares them.
       - name: Browser tests, part ${{ matrix.part }} of ${{ strategy.job-total }}
+        env:
+          VISUAL_BASELINE_DIR: ${{ runner.temp }}/pictures
         run: pnpm test:visual --shard=${{ matrix.part }}/${{ strategy.job-total }} --fully-parallel --workers=2
-      # Hand the Playwright-generated page archives to the `chromatic` job
-      # below, which joins the parts. test:visual produced them via
-      # @chromatic-com/playwright's fixture teardown; `npx chromatic
-      # --playwright` only packages and uploads them, so the gate itself doesn't
-      # need this job's build. Only the parts that hold screenshot tests have
-      # archives, and which parts those are moves as tests are added.
-      - name: Upload Chromatic archives
+      # Which parts hold screenshot tests moves as tests are added.
+      - name: Upload this part's page pictures
         uses: actions/upload-artifact@v7
         with:
-          name: chromatic-archives-${{ matrix.part }}
-          path: test-results/chromatic-archives
+          name: pictures-${{ matrix.part }}
+          path: ${{ runner.temp }}/pictures
           if-no-files-found: ignore
           retention-days: 1
 
@@ -185,77 +180,107 @@ jobs:
       - name: Live-site smoke
         run: pnpm smoke:production
 
-  # Publishes the Chromatic build as a reviewable visual record. There is NO
-  # human visual-approval gate: the AI agent reviews visual changes (from the
-  # published build or a local capture) and flags only genuine regressions
-  # (docs/decisions/2026-07-10-visual-approval-policy.md, amended 2026-07-12 (c)).
-  # `--exit-zero-on-changes` is deliberate — visual diffs must not fail this
-  # job — but a genuine publish failure (bad token, upload error) still exits
-  # non-zero. This `chromatic` job runs on every PR as part of the pipeline but
-  # is NOT a required check (dropped from branch protection 2026-07-12), so a
-  # Chromatic outage or publish failure can never block a merge — it just
-  # surfaces as a failed non-blocking job the agent notices. Runs OUTSIDE
-  # verify-all so it can't slow the rest of CI. A missing token fails this job
-  # loudly rather than skipping silently — a red job flags "no record to
-  # review" without gating the merge.
-  # (Fork PRs never receive repo secrets by GitHub design; accepted for this
-  # solo-maintained repo — revisit before inviting external contributions.)
-  # Skipped for Dependabot PRs: Dependabot runs cannot read Actions secrets, so
-  # the publish would only fail closed on the missing token. verify-all uses no
-  # secrets and runs normally.
-  chromatic:
-    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
-    needs: verify-all
+  # The base branch's own pictures, drawn by its own code on the same kind of
+  # machine as the `browser` parts, so `pictures` compares like with like. The
+  # committed baselines cannot serve here: they are macOS renders.
+  base-pictures:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
-          # Full history so Chromatic can locate a baseline commit; it refuses
-          # to run on the default shallow (depth-1) clone.
           fetch-depth: 0
+      # A pull request is checked out as its merge into the base branch, so the
+      # first parent is exactly the version the change is measured against.
+      - name: Switch to the base branch's version
+        run: git checkout HEAD^1
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Download Chromatic archives
-        uses: actions/download-artifact@v8
+      - name: Cache Playwright browsers
+        uses: actions/cache@v6
         with:
-          pattern: chromatic-archives-*
-          path: chromatic-parts
-      # All window widths of a page write one story file of the same name, so two
-      # parts can hold different versions of it. Copying one part after another
-      # keeps the later part's version whole; the download step's own merge writes
-      # every part at once, which can mix two versions. That step adds no folder
-      # per part when only one part has archives, hence the search for the
-      # `archive` folders.
-      - name: Join the parts
-        run: |
-          mkdir -p test-results/chromatic-archives
-          find chromatic-parts -maxdepth 2 -type d -name archive | sort | while read -r archive; do
-            cp -R "$archive/../." test-results/chromatic-archives/
-          done
-      - name: Publish Chromatic build
-        # Bound the step so a Chromatic Capture-Cloud stall fails fast instead
-        # of hanging until the 6h job default. This happened three times on
-        # 2026-07-10/11 (across commits, incl. one pre-existing) — each run sat
-        # in_progress 15–70 min with no build ever reported. A healthy
-        # publish+build is ~2–4 min, so 10 leaves generous headroom.
-        # (Follow-up: `--exit-once-uploaded` would return right after upload
-        # instead of waiting for the capture/build to finish, removing the wait
-        # entirely rather than just bounding it — the build stays reviewable in
-        # Chromatic either way.)
-        timeout-minutes: 10
-        run: |
-          if [ -z "$CHROMATIC_PROJECT_TOKEN" ]; then
-            echo "CHROMATIC_PROJECT_TOKEN is unset — cannot publish a build; no visual record to review. Failing closed."
-            exit 1
-          fi
-          # --exit-zero-on-changes: visual diffs don't fail this job; the AI
-          # agent reviews the published build (no human approval gate, see ADR
-          # amendment (c)). Publish/upload failures still exit non-zero.
-          npx chromatic --playwright --exit-zero-on-changes
+          path: ~/.cache/ms-playwright
+          key: ms-playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Take the base branch's pictures
         env:
-          CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+          VISUAL_BASELINE_DIR: ${{ runner.temp }}/pictures
+          # A base from before this comparison saves no pictures while CI is set.
+          CI: ""
+        run: pnpm test:visual screenshot.test gaze-poses.spec --fully-parallel --workers=4
+      - name: Upload the base branch's pictures
+        uses: actions/upload-artifact@v7
+        with:
+          name: base-pictures
+          path: ${{ runner.temp }}/pictures
+          if-no-files-found: error
+          retention-days: 1
+
+  # Compares every page at every window width with the base branch and posts the
+  # result as one pull request comment, which later pushes update. A difference
+  # is not a failure: whoever reviews the change decides whether it was meant
+  # (docs/decisions/2026-07-10-visual-approval-policy.md, amendment (d)). Not a
+  # required check, so a fault in the comparison itself shows red without
+  # blocking a merge.
+  pictures:
+    if: github.event_name == 'pull_request'
+    needs: [browser, base-pictures]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The merge commit and its parents, to name the base version.
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v8
+        with:
+          name: base-pictures
+          path: ${{ runner.temp }}/before
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: pictures-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/after
+      - name: Compare
+        run: pnpm exec tsx scripts/report-pictures.ts "$RUNNER_TEMP/before" "$RUNNER_TEMP/after" "$RUNNER_TEMP/compared"
+      - name: Upload the pictures that differ
+        id: differ
+        uses: actions/upload-artifact@v7
+        with:
+          name: changed-pictures
+          path: ${{ runner.temp }}/compared/*.png
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Post the result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PICTURES_URL: ${{ steps.differ.outputs.artifact-url }}
+        run: |
+          report="$RUNNER_TEMP/compared/report.md"
+          {
+            echo
+            if [ -n "$PICTURES_URL" ]; then
+              echo "[Download the before, after and difference pictures]($PICTURES_URL) (kept for 14 days)."
+              echo
+            fi
+            echo "Compared ${HEAD_SHA:0:7} with $GITHUB_BASE_REF at $(git rev-parse --short=7 HEAD^1)."
+          } >> "$report"
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
+          gh pr comment "$PULL_REQUEST" --edit-last --create-if-none --body-file "$report"

@@ -4,7 +4,7 @@
 # Usage: bash scripts/generate-pr-description.sh [--skip-review-page]
 set -euo pipefail
 
-# Load local env (gitignored) so CHROMATIC_PROJECT_TOKEN etc. are available
+# Load local env (gitignored) so its settings are available
 [ -f .env.local ] && set -a && source .env.local && set +a
 
 if [ "${1:-}" = "--skip-review-page" ]; then
@@ -84,13 +84,7 @@ if ls "${OUTPUT_DIR}"/*.png >/dev/null 2>&1; then
   fi
 fi
 
-# ── 8. Chromatic ──────────────────────────────────────────────────────────
-# Chromatic runs in CI (not locally) to avoid a path-spaces bug in
-# @chromatic-com/playwright on macOS. The CI step posts results to the
-# Chromatic project; we link to the project dashboard here.
-CHROMATIC_BUILD_URL="https://www.chromatic.com/builds?appId=chpt_c027017076d4f90"
-
-# ── 9. Claude summary ─────────────────────────────────────────────────────
+# ── 8. Claude summary ─────────────────────────────────────────────────────
 SUMMARY="*(summary unavailable)*"
 if command -v claude >/dev/null 2>&1; then
   echo "▶ Generating summary with Claude..."
@@ -107,7 +101,7 @@ if command -v claude >/dev/null 2>&1; then
   fi
 fi
 
-# ── 10. Assemble .pr-description.md ──────────────────────────────────────
+# ── 9. Assemble .pr-description.md ──────────────────────────────────────
 echo "▶ Assembling .pr-description.md..."
 
 # Screenshot table
@@ -140,8 +134,6 @@ if [ -f "$QR_FILE" ]; then
   QR_SECTION="![QR Code — scan to open preview on mobile](${PREVIEW_URL}/pr-previews/${BRANCH_SLUG}/qr.png)"
 fi
 
-CHROMATIC_SECTION="[View visual diff on Chromatic →]($CHROMATIC_BUILD_URL) *(CI posts the build after push)*"
-
 cat > .pr-description.md << EOF
 ## Preview
 
@@ -159,7 +151,7 @@ $SCREENSHOT_TABLE
 
 ## Visual diff
 
-$CHROMATIC_SECTION
+CI compares every page at four window widths with the base branch and posts the result as a "Page pictures" comment on this PR.
 
 ---
 

@@ -49,7 +49,7 @@ One detail worth calling out: Korab's location, work authorization, citizenship 
 The distinctive thing about this repo is *how* it's maintained. Korab works it solo, in natural language, through firstmate, a supervising agent that routes work across Claude, Codex, and Gemini agents:
 
 - **Instructions** go to the first mate in natural language — no code editing required.
-- **Review** happens on Vercel preview URLs (often from a phone) and in Chromatic's visual-diff queue.
+- **Review** happens on Vercel preview URLs (often from a phone) and in a pull request comment that names every page whose look changed, at each of four window widths.
 - **Every change** ships as a pull request with a review page: preview link, screenshots at four viewports, before/after diffs, and a plain-English summary.
 
 Quality gates run on every PR before anything merges: Biome + `tsc` + `astro check`, Vitest, Playwright visual + accessibility (axe) tests, Lighthouse, and an automated code review. Nothing lands red.

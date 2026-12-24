@@ -1,13 +1,12 @@
-import { test } from "@chromatic-com/playwright";
-import { expect } from "@playwright/test";
+import { join } from "node:path";
+import { expect, test } from "@playwright/test";
 
 // U8 — pinned-pose visual record for the gaze v2 rig. The production hero never
 // shows the rig under reduced-motion (the screenshot path), so /dev/gaze-v2-poses
 // is the only visual coverage of the composited eye. This spec drives that route
-// for both shifts and lets the @chromatic-com/playwright fixture archive it (the
-// non-blocking visual record on PRs). It also asserts the poses are genuinely pinned
-// and every layer decoded (no 404s), so a broken asset or geometry regression
-// fails here in addition to Chromatic.
+// for both shifts and saves a picture of each for CI's `pictures` job to compare
+// with the base branch's. It also asserts the poses are genuinely pinned and every
+// layer decoded (no 404s), so a broken asset or geometry regression fails here.
 //
 // Runs under its own `gaze-poses` project (playwright.config.ts) at one desktop
 // viewport — the harness is fixed-width per cell, so extra viewports would be
@@ -38,9 +37,6 @@ for (const shift of ["night", "day"] as const) {
       .toBe(200);
 
     // Deterministic readiness: the route flips this once every layer decoded.
-    // Value matchers only (not locator matchers) — the Chromatic `test` fixture
-    // supplies a Page whose Locator type doesn't line up with @playwright/test's
-    // locator-matcher augmentation, so we assert over page.evaluate results.
     await expect
       .poll(() => page.evaluate(() => document.body.dataset.posesReady), {
         timeout: 15000,
@@ -83,7 +79,12 @@ for (const shift of ["night", "day"] as const) {
     expect(offsets.rest).toBe(0);
     expect(offsets.maxRight).toBeGreaterThan(0);
 
-    // Hand the fully-settled page to the Chromatic archive fixture.
-    await page.screenshot({ fullPage: true });
+    const { VISUAL_BASELINE_DIR } = process.env;
+    if (VISUAL_BASELINE_DIR) {
+      await page.screenshot({
+        fullPage: true,
+        path: join(VISUAL_BASELINE_DIR, `gaze-poses-${shift}_1280.png`),
+      });
+    }
   });
 }

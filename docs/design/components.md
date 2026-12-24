@@ -623,7 +623,7 @@ fails CI when assets trail the SSOT. Double-gated (`pointer: fine` **and** not
 `prefers-reduced-motion`): the layers are never fetched until the client script
 passes the gate, decodes every layer for both variants, and reveals **at rest**
 (any failure → dormant, static portrait stays). Touch, reduced-motion, no-JS —
-and every Playwright/Chromatic screenshot, which runs reduced-motion — get the
+and every Playwright screenshot, which runs reduced-motion — get the
 static portrait described above, so the rig can't churn a visual baseline. The
 composited eye's visual record is the pose grid at `/dev/gaze-v2-poses` (PROD
 404); rest-parity, byte-budget, and coverage are enforced in the generator and
