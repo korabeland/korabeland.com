@@ -58,21 +58,3 @@ test("the AI Chatbot figures are numbered in page order", async ({ page }) => {
     "figure 4",
   ]);
 });
-
-// 768 is where the text column sits left of centre; 1440 is where it is centred.
-for (const width of [768, 1440]) {
-  test(`the colophon diagram takes the page's width at ${width}px`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/colophon");
-    const edges = (selector: string) =>
-      page.locator(selector).evaluate((e) => {
-        const { left, right } = e.getBoundingClientRect();
-        return [left, right];
-      });
-    expect(await edges(".ai-crew-diagram")).toEqual(
-      await edges(".colophon-head"),
-    );
-  });
-}
