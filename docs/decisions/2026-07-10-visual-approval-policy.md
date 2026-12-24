@@ -1,10 +1,12 @@
-# ADR: Visual approval policy — blocking Chromatic, advisory local baselines
+# ADR: Visual approval policy — pictures compared on GitHub, advisory local baselines
 
-**Date:** 2026-07-10 · **Status:** accepted (amended 2026-07-11 twice; **superseded in part 2026-07-12** — the human "UI Tests" gate was never wired and is abandoned; see Amendment (c)) · **Origin:** [site health remediation](../plans/2026-07-10-001-fix-site-health-remediation-plan.md) (owner-approved gate decision)
+**Date:** 2026-07-10 · **Status:** accepted (amended 2026-07-11 twice; **superseded in part 2026-07-12** — the human "UI Tests" gate was never wired and is abandoned; see Amendment (c); **Chromatic replaced 2026-12-24**, see Amendment (d)) · **Origin:** [site health remediation](../plans/2026-07-10-001-fix-site-health-remediation-plan.md) (owner-approved gate decision)
 
 ## Decision
 
 > **Superseded in part (2026-07-12):** the human "UI Tests" required-check model described below was never completed and is abandoned. Chromatic is now a published visual record reviewed by the AI agent, with no human approval gate. See **Amendment (c)**.
+>
+> **Superseded in part (2026-12-24):** Chromatic is replaced by a comparison that runs in this repo's own CI. Where the text below names Chromatic, it is history. See **Amendment (d)**.
 
 **Chromatic is the single authoritative visual approval mechanism.** The
 **Chromatic GitHub App's `UI Tests` commit status is the required check**: an
@@ -40,6 +42,14 @@ gate.
 - **`chromatic` runs on every PR as part of the pipeline but is NOT a required check** (dropped from branch protection 2026-07-12). It publishes the visual record for the agent to review; a Chromatic outage or publish failure can therefore never block a merge — it surfaces as a failed *non-blocking* job the agent notices as "no record this time." `--exit-zero-on-changes` is retained (visual diffs never fail the job either). `verify-all` is the only required status check. Devin Review is an optional, non-blocking reviewer that reviews when a PR opens, but not later pushes or Dependabot PRs.
 - Rule 1 below (never blind-reseed a baseline) still binds the agent's review: a diff is understood before any baseline moves.
 
+**Amendment 2026-12-24 (d) — CI compares the pictures itself; Chromatic is removed.** The record had stopped covering most of the site. Every page is pictured at 375, 768, 1280 and 1920 px, but the Chromatic archive named its files by page only, so the four widths overwrote each other and one width per page survived by chance. In one run, 84 page pictures became 21 stories. The free plan also ran out: it includes [5,000 snapshots a month](https://www.chromatic.com/docs/billing/), then pauses until the next month. Four widths take 80 snapshots a run at 20 pages, and December had 212 runs by the 24th, about 17,000 snapshots.
+
+- **What replaces it.** The `browser` parts save each page at each width. `base-pictures` takes the same pictures of the base branch, from its own code, in the same run. `pictures` compares the two sets and posts one pull request comment naming each page and width that differs; later pushes update that comment. The pictures that differ can be downloaded for 14 days.
+- **Why not the committed baselines.** They are macOS renders, and Linux draws text differently. Comparing two sets drawn in the same run on the same kind of machine needs no tolerance, so every changed pixel counts.
+- **What it costs.** Nothing: [standard GitHub runners are free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions). If this repo becomes private, the two jobs start to use its included minutes.
+- **What stays from (c).** The agent reviews the record, and a difference never fails a check. `pictures` and `base-pictures` are not required, so a fault in the comparison shows red without blocking a merge.
+- **What is lost.** Chromatic kept a browsable history of builds on its own site. The CI pictures last 14 days.
+
 The local pixelmatch harness (`tests/visual/screenshot.test.ts` +
 `tests/visual/baselines/`) is a **fast advisory signal for local development
 only**. Its failure is useful information; it is not the release gate.
@@ -49,16 +59,16 @@ only**. Its failure is useful information; it is not the release gate.
 1. **Never delete, suppress, or blind-reseed a baseline to make a failing
    check pass.** Reseeding requires visually reviewing every changed render
    first — a prior blind reseed baked a real regression in as truth.
-2. A missing `CHROMATIC_PROJECT_TOKEN` on a PR **fails the publish job**
-   rather than skipping it — no publish means no visual record for the agent
-   to review, so the (non-required) `chromatic` job goes red as a visible flag,
-   without blocking the merge. Known consequence: fork PRs (which never receive
-   repo secrets) show this red job — accepted while the repo is solo-maintained.
+2. A comparison that could not run **fails or skips its job** rather than
+   reporting success: with no pictures from the base branch or from the change,
+   `pictures` is not green, and the agent treats the change as not compared.
+   Known consequence: fork PRs, whose token cannot post comments, show this red
+   job — accepted while the repo is solo-maintained.
 3. Local baselines are seeded on this platform (macOS) and carry known noise
    near the 0.5% pixelmatch threshold, plus environmental drift on content
    that tracks git state (the colophon build log changes with every commit).
    Verify a diff visually once; do not loop chasing a deterministic local
-   green — Chromatic is the arbiter.
+   green — CI's picture comparison is the arbiter.
 4. The screenshot route set is collection-driven (`tests/lib/collection-routes.ts`);
    a new published project or post is covered without a spec edit, and
    `tests/coverage-sync.test.ts` fails if enumeration drifts from disk.

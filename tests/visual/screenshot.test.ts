@@ -1,7 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { test } from "@chromatic-com/playwright";
-import { expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
 import { fitWindowToPage } from "../helpers/page-height";
@@ -14,7 +13,8 @@ import {
 // `pnpm reseed:visual` points this at a gitignored staging dir so a reseed
 // regenerates every baseline through this exact capture path WITHOUT touching
 // the committed set — promotion into tests/visual/baselines/ is a separate,
-// reviewed step (see scripts/reseed-visual.mjs). Unset in normal runs.
+// reviewed step (see scripts/reseed-visual.mjs). CI points it at an empty
+// folder to collect a pull request's pictures. Unset in normal runs.
 const BASELINE_DIR = process.env.VISUAL_BASELINE_DIR
   ? resolve(process.env.VISUAL_BASELINE_DIR)
   : join(process.cwd(), "tests/visual/baselines");
@@ -28,9 +28,7 @@ function ensureDirs() {
 }
 
 // Newly enumerated project/post routes with no baseline yet auto-seed on
-// first local run (see the !existsSync(baselinePath) branch below); CI skips
-// the pixelmatch diff entirely (see the process.env.CI branch) and relies on
-// Chromatic instead, so a missing baseline there is a non-issue. Sync (not
+// first local run (see the !existsSync(baselinePath) branch below). Sync (not
 // the async reader-based helper): Playwright transforms spec files to CJS,
 // where a top-level `await` throws at collect time.
 const ROUTES = [
@@ -170,12 +168,10 @@ for (const route of ROUTES) {
       );
     }
 
-    // In CI the pixelmatch baselines are untrustworthy — they're
-    // macOS-generated and Linux renders differently, so a local diff there only
-    // ever auto-seeds and passes (cost, no signal). Chromatic archives this same
-    // run and publishes a non-blocking cross-environment visual record, so skip
-    // the local diff and never auto-seed in CI.
-    if (process.env.CI) return;
+    // The committed baselines are macOS renders and Linux draws differently, so
+    // CI never compares with them. Its `pictures` job compares these pictures
+    // with the base branch's, drawn on the same kind of machine.
+    if (process.env.CI && !process.env.VISUAL_BASELINE_DIR) return;
 
     ensureDirs();
     const viewport = testInfo.project.name;
