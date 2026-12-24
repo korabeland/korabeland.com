@@ -29,3 +29,4 @@ Findings applied then rolled back because a verify check went red.
 
 - Final `pnpm verify && pnpm test`: pass | fail (details)
 - Browser specs run by name: {{specs, or "none: no applied fix touches page behaviour"}}
+- Screenshot tests run by name: {{pages, or "none: no applied fix can change a page's look"}}

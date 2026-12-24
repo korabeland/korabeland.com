@@ -127,10 +127,12 @@ remaining findings as escalations.
 
 Do these in order (details in `references/loop-details.md`):
 
-1. **Final gate:** `pnpm verify && pnpm test` on the final code, plus the browser
-   specs for any behaviour the applied fixes touch, by name. Must be green to open a
-   PR. GitHub's `verify-all` check is the whole run. If it fails on a change the loop
-   made, treat that change as behaviour-changing: revert it and escalate.
+1. **Final gate:** `pnpm verify && pnpm test` on the final code, plus, by name,
+   the browser specs for any behaviour the applied fixes touch and the screenshot tests
+   of any page whose look they can change. Must be green to open a PR. GitHub's
+   `verify-all` check is the whole run, but it does not compare pictures. If the final
+   gate or `verify-all` fails on a change the loop made, treat that change as
+   behaviour-changing: revert it and escalate.
 2. **Write the summary** from `assets/summary-template.md` to
    `docs/reviews/<YYYY-MM-DD>-<branch>-codex-loop.md`, then fold it into the fix
    commit (`git add` that file, `git commit --amend --no-edit`). The applied fixes

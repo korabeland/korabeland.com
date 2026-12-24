@@ -16,6 +16,9 @@ runs only the quick checks locally:
 - **Once, at the end (before writing the marker):** run the fast gate on the final
   code, plus the browser specs for any behaviour the applied fixes touch, by name, such
   as `DEV_PORT=4399 pnpm exec playwright test tests/e2e/shift.spec.ts --project=e2e`.
+  When a fix can change a page's look, also run that page's screenshot tests, such as
+  `DEV_PORT=4399 pnpm exec playwright test tests/visual/screenshot.test.ts -g "screenshot: /about"`:
+  GitHub takes the pictures without comparing them, so nothing later catches the shift.
   The PR must not open unless these are green.
 
 If GitHub's `verify-all` then fails on something the fast gate missed (an accessibility
