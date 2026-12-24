@@ -79,6 +79,22 @@ for (const width of [320, 390, 430]) {
   });
 }
 
+test("the header keeps its contact button above 680px and the home page takes it below", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const headerButton = page.locator("header.chrome .chrome-cta");
+  const homeButton = page.locator(".hero-contact .chrome-cta");
+
+  await page.setViewportSize({ width: 681, height: 844 });
+  await expect(headerButton).toBeVisible();
+  await expect(homeButton).toBeHidden();
+
+  await page.setViewportSize({ width: 680, height: 844 });
+  await expect(headerButton).toBeHidden();
+  await expect(homeButton).toBeVisible();
+});
+
 test("home contact button closes on Escape and on a tap outside it", async ({
   browser,
 }) => {
