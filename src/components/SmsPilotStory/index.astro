@@ -277,7 +277,8 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
   .timeline-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); margin-top: calc(-1 * var(--s-5)); }
   .timeline-stage { position: relative; display: grid; align-content: start; justify-items: center; gap: var(--s-2); text-align: center; }
   .stage-point { width: 12px; height: 12px; border: 2px solid var(--signal-edge); border-radius: 50%; background: var(--paper); }
-  .application-stage { padding-top: 3px; }
+  /* Stands in for the point the other two columns have, so all three headings line up. */
+  .application-stage { padding-top: calc(12px + var(--s-2)); }
   .timeline-stage h4 { margin: 0; color: var(--ink); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
   .timing { margin: 0; color: var(--ink-soft); font-size: 12px; line-height: 1.4; }
   .timeline-stage ul { display: grid; gap: var(--s-2); margin: var(--s-2) 0 0; padding: 0; list-style: none; color: var(--ink-soft); font-size: 12px; line-height: 1.45; }

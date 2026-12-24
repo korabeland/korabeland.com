@@ -111,7 +111,10 @@ afterAll(() => {
   for (const dir of scratchDirs) rmSync(dir, { recursive: true, force: true });
 });
 
-describe("check-base-freshness stale-base guard", () => {
+// Each test builds three git repositories with about a dozen git processes, so
+// its time is set by how fast the machine starts them: under 1s usually, 14.5s
+// once on a slow CI runner, which the 5s default read as a failure.
+describe("check-base-freshness stale-base guard", { timeout: 60_000 }, () => {
   it("passes when the base is within the threshold", () => {
     const { work } = makeScenario(1); // 1 behind, default threshold 10
     const { exitCode } = runGuard(work);
