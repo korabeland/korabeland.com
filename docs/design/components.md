@@ -946,10 +946,12 @@ call-volume strategy comparison, a static illustrative daily call efficiency
 dashboard layout sketch, and the Before/After effort comparison with
 tier application rates in the closing section. Lead Scoring has one
 illustrative cutoff dial. AI SMS Pilot has a vendor comparison, randomised
-holdout, and an illustrative sample conversation. The pilot page omits its
-status field and chip. Each story renders its full copy and a useful static
-figure before scripts enhance the controls. The test suite checks source-backed
-figures, keyboard use, phone and desktop width, both shifts, and scripts off.
+holdout, and an illustrative sample conversation. Two outlined links under its
+intro jump to the first two figures, and phones (680px and under) leave them
+out. The pilot page omits its status field and chip. Each story renders its full
+copy and a useful static figure before scripts enhance the controls. The test
+suite checks source-backed figures, keyboard use, phone and desktop width, both
+shifts, and scripts off.
 
 ---
 
