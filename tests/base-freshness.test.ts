@@ -142,6 +142,7 @@ function installHook(checkout: string): void {
 function commitWithHook(
   checkout: string,
   env: Record<string, string> = {},
+  file = "new.txt",
 ): { exitCode: number; pnpmCalls: string[] } {
   const dir = mkdtempSync(join(tmpdir(), "hook-pnpm-"));
   scratchDirs.push(dir);
@@ -154,8 +155,8 @@ function commitWithHook(
     { mode: 0o755 },
   );
 
-  writeFileSync(join(checkout, "new.txt"), "new\n");
-  git(checkout, "add", "new.txt");
+  writeFileSync(join(checkout, file), "new\n");
+  git(checkout, "add", file);
   let exitCode = 0;
   try {
     execFileSync("git", ["commit", "-m", "new"], {
@@ -232,11 +233,11 @@ describe("check-base-freshness stale-base guard", { timeout: 60_000 }, () => {
 // but nothing pointed git at the folder and git skips a hook file that is not
 // executable, so no commit was ever checked.
 describe("pre-commit hook", { timeout: 60_000 }, () => {
-  it("runs the project checks on a commit in the clone and in its worktrees", () => {
+  it("runs the project checks in every copy after one install in a worktree", () => {
     const { work } = makeScenario(0, HOOK_FILES);
-    installHook(work);
     const worktree = join(work, "..", "worktree");
     git(work, "worktree", "add", "-b", "second", worktree);
+    installHook(worktree);
 
     for (const checkout of [work, worktree]) {
       const { exitCode, pnpmCalls } = commitWithHook(checkout);
@@ -245,11 +246,25 @@ describe("pre-commit hook", { timeout: 60_000 }, () => {
     }
   });
 
-  it("refuses the commit when a check fails", () => {
+  it.each([
+    { failing: "verify", ran: ["verify"] },
+    { failing: "knip", ran: ["verify", "knip"] },
+  ])("refuses the commit when $failing fails", ({ failing, ran }) => {
     const { work } = makeScenario(0, HOOK_FILES);
     installHook(work);
-    const { exitCode } = commitWithHook(work, { FAILING_CHECK: "knip" });
+    const { exitCode, pnpmCalls } = commitWithHook(work, {
+      FAILING_CHECK: failing,
+    });
     expect(exitCode).not.toBe(0);
+    expect(pnpmCalls).toEqual(ran);
+  });
+
+  it("refuses a staged log before any check starts", () => {
+    const { work } = makeScenario(0, HOOK_FILES);
+    installHook(work);
+    const { exitCode, pnpmCalls } = commitWithHook(work, {}, "build.log");
+    expect(exitCode).not.toBe(0);
+    expect(pnpmCalls).toEqual([]);
   });
 
   it.skipIf(!HAS_TIMEOUT)(
@@ -264,4 +279,15 @@ describe("pre-commit hook", { timeout: 60_000 }, () => {
       expect(pnpmCalls).toEqual([]);
     },
   );
+
+  it("leaves an enclosing repository alone when installed from a copy without git", () => {
+    const { work } = makeScenario(0, HOOK_FILES);
+    const copy = join(work, "unpacked");
+    mkdirSync(copy);
+    cpSync(join(work, "package.json"), join(copy, "package.json"));
+    installHook(copy);
+    const { exitCode, pnpmCalls } = commitWithHook(work);
+    expect(exitCode).toBe(0);
+    expect(pnpmCalls).toEqual([]);
+  });
 });
