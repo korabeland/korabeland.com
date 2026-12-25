@@ -4,7 +4,7 @@ import { projectRoutesSync } from "../lib/collection-routes";
 // Intent: the approved plan for calmer pages asks that case studies, lab
 // write-ups, their figures and the colophon use only the text sizes DESIGN.md §3
 // names, nothing under 12px. One page once used 15 sizes, 12.5 and 13.5px among
-// them, and a chart shrank its labels to 6px on a phone.
+// them, and a chart drew its 12px labels at 10.5px to fit its column.
 const WRITE_UP_SIZES = [12, 13, 16, 17, 18, 20, 24, 32];
 
 for (const route of [
