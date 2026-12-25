@@ -304,7 +304,7 @@ the link in the page, so a screen reader hears the project's name first. It is
 drawn above the name, and below the outcome on phones.
 
 **OutcomeLine** (`ProjectLedger/OutcomeLine.astro`) is the outcome with its
-headline number in bold. [CaseStudy](#casestudy) uses it for its phone result.
+headline number in bold. [CaseStudy](#casestudy) uses it for the result under its intro.
 
 Each row has `slug`, `title`, `outcome`, and `href`, plus optional `status`
 (`"shipped"` or `"in-flight"`) and `statusLabel` fields. `status` sets the
@@ -406,8 +406,9 @@ column for everything else.
 Composes three sub-components below. Consumers: `work/[slug].astro`,
 `lab/[slug].astro`. Body content arrives via `<slot>` and the model via
 `<slot name="model">`, which runs as wide as the page. Work pages show a fact
-strip; Lab pages omit it. A short results strip follows when outcome metrics
-exist; the full outcome remains after the story.
+strip; Lab pages omit it. Before the story the result shows once: as the line
+under the intro when `result` is set, otherwise as a strip of the first two
+outcome metrics. The full outcome remains after the story.
 
 **Props**
 
@@ -419,12 +420,12 @@ exist; the full outcome remains after the story.
 | `facts` | `Fact[]` | `[]` | Feeds `FactStrip` when non-empty |
 | `heroImage` / `heroImageAlt` | `string` | `""` | Keystatic filename → `public/work/` variants via `hero-picture.ts` |
 | `fieldLog` | `LogEntry[]` | `[]` | Feeds `FieldLog` (renders section only if non-empty) |
-| `outcomeMetrics` | `Metric[]` | `[]` | Feeds `OutcomeMetrics` |
+| `outcomeMetrics` | `Metric[]` | `[]` | Feeds `OutcomeMetrics` after the story and, without a `result`, the short strip before it |
 | `reflection` | `string` | — | Reflection paragraph |
 | `nextProject` | `{ href, title }` | — | Next-in-category link (must stay in-category) |
 | `backHref` / `backLabel` | `string` | `/work` / `← All case studies` | Return link |
 | `eyebrowLabel` | `string` | `"Case study"` | Also used in "Next {eyebrowLabel}" |
-| `result` | `string` | — | The project's `outcome`. On phones it shows under the intro, the top spacing tightens, the next link gains an arrow, and the page ends with the contact links. Lab pages omit it |
+| `result` | `string` | — | The project's `outcome`. It shows under the intro at every width, tightens the top spacing and replaces the short results strip. On phones the next link also gains an arrow, and the page ends with the contact links. Lab pages omit it |
 
 **Motion** — a fixed reading-progress meter (motion budget moment #3), CSS
 scroll-driven via `@supports (animation-timeline: scroll())`; a static bar is the
@@ -436,7 +437,7 @@ track is `aria-hidden`. Prose targets generic `<p>/<h2>/<ul>/<blockquote>`.
 **Sub-components** (not used standalone):
 
 - **FactStrip** (`CaseStudy/FactStrip.astro`) — one hairline row per fact,
-  `facts: { label, value }[]`: Role, Team, Span and Result. The `.t-label` label
+  `facts: { label, value }[]`: Role, Team and Span. The `.t-label` label
   sits beside a body-text value at every width.
 - **OutcomeMetrics** (`CaseStudy/OutcomeMetrics.astro`) — bordered rows,
   `metrics: { value, label, provenance }[]`. **JS enhancement:** clean numeric
