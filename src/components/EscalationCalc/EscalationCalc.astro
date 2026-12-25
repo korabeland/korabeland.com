@@ -13,12 +13,9 @@ const presetLabel = (label: string) => label.replace(/\s*\(default\)$/, "");
   data-cloud-price={preset.cloudPricePerK}
   data-local-price={preset.localPricePerK}
 >
-  <figcaption>
-    <h2>Escalation break-even</h2>
-    <p class="lab-note">
-      All numbers below are illustrative until measured against real bills and
-      local power draw.
-    </p>
+  <figcaption class="lab-note">
+    All numbers below are illustrative until measured against real bills and
+    local power draw.
   </figcaption>
 
   <div class="lab-choices" role="group" aria-label="Job presets">
@@ -44,21 +41,18 @@ const presetLabel = (label: string) => label.replace(/\s*\(default\)$/, "");
     <SliderControl
       id="monitor-cost"
       label="Monitor cost per job"
-      unit="$"
       value={preset.monitorCost}
       boundKey="monitorCost"
     />
     <SliderControl
       id="takeover-rate"
       label="Takeover rate"
-      unit="0-1"
       value={preset.takeoverRate}
       boundKey="takeoverRate"
     />
     <SliderControl
       id="job-size"
       label="Job size"
-      unit="k tokens"
       value={preset.jobSizeKTokens}
       boundKey="jobSizeKTokens"
     />
@@ -78,9 +72,15 @@ const presetLabel = (label: string) => label.replace(/\s*\(default\)$/, "");
 </figure>
 
 <script>
-  import { cloudCost, hybridCost, isHybridWinner } from "./logic";
-
-  const fmt = (n: number) => `$${n.toFixed(2)}`;
+  import {
+    cloudCost,
+    formatDollars,
+    formatPercent,
+    formatTokens,
+    hybridCost,
+    isHybridWinner,
+    verdictText,
+  } from "./logic";
 
   for (const calc of document.querySelectorAll<HTMLElement>(
     "[data-escalation-calc]",
@@ -95,15 +95,6 @@ const presetLabel = (label: string) => label.replace(/\s*\(default\)$/, "");
     const hybridBar = calc.querySelector<HTMLElement>("[data-hybrid-bar]");
     const alertEl = calc.querySelector<HTMLElement>("[data-verdict-alert]");
     const verdictEl = calc.querySelector<HTMLElement>("[data-verdict]");
-    const monitorOut = calc.querySelector<HTMLElement>(
-      '[data-slider-value="monitor-cost"]',
-    );
-    const takeoverOut = calc.querySelector<HTMLElement>(
-      '[data-slider-value="takeover-rate"]',
-    );
-    const jobSizeOut = calc.querySelector<HTMLElement>(
-      '[data-slider-value="job-size"]',
-    );
     const presetButtons = Array.from(
       calc.querySelectorAll<HTMLButtonElement>("[data-preset]"),
     );
@@ -132,6 +123,13 @@ const presetLabel = (label: string) => label.replace(/\s*\(default\)$/, "");
       btn.disabled = false;
     }
 
+    // A screen reader reads aria-valuetext in place of the raw slider number.
+    const showValue = (slider: HTMLInputElement, text: string) => {
+      const output = calc.querySelector(`[data-slider-value="${slider.id}"]`);
+      if (output) output.textContent = text;
+      slider.setAttribute("aria-valuetext", text);
+    };
+
     const update = () => {
       const monitorCost = Number(monitorSlider.value);
       const takeoverRate = Number(takeoverSlider.value);
@@ -148,21 +146,19 @@ const presetLabel = (label: string) => label.replace(/\s*\(default\)$/, "");
       const state = hybridWins ? "hybrid" : "cloud";
       const maxCost = Math.max(cloud, hybrid, 0.01);
 
-      if (monitorOut) monitorOut.textContent = fmt(monitorCost);
-      if (takeoverOut) takeoverOut.textContent = `${Math.round(takeoverRate * 100)}%`;
-      if (jobSizeOut) jobSizeOut.textContent = `${jobSizeKTokens} k`;
+      showValue(monitorSlider, formatDollars(monitorCost));
+      showValue(takeoverSlider, formatPercent(takeoverRate));
+      showValue(jobSizeSlider, formatTokens(jobSizeKTokens));
 
-      cloudEl.textContent = fmt(cloud);
-      hybridEl.textContent = fmt(hybrid);
+      cloudEl.textContent = formatDollars(cloud);
+      hybridEl.textContent = formatDollars(hybrid);
       if (cloudBar) cloudBar.style.width = `${Math.round((cloud / maxCost) * 100)}%`;
       if (hybridBar) {
         hybridBar.style.width = `${Math.round((hybrid / maxCost) * 100)}%`;
         hybridBar.dataset.state = state;
       }
       if (alertEl) alertEl.dataset.state = state;
-      verdictEl.textContent = hybridWins
-        ? `local plus monitor wins by ${fmt(Math.max(0, cloud - hybrid))}`
-        : "send it to the cloud";
+      verdictEl.textContent = verdictText(hybrid, cloud);
     };
 
     const syncPresetState = () => {
@@ -202,10 +198,6 @@ const presetLabel = (label: string) => label.replace(/\s*\(default\)$/, "");
 </script>
 
 <style>
-  .escalation-calc figcaption {
-    display: grid;
-    gap: var(--s-2);
-  }
   .sliders {
     display: grid;
     gap: var(--s-4);

@@ -51,9 +51,6 @@ export interface ModelLaneSummary {
 }
 
 export interface TimelineSummary {
-  totalEvents: number;
-  mergedCount: number;
-  notMergedCount: number;
   earliestStartMinute: number;
   latestEndMinute: number;
   wallClockSpanMinutes: number;
@@ -101,9 +98,6 @@ export function summarizeTimeline(
 
   if (orderedEvents.length === 0) {
     return {
-      totalEvents: 0,
-      mergedCount: 0,
-      notMergedCount: 0,
       earliestStartMinute: 0,
       latestEndMinute: 0,
       wallClockSpanMinutes: 0,
@@ -113,14 +107,10 @@ export function summarizeTimeline(
     };
   }
 
-  let mergedCount = 0;
   let earliestStartMinute = orderedEvents[0].startMinute;
   let latestEndMinute = orderedEvents[0].endMinute;
 
   for (const event of orderedEvents) {
-    if (event.merged) {
-      mergedCount += 1;
-    }
     if (event.startMinute < earliestStartMinute) {
       earliestStartMinute = event.startMinute;
     }
@@ -136,9 +126,6 @@ export function summarizeTimeline(
   }
 
   return {
-    totalEvents: orderedEvents.length,
-    mergedCount,
-    notMergedCount: orderedEvents.length - mergedCount,
     earliestStartMinute,
     latestEndMinute,
     wallClockSpanMinutes: latestEndMinute - earliestStartMinute,

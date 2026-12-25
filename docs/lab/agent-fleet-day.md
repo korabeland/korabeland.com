@@ -22,15 +22,14 @@ All expected values below come directly from `src/components/AgentFleetDay/day.j
 ### Top-level metadata
 
 - `illustrative`: `true`
-- `note`: `"Illustrative example: how one plain-English goal splits across three basic subscriptions (with a small Qwen local Mac note) before human review and merge."`
+- `note`: `"This is an example day, not a real log."` The page says this once, above the timeline.
 
 ### Totals
 
+The timeline uses these to place each bar. The page does not print them.
+
 | Metric | Value | Notes |
 | --- | ---: | --- |
-| `totalEvents` | 6 | Illustrative fan-out walkthrough (`9:00 AM` to `9:55 AM`) |
-| `mergedCount` | 1 | Final step (`Review and merge`) |
-| `notMergedCount` | 5 | Framing, planning/coding, second look/build, docs/visuals, and small tests |
 | `earliestStartMinute` | 540 | `9:00 AM` |
 | `latestEndMinute` | 595 | `9:55 AM` |
 | `wallClockSpanMinutes` | 55 | `595 - 540` |
@@ -57,6 +56,8 @@ All expected values below come directly from `src/components/AgentFleetDay/day.j
 
 ### Ordered events
 
+Each step shows who takes over next, such as `Handoff: Codex`. The last step shows `Merged` instead.
+
 | Step | Label | Lane (`model`) | Start | End | Handoff | Merged |
 | ---: | --- | --- | ---: | ---: | --- | --- |
 | 1 | `Frame goal and interview` | `you` | 540 (`9:00 AM`) | 550 (`9:10 AM`) | `claude` | `false` |
@@ -72,13 +73,11 @@ Checked against `VOICE.md`, `STYLE.md`, `AUDIENCE.md`, cross-family Claude edit 
 
 ---
 
-**Eyebrow:** lab · walkthrough
-
-**Title:** A day in my agent fleet
+**Title (once, above the lead):** A day in my agent fleet
 
 **Lead:** My background is in operations and customer experience, not software engineering. I run a small team of AI agents across three basic subscriptions: framing goals in plain English, breaking work into small reviewable steps, and pairing model families to catch errors before anything ships.
 
-**Diagram caption:** An illustrative view of how one plain-English goal splits across three basic subscriptions, then returns to me to review and merge (publish live).
+**Diagram caption:** How one plain-English goal splits across three basic subscriptions, then returns to me to review and merge (publish live).
 
 **How I work with AI (for now)**
 

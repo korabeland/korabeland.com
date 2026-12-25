@@ -18,9 +18,14 @@ for (const width of [375, 1280]) {
           name: "A day in my agent fleet",
         }),
       ).toBeVisible();
-      await expect(page.locator("[data-fleet-day-root] h2")).toHaveText(
-        "A day in my agent fleet",
-      );
+      // Source: the owner's request that each page says its title once.
+      await expect(
+        page.getByRole("heading", { name: "A day in my agent fleet" }),
+      ).toHaveCount(1);
+      // Without this note, readers could take the day for a real log.
+      await expect(
+        page.getByText("This is an example day, not a real log."),
+      ).toBeVisible();
 
       const text = await page.innerText("body");
       expect(text).not.toContain("—");

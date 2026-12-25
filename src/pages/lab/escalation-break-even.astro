@@ -41,7 +41,7 @@ const jsonLd = {
       base="/lab/escalation-break-even/routing"
       height={531}
       stacked={{ width: 900, height: 1912 }}
-      caption="Routing flow · one job, local model, cheap monitor, two outcomes"
+      caption="Routing flow: one job, local model, cheap monitor, two outcomes"
       alt="Flow diagram showing a job with a given token size running first on a local model with low compute cost, then checked by a cheap monitor for loops or failures. On pass, it finishes locally with local plus monitor cost only. When flagged, it escalates to the cloud and adds the full cloud takeover cost."
     />
 
@@ -61,7 +61,7 @@ const jsonLd = {
         more than skipping local altogether, because you paid twice.
       </p>
       <p>
-        The default preset models a single test file at 100 thousand tokens, a
+        The default preset models a single test file at 100,000 tokens, a
         $0.05 monitor check, and a 30% takeover rate. At those illustrative
         rates, the hybrid path costs $0.25 instead of $0.60. Push the takeover
         rate up to 90% and the verdict flips to the cloud.

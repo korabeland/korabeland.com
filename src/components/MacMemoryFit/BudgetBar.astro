@@ -87,12 +87,12 @@ const limitPct = isOverflow ? pct(Math.max(0, totalRamGb)) : undefined;
 ---
 
 <div class="budget-bar" data-budget-bar data-fit={fit}>
-  <div class="bar-header">
-    <span class="model-name">{modelName}</span>
-    <span class="fit-chip" data-fit-label>{fit}</span>
-  </div>
+  <div class="bar-summary" aria-live="polite" aria-atomic="true">
+    <div class="bar-header">
+      <span class="model-name">{modelName}</span>
+      <span class="fit-chip" data-fit-label>{fit}</span>
+    </div>
 
-  <div class="bar-frame">
     <div class="bar-track" aria-hidden="true">
       {
         drawnSegments.map((seg) => (
@@ -115,6 +115,11 @@ const limitPct = isOverflow ? pct(Math.max(0, totalRamGb)) : undefined;
         )
       }
     </div>
+
+    <p class="readout">
+      <span>Total: <strong data-total>{fmt(totalGb)} GB</strong> of <span data-total-ram>{fmt(totalRamGb)} GB</span></span>
+      <span>Headroom: <strong data-headroom>{fmt(headroomGb)} GB</strong></span>
+    </p>
   </div>
 
   <dl class="legend">
@@ -135,24 +140,15 @@ const limitPct = isOverflow ? pct(Math.max(0, totalRamGb)) : undefined;
     }
   </dl>
 
-  <div class="readout" aria-live="polite" aria-atomic="true">
-    <p>
-      Total: <strong>{fmt(totalGb)} GB</strong> of {fmt(totalRamGb)} GB ·
-      Headroom: <strong>{fmt(headroomGb)} GB</strong> ·
-      Fit: <strong>{fit}</strong>
-    </p>
-  </div>
-
   <p class="note">All figures are approximate estimates, not live measurements.</p>
 </div>
 
 <style>
-  .budget-bar {
+  .budget-bar,
+  .bar-summary {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s-4);
-    padding-block: var(--s-5);
-    border-block: 1px solid var(--rule);
   }
 
   .bar-header {
@@ -180,10 +176,6 @@ const limitPct = isOverflow ? pct(Math.max(0, totalRamGb)) : undefined;
     border-color: var(--signal-edge);
     background: var(--signal);
     color: var(--on-signal);
-  }
-
-  .bar-frame {
-    position: relative;
   }
 
   .bar-track {
@@ -273,13 +265,13 @@ const limitPct = isOverflow ? pct(Math.max(0, totalRamGb)) : undefined;
   }
 
   .readout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+    margin: 0;
     font-size: 16px;
     font-variant-numeric: tabular-nums;
     color: var(--ink-soft);
-  }
-
-  .readout p {
-    margin: 0;
   }
 
   .readout strong {
@@ -291,6 +283,17 @@ const limitPct = isOverflow ? pct(Math.max(0, totalRamGb)) : undefined;
     margin: 0;
     font-size: 15px;
     color: var(--ink-soft);
+  }
+
+  /* The summary stays on screen above the model list, so it takes less of a phone. */
+  @media (max-width: 680px) {
+    .bar-summary {
+      gap: var(--s-2);
+    }
+
+    .bar-track {
+      height: 28px;
+    }
   }
 
   /* Forced colors repaints every fill alike, so outlines keep the parts apart. */
