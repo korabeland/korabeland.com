@@ -2,8 +2,9 @@
 // CaseStudy/index.astro: the case-study page. A large title at the page's left
 // edge, then the project's working model where it has one (the `model` slot, as
 // wide as the page), then one centred reading column that holds everything else:
-// the facts (work only), the short results, the story, the complete outcome
-// metrics, the field log and the reflection.
+// the facts (work only), the story, the complete outcome metrics, the field log
+// and the reflection. Before the story the result shows once, as the line under
+// the intro or, without one, as a short strip above the story.
 // Motion moment 3 of 3: reading-progress meter, CSS scroll-driven, guarded
 // by @supports + prefers-reduced-motion. See DESIGN.md §4 and §9.
 
@@ -47,9 +48,10 @@ interface Props {
   backLabel?: string;
   eyebrowLabel?: string;
   seriesLabel?: string;
-  /** The project's one-line result. Work pages pass it, and phones then show
-   *  it under the intro, start the page higher, point an arrow at the next case
-   *  study and end with contact links. Lab projects omit it. */
+  /** The project's one-line result. Work pages pass it: it shows under the
+   *  intro, the page starts higher, and the short results strip stays out.
+   *  Phones also point an arrow at the next case study and end with contact
+   *  links. Lab projects omit it. */
   result?: string;
 }
 
@@ -129,7 +131,7 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
 
   {facts.length > 0 && <FactStrip facts={facts} />}
 
-  {outcomeMetrics.length > 0 && (
+  {!result && outcomeMetrics.length > 0 && (
     <section class="results-strip" aria-labelledby="results-heading">
       <h2 id="results-heading" class="t-label">Results at a glance</h2>
       <ul>
@@ -319,6 +321,25 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
     margin: 0;
   }
 
+  /* The top closes up by 48px, so the working model still starts on the first
+     screen with the result above it. */
+  .return--result {
+    margin-top: calc(-1 * var(--s-3));
+    padding-top: 0;
+  }
+  .head--result {
+    padding-top: calc(var(--s-6) - var(--s-3));
+  }
+  .head-result {
+    max-width: var(--w-prose);
+    margin: var(--s-4) 0 0;
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--rule);
+    font-size: 18px;
+    line-height: 1.42;
+    color: var(--ink-soft);
+  }
+
   .head-image {
     width: 100%;
     max-height: 420px;
@@ -422,7 +443,6 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
     border-bottom-color: var(--signal-edge);
   }
 
-  .head-result,
   .next-arrow,
   .case-contact {
     display: none;
@@ -449,25 +469,6 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
     }
     .results-strip ul {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    /* The top closes up by 48px, so the working model still starts on the
-       first screen of a phone with the result above it. */
-    .return--result {
-      margin-top: calc(-1 * var(--s-3));
-      padding-top: 0;
-    }
-    .head--result {
-      padding-top: calc(var(--s-6) - var(--s-3));
-    }
-    .head-result {
-      display: block;
-      margin: var(--s-4) 0 0;
-      padding-top: var(--s-3);
-      border-top: 1px solid var(--rule);
-      font-size: 18px;
-      line-height: 1.42;
-      color: var(--ink-soft);
     }
 
     .next-arrow {
