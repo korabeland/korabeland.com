@@ -3,10 +3,9 @@
 // and the styles for the .tool-prose sections a page slots in.
 interface Props {
   title: string;
-  eyebrow?: string;
 }
 
-const { title, eyebrow = "Lab · interactive tool" } = Astro.props;
+const { title } = Astro.props;
 // The balanced heading would otherwise break "break-even" at its hyphen.
 const titleParts = title.split(/(\S+-\S+)/);
 ---
@@ -15,7 +14,6 @@ const titleParts = title.split(/(\S+-\S+)/);
   <a class="t-label back-link" href="/lab">← Back to the lab</a>
 
   <header class="tool-head">
-    <p class="t-label tool-eyebrow">{eyebrow}</p>
     <h1 class="t-display tool-title">{titleParts.map((part) => part.includes("-") ? <span class="unbroken">{part}</span> : part)}</h1>
     <p class="tool-lead"><slot name="lead" /></p>
   </header>
@@ -48,9 +46,6 @@ const titleParts = title.split(/(\S+-\S+)/);
   .tool-head {
     display: grid;
     gap: var(--s-3);
-  }
-  .tool-eyebrow {
-    margin: 0;
   }
   .tool-title {
     margin: 0;

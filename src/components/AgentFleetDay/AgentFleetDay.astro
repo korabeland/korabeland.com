@@ -1,6 +1,5 @@
 ---
 import "../LabToolPage/lab-controls.css";
-import DaySummary from "./DaySummary.astro";
 import JobRow from "./JobRow.astro";
 import ModelFilter from "./ModelFilter.astro";
 import {
@@ -20,13 +19,8 @@ const percent = (minutes: number) =>
   `${(minutes / summary.wallClockSpanMinutes) * 100}%`;
 ---
 
-<section class="fleet-day lab-panel" data-fleet-day-root>
-  <header class="fleet-day-header">
-    <h2>A day in my agent fleet</h2>
-    {fleetDay.illustrative && (
-      <p class="lab-note">{fleetDay.note}</p>
-    )}
-  </header>
+<section class="fleet-day lab-panel" aria-label="Timeline of the day" data-fleet-day-root>
+  {fleetDay.illustrative && <p class="lab-note">{fleetDay.note}</p>}
 
   <ModelFilter />
 
@@ -42,7 +36,7 @@ const percent = (minutes: number) =>
     </p>
     {lanes.map((lane) => (
       <section class="lane" data-lane={lane.model}>
-        <h3>{lane.displayName}</h3>
+        <h2>{lane.displayName}</h2>
         {/* The job rows below say the same in text, so the drawing is hidden from screen readers. */}
         <div class="lane-track" aria-hidden="true">
           {lane.events.map((event) => (
@@ -66,8 +60,6 @@ const percent = (minutes: number) =>
       </section>
     ))}
   </div>
-
-  <DaySummary summary={summary} />
 </section>
 
 <script>
@@ -93,20 +85,13 @@ const percent = (minutes: number) =>
 </script>
 
 <style>
-  .fleet-day-header {
-    display: grid;
-    gap: var(--s-2);
-  }
-
-  .fleet-day h3,
   .fleet-day-key,
   .fleet-day-axis {
     margin: 0;
   }
 
-  .fleet-day h3 {
+  .fleet-day h2 {
     font-size: 18px;
-    font-weight: 800;
   }
 
   .fleet-day-key {

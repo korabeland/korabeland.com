@@ -65,17 +65,11 @@ const groups = ["best", "chat", "small"] as const;
 ---
 
 <section class="mac-memory-fit lab-panel" data-mac-memory-fit>
-  <div class="intro">
-    <p class="how-to-use lab-note">
-      Choose whether your computer shares memory (Apple Silicon Mac) or keeps graphics memory separate
-      (Windows or Linux PC). Then enter your memory in gigabytes (GB), or tap a quick pick. Your
-      recommendations update below, starting with a default pick.
-    </p>
-    <p class="estimate-note lab-note">
-      All figures are approximate estimates, not live measurements from your device. Real usage shifts
-      with your operating system, open apps, local runner, and model design.
-    </p>
-  </div>
+  <p class="lab-note">
+    Choose whether your computer shares memory (Apple Silicon Mac) or keeps graphics memory separate
+    (Windows or Linux PC). Then enter your memory in gigabytes (GB), or tap a quick pick. Your
+    recommendations update below, starting with a default pick.
+  </p>
 
   <div class="device-inputs">
     <div class="lab-field">
@@ -120,78 +114,77 @@ const groups = ["best", "chat", "small"] as const;
     </div>
   </div>
 
-  <BudgetBar
-    totalRamGb={initialRamGb}
-    reserveGb={initialFit.reserve}
-    weightsGb={initialFit.weights}
-    cacheGb={initialFit.cache}
-    totalGb={initialFit.total}
-    headroomGb={initialFit.headroom}
-    fit={initialFit.fit}
-    modelName={models.find((m) => m.id === initialModelId)?.label ?? ""}
-  />
+  <div class="results">
+    <BudgetBar
+      totalRamGb={initialRamGb}
+      reserveGb={initialFit.reserve}
+      weightsGb={initialFit.weights}
+      cacheGb={initialFit.cache}
+      totalGb={initialFit.total}
+      headroomGb={initialFit.headroom}
+      fit={initialFit.fit}
+      modelName={models.find((m) => m.id === initialModelId)?.label ?? ""}
+    />
 
-  <p class="lab-note">
-    Newer architectures with sliding-window attention, linear attention, or Mixture-of-Experts KV sharing
-    can use less cache than the standard full-attention formula predicts.
-  </p>
+    <div class="tabs">
+      <div class="tab-list" role="tablist" aria-label="Model categories">
+        {
+          groups.map((group) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${group}`}
+              aria-selected={group === "best"}
+              aria-controls={`panel-${group}`}
+              disabled
+            >
+              {tabLabels[group]}
+            </button>
+          ))
+        }
+      </div>
 
-  <div class="tabs">
-    <div class="tab-list" role="tablist" aria-label="Model categories">
-      {
-        groups.map((group) => (
-          <button
-            type="button"
-            role="tab"
-            id={`tab-${group}`}
-            aria-selected={group === "best"}
-            aria-controls={`panel-${group}`}
-            disabled
-          >
-            {tabLabels[group]}
-          </button>
-        ))
-      }
-    </div>
+      <div class="panels">
+        {
+          groups.map((group) => (
+            <div
+              role="tabpanel"
+              id={`panel-${group}`}
+              aria-labelledby={`tab-${group}`}
+              hidden={group !== "best"}
+            >
+              <ul class="model-list">
+                {groupedModels[group].map((model) => {
+                  const fit = computeFit(initialDeviceType, initialRamGb, model.id);
+                  if (!fit) return null;
 
-    <div class="panels">
-      {
-        groups.map((group) => (
-          <div
-            role="tabpanel"
-            id={`panel-${group}`}
-            aria-labelledby={`tab-${group}`}
-            hidden={group !== "best"}
-          >
-            <ul class="model-list">
-              {groupedModels[group].map((model) => {
-                const fit = computeFit(initialDeviceType, initialRamGb, model.id);
-                if (!fit) return null;
-
-                return (
-                  <li>
-                    <label class="model-row">
-                      <input
-                        type="radio"
-                        name="selectedModel"
-                        value={model.id}
-                        checked={model.id === initialModelId}
-                        disabled
-                      />
-                      <span class="model-name">{model.label}</span>
-                      <span class="model-speed">{model.speed}</span>
-                      <span class="model-note">{model.note}</span>
-                      <span class="model-memory">~{fit.total.toFixed(1)} GB</span>
-                      <span class="model-fit" data-fit-label>{fit.fit}</span>
-                      <code class="model-command">{model.command}</code>
-                    </label>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))
-      }
+                  return (
+                    <li>
+                      <label class="model-row">
+                        <input
+                          type="radio"
+                          name="selectedModel"
+                          value={model.id}
+                          checked={model.id === initialModelId}
+                          disabled
+                        />
+                        <span class="model-name">{model.label}</span>
+                        <span class="model-speed">{model.speed}</span>
+                        <span class="model-note">{model.note}</span>
+                        <span class="model-memory">~{fit.total.toFixed(1)} GB</span>
+                        <span class="model-fit" data-fit-label>{fit.fit}</span>
+                        {model.command.startsWith("ollama ")
+                          ? <code class="model-command">{model.command}</code>
+                          : <span class="model-command">{model.command}</span>}
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
     </div>
   </div>
 
@@ -350,9 +343,9 @@ const groups = ["best", "chat", "small"] as const;
       }
 
       // Update the readout.
-      const readout = bar.querySelector<HTMLElement>(".readout p");
-      if (readout) {
-        readout.innerHTML = `Total: <strong>${fmt(total)} GB</strong> of ${fmt(ramGb)} GB · Headroom: <strong>${fmt(headroom)} GB</strong> · Fit: <strong>${fit}</strong>`;
+      for (const [name, gb] of [["total", total], ["total-ram", ramGb], ["headroom", headroom]] as const) {
+        const value = bar.querySelector(`[data-${name}]`);
+        if (value) value.textContent = `${fmt(gb)} GB`;
       }
 
       // Update the model name and fit chip.
@@ -519,11 +512,6 @@ const groups = ["best", "chat", "small"] as const;
 </script>
 
 <style>
-  .intro {
-    display: grid;
-    gap: var(--s-3);
-  }
-
   .device-inputs {
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
@@ -555,9 +543,41 @@ const groups = ["best", "chat", "small"] as const;
   }
 
   /* Results shown for the last valid memory value stay visible but read as stale. */
-  [data-memory-invalid] .tabs,
-  [data-memory-invalid] :global([data-budget-bar]) {
+  [data-memory-invalid] .results {
     opacity: 0.5;
+  }
+
+  /* A flex column, because a sticky grid item cannot leave its own row. The bar
+     wrapper steps aside so its summary can stay up for the whole model list. */
+  .results {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+
+  .results > :global([data-budget-bar]) {
+    display: contents;
+  }
+
+  .results :global(.bar-summary) {
+    padding-block: var(--s-4);
+    border-block: 1px solid var(--rule);
+    background: var(--paper-2);
+  }
+
+  /* A short screen, such as a phone on its side, has no room to spare for it. */
+  @media (min-height: 600px) {
+    .results :global(.bar-summary) {
+      position: sticky;
+      top: var(--chrome-height);
+      z-index: 1;
+    }
+
+    /* Keeps a focused control out from under the summary. */
+    .tab-list button,
+    .model-row input {
+      scroll-margin-top: 200px;
+    }
   }
 
   .tabs {
@@ -655,6 +675,11 @@ const groups = ["best", "chat", "small"] as const;
     text-align: right;
   }
 
+  /* The summary above already gives the fit of the chosen model. */
+  .model-row:has(input:checked) .model-fit {
+    display: none;
+  }
+
   .model-speed {
     grid-area: 2 / 2;
   }
@@ -666,9 +691,12 @@ const groups = ["best", "chat", "small"] as const;
   .model-command {
     grid-area: 4 / 2 / auto / -1;
     justify-self: start;
+    overflow-wrap: anywhere;
+  }
+
+  code.model-command {
     font-family: var(--font-code);
     font-size: 14px;
-    overflow-wrap: anywhere;
   }
 
   @media (max-width: 680px) {

@@ -56,36 +56,6 @@ describe("models", () => {
     ]);
   });
 
-  it("has the correct speed tags", () => {
-    const speeds = models.map((m) => m.speed);
-    expect(speeds).toEqual([
-      "Fast · sparse (MoE)",
-      "Strong balance",
-      "Fast · sparse",
-      "Slower · stronger on code",
-      "High-end dense",
-      "Balanced speed",
-      "Fast everyday chat",
-      "Very fast light tasks",
-      "Voice-to-text (~2 GB)",
-    ]);
-  });
-
-  it("has the correct notes", () => {
-    const notes = models.map((m) => m.note);
-    expect(notes).toEqual([
-      "My daily 48 GB pick",
-      "48 GB coding option",
-      "48 GB experiment",
-      "Better coding in my tests",
-      "Next memory tier",
-      "Also powers Google Eloquent",
-      "Tested on smaller budgets",
-      "Tested on smaller budgets",
-      "25 languages · local dictation",
-    ]);
-  });
-
   it("has the correct weightsGb values", () => {
     const weights = models.map((m) => m.weightsGb);
     expect(weights).toEqual([21.0, 17.5, 16.0, 20.0, 33.0, 7.5, 5.8, 2.8, 2.0]);
@@ -107,7 +77,7 @@ describe("models", () => {
       "ollama run gemma4:12b",
       "ollama run qwen3.5:9b",
       "ollama run qwen3.5:4b",
-      "Parakeet / Parrot / Eloquent",
+      "Parakeet, Parrot or Eloquent",
     ]);
   });
 

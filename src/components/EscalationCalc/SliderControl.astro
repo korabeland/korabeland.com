@@ -1,27 +1,28 @@
 ---
 import { sliderBounds } from "./data";
+import { formatDollars, formatPercent, formatTokens } from "./logic";
+
+const formats = {
+  monitorCost: formatDollars,
+  takeoverRate: formatPercent,
+  jobSizeKTokens: formatTokens,
+};
 
 interface Props {
   id: string;
   label: string;
-  unit: string;
   value: number;
-  boundKey: keyof typeof sliderBounds;
+  boundKey: keyof typeof formats;
 }
 
-const { id, label, unit, value, boundKey } = Astro.props;
+const { id, label, value, boundKey } = Astro.props;
 const bounds = sliderBounds[boundKey];
-const displayValue =
-  boundKey === "monitorCost"
-    ? `$${value.toFixed(2)}`
-    : boundKey === "takeoverRate"
-      ? `${Math.round(value * 100)}%`
-      : `${value} k`;
+const displayValue = formats[boundKey](value);
 ---
 
 <div class="slider-field">
   <div class="slider-head">
-    <label for={id}>{label} <span class="slider-unit">({unit})</span></label>
+    <label for={id}>{label}</label>
     <output for={id} data-slider-value={id}>{displayValue}</output>
   </div>
   <input
@@ -33,6 +34,7 @@ const displayValue =
     max={bounds.max}
     step={bounds.step}
     value={value}
+    aria-valuetext={displayValue}
   />
 </div>
 
@@ -46,11 +48,6 @@ const displayValue =
     align-items: baseline;
     gap: var(--s-3);
     font-weight: 700;
-  }
-  .slider-unit {
-    font-size: 15px;
-    font-weight: 400;
-    color: var(--ink-soft);
   }
   output {
     font-size: 18px;

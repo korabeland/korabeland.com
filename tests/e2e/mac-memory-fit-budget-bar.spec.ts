@@ -116,6 +116,37 @@ test("shows the recommended row after a memory change made from another tab", as
   await expect(pick).toHaveAttribute("value", pickAt64 ?? "");
 });
 
+// Source: the owner's request to keep the memory bar beside the model choice that
+// changes it. Without it, the last model on a phone sits 1,300px below the bar.
+for (const width of [375, 1280]) {
+  test(`keeps the memory bar in sight while models are chosen at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto("/lab/will-it-fit");
+    const summary = page.locator("[data-budget-bar] .bar-summary");
+    // What is painted there, because the laptop header can cover a bar that is on screen.
+    const uncovered = (el: Element) => {
+      const { left, top } = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(left + 4, top + 4));
+    };
+    const rows = page.locator(
+      '[role="tabpanel"]:not([hidden]) .model-row input',
+    );
+
+    await rows.last().check();
+    await expect(summary).toContainText("Gemma 4 31B (dense, 8-bit)");
+    expect(await summary.evaluate(uncovered)).toBe(true);
+
+    // Arrow keys move up the list, where the bar could hide the focused model.
+    for (let i = (await rows.count()) - 2; i >= 0; i--) {
+      await page.keyboard.press("ArrowUp");
+      await expect(rows.nth(i)).toBeFocused();
+      expect(await rows.nth(i).evaluate(uncovered)).toBe(true);
+    }
+  });
+}
+
 // Source: the owner's choice that the quick pick matching the memory value looks selected.
 test("marks only the quick pick that matches the memory value", async ({
   page,

@@ -6,6 +6,7 @@ import {
   hybridCost,
   isHybridWinner,
   localCost,
+  verdictText,
 } from "../src/components/EscalationCalc/logic";
 
 describe("Escalation break-even calculator", () => {
@@ -157,6 +158,25 @@ describe("Escalation break-even calculator", () => {
       const cloud = cloudCost(100, 0.006);
       const hybrid = hybridCost(100, 0.006, 0.0002, 0.41, 0.3);
       expect(isHybridWinner(hybrid, cloud)).toBe(false);
+    });
+  });
+
+  // Source: the owner's request for a plain result whose amount matches the prices shown.
+  describe("verdictText", () => {
+    it("gives the gap between the two prices as they are shown", () => {
+      // 10,000 tokens, monitor $0.12, takeover 55%: shown as $0.06 and $0.15, but
+      // the unrounded gap of $0.095 would read as $0.10.
+      const cloud = cloudCost(10, 0.006);
+      const hybrid = hybridCost(10, 0.006, 0.0002, 0.12, 0.55);
+      expect(verdictText(hybrid, cloud)).toBe("Cloud only is $0.09 cheaper");
+    });
+
+    it("calls a gap too small to show a tie, in the words and the colors", () => {
+      // Takeover 89%: hybrid is $0.604 against $0.600, and both show as $0.60.
+      const cloud = cloudCost(100, 0.006);
+      const hybrid = hybridCost(100, 0.006, 0.0002, 0.05, 0.89);
+      expect(verdictText(hybrid, cloud)).toBe("Both cost the same");
+      expect(isHybridWinner(hybrid, cloud)).toBe(true);
     });
   });
 });
