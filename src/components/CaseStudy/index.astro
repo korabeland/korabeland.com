@@ -191,6 +191,7 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
     width: min(100% - 2 * var(--s-4), var(--w-prose));
     margin-inline: auto;
     --prose-size: 20px;
+    --prose-code-size: 18px;
     --prose-ink: var(--ink);
   }
 
@@ -315,7 +316,7 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
 
   .head-subtitle {
     font-weight: 500;
-    font-size: clamp(18px, 1.6vw, 23px);
+    font-size: 20px;
     line-height: 1.42;
     max-width: var(--w-prose);
     margin: 0;
@@ -358,7 +359,8 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
 
   /* A figure's words are smaller and quieter than the story around it. */
   .prose :global(figure) {
-    --prose-size: 17px;
+    --prose-size: 16px;
+    --prose-code-size: 13px;
     --prose-ink: var(--ink-soft);
   }
 
@@ -371,7 +373,7 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
   }
   .prose :global(h2) {
     font-weight: 800;
-    font-size: clamp(26px, 3.4vw, 34px);
+    font-size: 32px;
     line-height: 1.12;
     letter-spacing: -0.025em;
     text-wrap: balance;
@@ -387,7 +389,7 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
   }
   .prose :global(blockquote) {
     font-style: italic;
-    font-size: 23px;
+    font-size: 24px;
     line-height: 1.42;
     margin: var(--s-6) 0;
     padding-left: var(--s-5);
@@ -401,9 +403,12 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
   .prose :global(ul li) {
     padding-block: var(--s-2);
     border-bottom: 1px solid var(--rule);
-    font-size: calc(var(--prose-size) - 1px);
+    font-size: var(--prose-size);
     line-height: 1.6;
     color: var(--prose-ink);
+  }
+  .prose :global(code) {
+    font-size: var(--prose-code-size);
   }
 
   .outcome,
@@ -459,6 +464,13 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
   @media (max-width: 680px) {
     .column {
       --prose-size: 18px;
+      --prose-code-size: 16px;
+    }
+    .head-subtitle {
+      font-size: 18px;
+    }
+    .prose :global(h2) {
+      font-size: 24px;
     }
     .head-meta {
       flex-wrap: wrap;

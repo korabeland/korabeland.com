@@ -141,17 +141,17 @@ import { VENDOR_ROUTE_FIGURE } from "./data";
     margin: 0;
     color: var(--ink);
     font-family: var(--font-display);
-    font-size: clamp(18px, 2.2vw, 22px);
+    font-size: 20px;
     font-weight: 500;
     line-height: 1.3;
   }
-  .step-copy p { max-width: 58ch; margin: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.55; }
+  .step-copy p { max-width: 58ch; margin: 0; color: var(--ink-soft); font-size: 16px; line-height: 1.55; }
   .crossing-step { padding: var(--s-4) 0; }
   .boundary-card { display: grid; gap: var(--s-3); padding: var(--s-4); border: 1px solid var(--signal-edge); background: var(--paper-2); }
   .boundary-kicker { color: var(--ink-soft); }
   .data-flow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: var(--s-3); margin-top: var(--s-1); }
   .data-side { display: grid; align-content: center; gap: var(--s-1); min-width: 0; padding: var(--s-3); font-size: 13px; line-height: 1.45; }
-  .data-side strong { color: var(--ink); font-size: 14px; font-weight: 600; }
+  .data-side strong { color: var(--ink); font-size: 13px; font-weight: 600; }
   .stays-side { background: var(--paper); }
   .crosses-side { border-left: 3px solid var(--signal-edge); background: color-mix(in oklch, var(--signal) 10%, var(--paper)); }
   .flow-arrow { align-self: center; color: var(--ink); font-size: 24px; }
@@ -180,6 +180,7 @@ import { VENDOR_ROUTE_FIGURE } from "./data";
   @keyframes reveal-route-step { to { opacity: 1; transform: translateY(0); } }
   @media (max-width: 680px) {
     .journey { margin-left: var(--s-2); padding-left: var(--s-4); }
+    .step-copy h3, .boundary-card h3 { font-size: 18px; }
     .step-marker { left: calc(-1 * var(--s-4) - 8px); }
     .boundary-card { padding: var(--s-3); }
     .data-flow { grid-template-columns: 1fr; gap: var(--s-2); }
