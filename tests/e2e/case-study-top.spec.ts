@@ -1,20 +1,31 @@
 import { expect, test } from "@playwright/test";
 
+// Intent: the approved plan for calmer case studies gives the result twice outside
+// the story, as one line under the intro and in full at the end. A lab write-up
+// has no such line, so a short strip stands in for it.
 const cases = [
-  ["/work/call-tiering", "about 30% → less than 1%"],
-  ["/work/cx-strategy", "57 staff, 17 functions"],
-  ["/work/ai-chatbot", "0"],
-  ["/lab/relocation-playbook", "8 workflows"],
-  ["/lab/personal-os", "~12 skills"],
-  ["/lab/perian", "$0 / run"],
+  [
+    "/work/call-tiering",
+    "Less than 1% of call effort on the lowest tier, down from about 30%.",
+    "about 30% → less than 1%",
+  ],
+  [
+    "/work/cx-strategy",
+    "57 staff across 17 functions; strategy approved.",
+    "57 staff, 17 functions",
+  ],
+  ["/work/ai-chatbot", "88% positive on rated chatbot chats.", "0"],
+  ["/lab/relocation-playbook", null, "8 workflows"],
+  ["/lab/personal-os", null, "~12 skills"],
+  ["/lab/perian", null, "$0 / run"],
 ] as const;
 
-for (const [route, result] of cases) {
-  test(`${route} places the existing outcome before the story`, async ({
+for (const [route, line, result] of cases) {
+  test(`${route} states its result once before the story and once after`, async ({
     page,
   }) => {
     await page.goto(route);
-    if (route.startsWith("/lab/")) {
+    if (line === null) {
       await expect(page.locator(".strip")).toHaveCount(0);
       const borderTop = await page
         .locator(".results-strip")
@@ -31,12 +42,16 @@ for (const [route, result] of cases) {
       expect(
         (stripBox?.y ?? 0) - ((aboveBox?.y ?? 0) + (aboveBox?.height ?? 0)),
       ).toBeLessThanOrEqual(40);
+      await expect(page.locator(".results-strip li").first()).toContainText(
+        result,
+      );
     } else {
+      await expect(page.locator(".head-result")).toBeVisible();
+      await expect(page.locator(".head-result")).toHaveText(line);
       await expect(page.locator(".strip .fact-label")).toHaveText([
         "Role",
         "Team",
         "Span",
-        "Result",
       ]);
       await expect(page.locator(".strip")).not.toContainText("Not specified");
       if (route === "/work/ai-chatbot") {
@@ -45,16 +60,17 @@ for (const [route, result] of cases) {
         );
       }
     }
-    await expect(page.locator(".results-strip li").first()).toContainText(
-      result,
-    );
     await expect(
       page.locator(".outcome .metric-details").first(),
     ).toContainText(result);
     const order = await page
-      .locator(".results-strip, .prose, .outcome")
+      .locator(".head-result, .results-strip, .prose, .outcome")
       .evaluateAll((nodes) => nodes.map((node) => node.className));
-    expect(order).toEqual(["results-strip", "prose", "outcome"]);
+    expect(order).toEqual([
+      line === null ? "results-strip" : "head-result",
+      "prose",
+      "outcome",
+    ]);
   });
 }
 
@@ -89,20 +105,19 @@ test("Lead Scoring omits both results sections as requested", async ({
   await expect(page.locator(".prose")).toBeVisible();
 });
 
-for (const route of ["/work/ai-sms-pilot"]) {
-  test(`${route} retains all four fact labels without em dashes`, async ({
-    page,
-  }) => {
-    await page.goto(route);
-    await expect(page.locator(".strip .fact-label")).toHaveText([
-      "Role",
-      "Team",
-      "Span",
-      "Result",
-    ]);
-    await expect(page.locator(".strip")).not.toContainText("—");
-  });
-}
+test("/work/ai-sms-pilot retains its three fact labels and its result without em dashes", async ({
+  page,
+}) => {
+  await page.goto("/work/ai-sms-pilot");
+  await expect(page.locator(".strip .fact-label")).toHaveText([
+    "Role",
+    "Team",
+    "Span",
+  ]);
+  await expect(page.locator(".strip")).not.toContainText("—");
+  await expect(page.locator(".head-result")).toBeVisible();
+  await expect(page.locator(".head-result")).not.toContainText("—");
+});
 
 test("Lab evaluation suite omits the work case-study fact strip", async ({
   page,

@@ -69,6 +69,7 @@ async function expectRenderedCopy(page: Page, expectedKept?: number) {
     const selectors = [
       ".head-title",
       ".head-subtitle",
+      ".head-result",
       ".fact-value",
       ".prose",
       ".outcome .metric-details",

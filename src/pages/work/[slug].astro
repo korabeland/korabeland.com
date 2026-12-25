@@ -75,7 +75,6 @@ const facts = [
     label: "Span",
     value: factSpan || project.shippedAt?.slice(0, 4) || "Not specified",
   },
-  { label: "Result", value: project.outcome || "Not specified" },
 ];
 
 const outcomeMetrics = mapMetrics(slug, project.outcomeMetrics);
