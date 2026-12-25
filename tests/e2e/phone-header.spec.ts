@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // Intent: the approved phone header. Two rows that scroll away, every page one
-// tap away, the shift toggle centred on the screen, and the contact button
+// tap away, the shift toggle at the top right, and the contact button
 // under the home page's social icons instead of in the header.
 
 test("approved phone header scrolls away and keeps Colophon in the footer", async ({
@@ -44,7 +44,7 @@ test("compact navigation fits a 320px phone", async ({ page }) => {
 });
 
 for (const width of [320, 390, 430]) {
-  test(`approved phone header centres the toggle and leaves out contact at ${width}px`, async ({
+  test(`approved phone header puts the toggle at the top right and leaves out contact at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 844 });
@@ -56,7 +56,8 @@ for (const width of [320, 390, 430]) {
     ).toBeVisible();
     const toggle = await header.locator(".shift-toggle").boundingBox();
     if (!toggle) throw new Error("The shift toggle has no box.");
-    expect(toggle.x + toggle.width / 2).toBeCloseTo(width / 2, 0);
+    // 16px is the page margin on phones.
+    expect(toggle.x + toggle.width).toBeCloseTo(width - 16, 0);
     expect((await header.boundingBox())?.height).toBe(105);
   });
 

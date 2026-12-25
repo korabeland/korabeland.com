@@ -913,8 +913,8 @@ compose, but the contract every page renders inside.
 **Provides** — skip link (`#main`), chrome sticky above 680 px and scrolling at
 680 px and below (name · nav · `ContactDisclosure` · `ShiftToggle`), `<main class="page-main">`
 (max-width 1280, or full-bleed), and the default footer. Slots: `head`, `jsonld`.
-At 680 px and below the chrome hides its `ContactDisclosure`, centres the toggle
-on the screen beside the name, and gives the nav its own row.
+At 680 px and below the chrome hides its `ContactDisclosure`, puts the toggle
+at the right page margin beside the name, and gives the nav its own row.
 
 **The shift script** — a render-blocking `is:inline` head script (first node in
 `<head>`) resolves the shift before any stylesheet applies: `?shift=` query →

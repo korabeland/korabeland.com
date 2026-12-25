@@ -244,7 +244,7 @@ Contrast against paper, night / day: `--ink` 19.29 / 18.88, `--ink-soft` 8.57 / 
 
 ## 4. Layout grammar
 
-- **Header**: name, navigation (Work, Lab, Notes, About), a "Get in touch" button on an accent fill, contact details, and the day and night toggle. The current page has an accent dot before its name. On phones the header is two rows that scroll away: the name with the toggle centred on the screen, then the navigation. The contact button leaves the header there: on the home page it stands under the social icons at the left page margin, and other pages keep contact in the footer.
+- **Header**: name, navigation (Work, Lab, Notes, About), a "Get in touch" button on an accent fill, contact details, and the day and night toggle. The current page has an accent dot before its name. On phones the header is two rows that scroll away: the name with the toggle at the right page margin, then the navigation. The contact button leaves the header there: on the home page it stands under the social icons at the left page margin, and other pages keep contact in the footer.
 - **Footer**: name and plain links; hover draws an accent underline.
 - **Home opening**: headline, intro and project picker on the left, one tree on the right standing on the edge of a full-width `--paper-2` panel holding the steps, caption and "Read about" link. Work proof follows directly. On phones the picker becomes previous and next buttons inside the panel.
 - **Outcome ledger**: the home project lists are rows of `name · datum · optional status chip`, hairline-separated, tabular numerals.
