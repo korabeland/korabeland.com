@@ -39,6 +39,37 @@ describe("response headers (vercel.json)", () => {
   const value = (key: string): string =>
     rule.headers.find((h: { key: string }) => h.key === key)?.value;
 
+  it("keeps tailored pages crawlable while asking crawlers not to index them", () => {
+    const { getTransformedRoutes } = createRequire(
+      import.meta.resolve("@astrojs/vercel"),
+    )("@vercel/routing-utils");
+    const transformed = getTransformedRoutes({ headers: vercel.headers });
+    expect(transformed.error).toBeNull();
+    for (const rule of vercel.headers) {
+      for (const header of rule.headers) {
+        expect(header).toEqual({
+          key: expect.any(String),
+          value: expect.any(String),
+        });
+      }
+    }
+    const routes = transformed.routes as {
+      src: string;
+      headers: Record<string, string>;
+    }[];
+    const matching = routes.filter((route) =>
+      new RegExp(route.src).test("/for/demo"),
+    );
+    expect(
+      matching.some(
+        (route) => route.headers["X-Robots-Tag"] === "noindex, nofollow",
+      ),
+    ).toBe(true);
+    expect(
+      readFileSync(resolve(ROOT, "public/robots.txt"), "utf8"),
+    ).not.toMatch(/^Disallow:\s*\/for(?:\/|\s|$)/m);
+  });
+
   it("applies to every path", () => {
     expect(rule).toBeDefined();
   });

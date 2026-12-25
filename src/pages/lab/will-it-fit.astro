@@ -3,7 +3,7 @@ import LabToolPage from "../../components/LabToolPage/LabToolPage.astro";
 import MacMemoryFit from "../../components/MacMemoryFit/MacMemoryFit.astro";
 import ShiftDiagram from "../../components/ShiftDiagram/ShiftDiagram.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { serializeJsonLd } from "../../lib/json-ld";
+import { personSchema, serializeJsonLd } from "../../lib/json-ld";
 
 const title = "Will it fit on my device?";
 const description =
@@ -15,7 +15,12 @@ const jsonLd = {
   headline: title,
   description,
   url: "https://korabeland.com/lab/will-it-fit",
-  author: { "@id": "https://korabeland.com/#person" },
+  image: "https://korabeland.com/lab/will-it-fit/memory-day-1248.webp",
+  author: personSchema,
+  mainEntityOfPage: {
+    "@type": "WebPage",
+    "@id": "https://korabeland.com/lab/will-it-fit",
+  },
 };
 ---
 

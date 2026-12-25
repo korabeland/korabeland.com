@@ -71,7 +71,7 @@ const videoDescription = heroVideoDescription?.trim() || undefined;
         controls
         playsinline
         preload="none"
-        poster={hero.posterSrc}
+        poster={`/notes/${hero.posterSrc}`}
         width={hero.width}
         height={hero.height}
         aria-label={heroImageAlt}
@@ -89,10 +89,10 @@ const videoDescription = heroVideoDescription?.trim() || undefined;
   {hero && !heroVideoSrc && (
     <figure class="hero">
       <picture>
-        <source type="image/avif" srcset={hero.avifSrcset} sizes={HERO_SIZES} />
-        <source type="image/webp" srcset={hero.webpSrcset} sizes={HERO_SIZES} />
+        <source type="image/avif" srcset={hero.avifSrcset.split(", ").map((source) => `/notes/${source}`).join(", ")} sizes={HERO_SIZES} />
+        <source type="image/webp" srcset={hero.webpSrcset.split(", ").map((source) => `/notes/${source}`).join(", ")} sizes={HERO_SIZES} />
         <img
-          src={hero.fallbackSrc}
+          src={`/notes/${hero.fallbackSrc}`}
           alt={heroImageAlt}
           width={hero.width}
           height={hero.height}
