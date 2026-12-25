@@ -426,9 +426,6 @@ test("header shows the contact CTA and shift toggle", async ({ page }) => {
   await expect(
     panel.getByRole("link", { name: "hello@korabeland.com" }),
   ).toHaveAttribute("href", "mailto:hello@korabeland.com");
-  await expect(
-    panel.getByRole("button", { name: "Copy address" }),
-  ).toBeVisible();
   await expect(panel.getByRole("link", { name: "LinkedIn" })).toHaveAttribute(
     "href",
     "https://www.linkedin.com/in/korabeland",

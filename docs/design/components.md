@@ -246,9 +246,8 @@ shows one there.
 
 ### ContactLinks
 
-`components/ContactLinks/ContactLinks.astro`: the shared contact pattern for
-visitors with or without a mail app. It renders the email address, a copy-address
-button and the LinkedIn profile beside it. Five consumers:
+`components/ContactLinks/ContactLinks.astro`: the shared contact pattern.
+It renders the email address with the LinkedIn profile beside it. Five consumers:
 
 | Consumer | Usage |
 |---|---|
@@ -265,20 +264,11 @@ button and the LinkedIn profile beside it. Five consumers:
 | `emailLabel` | `string` | `hello@korabeland.com` | Text shown for the mailto link |
 | `linkedinLabel` | `string` | `LinkedIn` | Text shown for the LinkedIn link |
 | `stacked` | `boolean` | `false` | Stack items vertically instead of inline |
-| `compact` | `boolean` | `false` | Tighter spacing, inherits parent text styles |
+| `compact` | `boolean` | `false` | Runs inline with the parent's text and takes its styles |
 | `class` | `string` | — | Additional CSS class on the container |
 
-**Behaviour**: The copy-address button starts `hidden` so no-JS visitors never
-see a dead control. When JavaScript runs, the script reveals the button and
-copies the email address to the clipboard. On success the button text changes
-to "Copied" and an `aria-live` region announces the result; on failure it reads
-"Copy failed". Both states reset after 2000 ms. The fallback copy path (used
-when the Clipboard API is unavailable) creates a temporary `<textarea>` inside
-the component's container so focus listeners on enclosing disclosures do not
-close while the legacy copy runs.
-
-**Responsive**: At 680 px and below, links and the copy button grow to a 44 px
-touch target with `inline-flex` alignment. The separator dot hides in this
+**Responsive**: At 680 px and below, links grow to a 44 px touch
+target with `inline-flex` alignment. The separator dot hides in this
 breakpoint when not `compact`. A border on `.contact-link--row` would sit at
 the foot of the 44 px box away from the words, so the mobile breakpoint uses
 `text-decoration: underline` instead.
