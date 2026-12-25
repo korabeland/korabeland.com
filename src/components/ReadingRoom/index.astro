@@ -1,6 +1,6 @@
 ---
-// ReadingRoom/index.astro — a note: the title at page width, then one calm
-// column. The column opens with the note's facts, then the hero and the body.
+// ReadingRoom/index.astro — a note in one calm column: the title, the intro
+// and one line of facts, then the hero and the body.
 
 import { loadHeroPicture } from "../../lib/hero-picture";
 
@@ -9,7 +9,6 @@ interface Props {
   subtitle?: string;
   date: string;
   readTime: string;
-  wordCount: number;
   heroImage?: string;
   heroImageAlt?: string;
   heroVideo?: string;
@@ -21,24 +20,11 @@ const {
   subtitle,
   date,
   readTime,
-  wordCount,
   heroImage,
   heroImageAlt = "",
   heroVideo,
   heroVideoDescription,
 } = Astro.props;
-
-/* Reading depth derives from the real word count (~300 words per dot, floor 1,
-   capped at the row) — DESIGN.md §1: every number real. */
-const DEPTH_TOTAL = 6;
-const depthFilled = Math.min(
-  DEPTH_TOTAL,
-  Math.max(1, Math.ceil(wordCount / 300)),
-);
-const depthDots = Array.from(
-  { length: DEPTH_TOTAL },
-  (_, i) => i < depthFilled,
-);
 
 // heroImage is the bare Keystatic filename; variants live in public/notes/
 // (this collection's fixed heroImage `directory`). Plumbing shared with
@@ -71,69 +57,55 @@ const videoDescription = heroVideoDescription?.trim() || undefined;
 </div>
 
 <article class="reading-room">
-  <header class="head">
+  <header>
     <p class="eyebrow t-label">Field notes</p>
-    <h1 class="t-title title">{title}</h1>
+    <h1 class="t-display title">{title}</h1>
     {subtitle && <p class="subtitle">{subtitle}</p>}
+    <p class="facts">{date} · {readTime}</p>
   </header>
 
-  <div class="column">
-    <div class="facts" role="group" aria-label="Field note metadata">
-      <span>{date}</span>
-      <span class="depth">
-        Reading depth
-        <span class="depth-dots" aria-hidden="true">
-          {depthDots.map((filled) => (
-            <span class:list={["depth-dot", { "depth-dot--filled": filled }]} />
-          ))}
-        </span>
-      </span>
-      <span>{readTime} · {wordCount.toLocaleString("en-US")} words</span>
-    </div>
-
-    {hero && heroVideoSrc && (
-      <figure class="hero hero--video">
-        <video
-          class="hero-video"
-          controls
-          playsinline
-          preload="none"
-          poster={hero.posterSrc}
+  {hero && heroVideoSrc && (
+    <figure class="hero hero--video">
+      <video
+        class="hero-video"
+        controls
+        playsinline
+        preload="none"
+        poster={hero.posterSrc}
+        width={hero.width}
+        height={hero.height}
+        aria-label={heroImageAlt}
+        aria-describedby={videoDescription ? "hero-video-description" : undefined}
+      >
+        <source src={heroVideoSrc} type="video/mp4" />
+      </video>
+      {videoDescription && (
+        <figcaption id="hero-video-description" class="hero-video-description">
+          {videoDescription}
+        </figcaption>
+      )}
+    </figure>
+  )}
+  {hero && !heroVideoSrc && (
+    <figure class="hero">
+      <picture>
+        <source type="image/avif" srcset={hero.avifSrcset} sizes={HERO_SIZES} />
+        <source type="image/webp" srcset={hero.webpSrcset} sizes={HERO_SIZES} />
+        <img
+          src={hero.fallbackSrc}
+          alt={heroImageAlt}
           width={hero.width}
           height={hero.height}
-          aria-label={heroImageAlt}
-          aria-describedby={videoDescription ? "hero-video-description" : undefined}
-        >
-          <source src={heroVideoSrc} type="video/mp4" />
-        </video>
-        {videoDescription && (
-          <figcaption id="hero-video-description" class="hero-video-description">
-            {videoDescription}
-          </figcaption>
-        )}
-      </figure>
-    )}
-    {hero && !heroVideoSrc && (
-      <figure class="hero">
-        <picture>
-          <source type="image/avif" srcset={hero.avifSrcset} sizes={HERO_SIZES} />
-          <source type="image/webp" srcset={hero.webpSrcset} sizes={HERO_SIZES} />
-          <img
-            src={hero.fallbackSrc}
-            alt={heroImageAlt}
-            width={hero.width}
-            height={hero.height}
-            loading="eager"
-            fetchpriority="high"
-            sizes={HERO_SIZES}
-          />
-        </picture>
-      </figure>
-    )}
+          loading="eager"
+          fetchpriority="high"
+          sizes={HERO_SIZES}
+        />
+      </picture>
+    </figure>
+  )}
 
-    <div class="post-body prose reading">
-      <slot />
-    </div>
+  <div class="post-body prose reading">
+    <slot />
   </div>
 </article>
 
@@ -151,11 +123,12 @@ const videoDescription = heroVideoDescription?.trim() || undefined;
 
 <style>
   .return,
-  .head {
-    box-sizing: border-box;
-    max-width: var(--w-page);
+  .reading-room {
+    width: min(100% - 2 * var(--s-6), var(--w-prose));
     margin-inline: auto;
-    padding: var(--s-5) var(--s-6) 0;
+  }
+  .return {
+    padding-top: var(--s-5);
   }
   .return .t-mono {
     color: var(--ink-soft);
@@ -166,60 +139,31 @@ const videoDescription = heroVideoDescription?.trim() || undefined;
     color: var(--ink);
   }
 
-  .head {
-    padding-block: var(--s-6) var(--s-7);
+  .reading-room {
+    padding-block: var(--s-5) var(--s-8);
   }
   .eyebrow {
-    margin: 0 0 var(--s-4);
+    margin: 0 0 var(--s-2);
+  }
+  .title {
+    font-size: 40px;
+    text-wrap: balance;
   }
   .subtitle {
     font-weight: 500;
     font-size: clamp(18px, 1.6vw, 23px);
     line-height: 1.42;
-    max-width: var(--w-prose);
-    margin: var(--s-5) 0 0;
+    margin: var(--s-4) 0 0;
   }
-
-  .column {
-    width: min(100% - 2 * var(--s-6), var(--w-prose));
-    margin-inline: auto;
-    padding-bottom: var(--s-8);
-  }
-
   .facts {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--s-2) var(--s-5);
-    padding-block: var(--s-4);
-    margin-bottom: var(--s-7);
-    border-block: 1px solid var(--rule);
+    margin: var(--s-4) 0 var(--s-6);
     font-size: 15px;
     font-variant-numeric: tabular-nums;
     color: var(--ink-soft);
   }
-  .depth {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s-3);
-  }
-  .depth-dots {
-    display: inline-flex;
-    gap: var(--s-1);
-  }
-  .depth-dot {
-    width: 10px;
-    height: 10px;
-    border: 1px solid var(--ink-soft);
-    border-radius: var(--r-pill);
-  }
-  .depth-dot--filled {
-    background: var(--signal);
-    border-color: var(--signal-edge);
-  }
 
   .hero {
-    margin: 0 0 var(--s-7);
+    margin: 0 0 var(--s-6);
   }
   .hero img {
     display: block;
@@ -244,32 +188,24 @@ const videoDescription = heroVideoDescription?.trim() || undefined;
     color: var(--ink-soft);
   }
 
-  /* Centring here would set the column a few pixels right of the title, which
-     reads as a mistake. The indent starts once it is wide enough to be one. */
+  /* Centring here would set the column a few pixels right of the header's
+     name, which reads as a mistake. The indent starts once it is wide enough
+     to be one. */
   @media (max-width: 1023px) {
-    .column {
+    .return,
+    .reading-room {
       margin-inline-start: var(--s-6);
     }
   }
 
   @media (max-width: 680px) {
-    .column {
+    .return,
+    .reading-room {
       width: auto;
       margin-inline: var(--s-4);
     }
-    .return,
-    .head {
-      padding-inline: var(--s-4);
-    }
-    .head {
-      padding-block: var(--s-5) var(--s-6);
-    }
-    .facts {
-      margin-bottom: var(--s-6);
-    }
-    /* The date and the length share the first line; depth takes the second. */
-    .depth {
-      order: 1;
+    .title {
+      font-size: 32px;
     }
   }
 </style>

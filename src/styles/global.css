@@ -132,8 +132,8 @@ body {
 }
 
 /* ─── Page title and reading column ──────────────────────────────────────
-   `.t-title` opens notes, About, the colophon, tailored pages and the not-found
-   page. `.reading` is the larger text of notes, About, the colophon and
+   `.t-title` opens the notes list, About, the colophon, tailored pages and the
+   not-found page. `.reading` is the larger text of notes, About, the colophon and
    tailored pages. Notes and the colophon put it on the same element as
    `.prose`, so it must stay below: the selectors weigh the same and order
    decides. */

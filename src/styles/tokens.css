@@ -57,7 +57,7 @@
      any other px max-width on a container is drift. */
   --w-prose: 680px; /* reading measure — notes, about, colophon, case-study column and body */
   --w-shell: 960px; /* index shells — home, /work, /lab */
-  --w-page: 1280px; /* outer chrome — header, page-main, footer, page titles, reading room, case-study titles, About from 1200px */
+  --w-page: 1280px; /* outer chrome — header, page-main, footer, page titles, case-study titles, About from 1200px */
 
   /* Mobile stacking breakpoint: 680px (= --w-prose). Custom properties can't
      be used inside @media, so the value is repeated literally at each stacking
