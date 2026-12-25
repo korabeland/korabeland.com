@@ -242,6 +242,47 @@ shows one there.
 
 ---
 
+### ContactLinks
+
+`components/ContactLinks/ContactLinks.astro`: the shared contact pattern for
+visitors with or without a mail app. It renders the email address, a copy-address
+button and the LinkedIn profile beside it. Five consumers:
+
+| Consumer | Usage |
+|---|---|
+| `BaseLayout` header | `emailLabel="Email" compact`, inline in the footer bar |
+| `ContactDisclosure` panel | `stacked`, inside the contact details popover |
+| `CaseStudy/index.astro` | default props, at the end of a case study |
+| `index.astro` | default props, under the social icons |
+| `about.astro` | two usages: `class="about-contact-inline"` and default props |
+
+**Props**
+
+| Prop | Type | Default | Purpose |
+|---|---|---|---|
+| `emailLabel` | `string` | `hello@korabeland.com` | Text shown for the mailto link |
+| `linkedinLabel` | `string` | `LinkedIn` | Text shown for the LinkedIn link |
+| `stacked` | `boolean` | `false` | Stack items vertically instead of inline |
+| `compact` | `boolean` | `false` | Tighter spacing, inherits parent text styles |
+| `class` | `string` | — | Additional CSS class on the container |
+
+**Behaviour**: The copy-address button starts `hidden` so no-JS visitors never
+see a dead control. When JavaScript runs, the script reveals the button and
+copies the email address to the clipboard. On success the button text changes
+to "Copied" and an `aria-live` region announces the result; on failure it reads
+"Copy failed". Both states reset after 2000 ms. The fallback copy path (used
+when the Clipboard API is unavailable) creates a temporary `<textarea>` inside
+the component's container so focus listeners on enclosing disclosures do not
+close while the legacy copy runs.
+
+**Responsive**: At 680 px and below, links and the copy button grow to a 44 px
+touch target with `inline-flex` alignment. The separator dot hides in this
+breakpoint when not `compact`. A border on `.contact-link--row` would sit at
+the foot of the 44 px box away from the words, so the mobile breakpoint uses
+`text-decoration: underline` instead.
+
+---
+
 ### SectionHead
 
 `components/SectionHead.astro` — the section-head grammar (`DESIGN.md` §4): a
@@ -975,7 +1016,7 @@ the source, not the call site.
 `src/components` holds 56 component files: 2 loose files and 54 in 29 folders (`.astro` and `.tsx`). This page covers the shared components and these families:
 the `Explorable` set, `LabTemplate`, `LabToolPage` and the approved lab
 component selections (2026-12-20), `LeadScoringStory` (added 2026-11-18), and `CallTieringStory` and
-`CxStrategyStory`. It does not yet document AgentFleetDay, AiChatbotStory, ContactLinks, EscalationCalc, EvalsEvidence, EvalsRunFlow, MacMemoryFit or RelocationSystemDiagram.
+`CxStrategyStory`. It does not yet document AgentFleetDay, AiChatbotStory, EscalationCalc, EvalsEvidence, EvalsRunFlow, MacMemoryFit or RelocationSystemDiagram.
 
 **Resolved:** the duplicate status chip in `CaseStudy/index.astro` was folded
 into `StatusChip` (styling was already byte-identical); the dead
