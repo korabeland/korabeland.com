@@ -158,7 +158,7 @@ const presetLabel = (label: string) => label.replace(/\s*\(default\)$/, "");
         hybridBar.dataset.state = state;
       }
       if (alertEl) alertEl.dataset.state = state;
-      verdictEl.textContent = verdictText(cloud, hybrid);
+      verdictEl.textContent = verdictText(hybrid, cloud);
     };
 
     const syncPresetState = () => {

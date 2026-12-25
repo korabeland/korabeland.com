@@ -69,7 +69,7 @@ export const formatPercent = (fraction: number): string =>
 export const formatTokens = (thousands: number): string =>
   `${(thousands * 1000).toLocaleString("en-US")} tokens`;
 
-export function verdictText(cloud: number, hybrid: number): string {
+export function verdictText(hybrid: number, cloud: number): string {
   const saving = asShown(cloud) - asShown(hybrid);
   if (saving === 0) return "Both cost the same";
   const cheaper = saving > 0 ? "Local plus monitor" : "Cloud only";

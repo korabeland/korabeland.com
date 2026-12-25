@@ -78,7 +78,7 @@ const hybridPct = Math.round((hybrid / maxCost) * 100);
   data-state={hybridWins ? "hybrid" : "cloud"}
 >
   <p class="alert-title">Verdict</p>
-  <p class="alert-body" data-verdict>{verdictText(cloud, hybrid)}</p>
+  <p class="alert-body" data-verdict>{verdictText(hybrid, cloud)}</p>
 </div>
 
 <style>

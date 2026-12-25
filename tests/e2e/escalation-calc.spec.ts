@@ -30,12 +30,23 @@ for (const width of [375, 1280]) {
 test("each slider reads out the value it shows", async ({ page }) => {
   await page.goto("/dev/escalation-break-even-preview");
   const figure = page.locator("[data-escalation-calc]");
-  for (const { name, raw, shown } of [
-    { name: "Monitor cost per job", raw: "0.2", shown: "$0.20" },
-    { name: "Takeover rate", raw: "0.9", shown: "90%" },
-    { name: "Job size", raw: "250", shown: "250,000 tokens" },
+  for (const { name, start, raw, shown } of [
+    {
+      name: "Monitor cost per job",
+      start: "$0.05",
+      raw: "0.2",
+      shown: "$0.20",
+    },
+    { name: "Takeover rate", start: "30%", raw: "0.9", shown: "90%" },
+    {
+      name: "Job size",
+      start: "100,000 tokens",
+      raw: "250",
+      shown: "250,000 tokens",
+    },
   ]) {
     const slider = figure.getByRole("slider", { name, exact: true });
+    await expect(slider).toHaveAttribute("aria-valuetext", start);
     await slider.fill(raw);
     await expect(slider).toHaveAttribute("aria-valuetext", shown);
     await expect(figure.getByText(shown, { exact: true })).toBeVisible();
