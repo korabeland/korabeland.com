@@ -58,3 +58,20 @@ export function isHybridWinner(hybrid: number, cloud: number): boolean {
   const tolerance = 1e-9 * Math.max(1, Math.abs(cloud), Math.abs(hybrid));
   return hybrid - cloud <= tolerance;
 }
+
+export const formatDollars = (amount: number): string =>
+  `$${amount.toFixed(2)}`;
+
+export const formatPercent = (fraction: number): string =>
+  `${Math.round(fraction * 100)}%`;
+
+export const formatTokens = (thousands: number): string =>
+  `${(thousands * 1000).toLocaleString("en-US")} tokens`;
+
+export function verdictText(cloud: number, hybrid: number): string {
+  // Subtracts the rounded prices, so the three amounts on screen always add up.
+  const saving = Number(cloud.toFixed(2)) - Number(hybrid.toFixed(2));
+  const amount = formatDollars(Math.abs(saving));
+  if (amount === "$0.00") return "Both cost the same";
+  return `${saving > 0 ? "Local plus monitor" : "Cloud only"} is ${amount} cheaper`;
+}

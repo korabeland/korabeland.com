@@ -6,7 +6,7 @@ Route: `/lab/will-it-fit`
 Dev preview: `/dev/will-it-fit-preview` (returns 404 in production)
 Component folder: `src/components/MacMemoryFit/`
 
-All memory figures in this spec are **approximate estimates, not live measurements**. They model the shape of the tradeoff for a zero-install web estimator and must be labelled approximate beside the calculator.
+All memory figures in this spec are **approximate estimates, not live measurements**. They model the shape of the tradeoff for a zero-install web estimator and must be labelled approximate once, beside the calculator.
 
 ## Approved product direction
 
@@ -14,8 +14,9 @@ All memory figures in this spec are **approximate estimates, not live measuremen
 - **Any device:** Supports Apple Silicon Macs (unified memory), Windows/Linux PCs with dedicated GPUs (VRAM), and CPU + system RAM setups.
 - **No "apps kept open" category picker:** Instead, reserve a clear slice for the operating system and other apps and remind readers to leave breathing room.
 - **Quick picks show the current size:** the quick pick matching the entered memory looks selected (approved at the built-page review).
-- **Models as compact tabbed output rows:** Place the stacked memory bar and verdict **directly after the device inputs and before the model selector**, so changes stay visible without scrolling. Below the bar, group models into three compact tabs (`Coding & heavy work`, `Writing & summaries`, `Small & voice tools`) rendered as single-line selectable rows instead of a tall card grid. Automatically highlight a default pick that fits the entered memory.
-- **Speed vs dense accuracy:** Highlight why fast sparse (MoE) picks like `Qwen 4 35B A3B` feel snappy in tokens per second, while dense models like `Muse Glimmer 1.5` can score better on coding tasks at slower speed.
+- **Models as compact tabbed output rows:** Place the stacked memory bar and verdict **directly after the device inputs and before the model selector**, so changes stay visible without scrolling. The selected model's name, fit, bar and totals then stay at the top of the screen through the whole model list, at every width (a screen under 600 px tall has no room for this, so there they scroll away). Below the bar, group models into three compact tabs (`Coding & heavy work`, `Writing & summaries`, `Small & voice tools`) rendered as single-line selectable rows instead of a tall card grid. Automatically highlight a default pick that fits the entered memory.
+- **Each fit once per model:** The bar gives the selected model's fit and the rows give everyone else's.
+- **Speed vs dense accuracy:** The text sections, not the model tags, explain why fast sparse (MoE) picks like `Qwen 4 35B A3B` feel snappy in tokens per second, while dense models like `Muse Glimmer 1.5` can score better on coding tasks at slower speed.
 - **Current open-weight models:** Include `Qwen 4 35B A3B`, `Qwen 3.8 28B`, `Gemma 4 26B A4B`, `Muse Glimmer 1.5`, `Gemma 4 31B`, `Gemma 4 12B`, `Qwen 3.5 9B`, `Qwen 3.5 4B`, and `NVIDIA Parakeet TDT 0.6B v3`. Include version numbers on every Qwen mention. Omit release dates in UI copy.
 - **Component picks (settled in `docs/design/components.md`):**
   - Device, memory, and picker controls: `site-pickers` (native select, numeric input, quick-pick buttons, tabbed radio rows).
@@ -43,7 +44,7 @@ All sizes are in decimal gigabytes (GB), rounded to 1 decimal place for display:
   - `headroomGb >= 0` -> `Tight`
   - `headroomGb < 0` -> `Won't fit`
 
-Note: Newer architectures with sliding-window attention, linear attention, or Mixture-of-Experts KV sharing can use less cache than the standard full-attention formula predicts. Keep this caveat visible near the calculator.
+Note: Newer architectures with sliding-window attention, linear attention, or Mixture-of-Experts KV sharing can use less cache than the standard full-attention formula predicts. The page says this once, in plain words, under "What this estimate leaves out".
 
 ## Typed constants for downstream Qwen briefs
 
@@ -77,15 +78,17 @@ All weight and cache estimates below are **approximate** (`approximate: true`) f
 
 | `id` | `group` | `name` | `tag` | `note` | `weightsGb` | `cacheGb` | `command` | `defaultOrder` |
 | --- | --- | --- | --- | --- | ---: | ---: | --- | ---: |
-| `qwen4_35b` | `best` | `Qwen 4 35B A3B (4-bit)` | `Fast · sparse (MoE)` | `My daily 48 GB pick` | `21.0` | `2.2` | `ollama run qwen4:35b-a3b-nvfp4-64k` | 2 |
+| `qwen4_35b` | `best` | `Qwen 4 35B A3B (4-bit)` | `Fast` | `My daily 48 GB pick` | `21.0` | `2.2` | `ollama run qwen4:35b-a3b-nvfp4-64k` | 2 |
 | `qwen38_28b` | `best` | `Qwen 3.8 28B (4-bit)` | `Strong balance` | `48 GB coding option` | `17.5` | `2.0` | `ollama run qwen3.8:27b-mlx` | 3 |
-| `gemma26b` | `best` | `Gemma 4 26B A4B (4-bit)` | `Fast · sparse` | `48 GB experiment` | `16.0` | `1.8` | `ollama run gemma4:26b` | 4 |
-| `muse` | `best` | `Muse Glimmer 1.5 (dense)` | `Slower · stronger on code` | `Better coding in my tests` | `20.0` | `2.6` | `Dense model (check local tag)` | (alt) |
+| `gemma26b` | `best` | `Gemma 4 26B A4B (4-bit)` | `Fast` | `48 GB experiment` | `16.0` | `1.8` | `ollama run gemma4:26b` | 4 |
+| `muse` | `best` | `Muse Glimmer 1.5 (dense)` | `Slower` | `Better coding in my tests` | `20.0` | `2.6` | `Dense model (check local tag)` | (alt) |
 | `gemma31b` | `best` | `Gemma 4 31B (dense, 8-bit)` | `High-end dense` | `Next memory tier` | `33.0` | `3.0` | `ollama run gemma4:31b` | 1 |
 | `gemma12b` | `chat` | `Gemma 4 12B (4-bit)` | `Balanced speed` | `Also powers Google Eloquent` | `7.5` | `1.4` | `ollama run gemma4:12b` | 5 |
 | `qwen9b` | `small` | `Qwen 3.5 9B (4-bit)` | `Fast everyday chat` | `Tested on smaller budgets` | `5.8` | `1.2` | `ollama run qwen3.5:9b` | 6 |
 | `qwen4b` | `small` | `Qwen 3.5 4B (4-bit)` | `Very fast light tasks` | `Tested on smaller budgets` | `2.8` | `0.8` | `ollama run qwen3.5:4b` | 7 |
-| `parakeet` | `small` | `Parakeet TDT 0.6B v3` | `Voice-to-text (~2 GB)` | `25 languages · local dictation` | `2.0` | `0.4` | `Parakeet / Parrot / Eloquent` | 8 |
+| `parakeet` | `small` | `Parakeet TDT 0.6B v3` | `Voice-to-text (~2 GB)` | `25 languages, local dictation` | `2.0` | `0.4` | `Parakeet, Parrot or Eloquent` | 8 |
+
+Only a command to type uses the code type style. The two entries that are not commands use normal text.
 
 Use-case tab titles:
 - `best`: `Coding & heavy work`
@@ -111,15 +114,13 @@ Checked against `VOICE.md`, `STYLE.md`, `AUDIENCE.md`, zero em dashes/en dashes/
 
 ---
 
-**Eyebrow:** lab · interactive tool
-
-**Title:** Will it fit on my device?
+**Title (once, above the lead):** Will it fit on my device?
 
 **Lead:** Running AI locally feels free until a model freezes your machine or crashes on a long chat. Pick your device type and enter your memory below to see what fits comfortably, what I actually run on my 48 GB Mac, and what needs an upgrade.
 
 **How to use it (above calculator):** Choose whether your computer shares memory (Apple Silicon Mac) or keeps graphics memory separate (Windows or Linux PC). Then enter your memory in gigabytes (GB), or tap a quick pick. Your recommendations update below, starting with a default pick.
 
-**Honest estimate note (inside/beside calculator):** All figures are approximate estimates, not live measurements from your device. Real usage shifts with your operating system, open apps, local runner, and model design.
+**Honest estimate note (once, under the memory bar):** All figures are approximate estimates, not live measurements.
 
 **What works best on what you have**
 

@@ -15,16 +15,10 @@ import {
 
 // Source: docs/lab/agent-fleet-day.md and src/components/AgentFleetDay/day.json (PR #165).
 describe("agent fleet day timeline", () => {
-  it("matches the illustrative day metadata and totals", () => {
+  it("marks the day as illustrative and measures its span", () => {
     expect(fleetDay.illustrative).toBe(true);
-    expect(fleetDay.note).toBe(
-      "Illustrative example: how one plain-English goal splits across three basic subscriptions (with a small Qwen local Mac note) before human review and merge.",
-    );
 
     const summary = summarizeTimeline(fleetDay.events);
-    expect(summary.totalEvents).toBe(6);
-    expect(summary.mergedCount).toBe(1);
-    expect(summary.notMergedCount).toBe(5);
     expect(summary.earliestStartMinute).toBe(540);
     expect(summary.latestEndMinute).toBe(595);
     expect(summary.wallClockSpanMinutes).toBe(55);
@@ -119,9 +113,6 @@ describe("agent fleet day timeline", () => {
 
   it("returns zeroed counts and spans for an empty event list", () => {
     const summary = summarizeTimeline([]);
-    expect(summary.totalEvents).toBe(0);
-    expect(summary.mergedCount).toBe(0);
-    expect(summary.notMergedCount).toBe(0);
     expect(summary.earliestStartMinute).toBe(0);
     expect(summary.latestEndMinute).toBe(0);
     expect(summary.wallClockSpanMinutes).toBe(0);

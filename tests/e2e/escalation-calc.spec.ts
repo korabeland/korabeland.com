@@ -13,15 +13,34 @@ for (const width of [375, 1280]) {
       const takeover = figure.getByLabel("Takeover rate", { exact: false });
       await takeover.fill("0.3");
       await expect(
-        figure.getByText("local plus monitor wins by $0.35"),
+        figure.getByText("Local plus monitor is $0.35 cheaper"),
       ).toBeVisible();
       await takeover.fill("0.9");
-      await expect(figure.getByText("send it to the cloud")).toBeVisible();
+      await expect(
+        figure.getByText("Cloud only is $0.01 cheaper"),
+      ).toBeVisible();
       expect(await figure.innerText()).not.toContain("—");
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     });
   }
 }
+
+// Source: the owner's request that assistive technology gets the values shown on
+// screen. A range input otherwise reads out its raw number, such as 0.9 or 250.
+test("each slider reads out the value it shows", async ({ page }) => {
+  await page.goto("/dev/escalation-break-even-preview");
+  const figure = page.locator("[data-escalation-calc]");
+  for (const { name, raw, shown } of [
+    { name: "Monitor cost per job", raw: "0.2", shown: "$0.20" },
+    { name: "Takeover rate", raw: "0.9", shown: "90%" },
+    { name: "Job size", raw: "250", shown: "250,000 tokens" },
+  ]) {
+    const slider = figure.getByRole("slider", { name });
+    await slider.fill(raw);
+    await expect(slider).toHaveAttribute("aria-valuetext", shown);
+    await expect(figure.getByText(shown, { exact: true })).toBeVisible();
+  }
+});
 
 // Source: keyboard use is kept across the redesign. The selected preset's own
 // shadow replaced the focus ring, so Tab landed on it with nothing to see.

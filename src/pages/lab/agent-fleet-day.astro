@@ -28,7 +28,7 @@ const jsonLd = {
 >
   <script is:inline type="application/ld+json" slot="jsonld" set:html={serializeJsonLd(jsonLd)} />
 
-  <LabToolPage title={title} eyebrow="Lab · walkthrough">
+  <LabToolPage title={title}>
     <Fragment slot="lead">
       My background is in operations and customer experience, not software
       engineering. I run a small team of AI agents across three basic
@@ -42,7 +42,7 @@ const jsonLd = {
       height={860}
       stacked={{ width: 900, height: 1655 }}
       alt={AGENT_FLEET_ALT}
-      caption="An illustrative view of how one plain-English goal splits across three basic subscriptions, then returns to me to review and merge (publish live)."
+      caption="How one plain-English goal splits across three basic subscriptions, then returns to me to review and merge (publish live)."
     />
 
     <AgentFleetDay />

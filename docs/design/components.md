@@ -724,7 +724,7 @@ interactive `/lab` tools. Consumers: `/lab/escalation-break-even`,
 
 | File | Role |
 |---|---|
-| `LabToolPage.astro` | Back link, eyebrow, title, lead (`lead` slot) and the `.tool-prose` text sections. Props: `title`, optional `eyebrow` (default `Lab · interactive tool`) |
+| `LabToolPage.astro` | Back link, title, lead (`lead` slot) and the `.tool-prose` text sections. Props: `title`. The tool inside does not repeat the title |
 | `lab-controls.css` | `.lab-panel` and the controls inside it. Each tool component imports it itself, so it also applies on the dev previews, which render a tool without the page frame |
 
 **Classes in `lab-controls.css`**
@@ -1023,7 +1023,7 @@ the source, not the call site.
 
 ## Coverage & gaps
 
-`src/components` holds 56 component files: 2 loose files and 54 in 29 folders (`.astro` and `.tsx`). This page covers the shared components and these families:
+`src/components` holds 55 component files: 2 loose files and 53 in 29 folders (`.astro` and `.tsx`). This page covers the shared components and these families:
 the `Explorable` set, `LabTemplate`, `LabToolPage` and the approved lab
 component selections (2026-12-20), `LeadScoringStory` (added 2026-11-18), and `CallTieringStory` and
 `CxStrategyStory`. It does not yet document AgentFleetDay, AiChatbotStory, EscalationCalc, EvalsEvidence, EvalsRunFlow, MacMemoryFit or RelocationSystemDiagram.

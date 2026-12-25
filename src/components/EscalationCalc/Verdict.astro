@@ -1,5 +1,11 @@
 ---
-import { cloudCost, hybridCost, isHybridWinner } from "./logic";
+import {
+  cloudCost,
+  formatDollars,
+  hybridCost,
+  isHybridWinner,
+  verdictText,
+} from "./logic";
 
 interface Props {
   jobSizeKTokens: number;
@@ -26,11 +32,7 @@ const hybrid = hybridCost(
   takeoverRate,
 );
 
-const fmt = (n: number) => `$${n.toFixed(2)}`;
 const hybridWins = isHybridWinner(hybrid, cloud);
-const verdict = hybridWins
-  ? `local plus monitor wins by ${fmt(Math.max(0, cloud - hybrid))}`
-  : "send it to the cloud";
 
 const maxCost = Math.max(cloud, hybrid, 0.01);
 const cloudPct = Math.round((cloud / maxCost) * 100);
@@ -41,7 +43,7 @@ const hybridPct = Math.round((hybrid / maxCost) * 100);
   <div class="bar-row">
     <div class="bar-meta">
       <span>Cloud only</span>
-      <strong data-cloud-cost>{fmt(cloud)}</strong>
+      <strong data-cloud-cost>{formatDollars(cloud)}</strong>
     </div>
     <div class="bar-track" aria-hidden="true">
       <div
@@ -54,7 +56,7 @@ const hybridPct = Math.round((hybrid / maxCost) * 100);
   <div class="bar-row">
     <div class="bar-meta">
       <span>Local + monitor + takeovers</span>
-      <strong data-hybrid-cost>{fmt(hybrid)}</strong>
+      <strong data-hybrid-cost>{formatDollars(hybrid)}</strong>
     </div>
     <div class="bar-track" aria-hidden="true">
       <div
@@ -76,7 +78,7 @@ const hybridPct = Math.round((hybrid / maxCost) * 100);
   data-state={hybridWins ? "hybrid" : "cloud"}
 >
   <p class="alert-title">Verdict</p>
-  <p class="alert-body" data-verdict>{verdict}</p>
+  <p class="alert-body" data-verdict>{verdictText(cloud, hybrid)}</p>
 </div>
 
 <style>

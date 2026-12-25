@@ -34,9 +34,10 @@ Definitions (all dollar costs in USD per job):
 - `breakEvenMonitor = cloudCost - localCost - takeoverRate * cloudCost`
   - Maximum monitor cost per job before the hybrid stops beating cloud only.
 
-Verdict wording:
-- When `hybridCost <= cloudCost`: `local plus monitor wins by $X` (where `X` is `Math.abs(cloudCost - hybridCost).toFixed(2)`).
-- When `hybridCost > cloudCost`: `send it to the cloud` (showing both costs so the gap is visible).
+Verdict wording (`$X` is the gap between the two costs as shown, each rounded to the cent, so the three amounts on screen add up):
+- Local plus monitor costs less: `Local plus monitor is $X cheaper`.
+- Cloud only costs less: `Cloud only is $X cheaper`.
+- Both round to the same cent: `Both cost the same`.
 
 ## Typed preset values (`src/components/EscalationCalc/data.ts`)
 
@@ -57,20 +58,22 @@ Note on the illustrative prices:
 
 ### Slider bounds
 
-| Field | `min` | `max` | `step` | Unit |
+Each slider shows one plain value beside its name, and a screen reader hears that same value. No unit is repeated in brackets.
+
+| Field | `min` | `max` | `step` | Shown as |
 | --- | ---: | ---: | ---: | --- |
-| `jobSizeKTokens` | 10 | 500 | 10 | k tokens |
-| `cloudPricePerK` | 0.001 | 0.02 | 0.001 | USD per k tokens |
-| `localPricePerK` | 0 | 0.005 | 0.0001 | USD per k tokens |
-| `monitorCost` | 0 | 1.00 | 0.01 | USD per job |
-| `takeoverRate` | 0 | 1 | 0.01 | fraction (displayed as `0%` to `100%`) |
+| `jobSizeKTokens` | 10 | 500 | 10 | `100,000 tokens` |
+| `cloudPricePerK` | 0.001 | 0.02 | 0.001 | not shown (USD per thousand tokens) |
+| `localPricePerK` | 0 | 0.005 | 0.0001 | not shown (USD per thousand tokens) |
+| `monitorCost` | 0 | 1.00 | 0.01 | `$0.05` |
+| `takeoverRate` | 0 | 1 | 0.01 | `30%` |
 
 Implementation note for `p1-q5`/`p1-q7`/`p1-q8`: Playwright's `fill("0.90")` rejects trailing zeros on `<input type="range" step="0.01">`. Either render the takeover slider with `min="0" max="100" step="1"` and divide by `100` when calling `logic.ts` (recommended, also avoids float drift), or pass `"0.9"` in `p1-q8`.
 
 The three interactive sliders on the page (`p1-q7`) are:
-1. Monitor cost (`monitorCost`, USD per job)
-2. Takeover rate (`takeoverRate`, displayed as percent)
-3. Job size (`jobSizeKTokens`, thousand tokens)
+1. Monitor cost per job (`monitorCost`)
+2. Takeover rate (`takeoverRate`)
+3. Job size (`jobSizeKTokens`)
 
 `cloudPricePerK` and `localPricePerK` stay fixed per preset in the initial view (still typed with bounds in `data.ts` for unit tests and future expansion).
 
@@ -82,26 +85,26 @@ All expected values below are pre-computed from the formula, never computed by t
 
 | Preset | `cloudCost` | `localCost` | `hybridCost` | `savings` | `breakEvenTakeover` (4 dp) | `breakEvenMonitor` | Verdict |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `small-fix` | 0.12 | 0.004 | 0.062 | 0.058 | 0.6333 | 0.098 | `local plus monitor wins by $0.06` |
-| `test-file` (default) | 0.60 | 0.02 | 0.25 | 0.35 | 0.8833 | 0.40 | `local plus monitor wins by $0.35` |
-| `refactor` | 1.50 | 0.05 | 0.955 | 0.545 | 0.9133 | 0.625 | `local plus monitor wins by $0.55` |
+| `small-fix` | 0.12 | 0.004 | 0.062 | 0.058 | 0.6333 | 0.098 | `Local plus monitor is $0.06 cheaper` |
+| `test-file` (default) | 0.60 | 0.02 | 0.25 | 0.35 | 0.8833 | 0.40 | `Local plus monitor is $0.35 cheaper` |
+| `refactor` | 1.50 | 0.05 | 0.955 | 0.545 | 0.9133 | 0.625 | `Local plus monitor is $0.54 cheaper` |
 
 ### Unit test cases (`p1-q3`: `tests/escalation-calc.test.ts`)
 
 | Case | Inputs (`cloud`, `local`, `monitor`, `takeover`) | Expected `hybridCost` | Expected `breakEvenTakeover` (4 dp) | Expected `breakEvenMonitor` | Verdict |
 | --- | --- | ---: | ---: | ---: | --- |
-| Worked default (matches KOC-76) | `0.60, 0.02, 0.05, 0.30` | `0.25` | `0.8833` | `0.40` | `local plus monitor wins by $0.35` |
-| Zero takeovers | `0.60, 0.02, 0.05, 0` | `0.07` | `0.8833` | `0.58` | `local plus monitor wins by $0.53` |
-| Every job escalates (`takeover = 1`) | `0.60, 0.02, 0.05, 1` | `0.67` | `0.8833` | `-0.02` | `send it to the cloud` |
-| Expensive monitor loses | `0.60, 0.02, 0.65, 0.30` | `0.85` | `-0.1167` | `0.40` | `send it to the cloud` |
-| Flip case (`p1-q8`: `takeover = 0.90`) | `0.60, 0.02, 0.05, 0.90` | `0.61` | `0.8833` | `0.04` | `send it to the cloud` |
-| Exact break-even monitor | `0.60, 0.02, 0.40, 0.30` | `0.60` | `0.30` | `0.40` | `local plus monitor wins by $0.00` |
+| Worked default (matches KOC-76) | `0.60, 0.02, 0.05, 0.30` | `0.25` | `0.8833` | `0.40` | `Local plus monitor is $0.35 cheaper` |
+| Zero takeovers | `0.60, 0.02, 0.05, 0` | `0.07` | `0.8833` | `0.58` | `Local plus monitor is $0.53 cheaper` |
+| Every job escalates (`takeover = 1`) | `0.60, 0.02, 0.05, 1` | `0.67` | `0.8833` | `-0.02` | `Cloud only is $0.07 cheaper` |
+| Expensive monitor loses | `0.60, 0.02, 0.65, 0.30` | `0.85` | `-0.1167` | `0.40` | `Cloud only is $0.25 cheaper` |
+| Flip case (`p1-q8`: `takeover = 0.90`) | `0.60, 0.02, 0.05, 0.90` | `0.61` | `0.8833` | `0.04` | `Cloud only is $0.01 cheaper` |
+| Exact break-even monitor | `0.60, 0.02, 0.40, 0.30` | `0.60` | `0.30` | `0.40` | `Both cost the same` |
 
 ### Rendered test flip (`p1-q8`: `tests/e2e/escalation-calc.spec.ts`)
 
-Starting from the default `test-file` preset (`100` k tokens, monitor `$0.05`, takeover `30%`):
-- Initial server-rendered verdict contains `local plus monitor wins by $0.35`.
-- Moving the takeover slider from `30%` (`0.30`) to `90%` (`0.90`) changes `hybridCost` from `$0.25` to `$0.61` and flips the verdict text to `send it to the cloud`.
+Starting from the default `test-file` preset (`100,000 tokens`, monitor `$0.05`, takeover `30%`):
+- Initial server-rendered verdict contains `Local plus monitor is $0.35 cheaper`.
+- Moving the takeover slider from `30%` (`0.30`) to `90%` (`0.90`) changes `hybridCost` from `$0.25` to `$0.61` and flips the verdict text to `Cloud only is $0.01 cheaper`.
 
 ## Draft page copy (prose, for captain approval)
 
@@ -109,9 +112,7 @@ Checked against `VOICE.md`, `STYLE.md`, and the no-em-dash rule. Zero em dashes,
 
 ---
 
-**Eyebrow:** lab · interactive tool
-
-**Title:** Escalation break-even calculator
+**Title (once, above the lead):** Escalation break-even calculator
 
 **Lead:** Running a local AI model looks free until it gets stuck in a loop and needs a cloud model to bail it out. Move the sliders below to see when a local model plus a cheap monitor still beats sending the job straight to the cloud.
 
@@ -123,7 +124,7 @@ I split every job into two prices. Sending it straight to the cloud costs the jo
 
 That second path is cheaper only when the monitor cost and the takeover rate stay low enough. A monitor that flags every third job can still save real money. A monitor that flags nine out of ten jobs usually costs more than skipping local altogether, because you paid twice.
 
-The default preset models a single test file at 100 thousand tokens, a $0.05 monitor check, and a 30% takeover rate. At those illustrative rates, the hybrid path costs $0.25 instead of $0.60. Push the takeover rate up to 90% and the verdict flips to the cloud.
+The default preset models a single test file at 100,000 tokens, a $0.05 monitor check, and a 30% takeover rate. At those illustrative rates, the hybrid path costs $0.25 instead of $0.60. Push the takeover rate up to 90% and the verdict flips to the cloud.
 
 **What this calculator leaves out:**
 
