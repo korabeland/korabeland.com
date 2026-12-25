@@ -123,7 +123,7 @@ Korab's location, citizenship, work authorization, and nationality live in **one
 
 ## 6. Merge workflow
 
-- **Until KOC-210 closes, website work starts from `staging` and goes into `staging`.** Only KOC-210 moves changes into `main`.
+- **Website work starts from `main` and goes into `main`.**
 
 Korab works this repo solo. `main`'s branch protection has no required-approving-review count — that model assumes a second human distinct from the PR author, which doesn't exist here, and previously forced an admin bypass on every single merge. `verify-all` is the only required status check on `main`.
 
