@@ -40,7 +40,7 @@ Statuses used after triage: `backlog` -> `next` | `parked` | `dropped`.
 |---|---|---|---|
 | Hand-picked `featured` frontmatter flag for home curation (v1 uses ship-date top-3) | site-health remediation plan | Add when date ordering stops matching taste | backlog |
 | Day-shift visual baselines (currently axe-only) | console UX plan deferrals | Only if day-shift regressions actually occur | backlog |
-| Status vocabulary glossary (StatusChip key vs label mapping) | `docs/design/components.md` | Small docs tidy | backlog |
+| Status vocabulary glossary (StatusChip key vs label mapping) | `docs/design/components.md` | Resolved by the Default labels table in `docs/design/components.md` (lines 153 to 160) | backlog |
 | Update parent `STRATEGY.md` to record the com-vs-github.io site division | experience-ledger plan follow-up | One-paragraph edit in the parent repo | backlog |
 
 ## 5. Parked (explicitly cut or deferred; triage should confirm they stay parked)
