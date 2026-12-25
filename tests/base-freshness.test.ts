@@ -1,16 +1,25 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { delimiter, join, resolve } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 
-// Hermetic guard test for scripts/check-base-freshness.sh — the pre-commit
-// stale-base guard. Builds throwaway git repos (a bare "origin" plus a checkout
-// that sits a controlled number of commits behind it) and asserts the guard
-// blocks only when the base has drifted past the threshold, and fails soft on
-// every environmental problem. No network: "origin" is a local bare repo, so
-// the guard's `git fetch origin main` resolves offline. Shaped after
-// tests/verify-scope.test.ts (scratch repo + execFileSync + exit-code capture).
+// Hermetic tests for the pre-commit hook and its stale-base guard,
+// scripts/check-base-freshness.sh. Builds throwaway git repos (a bare "origin"
+// plus a checkout that sits a controlled number of commits behind it) and
+// asserts the guard blocks only when the base has drifted past the threshold,
+// and fails soft on every environmental problem. No network: "origin" is a
+// local bare repo, so the guard's `git fetch origin main` resolves offline.
+// Shaped after tests/verify-scope.test.ts (scratch repo + execFileSync +
+// exit-code capture).
 
 const repoRoot = resolve(__dirname, "..");
 const guard = resolve(repoRoot, "scripts/check-base-freshness.sh");
@@ -48,7 +57,8 @@ function git(cwd: string, ...args: string[]): void {
 const scratchDirs: string[] = [];
 
 // Build a checkout whose HEAD sits exactly `behind` commits behind origin/main.
-function makeScenario(behind: number): { work: string } {
+// `files` are copied from this repo, file modes included, into the base commit.
+function makeScenario(behind: number, files: string[] = []): { work: string } {
   const dir = mkdtempSync(join(tmpdir(), "base-fresh-"));
   scratchDirs.push(dir);
   const origin = join(dir, "origin.git");
@@ -67,6 +77,7 @@ function makeScenario(behind: number): { work: string } {
   });
   git(pusher, "remote", "add", "origin", origin);
   writeFileSync(join(pusher, "f.txt"), "0\n");
+  for (const file of files) cpSync(join(repoRoot, file), join(pusher, file));
   git(pusher, "add", "-A");
   git(pusher, "commit", "-m", "c0");
   git(pusher, "push", "-u", "origin", "main");
@@ -105,6 +116,63 @@ function runGuard(
       exitCode: err.status ?? 1,
     };
   }
+}
+
+const HOOK_FILES = [
+  ".husky/pre-commit",
+  "package.json",
+  "scripts/check-base-freshness.sh",
+  "scripts/check-new-artifacts.sh",
+];
+
+// Does what `pnpm install` does for the hook: runs the `prepare` script.
+function installHook(checkout: string): void {
+  const { scripts } = JSON.parse(
+    readFileSync(join(checkout, "package.json"), "utf8"),
+  ) as { scripts: Record<string, string> };
+  execFileSync("sh", ["-c", scripts.prepare], {
+    cwd: checkout,
+    env: GIT_ENV,
+    stdio: "pipe",
+  });
+}
+
+// Commits one new file with a stand-in `pnpm` that records each check it is
+// asked to run, and fails the one named by FAILING_CHECK.
+function commitWithHook(
+  checkout: string,
+  env: Record<string, string> = {},
+): { exitCode: number; pnpmCalls: string[] } {
+  const dir = mkdtempSync(join(tmpdir(), "hook-pnpm-"));
+  scratchDirs.push(dir);
+  const bin = join(dir, "bin");
+  const log = join(dir, "calls");
+  mkdirSync(bin);
+  writeFileSync(
+    join(bin, "pnpm"),
+    '#!/bin/sh\necho "$1" >> "$PNPM_CALLS"\n[ "$1" != "$FAILING_CHECK" ]\n',
+    { mode: 0o755 },
+  );
+
+  writeFileSync(join(checkout, "new.txt"), "new\n");
+  git(checkout, "add", "new.txt");
+  let exitCode = 0;
+  try {
+    execFileSync("git", ["commit", "-m", "new"], {
+      cwd: checkout,
+      env: {
+        ...GIT_ENV,
+        PATH: `${bin}${delimiter}${process.env.PATH}`,
+        PNPM_CALLS: log,
+        ...env,
+      },
+      stdio: "pipe",
+    });
+  } catch (error) {
+    exitCode = (error as { status?: number }).status ?? 1;
+  }
+  const calls = existsSync(log) ? readFileSync(log, "utf8").trim() : "";
+  return { exitCode, pnpmCalls: calls ? calls.split("\n") : [] };
 }
 
 afterAll(() => {
@@ -158,18 +226,42 @@ describe("check-base-freshness stale-base guard", { timeout: 60_000 }, () => {
     const { exitCode } = runGuard(work, { STALE_BASE_THRESHOLD: "0" });
     expect(exitCode).toBe(0);
   });
+});
 
-  it("runs before `pnpm verify` in the pre-commit hook", () => {
-    const hook = readFileSync(resolve(repoRoot, ".husky/pre-commit"), "utf8");
-    // Guard invoked, chained with && so a block short-circuits before verify.
-    expect(hook).toMatch(/check-base-freshness\.sh[\s\S]*&&[\s\S]*pnpm verify/);
-    // Ordering on the command lines only — a comment may also mention verify.
-    const commands = hook
-      .split("\n")
-      .filter((l) => !l.trim().startsWith("#"))
-      .join("\n");
-    expect(commands.indexOf("check-base-freshness")).toBeLessThan(
-      commands.indexOf("pnpm verify"),
-    );
+// Reproduces a real fault: AGENTS.md said every commit ran `.husky/pre-commit`,
+// but nothing pointed git at the folder and git skips a hook file that is not
+// executable, so no commit was ever checked.
+describe("pre-commit hook", { timeout: 60_000 }, () => {
+  it("runs the project checks on a commit in the clone and in its worktrees", () => {
+    const { work } = makeScenario(0, HOOK_FILES);
+    installHook(work);
+    const worktree = join(work, "..", "worktree");
+    git(work, "worktree", "add", "-b", "second", worktree);
+
+    for (const checkout of [work, worktree]) {
+      const { exitCode, pnpmCalls } = commitWithHook(checkout);
+      expect(exitCode).toBe(0);
+      expect(pnpmCalls).toEqual(["verify", "knip"]);
+    }
   });
+
+  it("refuses the commit when a check fails", () => {
+    const { work } = makeScenario(0, HOOK_FILES);
+    installHook(work);
+    const { exitCode } = commitWithHook(work, { FAILING_CHECK: "knip" });
+    expect(exitCode).not.toBe(0);
+  });
+
+  it.skipIf(!HAS_TIMEOUT)(
+    "refuses a stale base before any check starts",
+    () => {
+      const { work } = makeScenario(2, HOOK_FILES);
+      installHook(work);
+      const { exitCode, pnpmCalls } = commitWithHook(work, {
+        STALE_BASE_THRESHOLD: "1",
+      });
+      expect(exitCode).not.toBe(0);
+      expect(pnpmCalls).toEqual([]);
+    },
+  );
 });
