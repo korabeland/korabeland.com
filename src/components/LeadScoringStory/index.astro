@@ -6,7 +6,7 @@ import { buildStoryParts } from "../../lib/story-segments";
 import CutoffDial from "../Explorable/CutoffDial.astro";
 import Figure from "../Explorable/Figure.astro";
 import { PostContent } from "../PostContent";
-import { DECILE_HEIGHTS, DECILE_NOTES, decileReadout } from "./data";
+import { DECILE_HEIGHTS, decileReadout } from "./data";
 
 interface Props {
   document: unknown;
@@ -24,7 +24,6 @@ const parts = buildStoryParts(document, [12]);
     id="figure-cutoff"
     label="Figure 01 · stopping rule"
     title="Move the cutoff one decile at a time."
-    measured="I assembled 628,176 leads using the details available when each lead first enquired."
     illustrative="The bars and cutoff position use example values to show how the dial works."
   >
     <CutoffDial
@@ -37,7 +36,6 @@ const parts = buildStoryParts(document, [12]);
       controlLabel="Choose how many of the ten deciles stay in the call queue"
       axis={{ best: "Higher score", worst: "Lower score" }}
       readout={decileReadout}
-      notes={DECILE_NOTES}
       legend={{
         kept: "Still called",
         band: "Cutoff being explored",
