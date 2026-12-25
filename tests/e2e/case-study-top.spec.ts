@@ -115,6 +115,7 @@ test("/work/ai-sms-pilot retains its three fact labels and its result without em
     "Span",
   ]);
   await expect(page.locator(".strip")).not.toContainText("—");
+  await expect(page.locator(".head-result")).toBeVisible();
   await expect(page.locator(".head-result")).not.toContainText("—");
 });
 

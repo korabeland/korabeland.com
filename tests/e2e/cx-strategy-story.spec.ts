@@ -53,6 +53,10 @@ for (const shift of SHIFTS) {
           "CX team, with staff from 17 functions",
           "May to July 2026",
         ]);
+        await expect(page.locator(".head-result")).toBeVisible();
+        await expect(page.locator(".head-result")).toHaveText(
+          "57 staff across 17 functions; strategy approved.",
+        );
 
         // Public JSON-LD metadata preserves month-only precision (no invented day).
         const jsonLd = JSON.parse(
