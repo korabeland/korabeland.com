@@ -47,13 +47,11 @@ for (const shift of SHIFTS) {
           "Role",
           "Team",
           "Span",
-          "Result",
         ]);
         await expect(page.locator(".strip .fact-value")).toHaveText([
           "Led discovery and definition",
           "CX team, with staff from 17 functions",
           "May to July 2026",
-          "57 staff across 17 functions; strategy approved.",
         ]);
 
         // Public JSON-LD metadata preserves month-only precision (no invented day).
@@ -329,6 +327,7 @@ for (const shift of SHIFTS) {
           const selectors = [
             ".head-title",
             ".head-subtitle",
+            ".head-result",
             ".fact-value",
             ".prose",
             ".outcome .metric-details",

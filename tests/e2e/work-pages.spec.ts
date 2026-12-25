@@ -82,11 +82,11 @@ test.describe("in a dark high contrast theme, by day", () => {
 });
 
 for (const { route, parts } of [
-  { route: "/work/call-tiering", parts: 5 },
+  { route: "/work/call-tiering", parts: 4 },
   { route: "/work/lead-scoring", parts: 3 },
   { route: "/work/ai-sms-pilot", parts: 3 },
-  { route: "/work/ai-chatbot", parts: 5 },
-  { route: "/work/cx-strategy", parts: 5 },
+  { route: "/work/ai-chatbot", parts: 4 },
+  { route: "/work/cx-strategy", parts: 4 },
 ]) {
   test(`${route} reads as one centred column`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
