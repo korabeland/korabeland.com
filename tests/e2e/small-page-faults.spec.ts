@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { projectRoutesSync } from "../lib/collection-routes";
 
 // Intent: the small layout faults listed after the site went live stay fixed.
 
@@ -46,15 +47,18 @@ test("the Lead Scoring cutoff line does not touch the axis words", async ({
   expect(line.x - wordsEnd).toBeGreaterThanOrEqual(4);
 });
 
-test("the AI Chatbot figures are numbered in page order", async ({ page }) => {
-  await page.goto("/work/ai-chatbot");
-  const numbers = (await page.locator("body").innerText()).match(
-    /figure \d+(?=:)/gi,
-  );
-  expect(numbers?.map((n) => n.toLowerCase())).toEqual([
-    "figure 1",
-    "figure 2",
-    "figure 3",
-    "figure 4",
-  ]);
+// Intent: case study figures carry one label style "with no figure number",
+// because no sentence refers to one. A number left on one page would send a
+// reader looking for the others.
+test("no case study figure carries a number", async ({ page }) => {
+  const studies = projectRoutesSync().filter((p) => p.category === "work");
+  expect(studies.length).toBeGreaterThan(0);
+  for (const { path } of studies) {
+    await page.goto(path);
+    const figures = page.locator("figure[data-explorable]");
+    expect(await figures.count(), path).toBeGreaterThan(0);
+    for (const words of await figures.allInnerTexts()) {
+      expect(words, path).not.toMatch(/figure\s*\d/i);
+    }
+  }
 });

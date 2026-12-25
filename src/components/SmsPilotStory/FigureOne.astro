@@ -147,17 +147,20 @@ import { VENDOR_ROUTE_FIGURE } from "./data";
   }
   .step-copy p { max-width: 58ch; margin: 0; color: var(--ink-soft); font-size: 16px; line-height: 1.55; }
   .crossing-step { padding: var(--s-4) 0; }
-  .boundary-card { display: grid; gap: var(--s-3); padding: var(--s-4); border: 1px solid var(--signal-edge); background: var(--paper-2); }
+  .boundary-card { display: grid; gap: var(--s-3); padding: var(--s-4); background: var(--paper-2); }
   .boundary-kicker { color: var(--ink-soft); }
   .data-flow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: var(--s-3); margin-top: var(--s-1); }
   .data-side { display: grid; align-content: center; gap: var(--s-1); min-width: 0; padding: var(--s-3); font-size: 13px; line-height: 1.45; }
   .data-side strong { color: var(--ink); font-size: 13px; font-weight: 600; }
   .stays-side { background: var(--paper); }
-  .crosses-side { border-left: 3px solid var(--signal-edge); background: color-mix(in oklch, var(--signal) 10%, var(--paper)); }
+  .crosses-side { background: color-mix(in oklch, var(--signal) 10%, var(--paper)); }
   .flow-arrow { align-self: center; color: var(--ink); font-size: 24px; }
   .protection-tags { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-2) 0 0; padding: 0; list-style: none; }
-  .protection-tags li { padding: var(--s-2) var(--s-3); border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 12px; line-height: 1.45; }
+  .protection-tags li { padding: var(--s-2) var(--s-3); background: var(--paper-2); color: var(--ink); font-family: var(--font-body); font-size: 12px; line-height: 1.45; }
+  /* The write-up's own list style rules off every item; the tint already separates these. */
+  .journey-step .protection-tags li { border-bottom: 0; }
   .crossing-protections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .crossing-protections li { background: var(--paper); }
   .advisor-step { border-bottom: 0; }
   .established-route {
     display: grid;
@@ -166,7 +169,6 @@ import { VENDOR_ROUTE_FIGURE } from "./data";
     gap: var(--s-5);
     margin-top: var(--s-6);
     padding: var(--s-5);
-    border-left: 3px solid var(--signal-edge);
     background: var(--paper-2);
   }
   .established-copy { display: grid; gap: var(--s-2); }

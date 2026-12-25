@@ -1,9 +1,5 @@
 import type { TextBlock } from "../../lib/ask/markdoc";
-import type {
-  ChallengeBranch,
-  FunnelStep,
-  TraceFindingChain,
-} from "../../lib/explorable";
+import type { ChallengeBranch, FunnelStep } from "../../lib/explorable";
 
 export const CX_STRATEGY_SLUG = "cx-strategy";
 const CX_STRATEGY_END_AT = "2026-07";
@@ -28,7 +24,7 @@ export function formatCxStrategySpan(
 
 export const EVIDENCE_FUNNEL_FIGURE = {
   id: "figure-evidence-funnel",
-  label: "Figure 01 · evidence funnel",
+  label: "Evidence funnel",
   title: "Step through how 4,363 data points became a cited report.",
   measured:
     "Counts from the 8 July 2026 discovery numbers file and the 7 July 2026 checkpoint summaries.",
@@ -80,7 +76,7 @@ export const CHALLENGE_BRANCH: ChallengeBranch = {
 
 export const TEAM_SUPPORT_FIGURE = {
   id: "figure-team-support",
-  label: "Figure 02 · team support",
+  label: "Team support",
   title: "How many of the 17 functions raised each problem.",
   measured:
     "Number of the 17 syntheses supporting each theme in the 7 July 2026 consolidation.",
@@ -132,83 +128,7 @@ export function teamSupportValue(amount: number): string {
   return `${amount} / ${TEAM_SUPPORT_FIGURE.denominator}`;
 }
 
-export const TRACE_FINDING_FIGURE = {
-  id: "figure-trace-finding",
-  label: "Trace a finding",
-  title: "Pick a finding to trace it back to the room it came from.",
-  illustrative:
-    "The structure is real: every finding linked back through a synthesis, a function, a workshop, and the question that prompted the note. Every label and entry in this chain is placeholder text. No real quotes, theme wording, or function names appear.",
-} as const;
-
-export const TRACE_FINDING_CHAINS: readonly [
-  TraceFindingChain,
-  TraceFindingChain,
-] = [
-  {
-    key: "finding-a",
-    label: "Finding A",
-    steps: [
-      {
-        stage: "Finding",
-        value: "Finding A",
-        note: "Placeholder finding label.",
-      },
-      {
-        stage: "Synthesis",
-        value: "Synthesis 03",
-        note: "Placeholder synthesis entry linked to this finding.",
-      },
-      {
-        stage: "Function",
-        value: "Function 3",
-        note: "Placeholder organisational function.",
-      },
-      {
-        stage: "Workshop",
-        value: "Workshop 12",
-        note: "Placeholder workshop record.",
-      },
-      {
-        stage: "Question",
-        value: "Question 2",
-        note: "Placeholder workshop question linked to the contribution.",
-      },
-    ],
-  },
-  {
-    key: "finding-b",
-    label: "Finding B",
-    steps: [
-      {
-        stage: "Finding",
-        value: "Finding B",
-        note: "Placeholder finding label.",
-      },
-      {
-        stage: "Synthesis",
-        value: "Synthesis 09",
-        note: "Placeholder synthesis entry linked to this finding.",
-      },
-      {
-        stage: "Function",
-        value: "Function 9",
-        note: "Placeholder organisational function.",
-      },
-      {
-        stage: "Workshop",
-        value: "Workshop 05",
-        note: "Placeholder workshop record.",
-      },
-      {
-        stage: "Question",
-        value: "Question 4",
-        note: "Placeholder workshop question linked to the contribution.",
-      },
-    ],
-  },
-];
-
-/** Measured figure facts for the Ask corpus (excludes illustrative placeholders). */
+/** Measured figure facts for the Ask corpus. */
 export function cxStrategyFigureBlocks(): TextBlock[] {
   const preDraftSteps = FUNNEL_STEPS.slice(0, 4)
     .map((step) => `${step.heading}: ${step.detail} ${step.gate}`)

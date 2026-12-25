@@ -103,35 +103,6 @@ for (const route of ALL_ROUTES) {
   });
 }
 
-// Source: the scrolling tab row clipped the first tab's outline to one edge.
-test("the finding tabs have room for their whole focus outline", async ({
-  page,
-}) => {
-  await page.goto("/work/cx-strategy");
-  const firstTab = page.locator(".tc-tab").first();
-  await firstTab.focus();
-  const room = await firstTab.evaluate((tab) => {
-    const row = tab.closest(".tc-tablist");
-    if (!row) throw new Error("Tab row was not found");
-    const style = getComputedStyle(tab);
-    const reach =
-      Number.parseFloat(style.outlineWidth) +
-      Number.parseFloat(style.outlineOffset);
-    const outer = row.getBoundingClientRect();
-    const inner = tab.getBoundingClientRect();
-    return {
-      reach,
-      top: inner.top - outer.top,
-      left: inner.left - outer.left,
-      bottom: outer.bottom - inner.bottom,
-    };
-  });
-  expect(room.reach).toBeGreaterThan(0);
-  expect(room.top).toBeGreaterThanOrEqual(room.reach);
-  expect(room.left).toBeGreaterThanOrEqual(room.reach);
-  expect(room.bottom).toBeGreaterThanOrEqual(room.reach);
-});
-
 for (const route of ROUTES) {
   test(`figure controls show a focus outline in forced colors on ${route}`, async ({
     page,

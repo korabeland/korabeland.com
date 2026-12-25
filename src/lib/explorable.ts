@@ -394,15 +394,3 @@ export interface ChallengeBranch {
   items: readonly string[];
   note: string;
 }
-
-interface TraceChainStep {
-  stage: string;
-  value: string;
-  note: string;
-}
-
-export interface TraceFindingChain {
-  key: string;
-  label: string;
-  steps: readonly TraceChainStep[];
-}

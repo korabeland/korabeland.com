@@ -334,7 +334,7 @@ const tools: {
               />
             </svg>
             <p class="ai-meter-caption">
-              {stats.pullRequests.mergedCount} merged ({prMeter.primaryPercent}%) · {stats.pullRequests.closedUnmergedCount} closed unmerged · {stats.commits.totalCommits} commits on main
+              {stats.pullRequests.mergedCount} merged ({prMeter.primaryPercent}%), {stats.pullRequests.closedUnmergedCount} closed unmerged, {stats.commits.totalCommits} commits on main
             </p>
             <p class="ai-stat-meta">
               <strong>Source:</strong> Pull request counts from public GitHub
@@ -390,7 +390,7 @@ const tools: {
               />
             </svg>
             <p class="ai-meter-caption">
-              {stats.commits.modelTrailerCommits} commits with a Claude trailer ({modelMeter.primaryPercent}%) · {stats.commits.unattributedRecentCommits} commits since {formatHumanDate(stats.commits.recentRange.startDate)} with no model tag in git
+              {stats.commits.modelTrailerCommits} commits with a Claude trailer ({modelMeter.primaryPercent}%), {stats.commits.unattributedRecentCommits} commits since {formatHumanDate(stats.commits.recentRange.startDate)} with no model tag in git
             </p>
             <p class="ai-stat-meta">
               <strong>Source:</strong> Counted from <code>Co-authored-by</code>
@@ -668,7 +668,6 @@ const tools: {
     padding: var(--s-5);
     margin: 0 0 var(--s-5);
     background: var(--paper-2);
-    border-left: 2px solid var(--signal-edge);
   }
 
   .commit-featured-top {

@@ -26,7 +26,7 @@ const { indexLabel, levels, queueLabel, caption, rows } = Astro.props;
     <ol class="si-keys">
       {
         levels.map((item, i) => (
-          <li class="si-key-row" style={`--depth: ${i}`} data-primary={i === 0 ? "" : undefined}>
+          <li class="si-key-row" style={`--depth: ${i}`} >
             <span class="si-level" aria-hidden="true">{item.level}</span>
             <span class="si-key-body">
               <strong class="si-key-name">{item.key}</strong>
@@ -95,47 +95,32 @@ const { indexLabel, levels, queueLabel, caption, rows } = Astro.props;
   .si .si-keys .si-key-row {
     position: relative;
     display: grid;
-    grid-template-columns: 28px minmax(0, 1fr);
-    align-items: start;
-    gap: var(--s-3);
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--s-2);
     margin-left: calc(var(--depth) * 24px);
     padding: var(--s-3);
-    border: 1px solid var(--rule);
     background: var(--paper-2);
   }
 
-  .si .si-keys .si-key-row[data-primary] {
-    border-left: 2px solid var(--signal-edge);
-  }
-
-  .si .si-keys .si-key-row:not([data-primary])::before {
+  /* Reaches from the key above to the middle of this key's first line. */
+  .si .si-keys .si-key-row:not(:first-child)::before {
     content: "";
     position: absolute;
-    left: -13px;
-    top: -9px;
+    left: -12px;
+    top: calc(-1 * var(--s-2));
     width: 12px;
-    height: 29px;
-    border-left: 1px solid var(--rule);
-    border-bottom: 1px solid var(--rule);
+    height: calc(var(--s-2) + var(--s-3) + 10px);
+    border-left: 1px solid var(--ink-mute);
+    border-bottom: 1px solid var(--ink-mute);
   }
 
   .si-level {
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
     font-family: var(--font-body);
     font-size: 12px;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
-    color: var(--ink-soft);
-    border: 1px solid var(--rule);
-    background: var(--paper);
-  }
-
-  .si-key-row[data-primary] .si-level {
     color: var(--ink);
-    border-color: var(--signal-edge);
   }
 
   .si-key-body {
@@ -212,12 +197,7 @@ const { indexLabel, levels, queueLabel, caption, rows } = Astro.props;
     background: var(--paper-2);
   }
 
-  .si-table tbody tr[data-focus] th.si-lead {
-    border-left: 2px solid var(--signal-edge);
-  }
-
   .si-table tbody tr[data-focus] td.si-tier {
-    color: var(--ink);
     font-weight: 500;
   }
 
@@ -227,9 +207,10 @@ const { indexLabel, levels, queueLabel, caption, rows } = Astro.props;
       padding: var(--s-2) var(--s-3);
     }
 
-    .si .si-keys .si-key-row:not([data-primary])::before {
-      left: -8px;
-      width: 7px;
+    .si .si-keys .si-key-row:not(:first-child)::before {
+      left: -6px;
+      width: 6px;
+      height: calc(2 * var(--s-2) + 10px);
     }
 
     /* Stack each queue row cleanly on phone width: 4 compact mono fields on
@@ -267,16 +248,6 @@ const { indexLabel, levels, queueLabel, caption, rows } = Astro.props;
       border-bottom: 0;
       padding: 2px var(--s-1);
       font-size: 12px;
-    }
-
-    .si-table tbody tr[data-focus] {
-      border-left: 2px solid var(--signal-edge);
-      padding-left: var(--s-1);
-    }
-
-    .si-table tbody tr[data-focus] th.si-lead {
-      border-left: 0;
-      padding-left: var(--s-1);
     }
 
     .si-table tbody td.si-reason {

@@ -23,7 +23,7 @@ for (const shift of SHIFTS) {
         storageState: shiftState(shift),
       });
 
-      test("renders the approved copy, fact strip, metrics, and all three figures in place without overflow", async ({
+      test("renders the approved copy, fact strip, metrics, and both figures in place without overflow", async ({
         page,
       }) => {
         await page.goto(ROUTE);
@@ -84,7 +84,6 @@ for (const shift of SHIFTS) {
             pick("In all, the work took about 9 weeks"),
             pick("figure-evidence-funnel"),
             pick("That structure had one goal:"),
-            pick("figure-trace-finding"),
             pick("What 17 functions agreed was broken"),
             pick("The same gaps kept appearing across the 17 functions."),
             pick("figure-team-support"),
@@ -96,16 +95,13 @@ for (const shift of SHIFTS) {
           expect(narrativeOrder[i]).toBeGreaterThan(narrativeOrder[i - 1]);
         }
 
-        // Only the illustrative 'trace a finding' figure carries the Illustrative chip.
-        const illustrativeChips = page.locator(".xf-chip");
-        await expect(illustrativeChips).toHaveCount(1);
-        await expect(illustrativeChips).toHaveText(["Illustrative"]);
+        // Every figure here is measured, so none carries the Illustrative chip.
+        await expect(page.locator(".xf-chip")).toHaveCount(0);
 
-        // Figure 1: 5 measured steps (no unmeasured percentage bars) + challenge branch attached before step 5.
+        // Evidence funnel: 5 measured steps (no unmeasured percentage bars) + challenge branch attached before step 5.
         const funnel = page.locator("#figure-evidence-funnel");
-        await expect(funnel.locator(".xf-chip")).toHaveCount(0);
         await expect(funnel.locator(".xf-meta .t-label")).toHaveText(
-          "Figure 01 · evidence funnel",
+          "Evidence funnel",
         );
         await expect(funnel.locator(".ef-step")).toHaveCount(5);
         await expect(funnel.locator(".ef-step-heading")).toHaveText([
@@ -260,11 +256,10 @@ for (const shift of SHIFTS) {
           }
         }
 
-        // Figure 2: Team support problems + Strengths group.
+        // Team support: problems + Strengths group.
         const support = page.locator("#figure-team-support");
-        await expect(support.locator(".xf-chip")).toHaveCount(0);
         await expect(support.locator(".xf-meta .t-label")).toHaveText(
-          "Figure 02 · team support",
+          "Team support",
         );
         await expect(support.locator(".rp")).toHaveCount(2);
         await expect(support.locator(".rp .t-label")).toHaveText([
@@ -349,132 +344,6 @@ for (const shift of SHIFTS) {
   }
 }
 
-test("trace a finding interactive figure switches two generic chains by click and horizontal keyboard controls", async ({
-  page,
-}) => {
-  await page.goto(ROUTE);
-  const figure = page.locator("#figure-trace-finding");
-  await expect(figure.locator(".xf-chip")).toHaveText("Illustrative");
-  await expect(figure.locator(".xf-foot")).toContainText(
-    "Every label and entry in this chain is placeholder text.",
-  );
-  await expect(figure.locator("[data-tc-controls]")).toBeVisible();
-
-  const tabs = figure.getByRole("tab");
-  await expect(figure.getByRole("tablist")).toHaveAccessibleName(
-    "Pick a finding to trace it back to the room it came from.",
-  );
-  await expect(figure.locator("[data-tc-controls]")).not.toContainText(
-    "Select an illustrative finding",
-  );
-  await expect(tabs).toHaveCount(2);
-  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
-  await expect(tabs.nth(0)).toHaveAttribute(
-    "aria-controls",
-    "figure-trace-finding-panel-finding-a",
-  );
-  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "false");
-  await expect(tabs.nth(1)).toHaveAttribute(
-    "aria-controls",
-    "figure-trace-finding-panel-finding-b",
-  );
-
-  for (const tab of await tabs.all()) {
-    const box = await tab.boundingBox();
-    expect(box?.height).toBeGreaterThanOrEqual(44);
-  }
-
-  const activePanel = figure.locator('[role="tabpanel"]:not([hidden])');
-  await expect(activePanel).toHaveCount(1);
-  await expect(activePanel.locator(".tc-stage")).toHaveText([
-    "Finding",
-    "Synthesis",
-    "Function",
-    "Workshop",
-    "Question",
-  ]);
-  await expect(activePanel).toContainText("Finding A");
-  await expect(activePanel).toContainText("Synthesis 03");
-  await expect(activePanel).toContainText("Function 3");
-  await expect(activePanel).toContainText("Workshop 12");
-  await expect(activePanel).toContainText("Question 2");
-  await expect(activePanel.locator(".tc-note")).toHaveText([
-    "Placeholder finding label.",
-    "Placeholder synthesis entry linked to this finding.",
-    "Placeholder organisational function.",
-    "Placeholder workshop record.",
-    "Placeholder workshop question linked to the contribution.",
-  ]);
-
-  // Placeholder chains contain no real counts, tools, or research wording.
-  const allChainText = (
-    await figure.locator(".tc-chain").allTextContents()
-  ).join(" ");
-  for (const forbidden of [
-    "one of 17",
-    "one of 21",
-    "Miro",
-    "No single view",
-    "Cold handovers",
-    "Frontline human connection",
-  ]) {
-    expect(allChainText).not.toContain(forbidden);
-  }
-
-  // ArrowDown does not switch horizontal tabs.
-  await tabs.nth(0).focus();
-  await page.keyboard.press("ArrowDown");
-  await expect(tabs.nth(0)).toBeFocused();
-  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
-
-  // Horizontal keyboard selection: ArrowRight, Home, End, ArrowLeft.
-  await page.keyboard.press("ArrowRight");
-  await expect(tabs.nth(1)).toBeFocused();
-  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
-  await expect(activePanel).toContainText("Finding B");
-  await expect(activePanel).toContainText("Workshop 05");
-  await expect(activePanel.locator(".tc-stage")).toHaveText([
-    "Finding",
-    "Synthesis",
-    "Function",
-    "Workshop",
-    "Question",
-  ]);
-  await expect(activePanel.locator(".tc-value")).toHaveText([
-    "Finding B",
-    "Synthesis 09",
-    "Function 9",
-    "Workshop 05",
-    "Question 4",
-  ]);
-  await expect(activePanel.locator(".tc-note")).toHaveText([
-    "Placeholder finding label.",
-    "Placeholder synthesis entry linked to this finding.",
-    "Placeholder organisational function.",
-    "Placeholder workshop record.",
-    "Placeholder workshop question linked to the contribution.",
-  ]);
-
-  await page.keyboard.press("Home");
-  await expect(tabs.nth(0)).toBeFocused();
-  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
-  await expect(activePanel).toContainText("Finding A");
-
-  await page.keyboard.press("End");
-  await expect(tabs.nth(1)).toBeFocused();
-  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
-  await expect(activePanel).toContainText("Function 9");
-
-  // Modifier-held shortcuts pass through without changing the selected finding.
-  await page.keyboard.press("Control+Home");
-  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
-  await expect(activePanel).toContainText("Finding B");
-
-  await tabs.nth(0).click();
-  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
-  await expect(activePanel).toContainText("Finding A");
-});
-
 test("work listing and ai-chatbot link to /work/cx-strategy", async ({
   page,
 }) => {
@@ -499,23 +368,11 @@ test("work listing and ai-chatbot link to /work/cx-strategy", async ({
 test.describe("with scripts off", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("hides the JS-only tab controls while keeping Finding A and static figures readable", async ({
-    page,
-  }) => {
+  test("the static figures still carry the point", async ({ page }) => {
     await page.goto(ROUTE);
     await expect(page.locator("#figure-evidence-funnel .ef-step")).toHaveCount(
       5,
     );
     await expect(page.locator("#figure-team-support .rp-row")).toHaveCount(8);
-    await expect(
-      page.locator("#figure-trace-finding [data-tc-controls]"),
-    ).toBeHidden();
-    const tracePanel = page.locator(
-      '#figure-trace-finding [role="tabpanel"]:not([hidden])',
-    );
-    await expect(tracePanel).toHaveCount(1);
-    await expect(tracePanel.locator(".tc-node")).toHaveCount(5);
-    await expect(tracePanel).toContainText("Finding A");
-    await expect(tracePanel).toContainText("Question 2");
   });
 });
