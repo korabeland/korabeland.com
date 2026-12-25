@@ -202,14 +202,7 @@ export function experienceDocument(
       const idLine = `${clean(role.role)} at ${clean(where)}, ${period}${role.current ? " (current role)" : ""}.`;
       const paragraphs = [
         idLine,
-        ...role.achievements.map((a) => {
-          const metric = a.metric
-            ? a.metric.label
-              ? ` (${clean(a.metric.value)} · ${clean(a.metric.label)})`
-              : ` (${clean(a.metric.value)})`
-            : "";
-          return `${clean(a.text)}${metric}`;
-        }),
+        ...role.achievements.map((a) => clean(a.text)),
         ...(role.testimonial
           ? [
               `Recommendation${role.testimonial.attribution ? ` from ${clean(role.testimonial.attribution)}` : ""}: "${clean(role.testimonial.quote)}"`,

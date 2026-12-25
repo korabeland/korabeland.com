@@ -1,8 +1,9 @@
 ---
 // ExperienceLedger.astro — the experience section on About. Reverse-chron
-// roles (sorted by the reader) with quantified bullets, a "current" chip on the
-// active role, and a testimonial only when one exists (AE1). Publication
-// constraints and approvals live in docs/plans/2026-07-03-console-mvp.md.
+// roles (sorted by the reader), the one result a bullet highlights in bold
+// inside its sentence, a "current" chip on the active role, and a testimonial
+// only when one exists (AE1). Publication constraints and approvals live in
+// docs/plans/2026-07-03-console-mvp.md.
 
 import {
   type ExperienceSummary,
@@ -42,18 +43,20 @@ const { roles } = Astro.props;
 
           <div class="experience-body">
             <ul class="experience-bullets">
-              {role.achievements.map((a) => (
-                <li class="experience-bullet">
-                  <span class="experience-bullet-text">{a.text}</span>
-                  {a.metric && (
-                    <span class="experience-metric">
-                      {a.metric.label
-                        ? `${a.metric.value} · ${a.metric.label}`
-                        : a.metric.value}
-                    </span>
-                  )}
-                </li>
-              ))}
+              {role.achievements.map(({ text, metric }) => {
+                const at = metric ? text.indexOf(metric) : -1;
+                return (
+                  <li class="experience-bullet">
+                    {at < 0 ? (
+                      text
+                    ) : (
+                      <>
+                        {text.slice(0, at)}<strong class="experience-metric">{metric}</strong>{text.slice(at + (metric?.length ?? 0))}
+                      </>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
 
             {role.testimonial && (
@@ -152,12 +155,11 @@ const { roles } = Astro.props;
   }
 
   .experience-bullet {
-    display: flex;
-    flex-direction: column;
     padding-left: var(--s-5);
     position: relative;
     font-size: 17px;
     line-height: 1.55;
+    color: var(--ink-soft);
   }
 
   .experience-bullet::before {
@@ -169,10 +171,6 @@ const { roles } = Astro.props;
     height: 6px;
     border-radius: var(--r-pill);
     background: var(--ink);
-  }
-
-  .experience-bullet-text {
-    color: var(--ink-soft);
   }
 
   .experience-metric {

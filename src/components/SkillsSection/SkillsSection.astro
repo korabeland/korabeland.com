@@ -14,7 +14,7 @@ const { data } = Astro.props;
 ---
 
 <section class="skills-section" aria-labelledby="skills-heading">
-  <SectionHead id="skills-heading" text="Skills · education · certifications" />
+  <SectionHead id="skills-heading" text="Skills, education and certifications" />
 
   {
     data.categories.length > 0 && (
@@ -22,7 +22,7 @@ const { data } = Astro.props;
         {data.categories.map((cat) => (
           <div class="skills-row skills-cat">
             <dt class="skills-row-name">{cat.name}</dt>
-            <dd class="skills-row-meta">{cat.skills.join(" · ")}</dd>
+            <dd class="skills-row-meta">{cat.skills.join(", ")}</dd>
           </div>
         ))}
       </dl>

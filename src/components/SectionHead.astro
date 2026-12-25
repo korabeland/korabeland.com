@@ -13,15 +13,17 @@ interface Props {
   id: string;
   /** Heading copy (t-label). */
   text: string;
+  /** Shows only the line, and keeps the heading for screen readers. */
+  hidden?: boolean;
   /** Optional mono more-link on the right. */
   more?: { href: string; label: string; rel?: string };
 }
 
-const { id, text, more } = Astro.props;
+const { id, text, hidden = false, more } = Astro.props;
 ---
 
 <div class="section-head">
-  <h2 id={id} class="t-label">{text}</h2>
+  <h2 id={id} class:list={["t-label", hidden && "sr-only"]}>{text}</h2>
   {
     more && (
       <a class="t-mono section-more" href={more.href} rel={more.rel}>

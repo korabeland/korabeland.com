@@ -8,8 +8,7 @@
   "achievements": [
     {
       "text": "Cut cost per lead by 50% by optimising paid search and paid social.",
-      "metricValue": "50%",
-      "metricLabel": "lower cost per lead"
+      "metricValue": "50%"
     },
     {
       "text": "Brought paid search in-house from a third-party agency, building the processes and reporting to run it."

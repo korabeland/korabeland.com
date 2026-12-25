@@ -213,7 +213,7 @@ const role = (
   achievements: [
     {
       text: "Built a chatbot that lifted conversion by 30%.",
-      metric: { value: "30%", label: "conversion lift" },
+      metric: "30%",
     },
     { text: "Plain bullet.", metric: null },
   ],
@@ -230,7 +230,9 @@ describe("experienceDocument", () => {
     expect(section.paragraphs[0]).toBe(
       "Manager at Acme, Melbourne, Australia, 2021–present (current role).",
     );
-    expect(section.paragraphs[1]).toContain("30% · conversion lift");
+    expect(section.paragraphs[1]).toBe(
+      "Built a chatbot that lifted conversion by 30%.",
+    );
     expect(section.paragraphs.at(-1)).toBe(
       'Recommendation from A Boss: "Great."',
     );

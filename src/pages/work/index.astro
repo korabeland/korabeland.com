@@ -44,7 +44,6 @@ const jsonLd = {
 
   <div class="work">
     <section class="work-head">
-      <p class="t-label work-eyebrow">Work · case studies</p>
       <h1 class="t-display work-title">Case studies.</h1>
       <p class="work-intro">
         The evidence behind the outcomes. Each entry is a real project, with the decisions
@@ -55,6 +54,7 @@ const jsonLd = {
     <ProjectLedger
       items={ledgerItems}
       headingText="All case studies"
+      hideHeading
       emptyMessage="first case studies being written up."
       tiles
     />
@@ -75,10 +75,6 @@ const jsonLd = {
     display: flex;
     flex-direction: column;
     gap: var(--s-4);
-  }
-
-  .work-eyebrow {
-    margin: 0;
   }
 
   .work-title {

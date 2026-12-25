@@ -137,9 +137,6 @@ test("/notes/pascals-nebula pairs the silent video with a visible linked text de
 test("/work renders the case-study index", async ({ page }) => {
   const response = await page.goto("/work");
   expect(response?.status()).toBe(200);
-  await expect(page.locator(".work-eyebrow")).toContainText(
-    "Work · case studies",
-  );
   await expect(page.locator("h1.work-title")).toHaveText("Case studies.");
   await expect(page.locator('a[href="/work/lead-scoring"]')).toBeVisible();
   await expect(
@@ -491,7 +488,10 @@ test("/dev/experience-preview renders roles, a current chip, and conditional tes
   );
   // AE1: only the role with a testimonial renders a testimonial element.
   await expect(page.locator(".experience-testimonial")).toHaveCount(1);
-  await expect(page.getByText("6 · stakeholders")).toBeVisible();
+  await expect(page.locator(".experience-metric")).toHaveText([
+    "30–50%",
+    "four",
+  ]);
 });
 
 // The authored skills singleton now renders on About.
@@ -511,7 +511,7 @@ test("/dev/skills-preview renders categories and certifications", async ({
   await expect(page.locator("#skills-heading")).toBeVisible();
   await expect(page.locator(".skills-cat")).not.toHaveCount(0);
   await expect(page.locator(".skills-cert")).not.toHaveCount(0);
-  await expect(page.getByText("SQL · Python", { exact: false })).toBeVisible();
+  await expect(page.getByText("SQL, Python", { exact: false })).toBeVisible();
 });
 
 // U6 — a tailored page renders for a known slug, assembled from the pool with

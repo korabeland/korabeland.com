@@ -14,9 +14,7 @@ function raw(overrides: Partial<RawExperienceEntry> = {}): RawExperienceEntry {
     location: "Melbourne",
     startDate: "2020-01-01",
     endDate: "2022-01-01",
-    achievements: [
-      { text: "Did a thing", metricValue: null, metricLabel: null },
-    ],
+    achievements: [{ text: "Did a thing", metricValue: null }],
     tags: ["ops"],
     testimonial: { quote: null, attribution: null, sourceUrl: null },
     ...overrides,
@@ -63,19 +61,16 @@ describe("mapExperienceEntry", () => {
     expect(s.achievements[0].metric).toBeNull();
   });
 
-  it("keeps a bullet's highlight metric when a value is present", () => {
-    const s = mapExperienceEntry(
-      "acme",
-      raw({
-        achievements: [
-          { text: "Cut effort", metricValue: "30–50%", metricLabel: "faster" },
-        ],
-      }),
-    );
-    expect(s.achievements[0].metric).toEqual({
-      value: "30–50%",
-      label: "faster",
-    });
+  // Intent: About states each result once, in bold inside its sentence. An edit
+  // to the sentence alone would otherwise publish the page without the bold.
+  it("keeps a highlight found in its sentence and refuses one that is not", () => {
+    const withHighlight = (metricValue: string) =>
+      mapExperienceEntry(
+        "acme",
+        raw({ achievements: [{ text: "Cut effort by 30–50%.", metricValue }] }),
+      );
+    expect(withHighlight("30–50%").achievements[0].metric).toBe("30–50%");
+    expect(() => withHighlight("40%")).toThrow(/acme.*40%/);
   });
 
   it("coalesces an absent location to an empty string, never undefined", () => {

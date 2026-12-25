@@ -1,13 +1,10 @@
 import { createReader } from "@keystatic/core/reader";
 import keystaticConfig from "../../keystatic.config";
 
-interface ExperienceMetric {
-  value: string;
-  label: string;
-}
 interface ExperienceAchievement {
   text: string;
-  metric: ExperienceMetric | null;
+  /** The words of `text` to show in bold. */
+  metric: string | null;
 }
 interface ExperienceTestimonial {
   quote: string;
@@ -41,7 +38,6 @@ export interface RawExperienceEntry {
   achievements: readonly {
     text: string;
     metricValue: string | null;
-    metricLabel: string | null;
   }[];
   tags: readonly string[];
   testimonial: {
@@ -53,9 +49,9 @@ export interface RawExperienceEntry {
 
 /**
  * Map one raw entry to a template-ready summary. Coalesces every optional field
- * so `undefined`/`null` never leaks into markup, lifts a bullet's optional
- * highlight metric only when it carries a value, and drops the testimonial
- * entirely when there is no quote.
+ * so `undefined`/`null` never leaks into markup, and drops the testimonial
+ * entirely when there is no quote. Throws when a bullet's highlight is not in
+ * its sentence, so an edit to one never silently drops the bold.
  */
 export function mapExperienceEntry(
   slug: string,
@@ -71,11 +67,13 @@ export function mapExperienceEntry(
     endDate: raw.endDate,
     current: !raw.endDate,
     achievements: raw.achievements.map((a) => {
-      const value = a.metricValue ?? "";
-      return {
-        text: a.text,
-        metric: value ? { value, label: a.metricLabel ?? "" } : null,
-      };
+      const metric = a.metricValue || null;
+      if (metric && !a.text.includes(metric)) {
+        throw new Error(
+          `Experience "${slug}": the highlight "${metric}" is not in "${a.text}".`,
+        );
+      }
+      return { text: a.text, metric };
     }),
     tags: [...raw.tags],
     testimonial: quote
