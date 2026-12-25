@@ -37,7 +37,7 @@ Definitions (all dollar costs in USD per job):
 Verdict wording (`$X` is the gap between the two costs as shown, each rounded to the cent, so the three amounts on screen add up):
 - Local plus monitor costs less: `Local plus monitor is $X cheaper`.
 - Cloud only costs less: `Cloud only is $X cheaper`.
-- Both round to the same cent: `Both cost the same`.
+- Both round to the same cent: `Both cost the same`, in the green of a local win.
 
 ## Typed preset values (`src/components/EscalationCalc/data.ts`)
 

@@ -111,7 +111,7 @@ describe("agent fleet day timeline", () => {
     expect(formatMinute(785)).toBe("1:05 PM");
   });
 
-  it("returns zeroed counts and spans for an empty event list", () => {
+  it("returns zeroed spans for an empty event list", () => {
     const summary = summarizeTimeline([]);
     expect(summary.earliestStartMinute).toBe(0);
     expect(summary.latestEndMinute).toBe(0);

@@ -35,7 +35,7 @@ test("each slider reads out the value it shows", async ({ page }) => {
     { name: "Takeover rate", raw: "0.9", shown: "90%" },
     { name: "Job size", raw: "250", shown: "250,000 tokens" },
   ]) {
-    const slider = figure.getByRole("slider", { name });
+    const slider = figure.getByRole("slider", { name, exact: true });
     await slider.fill(raw);
     await expect(slider).toHaveAttribute("aria-valuetext", shown);
     await expect(figure.getByText(shown, { exact: true })).toBeVisible();

@@ -52,12 +52,13 @@ export function breakEvenMonitor(
   );
 }
 
-// Guard against IEEE-754 rounding pushing an exact tie (e.g. 0.6 vs
-// 0.6000000000000001) across the break-even boundary.
-export function isHybridWinner(hybrid: number, cloud: number): boolean {
-  const tolerance = 1e-9 * Math.max(1, Math.abs(cloud), Math.abs(hybrid));
-  return hybrid - cloud <= tolerance;
-}
+// The colors and the result line compare the prices as shown, so a gap too small
+// to show is a tie in both, and the three amounts on screen always add up.
+const asShown = (amount: number): number => Number(amount.toFixed(2));
+
+/** A tie counts as a win for local plus monitor. */
+export const isHybridWinner = (hybrid: number, cloud: number): boolean =>
+  asShown(hybrid) <= asShown(cloud);
 
 export const formatDollars = (amount: number): string =>
   `$${amount.toFixed(2)}`;
@@ -69,9 +70,8 @@ export const formatTokens = (thousands: number): string =>
   `${(thousands * 1000).toLocaleString("en-US")} tokens`;
 
 export function verdictText(cloud: number, hybrid: number): string {
-  // Subtracts the rounded prices, so the three amounts on screen always add up.
-  const saving = Number(cloud.toFixed(2)) - Number(hybrid.toFixed(2));
-  const amount = formatDollars(Math.abs(saving));
-  if (amount === "$0.00") return "Both cost the same";
-  return `${saving > 0 ? "Local plus monitor" : "Cloud only"} is ${amount} cheaper`;
+  const saving = asShown(cloud) - asShown(hybrid);
+  if (saving === 0) return "Both cost the same";
+  const cheaper = saving > 0 ? "Local plus monitor" : "Cloud only";
+  return `${cheaper} is ${formatDollars(Math.abs(saving))} cheaper`;
 }
