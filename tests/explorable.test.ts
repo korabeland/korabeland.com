@@ -7,7 +7,6 @@ import {
   groupOuterEdges,
   groupOutlineShadow,
   normalizeProportionalWidths,
-  noteFor,
   orderSortQueue,
   resolveCallVolumeStates,
   resolveShares,
@@ -16,7 +15,7 @@ import {
 
 // The pure logic behind the Explorable figures. Each case states a reader-
 // visible behaviour: where a bar segment ends, which tier a pairing lands in,
-// where the cutoff band sits, which note the reader sees.
+// where the cutoff band sits.
 
 describe("resolveShares: a ShareShift state becomes bar widths", () => {
   it("gives the 'rest' segment whatever the named shares leave", () => {
@@ -86,24 +85,6 @@ describe("cutoffGeometry: the kept and cut shares", () => {
 
   it("refuses a scale with no steps", () => {
     expect(() => cutoffGeometry(1, 0)).toThrow(/positive whole number/);
-  });
-});
-
-describe("noteFor: the plain-language note for a cut share", () => {
-  const notes = [
-    { upTo: 50, text: "half" },
-    { upTo: 0, text: "none" },
-    { upTo: 30, text: "tiers" },
-  ];
-
-  it("picks the first note whose ceiling covers the cut, in any order", () => {
-    expect(noteFor(notes, 0)).toBe("none");
-    expect(noteFor(notes, 30)).toBe("tiers");
-    expect(noteFor(notes, 40)).toBe("half");
-  });
-
-  it("falls back to the last note past every ceiling", () => {
-    expect(noteFor(notes, 90)).toBe("half");
   });
 });
 

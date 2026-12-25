@@ -187,19 +187,6 @@ export function cutoffGeometry(kept: number, steps: number): CutoffGeometry {
   };
 }
 
-export interface CutoffNote {
-  /** Applies while the cut share is at or below this percent. */
-  upTo: number;
-  text: string;
-}
-
-/** Picks the note for a cut share: the first whose `upTo` covers it. */
-export function noteFor(notes: readonly CutoffNote[], cutPercent: number) {
-  const sorted = [...notes].sort((a, b) => a.upTo - b.upTo);
-  const hit = sorted.find((n) => cutPercent <= n.upTo + 1e-9);
-  return (hit ?? sorted[sorted.length - 1])?.text ?? "";
-}
-
 /** One tier in a StackedShift paired 100% stacked bar. */
 export interface StackedTier {
   key: string;

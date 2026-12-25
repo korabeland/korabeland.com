@@ -856,10 +856,9 @@ widths normalize from `weights` while printing `values` verbatim. Zero client JS
 **CutoffDial** — props `id`, `heights` (relative bar height per step, best
 first), `illustrative?` (hatches the bars), `coarseCutPercent`, `coarse`
 (`{ keep, cut }` labels; keep them short for phone width), `initialKept`,
-`controlLabel`, `axis`, `readout(cut, steps)`, `notes` (`{ upTo, text }[]`),
-`legend`. Every state's text is rendered at build time; the script only indexes
-it. No-script: the figure at `initialKept` with its readout, and no dead
-control.
+`controlLabel`, `axis`, `readout(cut, steps)`, `legend`. Every state's text is
+rendered at build time; the script only indexes it. No-script: the figure at
+`initialKept` with its readout, and no dead control.
 
 **Do / Don't**
 

@@ -747,9 +747,6 @@ test("the decile cutoff explores a method without implying a result", async ({
   await expect(readout).toContainText(
     "All 10 deciles remain in the call queue.",
   );
-  await expect(readout).toContainText(
-    "All ten deciles stay in the call queue at this setting.",
-  );
   await expectRenderedCopy(page, 10);
 
   await slider.focus();
@@ -758,9 +755,6 @@ test("the decile cutoff explores a method without implying a result", async ({
   await expect(readout).toContainText(
     "The bottom decile sits below the cutoff.",
   );
-  await expect(readout).toContainText(
-    "This example shows where the call queue would end at the selected cutoff.",
-  );
   await expect(figure.locator(".cd-bar[data-cut]")).toHaveCount(1);
 
   for (let step = 0; step < 9; step += 1) {
@@ -768,9 +762,6 @@ test("the decile cutoff explores a method without implying a result", async ({
     await expectRenderedCopy(page, 8 - step);
   }
   await expect(readout).toContainText("No calls go to any of the 10 deciles.");
-  await expect(readout).toContainText(
-    "At this setting, every decile sits outside the call queue.",
-  );
 });
 
 test("the two case studies link in both directions and the work listing includes both", async ({
