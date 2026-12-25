@@ -95,7 +95,7 @@ Utility classes from `src/styles/global.css`. No import; use directly in markup.
 | Class | Renders | Use for |
 |---|---|---|
 | `.t-mono` | Body face 13px, `tabular-nums`, `--ink-soft` (no longer monospace; the class name stayed) | Meta, data, status text |
-| `.t-label` | Body face 13px/700 | Section eyebrows (`Experience`, `Outcome`) |
+| `.t-label` | Body face 13px/700 | Section headings (`Experience`, `Outcome`) and figure labels |
 | `.t-display` | Display 800, tight tracking | Big headings (paired with clamp size) |
 | `.t-serif` / `.italic-serif` | Display 400 (roman / italic) | Quotes, rare emphasis |
 | `.t-title` | Display 800 at up to 80px, following the window, `--ink`, capped at 12em | The one `<h1>` on the notes list, About, colophon and the not-found page |
@@ -306,6 +306,7 @@ pattern, not a variant of this one.
 | `id` | `string` | — (required) | Heading id — target for the owning section's `aria-labelledby` |
 | `text` | `string` | — (required) | Heading copy (rendered as `t-label`) |
 | `more` | `{ href, label, rel? }` | — | Optional more-link, right-aligned (`All notes →`) |
+| `hidden` | `boolean` | `false` | Keeps the heading for screen readers only; the line stays. For a heading that would repeat the page title |
 
 **Spacing contract** — the component ships margin `0`. Callers tune it via an
 inherited custom property set on any ancestor (scoped styles can't reach a child
@@ -333,6 +334,7 @@ lab band does; work items omit it.
 | `items` | Array of rows | — (required) | Rows (see shape below) |
 | `headingText` | `string` | — (required) | Section heading (`.t-label`) |
 | `headingId` | `string` | `"ledger-heading"` | Shared by heading + `aria-labelledby` |
+| `hideHeading` | `boolean` | `false` | `/work` only: passes `hidden` to [SectionHead](#sectionhead) |
 | `moreLink` | `{ href, label }` | — | Home-only "All case studies →" link |
 | `emptyMessage` | `string` | — (required) | Empty-state copy; differs per surface, kept verbatim |
 | `stagger` | `boolean` | `false` | Home-only per-row stagger-in reveal |
@@ -377,8 +379,9 @@ moment #1). Gated by a `data-stagger` attribute, not a class, so `/work` rows
 ### ExperienceLedger
 
 `components/ExperienceLedger/ExperienceLedger.astro` — the About-page experience
-section: reverse-chron roles with quantified bullets, a `current` chip on the
-active role, and a testimonial only when one exists (AE1). Consumers:
+section: reverse-chron roles, a bullet's main result in bold inside its
+sentence, a `current` chip on the active role, and a testimonial only when one
+exists (AE1). Consumers:
 `about.astro`, `for/[slug].astro`, `dev/experience-preview.astro`.
 
 **Props** — `roles: ExperienceSummary[]` (from `src/lib/experience.ts`). Reader
@@ -387,10 +390,14 @@ live in the [disclosure rules](../plans/2026-07-03-console-mvp.md#disclosure-rul
 
 **Structure** — `<ol>` of roles; each row = id line (role + company + optional location),
 `StatusChip status="current"` when active, period, then `.experience-body`: a
-bullet list with round markers and optional bold metric, and an optional testimonial
+bullet list with round markers, and an optional testimonial
 `<figure>` with attribution linked when `testimonial.sourceUrl` is set. The id line
 and the body stack by default and sit side by side on wide About
 (see [label columns](#about-label-columns)).
+
+**Highlights** — an achievement's `metric` holds the exact words of its `text` to
+show in bold. `mapExperienceEntry` throws when they are not in the sentence, so an
+edit to one cannot drop the bold unnoticed.
 
 **Accessibility** — `<section aria-labelledby="experience-heading">`; semantic
 `<ol>` / `<figure>` / `<blockquote>`. The marker is a CSS `::before` (decorative).
@@ -404,9 +411,9 @@ the page when no roles exist.
 ### SkillsSection
 
 `components/SkillsSection/SkillsSection.astro` — skills, education + certifications
-on the about page. Categorised term lists (`<dl>`), education with institution/year,
-and certifications with issuer/year. All three share one row grammar: name in
-bold, detail beside it, hairline between rows.
+on the about page. Categorised term lists (`<dl>`, separated by commas),
+education with institution/year, and certifications with issuer/year. All three
+share one row grammar: name in bold, detail beside it, hairline between rows.
 Consumers: `about.astro`, `for/[slug].astro`, `dev/skills-preview.astro`.
 
 **Props** — `data: SkillsData` (from `src/lib/skills.ts`).
@@ -836,7 +843,7 @@ reduced-motion guard. No charting library: the figures are HTML and CSS.
 
 | Component | What the reader does | Client JS |
 |---|---|---|
-| `Figure` | Nothing: the frame (optional eyebrow, question, body slot, illustrative and measured notes) | none |
+| `Figure` | Nothing: the frame (optional label, question, body slot, illustrative and measured notes) | none |
 | `PairingMatrix` | Answers two questions; the matrix marks the pairing, outlines each tier group on hover/focus, and names its bucket | reveals the radios, marks the cell |
 | `ShareShift` | Switches a whole between before and after; the bar redistributes (optional one-way `scrollFlip` at mid-viewport) | none for core toggle (radios + CSS `:has()`); optional `IntersectionObserver` when `scrollFlip` is set |
 | `CallVolume` | Switches between three illustrative call strategies; the total, savings delta, stacked bar, and breakdown table update | none (radios + CSS `:has()`) |
@@ -844,10 +851,10 @@ reduced-motion guard. No charting library: the figures are HTML and CSS.
 | `StackedShift` | Nothing: paired Before/After 100% stacked horizontal bars across tiers with companion comparison table | none |
 | `SortIndex` | Nothing: nested multi-level sort hierarchy plus a worked illustrative queue table | none |
 | `RatioPair` | Nothing: horizontal bars compare published rates or ratios, with optional shared scale and wide labels | none |
-| `TraceChain` | Selects an illustrative finding and reads its linked synthesis, function, workshop, and question | tabs, progressively enhanced |
+| `ChoiceCard` | Picks one option in a figure's switch | none (a native radio) |
 | `CutoffDial` | Drags a cutoff along a ranked population; sees the band only the fine scale can cut | reveals the range input, moves the cutoff |
 
-**Figure** — props `id`, optional `label` (eyebrow; omit when the header carries only the `Illustrative` chip), `title` (the question the figure answers),
+**Figure** — props `id`, optional `label` (names the subject, no figure number; omit where it would repeat the title), `title` (the question the figure answers),
 `measured?`, `illustrative?` (`string | boolean`; presence adds the chip, and a
 string also renders the note under the figure). A `<figure>` with a
 `<figcaption>`. The foot renders only when there is something to say: first the
@@ -862,20 +869,27 @@ column headers plus the bucket legend, with CSS `:has()` bidirectional outer-edg
 polite live region names the result; clicking a matrix cell or legend row leaves nothing selected or stuck. On touch, a tap outlines the group only while pressed. A ragged or
 out-of-range matrix throws at build time.
 
-**CallVolume** — props `id`, `switchLabel`, `tiers` (`{ key, label, leads, tone }[]`), `strategies` (three `{ key, label, callsEach }` entries; first is the baseline maximum), `caption`. Radio cards switch the total call attempts, savings delta, stacked bar with hatched saved remainder, and companion table via CSS `:has()`, with zero client JS and 44px+ touch targets. Browsers without `:has()` show the baseline total and static table.
+**CallVolume** — props `id`, `switchLabel`, `tiers` (`{ key, label, leads, tone }[]`), `strategies` (three `{ key, label, callsEach }` entries; first is the baseline maximum), `caption`. [ChoiceCard](#explorable-figures)s switch the total call attempts, savings delta, stacked bar with hatched saved remainder, and companion table via CSS `:has()`, with zero client JS and 44px+ touch targets. Browsers without `:has()` show the baseline total and static table.
 
 **ShareShift** — props `id`, `measure`, `switchLabel`, `segments`
 (`{ key, label, focus? }[]`), `states` (the before and after
 entries, each shaped like `{ label, detail, shares, values, verdict }`), and
 optional `scrollFlip?` (`boolean`, default `false`). One segment per state may
 be `"rest"`, which takes the remainder, so a derived figure is never printed or
-invented. Radio cards carry visible radio indicators, hover states, and 44px+
-touch targets; works with scripts off. When `scrollFlip` is set, an
+invented. Works with scripts off. When `scrollFlip` is set, an
 `IntersectionObserver` flips once to the second state as the figure crosses
 mid-viewport (motion budget moment #8); any manual click or keyboard change
 locks the reader's choice, and the enhancement self-disables under
 `prefers-reduced-motion`. Browsers without `:has()` get every state's verdict
 listed in place of the switch.
+
+**ChoiceCard** — props `name`, `index`, `label`, `detail?`, `checked?`,
+`describedby?`. One option in a figure's switch: a native radio in a card at
+least 48px tall. The picked card shows a filled dot, a darker outline and a tint,
+and its words keep their weight. The figure owns the `<fieldset>`, the grid and
+what the choice changes, and reads the checked `data-i` through `:has(:global(…))`,
+because a parent's scoped styles do not reach a child component. Consumers:
+`ShareShift`, `CallVolume`, `AiChatbotStory`.
 
 **SortIndex** — props `indexLabel`, `levels` (`{ level, key, rule }[]`),
 `queueLabel`, `caption`, `rows` (`{ lead, tier, age, attempts, reason, focus? }[]`).
@@ -892,12 +906,6 @@ Rows with `focus: true` use `--signal`.
 entries), `branch` (`{ heading, items, note }`). Pure HTML/CSS; the challenge
 branch sits beside the middle stages on desktop and between stages four and five
 in phone reading order.
-
-**TraceChain** — props `id`, `chains` (exactly two findings, each with a `key`,
-`label`, and ordered `{ stage, value, note }` steps). The first full chain is
-visible without scripts; enhancement reveals the finding tabs and selected
-chain. Keep all chain content illustrative because this figure must not expose
-real quotes or theme wording.
 
 **StackedShift** — props `tiers` (`{ key, label, tone }[]`), `rows`
 (`{ label, values, weights }[]`), `caption`. Paired Before/After 100% solid
