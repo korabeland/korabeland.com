@@ -98,7 +98,7 @@ Utility classes from `src/styles/global.css`. No import; use directly in markup.
 | `.t-label` | Body face 13px/700 | Section eyebrows (`Experience`, `Outcome`) |
 | `.t-display` | Display 800, tight tracking | Big headings (paired with clamp size) |
 | `.t-serif` / `.italic-serif` | Display 400 (roman / italic) | Quotes, rare emphasis |
-| `.t-title` | Display 800 at 40 to 80px, `--ink`, capped at 12em | The one `<h1>` on the notes list, About, colophon and the not-found page |
+| `.t-title` | Display 800 at up to 80px, following the window, `--ink`, capped at 12em | The one `<h1>` on the notes list, About, colophon and the not-found page |
 | `.prose *` | Full article type scale (h2/p/ul/a/code) | Long-form bodies |
 | `.reading` | Larger article text: 20px (18px on phones), `--ink` body, numbered lists, quotes, figures | With `.prose` on note bodies and the colophon body; alone on the About introduction |
 | `.ink-links` | On a container: every link inside is ink with a `--signal` underline | Links outside `.prose`: About's "How I operate", the colophon introduction, certifications and Ask |

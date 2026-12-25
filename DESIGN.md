@@ -243,7 +243,7 @@ Contrast against paper, night / day: `--ink` 19.29 / 18.88, `--ink-soft` 8.57 / 
 
   | Size | What it sets |
   | --- | --- |
-  | 40 to 80px | The page title, the one size that follows the window |
+  | Up to 80px | The page title, the one size that follows the window |
   | 32px, 24px on phones | A section heading |
   | 24px, 20px on phones | A heading inside a section |
   | 24px | A quote, a headline number |

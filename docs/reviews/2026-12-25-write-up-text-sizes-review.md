@@ -1,14 +1,16 @@
 # Write-up text sizes review
 
 - **Base:** default branch
-- **Passes run:** one independent review of the whole diff by a fresh Claude session, with the before and after pictures of the ten changed pages
-- **Outcome:** one finding, applied; two notes, left as they are
+- **Passes run:** two rounds by a fresh Claude session: the whole diff with the before and after pictures of the ten changed pages, then the fixes from the first round
+- **Outcome:** three findings, all applied; two notes, left as they are
 
 The Codex loop did not run. Codex had reached its usage limit, so a fresh Claude session that had not seen the work reviewed the change instead.
 
 ## Findings
 
 1. **Medium, applied.** The saved pictures of the ten changed pages still showed the old look, because the commit that refreshed them was lost when the branch was brought up to date. The pages were rendered again, each of the 38 changed pictures was looked at, and only those pages' pictures were committed.
+2. **High, applied.** After the first round, `pnpm verify` and `pnpm knip` were reported as passed by the commit hook, but no hook is installed in that checkout, so neither had run on the new version. Both were then run directly, on the version with every fix in it.
+3. **Medium, applied.** `DESIGN.md` and `docs/design/components.md` gave the page title as 40 to 80px. It is smaller in a narrow window: 39.78px at 390px wide and about 32.6px at 320px. Both now say up to 80px.
 
 ## Notes left as they are
 
