@@ -85,12 +85,16 @@ const revenueColumns = [
     labelY: 42,
   },
 ];
-// Column centres are spaced by registrations, so 48 and 96 touch. The narrow
-// drawing is for phones, where scaling the wide one makes its text unreadable.
+// Column centres are spaced by registrations, so 48 and 96 touch. Across, the
+// numbers are parts of `width` and are drawn as percentages; down, they are
+// pixels. The chart then stretches to its column while its words keep their
+// size, which a scaled viewBox would shrink below the 12px floor.
 const revenueCharts = [
   {
     size: "wide",
-    viewBox: "0 -12 720 352",
+    width: 720,
+    height: 352,
+    top: 12,
     centres: [200, 300, 500],
     barWidth: 100,
     plot: [112, 612],
@@ -101,7 +105,9 @@ const revenueCharts = [
   },
   {
     size: "narrow",
-    viewBox: "0 -28 300 368",
+    width: 300,
+    height: 368,
+    top: 28,
     centres: [41, 113, 257],
     barWidth: 72,
     plot: [2, 298],
@@ -200,60 +206,65 @@ const comparisonCards = [
     </svg>
     <div class="revenue-chart">
       {revenueCharts.map((chart) => {
-        const [first, second, third] = chart.centres;
+        const across = (units: number) => `${(units / chart.width) * 100}%`;
+        const centres = chart.centres.map(across);
+        const [left, right] = chart.plot.map(across);
         return (
-          <svg class={`revenue-chart-${chart.size}`} viewBox={chart.viewBox} role="img" aria-labelledby={`revenue-${chart.size}-title revenue-${chart.size}-description`}>
+          <svg class={`revenue-chart-${chart.size}`} height={chart.height} role="img" aria-labelledby={`revenue-${chart.size}-title revenue-${chart.size}-description`}>
             <title id={`revenue-${chart.size}-title`}>Lifetime revenue and conversion-rate uplift by annual registrations</title>
             <desc id={`revenue-${chart.size}-description`}>Columns show $336,000, $672,000, and $1,344,000 in lifetime revenue for 48, 96, and 192 extra registrations a year. The line shows conversion-rate uplifts of 0.25%, 0.5%, and 1%.</desc>
-            <g class="revenue-legend" aria-hidden="true" transform={`translate(${chart.legend[0].join(" ")})`}>
-              <rect x="0" y="0" width="12" height="12" />
-              <text x="20" y="11">Lifetime revenue</text>
-            </g>
-            <g class="revenue-legend" aria-hidden="true" transform={`translate(${chart.legend[1].join(" ")})`}>
-              <line x1="0" y1="6" x2="26" y2="6" />
-              <circle cx="13" cy="6" r="4" />
-              <text x="36" y="11">Conversion-rate uplift</text>
-            </g>
-            <g class="revenue-grid" aria-hidden="true">
-              {[60, 130, 200, 270].map((y) => (
-                <line x1={chart.plot[0]} y1={y} x2={chart.plot[1]} y2={y} />
-              ))}
-              <line x1={chart.plot[0]} y1="60" x2={chart.plot[0]} y2="270" />
-            </g>
-            <g class="revenue-columns" aria-hidden="true">
-              {revenueColumns.map((column, i) => (
-                <rect x={chart.centres[i] - chart.barWidth / 2} y={column.top} width={chart.barWidth} height={270 - column.top} />
-              ))}
-              {revenueColumns.map((column, i) => {
-                const width = column.revenue.length * 6.6 + 4;
-                return (
+            <g transform={`translate(0 ${chart.top})`}>
+              <svg class="revenue-legend" aria-hidden="true" x={across(chart.legend[0][0])} y={chart.legend[0][1]}>
+                <rect x="0" y="0" width="12" height="12" />
+                <text x="20" y="11">Lifetime revenue</text>
+              </svg>
+              <svg class="revenue-legend" aria-hidden="true" x={across(chart.legend[1][0])} y={chart.legend[1][1]}>
+                <line x1="0" y1="6" x2="26" y2="6" />
+                <circle cx="13" cy="6" r="4" />
+                <text x="36" y="11">Conversion-rate uplift</text>
+              </svg>
+              <g class="revenue-grid" aria-hidden="true">
+                {[60, 130, 200, 270].map((y) => (
+                  <line x1={left} y1={y} x2={right} y2={y} />
+                ))}
+                <line x1={left} y1="60" x2={left} y2="270" />
+              </g>
+              <g class="revenue-columns" aria-hidden="true">
+                {revenueColumns.map((column, i) => (
+                  <rect x={across(chart.centres[i] - chart.barWidth / 2)} y={column.top} width={across(chart.barWidth)} height={270 - column.top} />
+                ))}
+                {revenueColumns.map((column, i) => {
+                  const width = column.revenue.length * 6.6 + 4;
+                  return (
+                    <svg x={centres[i]} y="241">
+                      <rect class="revenue-amount-backing" x={-width / 2} y="0" width={width} height="18" />
+                      <text x="0" y="13">{column.revenue}</text>
+                    </svg>
+                  );
+                })}
+              </g>
+              <g class="revenue-rate" aria-hidden="true">
+                <line x1={centres[0]} y1="217.5" x2={centres[1]} y2="165" />
+                <line x1={centres[1]} y1="165" x2={centres[2]} y2="60" />
+                {revenueColumns.map((column, i) => (
                   <>
-                    <rect class="revenue-amount-backing" x={chart.centres[i] - width / 2} y="241" width={width} height="18" />
-                    <text x={chart.centres[i]} y="254">{column.revenue}</text>
+                    <circle cx={centres[i]} cy={column.point} r="5" />
+                    <text x={centres[i]} y={column.labelY}>{column.rate}</text>
                   </>
-                );
-              })}
-            </g>
-            <g class="revenue-rate" aria-hidden="true">
-              <path d={`M ${first} 217.5 L ${second} 165 L ${third} 60`} />
-              {revenueColumns.map((column, i) => (
-                <>
-                  <circle cx={chart.centres[i]} cy={column.point} r="5" />
-                  <text x={chart.centres[i]} y={column.labelY}>{column.rate}</text>
-                </>
-              ))}
-            </g>
-            <g class="revenue-axis" aria-hidden="true">
-              {chart.size === "wide" && (
-                <>
-                  <text transform="rotate(-90 22 165)" x="22" y="165">Lifetime revenue</text>
-                  <text transform="rotate(90 698 165)" x="698" y="165">Conversion-rate uplift</text>
-                </>
-              )}
-              {revenueColumns.map((column, i) => (
-                <text x={chart.centres[i]} y="293">{column.registrations}</text>
-              ))}
-              <text x={(chart.plot[0] + chart.plot[1]) / 2} y="323">Extra registrations a year</text>
+                ))}
+              </g>
+              <g class="revenue-axis" aria-hidden="true">
+                {chart.size === "wide" && (
+                  <>
+                    <svg x={across(22)} y="165"><text transform="rotate(-90)">Lifetime revenue</text></svg>
+                    <svg x={across(698)} y="165"><text transform="rotate(90)">Conversion-rate uplift</text></svg>
+                  </>
+                )}
+                {revenueColumns.map((column, i) => (
+                  <text x={centres[i]} y="293">{column.registrations}</text>
+                ))}
+                <text x={across((chart.plot[0] + chart.plot[1]) / 2)} y="323">Extra registrations a year</text>
+              </g>
             </g>
           </svg>
         );
@@ -433,7 +444,7 @@ const comparisonCards = [
   .state-option:has(input:checked) { border-left: 2px solid var(--signal-edge); background: var(--paper-2); }
   .state-option:has(input:checked) span { color: var(--ink); }
   .state-option:has(input:focus-visible) { box-shadow: var(--focus-ring); }
-  .measure-label { margin: 0; color: var(--ink-soft); font-family: var(--font-body); font-size: 12px; }
+  .measure-label { margin: 0; color: var(--ink-soft); font-family: var(--font-body); }
   .state-content, .route-state { display: none; }
   .switch-figure:has(.state-switch input[value="0"]:checked) .state-content[data-state="0"], .switch-figure:has(.state-switch input[value="1"]:checked) .state-content[data-state="1"], .switch-figure:has(.state-switch input[value="2"]:checked) .state-content[data-state="2"], .switch-figure:has(.state-switch input[value="3"]:checked) .state-content[data-state="3"], .switch-figure:has(.state-switch input[value="0"]:checked) .route-state[data-state="0"], .switch-figure:has(.state-switch input[value="1"]:checked) .route-state[data-state="1"] { display: block; }
   @supports not selector(:has(*)) {
@@ -444,16 +455,16 @@ const comparisonCards = [
   .state-content dl, .comparison-cards dl { display: grid; gap: var(--s-3); margin: 0; }
   .state-content dl div, .comparison-cards dl div { display: grid; grid-template-columns: minmax(105px, 0.35fr) minmax(0, 1fr); gap: var(--s-3); padding-bottom: var(--s-3); border-bottom: 1px solid var(--rule); }
   .state-content dt, .comparison-cards dt { color: var(--ink-soft); font-family: var(--font-body); font-size: 12px; }
-  .state-content dd, .comparison-cards dd { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
+  .state-content dd, .comparison-cards dd { margin: 0; color: var(--ink); font-size: 13px; line-height: 1.5; }
   .before-bar-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-2); }
   .entered-label { color: var(--ink-mute); font-family: var(--font-body); font-size: 12px; }
   .split-bar { display: flex; min-height: 52px; overflow: hidden; border: 1px solid var(--rule); }
-  .split-bar span { display: grid; place-items: center; color: var(--paper); font-family: var(--font-body); font-size: 14px; }
+  .split-bar span { display: grid; place-items: center; color: var(--paper); font-family: var(--font-body); font-size: 13px; }
   .split-bar .entered { flex: 2; background: var(--ink-mute); }
   .split-bar .left { flex: 98; background: var(--signal); box-shadow: inset 0 0 0 1px var(--signal-edge); color: var(--on-signal); }
-  .route-legend { display: grid; gap: var(--s-2); margin: var(--s-3) 0; padding: 0; list-style: none; color: var(--ink-soft); font-size: 14px; }
+  .route-legend { display: grid; gap: var(--s-2); margin: var(--s-3) 0; padding: 0; list-style: none; color: var(--ink-soft); }
   .route-legend strong { display: inline-block; min-width: 44px; color: var(--ink); font-family: var(--font-body); }
-  .route-state p, .figure-caption { margin: var(--s-3) 0 0; color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
+  .route-state p, .figure-caption { margin: var(--s-3) 0 0; color: var(--ink-soft); font-size: 16px; line-height: 1.5; }
   .comparison-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); margin-top: var(--s-5); }
   .comparison-cards article { padding: var(--s-3); border: 1px solid var(--rule); background: var(--paper-2); }
   .comparison-cards h3 { margin: 0 0 var(--s-3); color: var(--ink); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
@@ -474,7 +485,8 @@ const comparisonCards = [
   .revenue-table td { font-family: var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .revenue-defs { position: absolute; }
   .revenue-chart { border-top: 1px solid var(--rule); padding-top: var(--s-4); }
-  .revenue-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .revenue-chart svg { overflow: visible; }
+  .revenue-chart > svg { display: block; width: 100%; }
   .revenue-chart .revenue-chart-narrow { display: none; }
   .revenue-legend text, .revenue-axis text { fill: var(--ink-soft); font-family: var(--font-body); font-size: 12px; }
   .revenue-legend rect { fill: url(#revenue-estimate-hatch); stroke: var(--signal-edge); stroke-width: 1; }
@@ -484,7 +496,7 @@ const comparisonCards = [
   .revenue-columns rect { fill: url(#revenue-estimate-hatch); stroke: var(--signal-edge); stroke-width: 1; }
   .revenue-columns .revenue-amount-backing { fill: var(--paper); stroke: none; }
   .revenue-columns text { fill: var(--ink); font-family: var(--font-body); font-size: 12px; text-anchor: middle; }
-  .revenue-rate path { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 5 4; }
+  .revenue-rate line { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 5 4; }
   .revenue-rate circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 3 2; }
   .revenue-rate text { fill: var(--ink); font-family: var(--font-body); font-size: 12px; font-weight: 600; text-anchor: middle; }
   .revenue-axis text { text-anchor: middle; }
@@ -509,6 +521,11 @@ const comparisonCards = [
     .revenue-table thead th:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .revenue-table tbody th { grid-column: 1 / -1; padding-bottom: 0; }
     .revenue-table tbody td { border-top: 0; }
+  }
+  /* A 320px screen leaves the first two amounts touching, so the chart borrows
+     half the figure's padding on each side. */
+  @container (max-width: 239px) {
+    .revenue-chart > svg { width: calc(100% + 2 * var(--s-2)); margin-inline: calc(-1 * var(--s-2)); }
   }
   @media (max-width: 680px) {
     .state-switch, .route-figure .state-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }

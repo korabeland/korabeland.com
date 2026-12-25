@@ -500,7 +500,7 @@ const tools: {
     margin: var(--s-5) 0 0;
     max-width: 34em;
     font-weight: 500;
-    font-size: clamp(18px, 1.6vw, 23px);
+    font-size: 20px;
     line-height: 1.42;
     color: var(--ink);
   }
@@ -508,6 +508,14 @@ const tools: {
   .colophon-body {
     max-width: var(--w-prose);
     margin-inline: auto;
+  }
+
+  .colophon-body h2 {
+    font-size: 32px;
+  }
+
+  .colophon-body code {
+    font-size: 18px;
   }
 
   .colophon-body > section:first-child > h2 {
@@ -521,7 +529,7 @@ const tools: {
   .colophon-body .colophon-note {
     margin: var(--s-5) 0 0;
     max-width: 62ch;
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.5;
     color: var(--ink-soft);
   }
@@ -534,6 +542,7 @@ const tools: {
 
   .ai-crew-diagram figcaption {
     margin: 0 0 var(--s-3);
+    font-size: 13px;
   }
 
   /* Seven boxes in a row are unreadable in the reading column, so past the
@@ -589,13 +598,13 @@ const tools: {
   }
 
   .ai-stat-title {
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.4;
     color: var(--ink-soft);
   }
 
   .ai-stat-value {
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 700;
     line-height: 1.25;
     letter-spacing: -0.01em;
@@ -631,7 +640,7 @@ const tools: {
 
   .colophon-body .ai-meter-caption {
     margin: 0 0 var(--s-4);
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.5;
     color: var(--ink);
   }
@@ -640,13 +649,17 @@ const tools: {
     margin: 0;
     padding-top: var(--s-3);
     border-top: 1px solid var(--rule);
-    font-size: 14px;
+    font-size: 13px;
     line-height: 1.6;
     color: var(--ink-soft);
   }
 
   .ai-stat-meta strong {
     color: var(--ink);
+  }
+
+  .colophon-body .ai-stat-meta code {
+    font-size: 12px;
   }
 
   /* ─── Build log: this site's own commits ─────────────────────────────── */
@@ -669,7 +682,7 @@ const tools: {
   .commit-sha,
   .commit-when,
   .commit-date {
-    font-size: 14px;
+    font-size: 13px;
     line-height: 1.5;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -730,6 +743,18 @@ const tools: {
 
     .colophon-head {
       margin-bottom: var(--s-6);
+    }
+
+    .colophon-lede {
+      font-size: 18px;
+    }
+
+    .colophon-body h2 {
+      font-size: 24px;
+    }
+
+    .colophon-body code {
+      font-size: 16px;
     }
 
     .ai-crew-diagram img {

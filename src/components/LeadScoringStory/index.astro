@@ -54,8 +54,11 @@ const parts = buildStoryParts(document, [12]);
   .story-chapter { scroll-margin-top: var(--s-8); }
   :global(.prose #cutoff-method h3) {
     font-weight: 800;
-    font-size: 22px;
+    font-size: 24px;
     line-height: 1.25;
     margin: var(--s-6) 0 var(--s-3);
+  }
+  @media (max-width: 680px) {
+    :global(.prose #cutoff-method h3) { font-size: 20px; }
   }
 </style>

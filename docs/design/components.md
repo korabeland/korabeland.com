@@ -75,6 +75,8 @@ and About's label columns appear at 1200px, inside `--w-page`.
 `--r-pill` 9999px (dots only).
 **Type** — Atkinson Hyperlegible Next for everything but code (`--font-code`,
 system monospace). Sentence case, nothing below 12px, `tabular-nums` for figures.
+Case studies, lab write-ups, their figures and the colophon use only the
+"Write-up sizes" table in [`DESIGN.md` §3](../../DESIGN.md#3-typography).
 **Focus** — `--focus-ring` = `0 0 0 2px var(--paper), 0 0 0 4px var(--signal)`
 at night and `var(--ink)` by day, applied globally to `:focus-visible`. Forced colors (Windows high contrast) drops
 shadows, so one rule in `global.css` swaps in a `CanvasText` outline there; components
@@ -475,6 +477,12 @@ fallback. Reduced motion freezes it (acceptable degraded state).
 **Accessibility** — each block is a `<section aria-labelledby>`; the progress
 track is `aria-hidden`. Prose targets generic `<p>/<h2>/<ul>/<blockquote>`.
 
+**Text sizes** — only those in `DESIGN.md`'s "Write-up sizes" table. The layout
+sets two custom properties for the story: `--prose-size` for its text and
+`--prose-code-size` for code inside that text. Both step down inside a `<figure>`.
+A block with smaller text of its own, such as a table, sets `--prose-code-size`
+beside its font size.
+
 **Sub-components** (not used standalone):
 
 - **FactStrip** (`CaseStudy/FactStrip.astro`) — one hairline row per fact,
@@ -816,7 +824,8 @@ Pure logic lives in `src/lib/explorable.ts` (Vitest: `tests/explorable.test.ts`)
 **The visual rule the set establishes:** solid marks are measured, hatched or
 dashed marks are illustrative. Any figure that draws a shape with no published
 number behind it passes `illustrative` to `Figure`, which adds the visible
-"Illustrative" chip and a foot row saying exactly what is drawn.
+"Illustrative" chip and a note under the figure saying exactly what is drawn. The
+chip is the figure's only illustrative mark, so the note carries no label.
 
 **Shared contract** — every figure server-renders a complete, point-carrying
 state (the no-script fallback); controls are native inputs (radio, range), so
@@ -827,7 +836,7 @@ reduced-motion guard. No charting library: the figures are HTML and CSS.
 
 | Component | What the reader does | Client JS |
 |---|---|---|
-| `Figure` | Nothing: the frame (optional eyebrow, question, body slot, measured / illustrative foot) | none |
+| `Figure` | Nothing: the frame (optional eyebrow, question, body slot, illustrative and measured notes) | none |
 | `PairingMatrix` | Answers two questions; the matrix marks the pairing, outlines each tier group on hover/focus, and names its bucket | reveals the radios, marks the cell |
 | `ShareShift` | Switches a whole between before and after; the bar redistributes (optional one-way `scrollFlip` at mid-viewport) | none for core toggle (radios + CSS `:has()`); optional `IntersectionObserver` when `scrollFlip` is set |
 | `CallVolume` | Switches between three illustrative call strategies; the total, savings delta, stacked bar, and breakdown table update | none (radios + CSS `:has()`) |
@@ -840,9 +849,10 @@ reduced-motion guard. No charting library: the figures are HTML and CSS.
 
 **Figure** — props `id`, optional `label` (eyebrow; omit when the header carries only the `Illustrative` chip), `title` (the question the figure answers),
 `measured?`, `illustrative?` (`string | boolean`; presence adds the chip, and a
-string also renders the Illustrative foot row). A `<figure>` with a
-`<figcaption>`; the foot is a `<dl>` rendered only when `measured` or a string
-`illustrative` note is passed.
+string also renders the note under the figure). A `<figure>` with a
+`<figcaption>`. The foot renders only when there is something to say: first the
+`illustrative` note as an unlabelled paragraph, then `measured` as a `<dl>` row
+labelled "Measured".
 
 **PairingMatrix** — props `id`, `rows` / `cols` (`{ question, axis, options[] }`),
 `buckets` (`{ label, short, action, illustrativeRate? }[]`, strongest first; shading steps down in

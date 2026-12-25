@@ -238,7 +238,21 @@ Contrast against paper, night / day: `--ink` 19.29 / 18.88, `--ink-soft` 8.57 / 
 - **Atkinson Hyperlegible Next**, from the Braille Institute (SIL OFL 1.1), self-hosted through `@fontsource/atkinson-hyperlegible-next`. Weights 400, 500, 700, 800 and italic 400. Display and section headings are 800.
 - `--font-code` is the system monospace, for real code only. No monospace web font ships, and labels, numbers and status text use the body face with `font-variant-numeric: tabular-nums` wherever digits align.
 - **Sentence case.** No `text-transform: uppercase` and no added letter spacing on labels. Data from content and git keeps the case it was written in.
-- Nothing below 12px.
+- Nothing below 12px, the labels of a chart the page draws included: a chart that shrinks to fit its column must not shrink its words with it. Words inside a picture file belong to the artwork.
+- **Write-up sizes.** Case studies, lab write-ups, their figures and the colophon use these sizes and no others. Code inside a line of text is smaller than the text around it, because its face is wider: 18px in 20px text, 16px in 18px, 13px in 16px and 12px in 13px.
+
+  | Size | What it sets |
+  | --- | --- |
+  | 40 to 80px | The page title, the one size that follows the window |
+  | 32px, 24px on phones | A section heading |
+  | 24px, 20px on phones | A heading inside a section |
+  | 24px | A quote, a headline number |
+  | 20px, 18px on phones | The intro and the reading text, its lists included; also a name that leads a row |
+  | 18px | The one-line result, a figure's title |
+  | 17px | The rows of the Outcome list and the field log |
+  | 16px | Words in a figure that are read as sentences, the name of an item, a caption or note in the colophon |
+  | 13px | A label, a choice, a table row, an item's detail, the notes under a figure |
+  | 12px | The smallest marks: a chip, a column head, a chart's labels |
 - Italic is rare: quotes only.
 - A metric-matched Arial fallback ("Atkinson Fallback", `src/styles/global.css`) keeps the font swap from shifting layout.
 
@@ -255,6 +269,7 @@ Contrast against paper, night / day: `--ink` 19.29 / 18.88, `--ink-soft` 8.57 / 
 - **Case study page**: the title and intro start at the page's left edge, up to 80px. The project's working model comes next, as wide as the page: the machine on the page's own ground, then its steps and caption on a `--paper-2` panel. Everything under it sits in one centred reading column, body copy 20px, 18px on phones. Below the model, only a wide diagram may run past the column, and never past the page. Up to 900px wide the column starts at the title's edge, because centring would leave a step of only a few pixels. The project's one-line result stands under the intro at every width, and the space above the title closes up to make room for it. On phones the page ends with the contact links.
 - **Fact strip**: top of each work case study, Role / Team / Span, one hairline row each. Lab projects omit it.
 - **Result, stated twice**: outside its story, a write-up gives its result in at most two places. One short statement comes before the story, and the full metrics block comes after it, with how each number was measured. The short statement is the line under the intro. A write-up with no such line, as on lab projects, shows a strip of its first two metrics instead, never both.
+- **Figure mark**: a figure in a write-up says once whether it is drawn or measured. "Illustrative" is a chip beside the figure's label, and the note saying what is drawn carries no second mark. "Measured" labels the note that names the source of the numbers. When a figure has both notes, the illustrative one comes first, under the drawing it explains.
 - **Section head**: a label heading over a 1px `--ink` underline, optional more-link on the right. One component (`src/components/SectionHead.astro`).
 - **Page title**: the notes list, About, the colophon and the not-found page open with a sentence-case label and one very large title at page width (`.t-title`), then a single reading column. Tailored pages use the same title without the label.
 - **Note page**: everything sits in the reading column on one left edge, so the writing starts soon: the back link, the label, the title at the `display` size (40px, 32px on phones), the intro, then one quiet line with the date and the reading time. A picture or video, when the note has one, comes next, then the text.
@@ -318,4 +333,4 @@ WCAG AA contrast, skip link, visible focus ring, 44px touch targets, keyboard na
 
 ---
 
-*History: v1 Inter and amber "calm front door" (2026-03), trail-map system (2026-04), The Operator's Console (2026-07-03), Working Systems (2026-12-22): white and black surfaces, one yellow accent, Atkinson Hyperlegible Next, sentence case and a drawn day and night toggle. The notes, About, colophon and not-found layouts followed on 2026-12-23, and so did the home page tree, in place of the machines, which moved to the project pages. Notes moved their title into the reading column on 2026-12-25.*
+*History: v1 Inter and amber "calm front door" (2026-03), trail-map system (2026-04), The Operator's Console (2026-07-03), Working Systems (2026-12-22): white and black surfaces, one yellow accent, Atkinson Hyperlegible Next, sentence case and a drawn day and night toggle. The notes, About, colophon and not-found layouts followed on 2026-12-23, and so did the home page tree, in place of the machines, which moved to the project pages. Notes moved their title into the reading column on 2026-12-25. Write-ups and the colophon took one set of text sizes, and figures one mark, on 2026-12-25.*
