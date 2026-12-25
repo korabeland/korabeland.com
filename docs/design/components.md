@@ -68,9 +68,9 @@ carries meaning on white without a `--signal-edge` outline.
 680px (reading), `--w-shell` 960px (index shells), `--w-page` 1280px (outer
 chrome, case-study title). Mobile stacking breakpoint: 680px, literal in every
 `@media` (custom properties can't reach media queries). Three other widths do
-their own jobs: `FactStrip` narrows its label column at 680px, the reading column on
-notes, About and the colophon keeps the title's left edge below 1024px and centres
-above it, and About's label columns appear at 1200px, inside `--w-page`.
+their own jobs: `FactStrip` narrows its label column at 680px, notes, About and the
+colophon keep their text on the page's left edge below 1024px and centre it above,
+and About's label columns appear at 1200px, inside `--w-page`.
 **Radii** — sharp by default: `--r-0` 0 (cards/buttons), `--r-1` 2px, `--r-2` 4px,
 `--r-pill` 9999px (dots only).
 **Type** — Atkinson Hyperlegible Next for everything but code (`--font-code`,
@@ -96,7 +96,7 @@ Utility classes from `src/styles/global.css`. No import; use directly in markup.
 | `.t-label` | Body face 13px/700 | Section eyebrows (`Experience`, `Outcome`) |
 | `.t-display` | Display 800, tight tracking | Big headings (paired with clamp size) |
 | `.t-serif` / `.italic-serif` | Display 400 (roman / italic) | Quotes, rare emphasis |
-| `.t-title` | Display 800 at 40 to 80px, `--ink`, capped at 12em | The one `<h1>` on a note, the notes list, About, colophon and the not-found page |
+| `.t-title` | Display 800 at 40 to 80px, `--ink`, capped at 12em | The one `<h1>` on the notes list, About, colophon and the not-found page |
 | `.prose *` | Full article type scale (h2/p/ul/a/code) | Long-form bodies |
 | `.reading` | Larger article text: 20px (18px on phones), `--ink` body, numbered lists, quotes, figures | With `.prose` on note bodies and the colophon body; alone on the About introduction |
 | `.ink-links` | On a container: every link inside is ink with a `--signal` underline | Links outside `.prose`: About's "How I operate", the colophon introduction, certifications and Ask |
@@ -460,22 +460,23 @@ signal).
 
 ### ReadingRoom
 
-`components/ReadingRoom/index.astro` — a note: a back link and the title at page
-width, then one `--w-prose` column holding a row of facts, the hero and the body.
-Consumer: `notes/[slug].astro`. Body via `<slot>`, styled by `.prose.reading`.
+`components/ReadingRoom/index.astro` — a note in one `--w-prose` column with one left
+edge: a back link, the label, the title, the intro, a line of facts, the hero and the
+body. Consumer: `notes/[slug].astro`. Body via `<slot>`, styled by `.prose.reading`.
 
-**Props** — `title`, `date`, `readTime` and `wordCount` (required), plus
-`subtitle`, `heroImage` / `heroImageAlt`, `heroVideo` / `heroVideoDescription`.
+**Props** — `title`, `date` and `readTime` (required), plus `subtitle`,
+`heroImage` / `heroImageAlt`, `heroVideo` / `heroVideoDescription`.
 
-**Facts row** — date, "Reading depth" as six dots, then reading time and word
-count. The dots derive from `wordCount` (about 300 words a dot, at least one).
-On phones the date and length share the first line and depth takes the second.
+**Title** — `.t-display` at 40px, 32px on phones: the `display` size in `DESIGN.md`,
+not the page-width `.t-title`. The writing has to start soon.
+
+**Facts** — one quiet line: the date and the reading time.
 
 **Hero** — a picture, or a click-to-play video that uses the picture as its
 poster. The video plays once and holds on its last frame.
 
-**Accessibility** — `<article>` wrapper; the facts row is a `role="group"`
-labelled "Field note metadata"; the dots are `aria-hidden`.
+**Accessibility** — `<article>` wrapper; the video is named by the picture's alt
+text and described by its visible description.
 
 ---
 

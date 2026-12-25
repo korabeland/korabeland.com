@@ -256,12 +256,12 @@ Contrast against paper, night / day: `--ink` 19.29 / 18.88, `--ink-soft` 8.57 / 
 - **Fact strip**: top of each work case study, Role / Team / Span / Result, one hairline row each. Lab projects omit it.
 - **Results strip**: a short selection of outcome metrics follows the intro and, on work case studies, the fact strip. The full metrics block stays after the story, with measurement details.
 - **Section head**: a label heading over a 1px `--ink` underline, optional more-link on the right. One component (`src/components/SectionHead.astro`).
-- **Page title**: notes, About, the colophon and the not-found page open with a sentence-case label and one very large title at page width (`.t-title`), then a single reading column. Tailored pages use the same title without the label.
-- **Note facts**: a hairline row above the note's text with its date, reading depth and length.
+- **Page title**: the notes list, About, the colophon and the not-found page open with a sentence-case label and one very large title at page width (`.t-title`), then a single reading column. Tailored pages use the same title without the label.
+- **Note page**: everything sits in the reading column on one left edge, so the writing starts soon: the back link, the label, the title at the `display` size (40px, 32px on phones), the intro, then one quiet line with the date and the reading time. A picture or video, when the note has one, comes next, then the text.
 - **About**: one reading column up to 1200px, centred from 1024px. From 1200px each section puts its label on the left and its detail on the right, inside `--w-page`. On phones one row under the title links to its hiring details, experience, skills and contact.
 - Sharp radii (0 default), 1px hairlines, left-aligned everything.
-- **Three content widths** (`--w-prose` 680px, `--w-shell` 960px, `--w-page` 1280px). Prose, note bodies, About, the colophon and case-study body copy sit on `--w-prose`; index shells on `--w-shell`; outer chrome, page titles, the reading room and case-study titles on `--w-page`. No other container max-widths; `ch` caps on text blocks are fine.
-- **One mobile stacking breakpoint: 680px.** Custom properties cannot reach `@media`, so it is repeated literally. The case-study column's 900px alignment, and note, About and colophon text keeping the title's left edge below 1024px and centring above it, are different jobs. About's two label columns appear at 1200px.
+- **Three content widths** (`--w-prose` 680px, `--w-shell` 960px, `--w-page` 1280px). Prose, note bodies, About, the colophon and case-study body copy sit on `--w-prose`; index shells on `--w-shell`; outer chrome, page titles and case-study titles on `--w-page`. No other container max-widths; `ch` caps on text blocks are fine.
+- **One mobile stacking breakpoint: 680px.** Custom properties cannot reach `@media`, so it is repeated literally. The case-study column's 900px alignment, and notes, About and the colophon keeping their text on the page's left edge below 1024px and centring it above, are different jobs. About's two label columns appear at 1200px.
 
 ## 5. Elevation & depth
 
@@ -318,4 +318,4 @@ WCAG AA contrast, skip link, visible focus ring, 44px touch targets, keyboard na
 
 ---
 
-*History: v1 Inter and amber "calm front door" (2026-03), trail-map system (2026-04), The Operator's Console (2026-07-03), Working Systems (2026-12-22): white and black surfaces, one yellow accent, Atkinson Hyperlegible Next, sentence case and a drawn day and night toggle. The notes, About, colophon and not-found layouts followed on 2026-12-23, and so did the home page tree, in place of the machines, which moved to the project pages.*
+*History: v1 Inter and amber "calm front door" (2026-03), trail-map system (2026-04), The Operator's Console (2026-07-03), Working Systems (2026-12-22): white and black surfaces, one yellow accent, Atkinson Hyperlegible Next, sentence case and a drawn day and night toggle. The notes, About, colophon and not-found layouts followed on 2026-12-23, and so did the home page tree, in place of the machines, which moved to the project pages. Notes moved their title into the reading column on 2026-12-25.*

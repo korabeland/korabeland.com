@@ -7,7 +7,6 @@ import ReadingRoom from "../../components/ReadingRoom/index.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { serializeJsonLd } from "../../lib/json-ld";
 import {
-  countWords,
   estimateReadTime,
   extractDocumentText,
   formatNoteDate,
@@ -28,11 +27,7 @@ if (!post) throw new Error(`Post not found: ${slug}`);
 
 const content = await post.content();
 
-// Estimate read time and word count from the content payload. The reader
-// returns structured document data, so we flatten to a string first.
-const prose = extractDocumentText(content);
-const wordCount = countWords(prose);
-const readTime = estimateReadTime(prose);
+const readTime = estimateReadTime(extractDocumentText(content));
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -69,7 +64,6 @@ const jsonLd = {
     subtitle={post.description}
     date={formatNoteDate(post.publishedAt)}
     readTime={readTime}
-    wordCount={wordCount}
     heroImage={post.heroImage ?? undefined}
     heroImageAlt={post.heroImageAlt || post.title}
     heroVideo={post.heroVideo ?? undefined}
