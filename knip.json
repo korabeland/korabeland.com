@@ -14,6 +14,6 @@
     "tests/**/*.{js,jsx,mjs,cjs,ts,tsx}",
     "*.{js,jsx,mjs,cjs,ts,tsx}"
   ],
-  "ignoreDependencies": ["@vercel/analytics", "tailwindcss", "husky", "qrcode"],
+  "ignoreDependencies": ["@vercel/analytics", "tailwindcss", "qrcode"],
   "ignoreBinaries": ["vercel"]
 }
