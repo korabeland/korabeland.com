@@ -187,19 +187,19 @@ for (const shift of SHIFTS) {
         expect(overflow).toBeLessThanOrEqual(0);
       });
 
-      if (viewport.name === "phone") return;
-
-      test("figure links reach their targets", async ({ page }) => {
-        await page.goto("/work/ai-sms-pilot");
-        for (const [index, target] of [
-          [0, "#figure-holdout"],
-          [1, "#figure-vendor-call"],
-        ] as const) {
-          await page.locator(".figure-rail a").nth(index).click();
-          await expect(page).toHaveURL(new RegExp(`${target}$`));
-          await expect(page.locator(target)).toBeInViewport();
-        }
-      });
+      if (viewport.name === "desktop") {
+        test("figure links reach their targets", async ({ page }) => {
+          await page.goto("/work/ai-sms-pilot");
+          for (const [index, target] of [
+            [0, "#figure-holdout"],
+            [1, "#figure-vendor-call"],
+          ] as const) {
+            await page.locator(".figure-rail a").nth(index).click();
+            await expect(page).toHaveURL(new RegExp(`${target}$`));
+            await expect(page.locator(target)).toBeInViewport();
+          }
+        });
+      }
     });
   }
 }
