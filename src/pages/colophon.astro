@@ -109,6 +109,20 @@ const jsonLd = {
   isPartOf: { "@id": "https://korabeland.com/#website" },
 };
 
+const diagramSrcset = (
+  name: string,
+  widths: number[],
+  format: "avif" | "webp",
+) =>
+  widths
+    .map((w) => `/diagrams/ai-crew-flow-${name}.gen.${w}.${format} ${w}w`)
+    .join(", ");
+
+// One alt has to be true of both drawings, so it leaves out the details that
+// only the wide one has room for.
+const diagramAlt =
+  "The earlier firstmate setup. Korab sends a plain-English request to the first mate. The first mate passes web work to a site second mate, and lab work to a lab second mate with a separate queue. The site second mate gives a task brief to an isolated worker, which runs on Claude, OpenAI or Google models. Automated checks run and a different model reviews the work. Clear findings go back to the worker for a fix round. Questions and a preview go back to Korab. Only Korab approves the merge and deploy.";
+
 const tools: {
   names: { name: string; repo: string; by?: string }[];
   by?: string;
@@ -246,20 +260,38 @@ const tools: {
           <figcaption id="ai-crew-caption" class="t-label">
             How a request moved on firstmate, with a separate queue for lab work
           </figcaption>
-          <picture class="ai-crew-diagram-day">
-            <source media="(max-width: 680px)" type="image/avif" srcset="/diagrams/ai-crew-flow-day-mobile.gen.375.avif 375w, /diagrams/ai-crew-flow-day-mobile.gen.750.avif 750w" sizes="100vw" />
-            <source media="(max-width: 680px)" type="image/webp" srcset="/diagrams/ai-crew-flow-day-mobile.gen.375.webp 375w, /diagrams/ai-crew-flow-day-mobile.gen.750.webp 750w" sizes="100vw" />
-            <source type="image/avif" srcset="/diagrams/ai-crew-flow-day.gen.680.avif 680w, /diagrams/ai-crew-flow-day.gen.1360.avif 1360w, /diagrams/ai-crew-flow-day.gen.2172.avif 2172w" sizes="(max-width: 680px) 100vw, (max-width: 1280px) calc(100vw - 64px), 1216px" />
-            <source type="image/webp" srcset="/diagrams/ai-crew-flow-day.gen.680.webp 680w, /diagrams/ai-crew-flow-day.gen.1360.webp 1360w, /diagrams/ai-crew-flow-day.gen.2172.webp 2172w" sizes="(max-width: 680px) 100vw, (max-width: 1280px) calc(100vw - 64px), 1216px" />
-            <img src="/diagrams/ai-crew-flow-day.gen.680.webp" alt="The earlier firstmate setup: Korab sends a plain-English request to his first mate, who routed web work to a site second mate and lab work to a separate muted queue. The site second mate sent a task brief to an isolated worker agent. Automated checks and a different model family reviewed its pull request. Clear findings returned to the worker for a fix. Product or design questions and a preview returned to Korab, who approved the merge and deploy." width="2172" height="724" loading="eager" fetchpriority="high" decoding="async" sizes="(max-width: 680px) 100vw, (max-width: 1280px) calc(100vw - 64px), 1216px" />
-          </picture>
-          <picture class="ai-crew-diagram-dark">
-            <source media="(max-width: 680px)" type="image/avif" srcset="/diagrams/ai-crew-flow-dark-mobile.gen.375.avif 375w, /diagrams/ai-crew-flow-dark-mobile.gen.750.avif 750w" sizes="100vw" />
-            <source media="(max-width: 680px)" type="image/webp" srcset="/diagrams/ai-crew-flow-dark-mobile.gen.375.webp 375w, /diagrams/ai-crew-flow-dark-mobile.gen.750.webp 750w" sizes="100vw" />
-            <source type="image/avif" srcset="/diagrams/ai-crew-flow-dark.gen.680.avif 680w, /diagrams/ai-crew-flow-dark.gen.1360.avif 1360w, /diagrams/ai-crew-flow-dark.gen.2172.avif 2172w" sizes="(max-width: 680px) 100vw, (max-width: 1280px) calc(100vw - 64px), 1216px" />
-            <source type="image/webp" srcset="/diagrams/ai-crew-flow-dark.gen.680.webp 680w, /diagrams/ai-crew-flow-dark.gen.1360.webp 1360w, /diagrams/ai-crew-flow-dark.gen.2172.webp 2172w" sizes="(max-width: 680px) 100vw, (max-width: 1280px) calc(100vw - 64px), 1216px" />
-            <img src="/diagrams/ai-crew-flow-dark.gen.680.webp" alt="The earlier firstmate setup: Korab sends a plain-English request to his first mate, who routed web work to a site second mate and lab work to a separate muted queue. The site second mate sent a task brief to an isolated worker agent. Automated checks and a different model family reviewed its pull request. Clear findings returned to the worker for a fix. Product or design questions and a preview returned to Korab, who approved the merge and deploy." width="2172" height="724" loading="eager" fetchpriority="high" decoding="async" sizes="(max-width: 680px) 100vw, (max-width: 1280px) calc(100vw - 64px), 1216px" />
-          </picture>
+          {
+            (["day", "dark"] as const).map((shift) => (
+              <picture class={`ai-crew-diagram-${shift}`}>
+                {(["avif", "webp"] as const).map((format) => (
+                  <source
+                    media="(min-width: 1280px)"
+                    type={`image/${format}`}
+                    srcset={diagramSrcset(shift, [1360, 2172], format)}
+                    sizes="1216px"
+                    width="2172"
+                    height="724"
+                  />
+                ))}
+                {(["avif", "webp"] as const).map((format) => (
+                  <source
+                    type={`image/${format}`}
+                    srcset={diagramSrcset(`${shift}-mobile`, [750, 941], format)}
+                    sizes="(max-width: 432px) calc(100vw - 32px), 400px"
+                  />
+                ))}
+                <img
+                  src={`/diagrams/ai-crew-flow-${shift}-mobile.gen.750.webp`}
+                  alt={diagramAlt}
+                  width="941"
+                  height="1672"
+                  loading="eager"
+                  fetchpriority="high"
+                  decoding="async"
+                />
+              </picture>
+            ))
+          }
         </figure>
 
         <p>
@@ -540,16 +572,6 @@ const tools: {
     font-size: 13px;
   }
 
-  /* Seven boxes in a row are unreadable in the reading column, so past the
-     phone layout the figure takes the page's width, lined up with the title.
-     cqi is the article's width; 100vw would count a visitor's scrollbar. */
-  @media (min-width: 681px) {
-    .ai-crew-diagram {
-      width: 100cqi;
-      margin-left: calc((100% - 100cqi) / 2);
-    }
-  }
-
   .ai-crew-diagram picture,
   .ai-crew-diagram img {
     display: block;
@@ -557,8 +579,27 @@ const tools: {
     height: auto;
   }
 
-  .ai-crew-diagram img {
-    aspect-ratio: 3 / 1;
+  .ai-crew-diagram picture {
+    max-width: 400px;
+  }
+
+  /* The wide drawing's words shrink with it, so it appears only where it gets
+     the page's full width. Tablets keep the phone drawing, in the reading
+     column. The <source> media above switch at the same width.
+     cqi is the article's width; 100vw would count a visitor's scrollbar. */
+  @media (min-width: 1280px) {
+    .ai-crew-diagram {
+      width: 100cqi;
+      margin-left: calc((100% - 100cqi) / 2);
+    }
+
+    .ai-crew-diagram picture {
+      max-width: none;
+    }
+
+    .ai-crew-diagram img {
+      aspect-ratio: 3 / 1;
+    }
   }
 
   .ai-crew-diagram-dark {
@@ -723,11 +764,6 @@ const tools: {
     .colophon-body {
       margin-inline-start: 0;
     }
-
-    /* The column starts at the title's edge here, so there is nothing to pull back. */
-    .ai-crew-diagram {
-      margin-left: 0;
-    }
   }
 
   @media (max-width: 680px) {
@@ -749,10 +785,6 @@ const tools: {
 
     .colophon-body code {
       font-size: 16px;
-    }
-
-    .ai-crew-diagram img {
-      aspect-ratio: 2 / 3;
     }
 
     .ai-stat-card,

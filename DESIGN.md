@@ -281,7 +281,7 @@ Contrast against paper, night / day: `--ink` 19.29 / 18.88, `--ink-soft` 8.57 / 
 - **About**: one reading column up to 1200px, centred from 1024px. From 1200px each section puts its label on the left and its detail on the right, inside `--w-page`. On phones one row under the title links to its hiring details, experience, skills and contact. A role's main result is bold inside its sentence and is not repeated beside it.
 - Sharp radii (0 default), 1px hairlines, left-aligned everything.
 - **Three content widths** (`--w-prose` 680px, `--w-shell` 960px, `--w-page` 1280px). Prose, note bodies, About, the colophon and case-study body copy sit on `--w-prose`; index shells on `--w-shell`; outer chrome, page titles and case-study titles on `--w-page`. No other container max-widths; `ch` caps on text blocks are fine.
-- **One mobile stacking breakpoint: 680px.** Custom properties cannot reach `@media`, so it is repeated literally. The case-study column's 900px alignment, and notes, About and the colophon keeping their text on the page's left edge below 1024px and centring it above, are different jobs. About's two label columns appear at 1200px.
+- **One mobile stacking breakpoint: 680px.** Custom properties cannot reach `@media`, so it is repeated literally. The case-study column's 900px alignment, and notes, About and the colophon keeping their text on the page's left edge below 1024px and centring it above, are different jobs. About's two label columns appear at 1200px. The colophon's wide diagram appears at 1280px; phones and tablets get the tall one, because the wide one's words shrink with it.
 
 ## 5. Elevation & depth
 
