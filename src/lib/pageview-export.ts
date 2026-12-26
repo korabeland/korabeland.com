@@ -3,13 +3,13 @@
 // record of pageviews. Pure: scripts/export-pageviews.ts fetches, this parses
 // and formats, and Vitest covers both with fixtures.
 
-export interface MonthRow {
+interface MonthRow {
   /** "YYYY-MM" */
   month: string;
   pageviews: number;
 }
 
-export type CoverageStatus = "complete" | "partial";
+type CoverageStatus = "complete" | "partial";
 
 interface RawRow {
   timestamp?: unknown;

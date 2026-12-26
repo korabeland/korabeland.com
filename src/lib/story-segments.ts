@@ -6,13 +6,13 @@ interface StoryChapter {
   after: Node;
 }
 
-export interface StoryParts {
+interface StoryParts {
   intro: Node;
   chapters: StoryChapter[];
   closing: Node;
 }
 
-export interface StorySections {
+interface StorySections {
   intro: Node;
   sections: Node[];
 }

@@ -14,7 +14,7 @@ interface LabEntry {
   status?: "shipped" | "in-flight";
 }
 
-export interface LabTopic {
+interface LabTopic {
   id: string;
   name: string;
   line: string;

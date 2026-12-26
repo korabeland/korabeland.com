@@ -1,5 +1,4 @@
 import { readFileSync } from "node:fs";
-import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import vercel from "@astrojs/vercel";
@@ -109,7 +108,6 @@ export default defineConfig({
   },
   integrations: [
     react(),
-    mdx(),
     // Keystatic admin is dev-only — excluded from production builds so
     // /keystatic routes don't exist in deployed output. Content files are
     // committed to git and readable by Astro's content API in all envs.

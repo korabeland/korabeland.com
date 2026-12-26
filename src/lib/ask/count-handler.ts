@@ -17,7 +17,7 @@ import {
  *  below it; a flood is cut off here before it reaches the store's quota. */
 const WRITES_PER_MINUTE = 30;
 
-export interface Throttle {
+interface Throttle {
   take(now: number): boolean;
 }
 
@@ -37,7 +37,7 @@ export function createThrottle(limit = WRITES_PER_MINUTE): Throttle {
   };
 }
 
-export interface HandlerDeps {
+interface HandlerDeps {
   vercelEnv: string | undefined;
   store: StoreConfig | null;
   fetch: FetchLike;

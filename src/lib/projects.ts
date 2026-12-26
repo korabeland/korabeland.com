@@ -1,7 +1,7 @@
 import { createReader } from "@keystatic/core/reader";
 import keystaticConfig from "../../keystatic.config";
 
-export interface ProjectFactsMetric {
+interface ProjectFactsMetric {
   value: string;
   label: string;
   provenance: string;

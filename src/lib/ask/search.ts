@@ -223,7 +223,7 @@ export interface SearchHit {
   excerpt: ExcerptPart[];
 }
 
-export type SearchOutcome =
+type SearchOutcome =
   | { status: "results"; query: string; hits: SearchHit[] }
   | { status: "fallback"; query: string; hits: [] };
 

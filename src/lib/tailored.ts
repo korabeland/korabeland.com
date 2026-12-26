@@ -21,7 +21,7 @@ export interface TailoredPools {
   skills: { categories: SkillCategory[] } | null;
 }
 
-export interface ResolvedTailored {
+interface ResolvedTailored {
   slug: string;
   displayName: string;
   intro: string;

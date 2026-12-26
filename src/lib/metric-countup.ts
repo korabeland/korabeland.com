@@ -1,4 +1,4 @@
-export interface CountUp {
+interface CountUp {
   /** Whether this value is a clean numeric that may animate from zero. */
   animatable: boolean;
   /** The final integer to count up to. Zero when not animatable. */

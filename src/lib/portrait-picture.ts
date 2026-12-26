@@ -16,7 +16,7 @@ interface PortraitMeta {
   widths: number[];
 }
 
-export interface PortraitPicture {
+interface PortraitPicture {
   avifSrcset: string;
   webpSrcset: string;
   fallbackSrc: string;

@@ -58,7 +58,7 @@ export function sectionsFromBlocks(
     }));
 }
 
-export interface NoteInput {
+interface NoteInput {
   slug: string;
   title: string;
   description: string;
@@ -86,7 +86,7 @@ export function noteDocument(note: NoteInput): CorpusDocument {
   };
 }
 
-export interface ProjectInput {
+interface ProjectInput {
   project: ProjectSummary;
   body: readonly TextBlock[];
   spanOverride?: string;
@@ -292,7 +292,7 @@ export function aboutDocument(narrative: readonly string[]): CorpusDocument {
   };
 }
 
-export interface StatusInput {
+interface StatusInput {
   base: string;
   citizenship: string;
 }
