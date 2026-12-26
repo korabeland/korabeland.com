@@ -7,7 +7,7 @@ export type RelocationDiagramVariant =
   | "weekly-agenda"
   | "redesigned-system";
 
-export interface RelocationStoryPart {
+interface RelocationStoryPart {
   diagram: RelocationDiagramVariant;
   document: Node;
 }

@@ -14,7 +14,6 @@
     "build": "astro build",
     "postbuild": "tsx scripts/patch-vercel-config.ts && tsx scripts/check-built-site.ts && tsx scripts/smoke-production-build.ts",
     "preview": "astro preview",
-    "sync": "astro sync",
     "gen:trail-register": "tsx scripts/gen-trail-register.ts",
     "gen:hero-variants": "tsx scripts/gen-hero-variants.ts",
     "gen:eye-rig": "tsx scripts/gen-eye-rig.ts",
@@ -72,7 +71,6 @@
     }
   },
   "dependencies": {
-    "@astrojs/mdx": "^8.2.0",
     "@astrojs/react": "^7.1.10",
     "@astrojs/sitemap": "^3.7.8",
     "@astrojs/vercel": "^12.0.1",

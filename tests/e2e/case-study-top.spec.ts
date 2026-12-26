@@ -173,7 +173,10 @@ test("Call Tiering headings fit without splitting words at phone and desktop wid
         );
       }),
     );
-    expect(gaps.every((gap) => gap >= 8)).toBe(true);
+    expect(
+      Math.min(...gaps),
+      `smallest gap between headings at ${width}px: ${gaps.map((gap) => gap.toFixed(1)).join(", ")}`,
+    ).toBeGreaterThanOrEqual(8);
   }
 });
 

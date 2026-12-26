@@ -454,7 +454,13 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
   }
 
   @media (max-width: 680px) {
+    .head,
+    .return {
+      padding-inline: 0;
+    }
     .column {
+      width: 100%;
+      margin-inline: 0;
       --prose-size: 18px;
       --prose-code-size: 16px;
     }

@@ -34,7 +34,7 @@ export interface ResolveShiftInput {
   hour: number;
 }
 
-export interface ResolveShiftResult {
+interface ResolveShiftResult {
   shift: Shift;
   /** Non-null only when the shift was freshly computed from the hour — the
    *  caller writes this to sessionStorage exactly once per session. */

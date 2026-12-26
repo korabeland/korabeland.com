@@ -8,7 +8,7 @@
  * `scripts/gen-trail-register.ts`.
  */
 
-export interface DateRange {
+interface DateRange {
   /** ISO "YYYY-MM-DD" start date (inclusive). */
   startDate: string;
   /** ISO "YYYY-MM-DD" end date (inclusive). */
@@ -71,7 +71,7 @@ export interface ColophonStatsData {
   commits: ColophonMetric<GitStats>;
 }
 
-export interface MeterSegments {
+interface MeterSegments {
   primaryWidth: number;
   secondaryWidth: number;
   secondaryX: number;

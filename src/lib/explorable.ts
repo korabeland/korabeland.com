@@ -4,7 +4,7 @@
 
 /** One state of a ShareShift bar: each segment's share of the whole, in
  *  percent. Exactly one segment may be "rest", which takes what is left. */
-export type ShareValue = number | "rest";
+type ShareValue = number | "rest";
 
 export interface ShareSegment {
   key: string;
@@ -117,7 +117,7 @@ export function assertMatrix(
   }
 }
 
-export interface GroupEdges {
+interface GroupEdges {
   top: boolean;
   right: boolean;
   bottom: boolean;
@@ -159,7 +159,7 @@ export function groupOutlineShadow(
   return shadows.join(", ") || "none";
 }
 
-export interface CutoffGeometry {
+interface CutoffGeometry {
   /** How many steps are cut (not kept). */
   cut: number;
   /** Position of the cutoff line from the left edge, in percent. */
@@ -296,7 +296,7 @@ interface CallVolumeResolvedRow {
   widthPercent: number;
 }
 
-export interface CallVolumeResolvedState {
+interface CallVolumeResolvedState {
   key: string;
   label: string;
   totalAttempts: number;

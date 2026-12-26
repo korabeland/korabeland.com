@@ -20,9 +20,6 @@ const ALL_ROUTES = [
   ...staticRoutes,
   ...projectRoutesSync().map((entry) => entry.path),
   ...postRoutesSync().map((entry) => entry.path),
-  "/lab/agent-fleet-day",
-  "/lab/escalation-break-even",
-  "/for/demo",
   "/no-such-page",
   // Controls that no public page shows yet.
   "/dev/will-it-fit-preview",

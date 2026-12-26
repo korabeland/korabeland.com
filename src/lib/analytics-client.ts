@@ -12,12 +12,12 @@ import {
   sanitizeReferrer,
 } from "./analytics-privacy";
 
-export type AnalyticsClient = (options: {
+type AnalyticsClient = (options: {
   mode: "production";
   beforeSend: typeof filterAnalyticsEvent;
 }) => void;
 
-export interface AnalyticsEnvironment {
+interface AnalyticsEnvironment {
   /** The page's `document`: only `referrer` is touched. */
   document: Pick<Document, "referrer">;
   location: Pick<Location, "host" | "hostname" | "pathname">;

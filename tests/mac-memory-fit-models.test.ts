@@ -45,7 +45,7 @@ describe("models", () => {
     const labels = models.map((m) => m.label);
     expect(labels).toEqual([
       "Qwen 4 35B A3B (4-bit)",
-      "Qwen 3.8 28B (4-bit)",
+      "Qwen 3.8 27B (4-bit)",
       "Gemma 4 26B A4B (4-bit)",
       "Muse Glimmer 1.5 (dense)",
       "Gemma 4 31B (dense, 8-bit)",

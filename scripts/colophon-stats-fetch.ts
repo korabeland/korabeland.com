@@ -21,7 +21,7 @@ const MAX_PAGES = 10;
 const PULLS_API_URL =
   "https://api.github.com/repos/korabeland/korabeland.com/pulls";
 
-export interface FetchPullRequestStatsOptions {
+interface FetchPullRequestStatsOptions {
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
 }
@@ -136,7 +136,7 @@ export async function fetchPullRequestStats(
 const FIELD_SEP = "\x1f";
 const RECORD_SEP = "\x1e";
 
-export type ExecGitFn = (args: string[], cwd: string) => string;
+type ExecGitFn = (args: string[], cwd: string) => string;
 
 const defaultExecGit: ExecGitFn = (args, cwd) =>
   execFileSync("git", args, {

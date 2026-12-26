@@ -69,7 +69,7 @@ export function sanitizeReferrer(raw: string, siteHost: string): string {
   return `${url.protocol}//${url.host}/`;
 }
 
-export interface AnalyticsEvent {
+interface AnalyticsEvent {
   type: string;
   url: string;
 }

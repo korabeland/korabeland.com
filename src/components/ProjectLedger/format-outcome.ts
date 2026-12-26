@@ -1,4 +1,4 @@
-export interface SplitOutcome {
+interface SplitOutcome {
   metric: string | null;
   rest: string;
 }

@@ -661,6 +661,11 @@ const level = (index: number) =>
       font-size: 12px;
       letter-spacing: 0;
     }
+    /* Space after each column heading keeps neighbouring headings at least 8px
+       apart, wherever the words wrap, as long as each word fits its column. */
+    .pm-table th[scope="col"] {
+      padding-right: 8px;
+    }
     .pm-corner {
       width: 20%;
     }

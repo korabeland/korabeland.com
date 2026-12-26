@@ -17,7 +17,7 @@ All memory figures in this spec are **approximate estimates, not live measuremen
 - **Models as compact tabbed output rows:** Place the stacked memory bar and verdict **directly after the device inputs and before the model selector**, so changes stay visible without scrolling. The selected model's name, fit, bar and totals then stay at the top of the screen through the whole model list, at every width (a screen under 600 px tall has no room for this, so there they scroll away). Below the bar, group models into three compact tabs (`Coding & heavy work`, `Writing & summaries`, `Small & voice tools`) rendered as single-line selectable rows instead of a tall card grid. Automatically highlight a default pick that fits the entered memory.
 - **Each fit once per model:** The bar gives the selected model's fit and the rows give everyone else's.
 - **Speed vs dense accuracy:** The text sections, not the model tags, explain why fast sparse (MoE) picks like `Qwen 4 35B A3B` feel snappy in tokens per second, while dense models like `Muse Glimmer 1.5` can score better on coding tasks at slower speed.
-- **Current open-weight models:** Include `Qwen 4 35B A3B`, `Qwen 3.8 28B`, `Gemma 4 26B A4B`, `Muse Glimmer 1.5`, `Gemma 4 31B`, `Gemma 4 12B`, `Qwen 3.5 9B`, `Qwen 3.5 4B`, and `NVIDIA Parakeet TDT 0.6B v3`. Include version numbers on every Qwen mention. Omit release dates in UI copy.
+- **Current open-weight models:** Include `Qwen 4 35B A3B`, `Qwen 3.8 27B`, `Gemma 4 26B A4B`, `Muse Glimmer 1.5`, `Gemma 4 31B`, `Gemma 4 12B`, `Qwen 3.5 9B`, `Qwen 3.5 4B`, and `NVIDIA Parakeet TDT 0.6B v3`. Include version numbers on every Qwen mention. Omit release dates in UI copy.
 - **Component picks (settled in `docs/design/components.md`):**
   - Device, memory, and picker controls: `site-pickers` (native select, numeric input, quick-pick buttons, tabbed radio rows).
   - Memory budget bar and breakdown: `site-stack` (site stacked bar with `Comfortable`, `Tight`, and `Won't fit` fit labels).
@@ -79,7 +79,7 @@ All weight and cache estimates below are **approximate** (`approximate: true`) f
 | `id` | `group` | `name` | `tag` | `note` | `weightsGb` | `cacheGb` | `command` | `defaultOrder` |
 | --- | --- | --- | --- | --- | ---: | ---: | --- | ---: |
 | `qwen4_35b` | `best` | `Qwen 4 35B A3B (4-bit)` | `Fast` | `My daily 48 GB pick` | `21.0` | `2.2` | `ollama run qwen4:35b-a3b-nvfp4-64k` | 2 |
-| `qwen38_28b` | `best` | `Qwen 3.8 28B (4-bit)` | `Strong balance` | `48 GB coding option` | `17.5` | `2.0` | `ollama run qwen3.8:27b-mlx` | 3 |
+| `qwen38_28b` | `best` | `Qwen 3.8 27B (4-bit)` | `Strong balance` | `48 GB coding option` | `17.5` | `2.0` | `ollama run qwen3.8:27b-mlx` | 3 |
 | `gemma26b` | `best` | `Gemma 4 26B A4B (4-bit)` | `Fast` | `48 GB experiment` | `16.0` | `1.8` | `ollama run gemma4:26b` | 4 |
 | `muse` | `best` | `Muse Glimmer 1.5 (dense)` | `Slower` | `Better coding in my tests` | `20.0` | `2.6` | `Dense model (check local tag)` | (alt) |
 | `gemma31b` | `best` | `Gemma 4 31B (dense, 8-bit)` | `High-end dense` | `Next memory tier` | `33.0` | `3.0` | `ollama run gemma4:31b` | 1 |
@@ -144,7 +144,7 @@ Apple's current Metal memory guidance explains why a Mac reserves room for the s
 
 Each recommendation uses a clear fit label: Comfortable, Tight, or Won't fit. The calculator starts with a suggested pick for your memory size and leaves room for your system and other apps.
 
-On my own 48 GB MacBook Pro, I mostly run Qwen 4 35B A3B (through Ollama and LM Studio) because it balances speed and capability. That design activates only a small slice of the model per word, so responses arrive quickly (measured in tokens per second, or roughly words per second). In my testing, dense models like Muse Glimmer 1.5 perform better on coding tasks, though they run noticeably slower because every part of the model works on each step. I also keep Google's Gemma 4 26B (fast sparse design), Qwen 3.8 28B, and Qwen3-Coder 30B on hand as mid-size options.
+On my own 48 GB MacBook Pro, I mostly run Qwen 4 35B A3B (through Ollama and LM Studio) because it balances speed and capability. That design activates only a small slice of the model per word, so responses arrive quickly (measured in tokens per second, or roughly words per second). In my testing, dense models like Muse Glimmer 1.5 perform better on coding tasks, though they run noticeably slower because every part of the model works on each step. I also keep Google's Gemma 4 26B (fast sparse design), Qwen 3.8 27B, and Qwen3-Coder 30B on hand as mid-size options.
 
 If your computer has less memory, start smaller rather than assuming local AI is out of reach. Voice-to-text is one of the easiest wins for replacing a paid app: [NVIDIA Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) takes roughly 2 GB of memory and handles 25 European languages locally. For ready-made apps, I use local dictation tools like Parrot and Google's Eloquent, which runs Gemma 4 locally (2B on smaller devices, or 12B on 16 GB+ Macs) with no subscription. In my own tests on smaller chat budgets, Qwen 3.5 9B works well in a 16 GB setup, and Qwen 3.5 4B handles quick light tasks with even less room.
 

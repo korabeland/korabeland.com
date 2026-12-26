@@ -106,4 +106,11 @@ const titleParts = title.split(/(\S+-\S+)/);
   .tool-page :global(.tool-prose a:is(:hover, :focus-visible)) {
     text-decoration-color: currentColor;
   }
+  /* Same doubled gutter as the work and lab indexes: the page's 16px already
+     sets the phone margin, so this block adds none. */
+  @media (max-width: 680px) {
+    .tool-page {
+      padding-inline: 0;
+    }
+  }
 </style>

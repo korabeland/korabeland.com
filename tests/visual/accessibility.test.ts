@@ -16,8 +16,6 @@ const ROUTES = [
   // About sections, including the fictional current-role chip.
   "/dev/experience-preview",
   "/dev/skills-preview",
-  // The permanent tailored-page fixture — a real shipping (noindex) page.
-  "/for/demo",
 ];
 
 for (const route of ROUTES) {

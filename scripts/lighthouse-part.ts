@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 
 const SETTINGS_FILES = [".lighthouserc.json", ".lighthouserc.mobile.json"];
 
-export interface PageCheck {
+interface PageCheck {
   settings: string;
   url: string;
 }

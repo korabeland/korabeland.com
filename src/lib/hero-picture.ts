@@ -16,7 +16,7 @@ interface HeroMeta {
   widths: number[];
 }
 
-export interface HeroPicture {
+interface HeroPicture {
   avifSrcset: string;
   webpSrcset: string;
   fallbackSrc: string;

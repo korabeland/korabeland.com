@@ -37,7 +37,7 @@ export interface FleetEvent {
   merged: boolean;
 }
 
-export interface FleetDayData {
+interface FleetDayData {
   illustrative: boolean;
   note: string;
   events: readonly FleetEvent[];
@@ -50,7 +50,7 @@ export interface ModelLaneSummary {
   mergedCount: number;
 }
 
-export interface TimelineSummary {
+interface TimelineSummary {
   earliestStartMinute: number;
   latestEndMinute: number;
   wallClockSpanMinutes: number;

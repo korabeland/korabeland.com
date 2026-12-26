@@ -32,7 +32,7 @@ export interface Rect {
 // portrait without a manifest entry and CI fails (AE6). `shift` records which
 // palette shift each source is the painted state for; the geometry itself is
 // effectively identical across the two (same illustration, re-coloured).
-export interface PortraitVariant {
+interface PortraitVariant {
   /** Output filename stem, e.g. "portrait-illustrated". */
   basename: string;
   /** The shift this source is the painted state for. */
@@ -60,7 +60,7 @@ interface EyeGeometry {
   cy: number;
 }
 
-export interface PortraitEyes {
+interface PortraitEyes {
   left: EyeGeometry;
   right: EyeGeometry;
   /** Overlay pupil disc radius, fraction of image width. */
@@ -121,7 +121,7 @@ export interface EyeRig {
   aperture: Ellipse;
 }
 
-export interface PortraitRig {
+interface PortraitRig {
   left: EyeRig;
   right: EyeRig;
   /** Face zone (R8): cursor inside → direct eye contact. Sized to contain both
@@ -381,7 +381,7 @@ interface GazeSample {
 // drowsy (longer fixation window, slower saccades). Two parameter sets, not two
 // code paths. Fixation fields drive U5; the main-sequence fields drive U6. All
 // values are starting points judged by Korab at real render scale (deferred).
-export interface GazeTemperament {
+interface GazeTemperament {
   /** Multiplier on RIG.travelCeiling (day full, night reduced). */
   travelScale: number;
   /** I-DT dispersion window: cursor still within `dispersionPx` over this long → contact. */
