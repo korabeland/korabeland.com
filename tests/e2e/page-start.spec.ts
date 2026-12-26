@@ -9,29 +9,37 @@ import {
 // Intent: the site owner asked for Lab to stop starting lower than the other
 // pages, and for the small label above a title to go from every page where the
 // navigation already says it.
-const pages: string[] = [
-  ...staticRoutes,
-  ...labTools.map((tool) => tool.href).filter((href) => href.startsWith("/")),
-  ...[...projectRoutesSync(), ...postRoutesSync()].map((entry) => entry.path),
-  "/for/demo",
-  "/no-such-page",
-];
 
+// What each page may hold above its title, in order.
+const pages = new Map<string, string[]>([
+  ...staticRoutes.map((path) => [path, []] as [string, string[]]),
+  ["/for/demo", []],
+  ["/no-such-page", []],
+]);
+for (const { href } of labTools) {
+  if (href.startsWith("/")) pages.set(href, ["link to /lab"]);
+}
+for (const { path } of postRoutesSync()) pages.set(path, ["link to /notes"]);
+for (const { path } of projectRoutesSync()) {
+  pages.set(
+    path,
+    path.startsWith("/lab/") ? ["link to /lab", "status"] : ["link to /work"],
+  );
+}
 // Two case studies share a name that nothing else on their pages says.
-const sharedNames: Record<string, string[]> = {
-  "/work/call-tiering": ["Call Tiering and Lead Scoring"],
-  "/work/lead-scoring": ["Call Tiering and Lead Scoring"],
-};
+for (const path of ["/work/call-tiering", "/work/lead-scoring"]) {
+  pages.set(path, ["link to /work", "Call Tiering and Lead Scoring"]);
+}
 
-// `gap` runs from the header to the page's first words. `labels` holds the
-// words above the title that are neither a link nor a project's status.
+// `gap` runs from the header to the page's first words. `above` lists what
+// stands between the header and the title.
 const readStart = (page: Page) =>
   page.evaluate(() => {
     const header = document.querySelector("header.chrome");
     const main = document.querySelector("main");
     const title = main?.querySelector("h1");
     if (!header || !main || !title) throw new Error("no header or title");
-    const labels: string[] = [];
+    const above: string[] = [];
     let firstTop: number | undefined;
     const words = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
     while (words.nextNode()) {
@@ -40,25 +48,27 @@ const readStart = (page: Page) =>
       if (!text || !element?.checkVisibility()) continue;
       firstTop ??= element.getBoundingClientRect().top;
       if (title.contains(element)) break;
-      if (!element.closest("a, .statuschip")) labels.push(text);
+      const link = element.closest("a");
+      if (link) above.push(`link to ${link.getAttribute("href")}`);
+      else above.push(element.closest(".statuschip") ? "status" : text);
     }
     if (firstTop === undefined) throw new Error("no words on the page");
     const gap = Math.round(firstTop - header.getBoundingClientRect().bottom);
-    return { gap, labels };
+    return { gap, above };
   });
 
-for (const route of pages) {
-  test(`${route} starts at the shared height with no repeated label`, async ({
+for (const [path, above] of pages) {
+  test(`${path} starts at the shared height with no repeated label`, async ({
     page,
   }) => {
-    const labels = sharedNames[route] ?? [];
     await page.setViewportSize({ width: 393, height: 852 });
-    await page.goto(route);
-    expect(await readStart(page)).toEqual({ gap: 24, labels });
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(path === "/no-such-page" ? 404 : 200);
+    expect(await readStart(page)).toEqual({ gap: 24, above });
 
     // The home page's words centre beside its tree on a computer.
-    if (route === "/") return;
+    if (path === "/") return;
     await page.setViewportSize({ width: 1440, height: 900 });
-    expect(await readStart(page)).toEqual({ gap: 48, labels });
+    expect(await readStart(page)).toEqual({ gap: 48, above });
   });
 }
