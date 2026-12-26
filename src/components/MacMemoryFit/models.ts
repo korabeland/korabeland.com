@@ -16,7 +16,7 @@ export const models = [
   {
     id: "qwen38_28b",
     category: "best",
-    label: "Qwen 3.8 28B (4-bit)",
+    label: "Qwen 3.8 27B (4-bit)",
     speed: "Strong balance",
     note: "48 GB coding option",
     weightsGb: 17.5,
