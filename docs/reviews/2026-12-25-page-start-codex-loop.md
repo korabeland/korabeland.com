@@ -18,4 +18,4 @@ None.
 
 - `pnpm verify`, `pnpm knip` and `pnpm test`: pass.
 - Browser specs run by name: `page-start`, ten times in a row, all passed. It fails on 24 of 25 pages as they were before this change, when the phone gap changes, and when a section label comes back as a link.
-- Screenshot tests: all 80 pass against the refreshed pictures. Each refreshed picture was compared with the old one from the bottom up, and only the top of its page differs.
+- Screenshot tests: all 80 pass against the refreshed pictures. Each refreshed picture was compared with the old one from the bottom up, and below the top of each page only the smoothing of text edges differs, because lines moved by part of a pixel.
