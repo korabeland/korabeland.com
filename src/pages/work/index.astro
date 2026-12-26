@@ -1,7 +1,7 @@
 ---
 // /work: the case-study index. The shared ProjectLedger (also the home lists)
-// as panels, each with its project's machine. Work-category slice only; /lab
-// lists the side projects.
+// as plain rows: pictures live on each case study's own page. Work-category
+// slice only; /lab lists the side projects.
 
 import ProjectLedger from "../../components/ProjectLedger/index.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -56,7 +56,6 @@ const jsonLd = {
       headingText="All case studies"
       hideHeading
       emptyMessage="first case studies being written up."
-      tiles
     />
   </div>
 </BaseLayout>

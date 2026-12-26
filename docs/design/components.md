@@ -36,7 +36,7 @@ Four components are deliberate exceptions. `OutcomeMetrics` and `ShiftToggle`
 enhance only when JS + capability + motion permit. [`ProjectTree`](#projecttree)
 and [`WorkingModel`](#workingsystems) draw with script, so without it a plain list
 takes the drawing's place; with reduced motion each step is drawn finished. The
-still pictures on `/work` need no script. Two [Explorable](#explorable) figures
+still pictures on tailored pages need no script. Two [Explorable](#explorable) figures
 (`PairingMatrix`, `CutoffDial`) follow the same rule: the server render is the
 complete no-script figure, and a small script reveals native form controls. See [Cross-cutting conventions](#cross-cutting-conventions).
 
@@ -331,7 +331,7 @@ lab band does; work items omit it.
 | `moreLink` | `{ href, label }` | — | Home-only "All case studies →" link |
 | `emptyMessage` | `string` | — (required) | Empty-state copy; differs per surface, kept verbatim |
 | `stagger` | `boolean` | `false` | Home-only per-row stagger-in reveal |
-| `tiles` | `boolean` | `false` | `/work` and `/for/[slug]`: panels, each with its project's [machine](#workingsystems) as a still picture |
+| `tiles` | `boolean` | `false` | `/for/[slug]`: panels, each with its project's [machine](#workingsystems) as a still picture |
 
 **Panels** — a row finds its machine by matching `href` against `PROJECTS` in
 `WorkingSystems/scenes.ts`, so adding a machine there adds its picture here and
