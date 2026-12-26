@@ -3,29 +3,34 @@ import { EVALS_RUN_FLOW_ALT } from "../../lib/diagram-alts";
 ---
 
 <figure class="run-flow" aria-labelledby="run-flow-caption">
-  <div class="diagram-frame" role="group" aria-label="Evaluation run flow diagram" tabindex="0">
-    <img
-      class="diagram-day"
-      src="/lab/evals/run-flow.svg"
-      alt={EVALS_RUN_FLOW_ALT}
-      width="1200"
-      height="250"
-      loading="eager"
-      decoding="async"
-    />
-    <img
-      class="diagram-night"
-      src="/lab/evals/run-flow-dark.svg"
-      alt={EVALS_RUN_FLOW_ALT}
-      width="1200"
-      height="250"
-      loading="eager"
-      decoding="async"
-    />
+  <div class="diagram-frame" role="group" aria-label="Evaluation run flow diagram">
+    {
+      [
+        { shift: "day", suffix: "" },
+        { shift: "night", suffix: "-dark" },
+      ].map(({ shift, suffix }) => (
+        <picture>
+          <source
+            media="(max-width: 791px)"
+            srcset={`/lab/evals/run-flow-compact${suffix}.svg`}
+            width="415"
+            height="334"
+          />
+          <img
+            class={`diagram-${shift}`}
+            src={`/lab/evals/run-flow${suffix}.svg`}
+            alt={EVALS_RUN_FLOW_ALT}
+            width="1200"
+            height="250"
+            loading="eager"
+            decoding="async"
+          />
+        </picture>
+      ))
+    }
   </div>
   <figcaption id="run-flow-caption">
     One run moves from a task to a saved result.
-    <span class="scroll-hint">Scroll horizontally to follow each step.</span>
   </figcaption>
 </figure>
 
@@ -36,16 +41,13 @@ import { EVALS_RUN_FLOW_ALT } from "../../lib/diagram-alts";
   }
 
   .diagram-frame {
-    overflow-x: auto;
     border-block: 1px solid var(--rule);
     background: var(--paper);
-    scrollbar-color: var(--rule) var(--paper);
   }
 
   .diagram-frame :global(img) {
     display: block;
     width: 100%;
-    min-width: 760px;
     height: auto;
   }
 
@@ -68,11 +70,12 @@ import { EVALS_RUN_FLOW_ALT } from "../../lib/diagram-alts";
     line-height: 1.5;
   }
 
-  /* The frame is the viewport less two 16px gutters and the drawing is at
-     least 760px wide, so from 792px nothing scrolls. */
-  @media (min-width: 792px) {
-    .scroll-hint {
-      display: none;
+  /* Below 792px the wide drawing's words get too small, so the compact one
+     takes over. It is capped so a tablet does not stretch it to the frame. */
+  @media (max-width: 791px) {
+    .diagram-frame :global(img) {
+      max-width: 480px;
+      margin-inline: auto;
     }
   }
 

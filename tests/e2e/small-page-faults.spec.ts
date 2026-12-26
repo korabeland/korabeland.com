@@ -15,6 +15,32 @@ test("the evals diagram and its caption keep the text's margin on a phone", asyn
   expect(await left("#run-flow-caption")).toBe(text);
 });
 
+// Intent: the layout audit fix that /lab/evals "shows the whole run diagram
+// without sideways scrolling at 320, 393 and 768px and at 200% zoom", with the
+// compact drawing. 720x450 is a 1440x900 laptop at 200% zoom.
+for (const [width, height] of [
+  [320, 800],
+  [393, 852],
+  [768, 1024],
+  [720, 450],
+]) {
+  test(`the evals diagram shows whole and compact at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/lab/evals");
+    const frame = page.locator(".diagram-frame");
+    expect(await frame.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+    await expect
+      .poll(() =>
+        frame
+          .locator("img:visible")
+          .evaluate((img) => (img as HTMLImageElement).currentSrc),
+      )
+      .toMatch(/run-flow-compact(-dark)?\.svg$/);
+  });
+}
+
 test("the SMS pilot timeline's three headings line up on a computer", async ({
   page,
 }) => {

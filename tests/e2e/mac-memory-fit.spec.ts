@@ -18,6 +18,36 @@ const tabNames = [
   "Small & voice tools",
 ];
 
+// Intent: the layout audit fix that the tabs follow DESIGN.md's rule for
+// choices in a figure, where "words keep their weight". Picking one moves no
+// words, and on a computer the three stay on one row.
+test("picking a model tab moves no tab words and keeps one row", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 812 });
+  await page.goto("/lab/will-it-fit");
+  const words = () =>
+    page.getByRole("tab").evaluateAll((tabs) =>
+      tabs.map((tab) => {
+        const range = document.createRange();
+        range.selectNodeContents(tab);
+        const box = range.getBoundingClientRect();
+        // Measured from the row, because the click may scroll the page.
+        const row = tab.parentElement?.getBoundingClientRect();
+        return [box.x - (row?.x ?? 0), box.y - (row?.y ?? 0), box.width];
+      }),
+    );
+  await expect(page.getByRole("tab", { name: tabNames[0] })).toBeEnabled();
+  const before = await words();
+  expect(new Set(before.map(([, y]) => y)).size).toBe(1);
+  await page.getByRole("tab", { name: tabNames[1] }).click();
+  await expect(page.getByRole("tab", { name: tabNames[1] })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  expect(await words()).toEqual(before);
+});
+
 for (const width of [375, 1280]) {
   for (const shift of ["day", "night"]) {
     test(`default state shows Qwen 4 35B A3B as Comfortable at ${width}px in ${shift}`, async ({

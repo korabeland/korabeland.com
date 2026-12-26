@@ -589,19 +589,19 @@ const groups = ["best", "chat", "small"] as const;
   .tab-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 var(--s-5);
+    gap: var(--s-2);
   }
 
   .tab-list button {
     display: inline-flex;
     align-items: center;
-    gap: var(--s-2);
+    gap: var(--s-1);
     min-height: 44px;
-    padding: 0;
-    border: 0;
-    background: transparent;
+    padding: 0 var(--s-2);
+    border: 1px solid var(--ink-mute);
+    background: var(--paper);
     font: inherit;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 700;
     text-align: left;
     color: var(--ink-soft);
@@ -609,8 +609,9 @@ const groups = ["best", "chat", "small"] as const;
     transition: color 150ms ease;
   }
 
-  /* The home page project picker marks its row with the same dot. */
-  .tab-list button[aria-selected="true"]::before {
+  /* The home page project picker marks its row with the same dot. Every tab
+     holds the dot's room, so no words move on a pick. */
+  .tab-list button::before {
     content: "";
     box-sizing: border-box;
     width: 10px;
@@ -618,12 +619,28 @@ const groups = ["best", "chat", "small"] as const;
     border: 1px solid var(--signal-edge);
     border-radius: 50%;
     background: var(--signal);
+    visibility: hidden;
+  }
+
+  .tab-list button[aria-selected="true"] {
+    border-color: var(--ink);
+    background: color-mix(in srgb, var(--signal) 22%, var(--paper));
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+
+  .tab-list button[aria-selected="true"]::before {
+    visibility: visible;
   }
 
   .tab-list button[aria-selected="true"],
   .tab-list button:hover:not(:disabled),
   .tab-list button:focus-visible {
     color: var(--ink);
+  }
+
+  /* The picked tab's own box-shadow would otherwise hide the focus ring. */
+  .tab-list button:focus-visible {
+    box-shadow: var(--focus-ring);
   }
 
   .tab-list button:disabled {
@@ -706,7 +723,13 @@ const groups = ["best", "chat", "small"] as const;
 
     .tab-list {
       flex-direction: column;
-      align-items: flex-start;
+    }
+  }
+
+  /* Forced colors drops the tint and the dot's fill, so the border fills it. */
+  @media (forced-colors: active) {
+    .tab-list button[aria-selected="true"]::before {
+      border-width: 5px;
     }
   }
 </style>
