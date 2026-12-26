@@ -8,7 +8,7 @@ test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
 
 // The wide drawing starts at 1280.
 for (const width of [1280, 1440]) {
-  test(`the colophon diagram takes the page's width at ${width}px`, async ({
+  test(`the colophon shows the wide drawing at the page's width at ${width}px`, async ({
     page,
   }) => {
     await page.goto("/colophon");
@@ -20,6 +20,10 @@ for (const width of [1280, 1440]) {
         () => window.innerWidth - document.documentElement.clientWidth,
       ),
     ).toBe(15);
+    const image = page.locator(".ai-crew-diagram img:visible");
+    await expect
+      .poll(() => image.evaluate((e: HTMLImageElement) => e.currentSrc))
+      .toMatch(/ai-crew-flow-(day|dark)\.gen\./);
     const edges = (selector: string) =>
       page.locator(selector).evaluate((e) => {
         const { left, right } = e.getBoundingClientRect();
@@ -31,9 +35,9 @@ for (const width of [1280, 1440]) {
   });
 }
 
-// The words were about 6px tall on a phone and 5px on a tablet, and nothing on
-// the site goes below 12px. The smallest words in the phone drawing are 40px
-// type in a picture 941px wide.
+// The words were about 6px tall on a phone and 5px on a tablet, too small to
+// read without zooming. 12px is the smallest allowed there. The smallest words
+// in the phone drawing are 40px type in a picture 941px wide.
 for (const width of [393, 1279]) {
   test(`the colophon shows the phone drawing at a readable size at ${width}px`, async ({
     page,

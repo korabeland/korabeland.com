@@ -265,26 +265,26 @@ const tools: {
               <picture class={`ai-crew-diagram-${shift}`}>
                 {(["avif", "webp"] as const).map((format) => (
                   <source
-                    media="(max-width: 1279px)"
+                    media="(min-width: 1280px)"
                     type={`image/${format}`}
-                    srcset={diagramSrcset(`${shift}-mobile`, [750, 941], format)}
-                    sizes="(max-width: 432px) calc(100vw - 32px), 400px"
-                    width="941"
-                    height="1672"
+                    srcset={diagramSrcset(shift, [1360, 2172], format)}
+                    sizes="1216px"
+                    width="2172"
+                    height="724"
                   />
                 ))}
                 {(["avif", "webp"] as const).map((format) => (
                   <source
                     type={`image/${format}`}
-                    srcset={diagramSrcset(shift, [1360, 2172], format)}
-                    sizes="1216px"
+                    srcset={diagramSrcset(`${shift}-mobile`, [750, 941], format)}
+                    sizes="(max-width: 432px) calc(100vw - 32px), 400px"
                   />
                 ))}
                 <img
-                  src={`/diagrams/ai-crew-flow-${shift}.gen.1360.webp`}
+                  src={`/diagrams/ai-crew-flow-${shift}-mobile.gen.750.webp`}
                   alt={diagramAlt}
-                  width="2172"
-                  height="724"
+                  width="941"
+                  height="1672"
                   loading="eager"
                   fetchpriority="high"
                   decoding="async"
@@ -572,6 +572,17 @@ const tools: {
     font-size: 13px;
   }
 
+  .ai-crew-diagram picture,
+  .ai-crew-diagram img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .ai-crew-diagram picture {
+    max-width: 400px;
+  }
+
   /* The wide drawing's words shrink with it, so it appears only where it gets
      the page's full width. Tablets keep the phone drawing, in the reading
      column. The <source> media above switch at the same width.
@@ -582,21 +593,12 @@ const tools: {
       margin-left: calc((100% - 100cqi) / 2);
     }
 
+    .ai-crew-diagram picture {
+      max-width: none;
+    }
+
     .ai-crew-diagram img {
       aspect-ratio: 3 / 1;
-    }
-  }
-
-  .ai-crew-diagram picture,
-  .ai-crew-diagram img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  @media (max-width: 1279px) {
-    .ai-crew-diagram picture {
-      max-width: 400px;
     }
   }
 
