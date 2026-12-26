@@ -7,6 +7,14 @@ import { contrastWithGround } from "../helpers/contrast";
 // the checks on the pictures run on the demo one. Its Intent (the approved
 // rebrand): "machine pictures in the list".
 
+const CASE_STUDIES = [
+  { route: "/work/call-tiering", parts: 4 },
+  { route: "/work/lead-scoring", parts: 3 },
+  { route: "/work/ai-sms-pilot", parts: 3 },
+  { route: "/work/ai-chatbot", parts: 4 },
+  { route: "/work/cx-strategy", parts: 4 },
+];
+
 const lastStep = (href: string) =>
   PROJECTS.find((project) => project.href === href)?.steps.at(-1)?.alt;
 
@@ -15,14 +23,8 @@ test("the case studies page lists every case study without pictures", async ({
 }) => {
   await page.goto("/work");
   const list = page.getByRole("region", { name: "All case studies" });
-  for (const href of [
-    "/work/call-tiering",
-    "/work/lead-scoring",
-    "/work/ai-sms-pilot",
-    "/work/ai-chatbot",
-    "/work/cx-strategy",
-  ]) {
-    await expect(list.locator(`a[href="${href}"]`)).toBeVisible();
+  for (const { route } of CASE_STUDIES) {
+    await expect(list.locator(`a[href="${route}"]`)).toBeVisible();
   }
   await expect(list.getByRole("img")).toHaveCount(0);
 });
@@ -92,13 +94,7 @@ test.describe("in a dark high contrast theme, by day", () => {
   });
 });
 
-for (const { route, parts } of [
-  { route: "/work/call-tiering", parts: 4 },
-  { route: "/work/lead-scoring", parts: 3 },
-  { route: "/work/ai-sms-pilot", parts: 3 },
-  { route: "/work/ai-chatbot", parts: 4 },
-  { route: "/work/cx-strategy", parts: 4 },
-]) {
+for (const { route, parts } of CASE_STUDIES) {
   test(`${route} reads as one centred column`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(route);
