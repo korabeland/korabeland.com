@@ -13,7 +13,6 @@ import {
 // What each page may hold above its title, in order.
 const pages = new Map<string, string[]>([
   ...staticRoutes.map((path) => [path, []] as [string, string[]]),
-  ["/for/demo", []],
   ["/no-such-page", []],
 ]);
 for (const { href } of labTools) {

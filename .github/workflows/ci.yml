@@ -193,8 +193,14 @@ jobs:
           fetch-depth: 0
       # A pull request is checked out as its merge into the base branch, so the
       # first parent is exactly the version the change is measured against.
+      # The page list comes from the pull request, so a page this change adds
+      # is also pictured on the base and gets a "before" picture to compare.
       - name: Switch to the base branch's version
-        run: git checkout HEAD^1
+        run: |
+          git checkout HEAD^1
+          git checkout "$PR_MERGE" -- tests/lib/collection-routes.ts tests/visual/screenshot.test.ts
+        env:
+          PR_MERGE: ${{ github.sha }}
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
