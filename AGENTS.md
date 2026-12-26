@@ -41,6 +41,12 @@ Stack-specific rules for the korabeland.com codebase.
 
 ---
 
+## Sitemap content dates
+
+For a material change to a Work, Lab or Notes article, update its `lastModified` date in its Keystatic entry. This includes substantive changes in its dedicated story component. Do not change the date for shared styling, layout or routine maintenance. Leave the field absent when the last meaningful change is unknown; undated pages omit `lastmod`.
+
+---
+
 ## 3. Generated data (do not hand-edit)
 
 The prebuild hooks regenerate these each build, and the generated files are

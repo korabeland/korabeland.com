@@ -12,6 +12,7 @@ import {
   formatNoteDate,
   listPosts,
 } from "../../lib/posts";
+import { noteSearchMetadata } from "../../lib/search-metadata";
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const posts = await listPosts();
@@ -28,6 +29,11 @@ if (!post) throw new Error(`Post not found: ${slug}`);
 const content = await post.content();
 
 const readTime = estimateReadTime(extractDocumentText(content));
+const searchMetadata = noteSearchMetadata(
+  slug,
+  post.title,
+  post.description || `Field note: ${post.title}`,
+);
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -37,6 +43,9 @@ const jsonLd = {
   headline: post.title,
   description: post.description || `Field note: ${post.title}`,
   datePublished: post.publishedAt,
+  ...(post.heroImage
+    ? { image: `https://korabeland.com/notes/${post.heroImage}` }
+    : {}),
   author: {
     "@type": "Person",
     name: "Korab Eland",
@@ -52,8 +61,8 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  title={`${post.title}: field notes`}
-  description={post.description || `Field note: ${post.title}`}
+  title={searchMetadata.title}
+  description={searchMetadata.description}
   active="notes"
   ogType="article"
   fullBleed

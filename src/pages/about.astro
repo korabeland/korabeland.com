@@ -20,7 +20,7 @@ import {
   ABOUT_OPERATE,
 } from "../lib/about";
 import { listExperience } from "../lib/experience";
-import { serializeJsonLd } from "../lib/json-ld";
+import { personSchema, serializeJsonLd } from "../lib/json-ld";
 import { readSkills } from "../lib/skills";
 import { STATUS } from "../lib/status";
 
@@ -34,15 +34,15 @@ const jsonLd = {
   url: "https://korabeland.com/about",
   name: "About · korab eland",
   description: `Based in ${STATUS.base}. My CX Manager role ended in August 2026. Looking for roles in CX, marketing, product, AI and operations.`,
-  mainEntity: { "@id": "https://korabeland.com/#person" },
+  mainEntity: personSchema,
 };
 
 const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
 ---
 
 <BaseLayout
-  title="about · korab eland"
-  description={`Based in ${STATUS.base}. My CX Manager role ended in August 2026. Looking for roles in CX, marketing, product, AI and operations. The career arc, how I operate, and how to reach me.`}
+  title="About | Korab Eland"
+  description={`Based in ${STATUS.base}, Korab Eland works across CX, marketing, product, AI and operations. Explore his career and how to get in touch.`}
   active="about"
 >
   <script is:inline type="application/ld+json" slot="jsonld" set:html={serializeJsonLd(jsonLd)} />

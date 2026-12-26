@@ -33,6 +33,7 @@ interface Props {
   ogType?: string;
   /** Suppress indexing for utility/preview routes. */
   noindex?: boolean;
+  noCanonical?: boolean;
   /** Render <main> edge-to-edge with no max-width or padding. Used by the
    *  home kiosk, which manages its own internal containers. */
   fullBleed?: boolean;
@@ -48,6 +49,7 @@ const {
   ogImage = "/og.png",
   ogType = "website",
   noindex,
+  noCanonical = false,
   fullBleed = false,
   hideFooter = false,
 } = Astro.props;
@@ -63,7 +65,10 @@ canonical.pathname =
   canonical.pathname === "/" ? "/" : canonical.pathname.replace(/\/$/, "");
 canonical.search = "";
 canonical.hash = "";
-const canonicalUrl = canonical.href.replace(/\/$/, "");
+const canonicalUrl =
+  canonical.pathname === "/"
+    ? canonical.href
+    : canonical.href.replace(/\/$/, "");
 
 const year = new Date().getFullYear();
 
@@ -179,7 +184,7 @@ const NAV_LINKS: readonly NavLink[] = [
     <!-- SHIFT-RESOLVE:END -->
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={canonicalUrl} />
+    {!noCanonical && <link rel="canonical" href={canonicalUrl} />}
     <!-- Tab + iOS icons: static PNGs derived from the illustrated portrait
          (public/*.png). Kept out of the astro:assets pipeline on purpose —
          with `imageService: true` the Vercel optimizer ignores the forced

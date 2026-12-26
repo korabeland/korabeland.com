@@ -17,3 +17,10 @@ export function serializeJsonLd(value: unknown): string {
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029");
 }
+
+export const personSchema = {
+  "@type": "Person",
+  "@id": "https://korabeland.com/#person",
+  name: "Korab Eland",
+  url: "https://korabeland.com/about",
+} as const;

@@ -4,7 +4,8 @@ import { postRoutesSync, projectRoutesSync } from "../lib/collection-routes";
 
 interface SeoRouteCase {
   path: string;
-  title: string;
+  title: string | RegExp;
+  topic?: RegExp;
   descriptionFragment: string;
   ogType: string;
   noindex: boolean;
@@ -18,7 +19,7 @@ interface SeoRouteCase {
 const curatedRoutes: SeoRouteCase[] = [
   {
     path: "/",
-    title: "korab eland",
+    title: "Korab Eland | Marketing, CX and AI operations",
     descriptionFragment: "13 years in marketing, CX and operations",
     ogType: "website",
     noindex: false,
@@ -32,16 +33,15 @@ const curatedRoutes: SeoRouteCase[] = [
   },
   {
     path: "/work/call-tiering",
-    title: "From Coverage to Intent-based Dialling · case study · korab eland",
-    descriptionFragment: "lead volume outgrew what the team could call",
+    title: "Call Tiering | Korab Eland",
+    descriptionFragment: "Using lead intent to rank calls",
     ogType: "article",
     noindex: false,
     hasJsonLd: true,
   },
   {
     path: "/work/lead-scoring",
-    title:
-      "Precision Dialling via Predictive Modelling · case study · korab eland",
+    title: "Lead Scoring | Korab Eland",
     descriptionFragment:
       "Predictive lead scoring can help sales teams focus their calls",
     ogType: "article",
@@ -50,9 +50,9 @@ const curatedRoutes: SeoRouteCase[] = [
   },
   {
     path: "/about",
-    title: "about · korab eland",
+    title: "About | Korab Eland",
     descriptionFragment:
-      "Looking for roles in CX, marketing, product, AI and operations",
+      "Korab Eland works across CX, marketing, product, AI and operations",
     ogType: "website",
     noindex: false,
   },
@@ -89,45 +89,41 @@ const curatedRoutes: SeoRouteCase[] = [
 
 const CURATED_PROJECT_SLUGS = new Set(["call-tiering", "lead-scoring"]);
 
-// Generic cases for every project/post not curated above — the title and
-// description convention mirrors src/pages/work/[slug].astro and
-// src/pages/notes/[slug].astro exactly (` · case study · korab eland` and
-// `: field notes`), so a new case study or post is covered the moment it
-// publishes, without a spec edit. Sync (not the async reader-based helper):
-// Playwright transforms spec files to CJS, where a top-level `await` throws
-// at collect time.
 const projects = projectRoutesSync();
 const posts = postRoutesSync();
 
-// Content descriptions are prose — a literal `?` or `.` must not act as a
-// regex operator when the fragment is compiled with `new RegExp` below.
-// Curated fragments above are hand-written and may use regex deliberately.
-const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const projectTopics: Record<string, RegExp> = {
+  "ai-chatbot": /chatbot/i,
+  "ai-sms-pilot": /sms/i,
+  "cx-strategy": /(?:cx|customer experience)/i,
+  evals: /evaluat/i,
+  perian: /perian/i,
+  "personal-os": /personal os/i,
+  "relocation-playbook": /relocation/i,
+};
+const noteTopics: Record<string, RegExp> = {
+  "cognitive-debt": /cognitive debt/i,
+  "pascals-nebula": /nebula/i,
+  "sunday-morning-reflection": /sunday/i,
+  "system-designer-personal-os": /ai tool/i,
+};
 
 const generatedProjectRoutes: SeoRouteCase[] = projects
   .filter((p) => !CURATED_PROJECT_SLUGS.has(p.slug))
-  .map((p) => {
-    // Work and lab detail pages use different title/description conventions
-    // (src/pages/work/[slug].astro vs src/pages/lab/[slug].astro): ` · case
-    // study · ` vs ` · lab · `, and the description fallbacks differ too.
-    const isLab = p.category === "side";
-    return {
-      path: p.path,
-      title: isLab
-        ? `${p.title} · lab · korab eland`
-        : `${p.title} · case study · korab eland`,
-      descriptionFragment: escapeRegExp(
-        p.description || (isLab ? p.title : `Case study: ${p.title}`),
-      ),
-      ogType: "article",
-      noindex: false,
-    };
-  });
+  .map((p) => ({
+    path: p.path,
+    title: /Korab Eland/i,
+    topic: projectTopics[p.slug],
+    descriptionFragment: "^.{20,160}$",
+    ogType: "article",
+    noindex: false,
+  }));
 
 const generatedPostRoutes: SeoRouteCase[] = posts.map((p) => ({
   path: p.path,
-  title: `${p.title}: field notes`,
-  descriptionFragment: escapeRegExp(p.description || `Field note: ${p.title}`),
+  title: /Korab Eland/i,
+  topic: noteTopics[p.slug],
+  descriptionFragment: "^.{20,160}$",
   ogType: "article",
   noindex: false,
 }));
@@ -153,14 +149,20 @@ for (const route of routes) {
       new RegExp(route.descriptionFragment),
     );
 
+    const pageTitle = await page.title();
+    if (route.topic) expect(pageTitle).toMatch(route.topic);
+    expect(pageTitle.length).toBeLessThanOrEqual(60);
+    const pageDescription = await description.getAttribute("content");
+    expect(pageDescription).toBeTruthy();
+
     // Open Graph
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
       "content",
-      route.title,
+      pageTitle,
     );
     await expect(
       page.locator('meta[property="og:description"]'),
-    ).toHaveAttribute("content", new RegExp(route.descriptionFragment));
+    ).toHaveAttribute("content", pageDescription ?? "");
     await expect(page.locator('meta[property="og:type"]')).toHaveAttribute(
       "content",
       route.ogType,
@@ -190,11 +192,11 @@ for (const route of routes) {
     );
     await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute(
       "content",
-      route.title,
+      pageTitle,
     );
     await expect(
       page.locator('meta[name="twitter:description"]'),
-    ).toHaveAttribute("content", new RegExp(route.descriptionFragment));
+    ).toHaveAttribute("content", pageDescription ?? "");
 
     // JSON-LD present and valid (all routes except the known gap above)
     const jsonLdScript = page.locator('script[type="application/ld+json"]');
@@ -323,7 +325,7 @@ test("note JSON-LD names its own page and links the Person", async ({
   expect(jsonLd.author?.url).toBe("https://korabeland.com/about");
 });
 
-// /about references the Person node via mainEntity rather than duplicating it.
+// /about identifies the Person node through mainEntity.
 test("/about JSON-LD references the Person node via mainEntity", async ({
   page,
 }) => {

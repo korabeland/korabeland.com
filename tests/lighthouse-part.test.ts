@@ -40,7 +40,7 @@ describe("Lighthouse parts", () => {
   it("load a page added to the settings files", () => {
     const dir = mkdtempSync(join(tmpdir(), "lighthouse-part-"));
     copies.push(dir);
-    const added = "http://localhost:4321/work/ai-sms-pilot?shift=night";
+    const added = "http://localhost:4321/work/ai-chatbot?shift=night";
     for (const file of SETTINGS_FILES) {
       const settings = readSettings(file);
       settings.ci.collect.url.push(added);

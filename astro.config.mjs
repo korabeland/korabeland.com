@@ -5,6 +5,7 @@ import vercel from "@astrojs/vercel";
 import keystatic from "@keystatic/astro";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
+import { pageLastModified } from "./scripts/sitemap-lastmod.mjs";
 import {
   portraitPreloadScriptHash,
   themeScriptHash,
@@ -113,6 +114,10 @@ export default defineConfig({
     // committed to git and readable by Astro's content API in all envs.
     ...(process.env.NODE_ENV !== "production" ? [keystatic()] : []),
     sitemap({
+      serialize: (item) => {
+        const lastmod = pageLastModified(item.url);
+        return lastmod ? { ...item, lastmod } : item;
+      },
       // Exclude dev-only previews and the unlisted tailored pages. /for/ pages
       // are noindex, not robots-disallowed, so crawlers can still see the
       // noindex directive — the sitemap just never advertises them. /off-trail

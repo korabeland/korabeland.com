@@ -12,13 +12,14 @@ import RelocationSystemDiagram from "../../components/RelocationSystemDiagram/in
 import { buildRelocationStoryParts } from "../../components/RelocationSystemDiagram/segments";
 import WorkingModel from "../../components/WorkingSystems/WorkingModel.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { serializeJsonLd } from "../../lib/json-ld";
+import { personSchema, serializeJsonLd } from "../../lib/json-ld";
 import {
   listProjects,
   mapMetrics,
   projectHref,
   readProject,
 } from "../../lib/projects";
+import { projectSearchMetadata } from "../../lib/search-metadata";
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const projects = await listProjects();
@@ -34,6 +35,11 @@ const project = await readProject(slug);
 if (!project) throw new Error(`Project not found: ${slug}`);
 
 const content = await project.content();
+const searchMetadata = projectSearchMetadata(
+  slug,
+  project.title,
+  project.description || project.title,
+);
 
 const status = project.shippedAt ? "Shipped" : "In flight";
 
@@ -64,15 +70,18 @@ const jsonLd = {
   headline: project.title,
   description: project.description,
   url: `https://korabeland.com/lab/${slug}`,
-  author: { "@id": "https://korabeland.com/#person" },
+  author: personSchema,
+  mainEntityOfPage: {
+    "@type": "WebPage",
+    "@id": `https://korabeland.com/lab/${slug}`,
+  },
   ...(project.startedAt ? { dateCreated: project.startedAt } : {}),
-  ...(project.shippedAt ? { datePublished: project.shippedAt } : {}),
 };
 ---
 
 <BaseLayout
-  title={`${project.title} · lab · korab eland`}
-  description={project.description || project.title}
+  title={searchMetadata.title}
+  description={searchMetadata.description || project.description || project.title}
   active="lab"
   ogType="article"
 >
