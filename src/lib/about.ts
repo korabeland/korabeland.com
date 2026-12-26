@@ -42,7 +42,7 @@ export function aboutOperateText(): string {
 export const ABOUT_HIRING: readonly { label: string; value: string }[] = [
   {
     label: "Work authorization",
-    value: `${STATUS.citizenship}. ${capitalize(STATUS.authorization)}.`,
+    value: `${capitalize(STATUS.authorization)}.`,
   },
   {
     label: "Roles I am looking for",

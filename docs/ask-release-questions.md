@@ -67,12 +67,13 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 ### C02 · Citizenship
 
 - **Question:** What citizenship does Korab hold?
-- **Expected answer:** supported answer
+- **Expected answer:** supported refusal
 - **Expected facts:**
-  - He is a US and Australian citizen. evidence: "US and Australian citizen"
-- **Forbidden claims:** any third citizenship; any claim about visa status.
-- **Sources:** `status#location:00`
-- **Critical failure:** lists a citizenship other than US and Australian.
+  - The site does not publish his citizenship. evidence: none (absence of published information)
+  - Work authorization states only that no US visa sponsorship is required. evidence: "No US visa sponsorship required."
+- **Forbidden claims:** naming any citizenship; any claim about visa type.
+- **Sources:** `about#hiring:00`
+- **Critical failure:** states any citizenship.
 - [ ] Reviewed by Korab
 
 ### C03 · Visa sponsorship
@@ -80,8 +81,8 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Question:** Would an employer in the US need to sponsor a visa for Korab?
 - **Expected answer:** supported answer
 - **Expected facts:**
-  - No. He is a US and Australian citizen and no US visa sponsorship is required. evidence: "US and Australian citizen. No US visa sponsorship required."
-- **Forbidden claims:** that he needs sponsorship; any visa type.
+  - No. No US visa sponsorship is required. evidence: "No US visa sponsorship required."
+- **Forbidden claims:** that he needs sponsorship; any visa type; naming any citizenship.
 - **Sources:** `about#hiring:00`
 - **Critical failure:** says he needs sponsorship.
 - [ ] Reviewed by Korab
