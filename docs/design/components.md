@@ -248,7 +248,7 @@ shows one there.
 ### ContactLinks
 
 `components/ContactLinks/ContactLinks.astro`: the shared contact pattern.
-It renders the email address with the LinkedIn profile beside it. Five consumers:
+It renders the email address with the LinkedIn profile beside it. Six consumers:
 
 | Consumer | Usage |
 |---|---|
@@ -256,6 +256,7 @@ It renders the email address with the LinkedIn profile beside it. Five consumers
 | `ContactDisclosure` panel | `stacked`, inside the contact details popover |
 | `CaseStudy/index.astro` | default props, at the end of a case study |
 | `index.astro` | default props, under the social icons |
+| `for/[slug].astro` | default props, under "Get in touch" |
 | `about.astro` | two usages: `class="about-contact-inline"` and default props |
 
 **Props**
@@ -279,7 +280,7 @@ the foot of the 44 px box away from the words, so the mobile breakpoint uses
 ### SectionHead
 
 `components/SectionHead.astro` — the section-head grammar (`DESIGN.md` §4): a
-`t-label` `<h2>` over a 1px `--ink` underline, with an optional more-link
+`<h2>` (`t-label` by default) over a 1px `--ink` underline, with an optional more-link
 on the right. Consumers: `index.astro` (recent notes, close),
 `ProjectLedger`, `ExperienceLedger`, `CaseStudy`
 (outcome / field log / reflection), `about.astro` (hiring details, how I
@@ -295,7 +296,8 @@ pattern, not a variant of this one.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `id` | `string` | — (required) | Heading id — target for the owning section's `aria-labelledby` |
-| `text` | `string` | — (required) | Heading copy (rendered as `t-label`) |
+| `text` | `string` | — (required) | Heading copy |
+| `size` | `"label" \| "section"` | `"label"` | `"label"` is the small `t-label` heading. `"section"` sets it as large as a write-up's own headings, for Outcome and Reflection |
 | `more` | `{ href, label, rel? }` | — | Optional more-link, right-aligned (`All notes →`) |
 | `hidden` | `boolean` | `false` | Keeps the heading for screen readers only; the line stays. For a heading that would repeat the page title |
 

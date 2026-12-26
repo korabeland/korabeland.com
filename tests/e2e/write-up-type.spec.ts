@@ -78,3 +78,27 @@ test("no figure shows its Illustrative or Measured mark twice", async ({
     ).toEqual([]);
   }
 });
+
+// Intent: the layout audit answer that Outcome and Reflection are parts of the
+// story, so inside a write-up they take the section heading size, 32px and 24px
+// on phones.
+test("Outcome and Reflection headings take the section heading size", async ({
+  page,
+}) => {
+  for (const [route, heading] of [
+    ["/work/ai-chatbot", "#outcome-heading"],
+    ["/lab/relocation-playbook", "#reflection-heading"],
+  ]) {
+    for (const [width, size] of [
+      [1280, "32px"],
+      [390, "24px"],
+    ] as const) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(route);
+      await expect(page.locator(heading), `${route} at ${width}px`).toHaveCSS(
+        "font-size",
+        size,
+      );
+    }
+  }
+});
