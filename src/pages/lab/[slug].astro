@@ -1,6 +1,6 @@
 ---
 // /lab/[slug] — personal AI systems and experiments. Same CaseStudy layout as /work,
-// re-skinned via eyebrowLabel/backHref so it never reads as a client case
+// re-skinned via backHref/nextLabel so it never reads as a client case
 // study. See docs/plans/2026-07-03-console-mvp.md.
 
 import type { GetStaticPaths } from "astro";
@@ -89,7 +89,7 @@ const jsonLd = {
     nextProject={nextProject}
     backHref="/lab"
     backLabel="← Back to the lab"
-    eyebrowLabel="Project"
+    nextLabel="Next project"
   >
     <WorkingModel slot="model" href={projectHref({ slug, category: "side" })} />
     {slug === "evals" && <EvalsRunFlow />}

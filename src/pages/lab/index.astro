@@ -43,7 +43,6 @@ const jsonLd = {
 
   <div class="lab">
     <section class="lab-head">
-      <p class="t-label lab-eyebrow">Lab</p>
       <h1 class="t-display lab-title">Where I experiment with AI</h1>
       <p>
         I've spent a lot of time building with AI. In the lab I test tools and
@@ -143,7 +142,7 @@ const jsonLd = {
   .lab {
     max-width: var(--w-shell);
     margin-inline: auto;
-    padding: var(--s-7) var(--s-4) var(--s-8);
+    padding: 0 var(--s-4) var(--s-8);
     display: flex;
     flex-direction: column;
     gap: var(--s-7);
@@ -160,10 +159,6 @@ const jsonLd = {
     color: var(--ink-soft);
     max-width: 60ch;
     margin: 0;
-  }
-  .lab-head p.lab-eyebrow {
-    font-size: 13px;
-    line-height: 1.2;
   }
   .lab-head a {
     color: var(--ink);

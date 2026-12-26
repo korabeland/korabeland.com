@@ -11,9 +11,8 @@ const titleParts = title.split(/(\S+-\S+)/);
 ---
 
 <article class="tool-page">
-  <a class="t-label back-link" href="/lab">← Back to the lab</a>
-
   <header class="tool-head">
+    <a class="t-label back-link" href="/lab">← Back to the lab</a>
     <h1 class="t-display tool-title">{titleParts.map((part) => part.includes("-") ? <span class="unbroken">{part}</span> : part)}</h1>
     <p class="tool-lead"><slot name="lead" /></p>
   </header>
@@ -25,7 +24,7 @@ const titleParts = title.split(/(\S+-\S+)/);
   .tool-page {
     max-width: var(--w-prose);
     margin-inline: auto;
-    padding: var(--s-7) var(--s-4) var(--s-8);
+    padding: 0 var(--s-4) var(--s-8);
     display: grid;
     /* A wide control's min-content would otherwise widen the page on phones. */
     grid-template-columns: minmax(0, 1fr);
@@ -35,6 +34,7 @@ const titleParts = title.split(/(\S+-\S+)/);
     color: var(--ink-soft);
     text-decoration: none;
     justify-self: start;
+    margin-bottom: var(--s-3);
   }
   .back-link:hover {
     color: var(--ink);

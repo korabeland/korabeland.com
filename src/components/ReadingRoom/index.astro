@@ -58,7 +58,6 @@ const videoDescription = heroVideoDescription?.trim() || undefined;
 
 <article class="reading-room">
   <header>
-    <p class="eyebrow t-label">Field notes</p>
     <h1 class="t-display title">{title}</h1>
     {subtitle && <p class="subtitle">{subtitle}</p>}
     <p class="facts">{date} · {readTime}</p>
@@ -127,8 +126,10 @@ const videoDescription = heroVideoDescription?.trim() || undefined;
     width: min(100% - 2 * var(--s-6), var(--w-prose));
     margin-inline: auto;
   }
+  /* Flex, so the link's own line height sets where the page starts. */
   .return {
-    padding-top: var(--s-5);
+    display: flex;
+    padding-top: var(--page-top);
   }
   .return .t-mono {
     color: var(--ink-soft);
@@ -141,9 +142,6 @@ const videoDescription = heroVideoDescription?.trim() || undefined;
 
   .reading-room {
     padding-block: var(--s-5) var(--s-8);
-  }
-  .eyebrow {
-    margin: 0 0 var(--s-2);
   }
   .title {
     font-size: 40px;

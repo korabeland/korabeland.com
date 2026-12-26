@@ -32,12 +32,9 @@ test("/nonexistent route returns 404 with OffTrail component", async ({
   const response = await page.goto("/this-path-does-not-exist-xyz");
   expect(response?.status()).toBe(404);
   await expect(page.locator(".off-trail")).toBeVisible();
-  // The section's accessible name is the h1 dek; the "no signal" eyebrow is
-  // decorative (id moved to the heading in the 2026-07 design review).
   await expect(page.locator("h1#off-trail-title")).toHaveText(
     "This page does not exist.",
   );
-  await expect(page.locator(".off-trail .eyebrow")).toHaveText("No signal");
 });
 
 // / renders the opening, then the outcome ledger, lab, recent notes and close.
@@ -293,14 +290,11 @@ test("/about renders the about page", async ({ page }) => {
   );
 });
 
-// /notes — field notes index renders the eyebrow, title, and at least the
-// cognitive-debt row.
+// /notes — field notes index renders the title and at least the cognitive-debt
+// row.
 test("/notes renders the field notes index", async ({ page }) => {
   const response = await page.goto("/notes");
   expect(response?.status()).toBe(200);
-  await expect(page.locator(".notes-head .eyebrow")).toContainText(
-    "Field notes",
-  );
   await expect(page.locator("h1.title")).toContainText("Field notes");
   await expect(page.locator(`a[href="/notes/cognitive-debt"]`)).toBeVisible();
 });

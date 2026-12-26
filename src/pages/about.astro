@@ -50,7 +50,6 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
 
   <article class="about">
     <header class="about-header">
-      <p class="t-label">About</p>
       <h1 class="t-title about-title">Turning ambiguous problems into systems</h1>
       <nav class="about-jump" aria-label="About">
         <a href={`#${ABOUT_ANCHORS.hiring}`}>Hiring details</a>
@@ -122,7 +121,7 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
     --section-head-margin: 0 0 var(--s-4);
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, var(--w-prose)) minmax(0, 1fr);
-    padding: var(--s-5) var(--s-4) var(--s-8);
+    padding: 0 var(--s-4) var(--s-8);
   }
 
   .about > :global(*) {
@@ -137,9 +136,6 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
     margin: 0 0 var(--s-7);
   }
 
-  .about-header .t-label {
-    margin: 0 0 var(--s-4);
-  }
   /* Balancing leaves "problems" alone on the middle line at phone widths. */
   .about-title {
     text-wrap: wrap;
@@ -301,7 +297,7 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
 
   @media (max-width: 680px) {
     .about {
-      padding: var(--s-3) 0 var(--s-8);
+      padding-inline: 0;
     }
 
     .about-header {
