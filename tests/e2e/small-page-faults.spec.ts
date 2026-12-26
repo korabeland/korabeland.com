@@ -18,26 +18,28 @@ test("the evals diagram and its caption keep the text's margin on a phone", asyn
 // Intent: the layout audit fix that /lab/evals "shows the whole run diagram
 // without sideways scrolling at 320, 393 and 768px and at 200% zoom", with the
 // compact drawing. 720x450 is a 1440x900 laptop at 200% zoom.
-for (const [width, height] of [
-  [320, 800],
-  [393, 852],
-  [768, 1024],
-  [720, 450],
-]) {
+for (const [width, height, shift, drawing] of [
+  [320, 800, "day", "run-flow-compact.svg"],
+  [393, 852, "night", "run-flow-compact-dark.svg"],
+  [768, 1024, "day", "run-flow-compact.svg"],
+  [720, 450, "night", "run-flow-compact-dark.svg"],
+] as const) {
   test(`the evals diagram shows whole and compact at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
-    await page.goto("/lab/evals");
+    await page.goto(`/lab/evals?shift=${shift}`);
     const frame = page.locator(".diagram-frame");
     expect(await frame.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+    // A drawing that failed to load has no natural width.
     await expect
       .poll(() =>
-        frame
-          .locator("img:visible")
-          .evaluate((img) => (img as HTMLImageElement).currentSrc),
+        frame.locator("img:visible").evaluate((img) => {
+          const { currentSrc, naturalWidth } = img as HTMLImageElement;
+          return [currentSrc.split("/").pop(), naturalWidth > 0];
+        }),
       )
-      .toMatch(/run-flow-compact(-dark)?\.svg$/);
+      .toEqual([drawing, true]);
   });
 }
 
