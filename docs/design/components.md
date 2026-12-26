@@ -67,10 +67,11 @@ carries meaning on white without a `--signal-edge` outline.
 **Widths** — three container measures, nothing else (`DESIGN.md` §4): `--w-prose`
 680px (reading), `--w-shell` 960px (index shells), `--w-page` 1280px (outer
 chrome, case-study title). Mobile stacking breakpoint: 680px, literal in every
-`@media` (custom properties can't reach media queries). Three other widths do
+`@media` (custom properties can't reach media queries). Four other widths do
 their own jobs: `FactStrip` narrows its label column at 680px, notes, About and the
 colophon keep their text on the page's left edge below 1024px and centre it above,
-and About's label columns appear at 1200px, inside `--w-page`.
+About's label columns appear at 1200px, inside `--w-page`, and the colophon's wide
+diagram replaces the tall one at 1280px.
 **Radii** — sharp by default: `--r-0` 0 (cards/buttons), `--r-1` 2px, `--r-2` 4px,
 `--r-pill` 9999px (dots only).
 **Type** — Atkinson Hyperlegible Next for everything but code (`--font-code`,
