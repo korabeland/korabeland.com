@@ -46,10 +46,10 @@ interface Props {
   nextProject?: { href: string; title: string };
   backHref?: string;
   backLabel?: string;
-  eyebrowLabel?: string;
+  nextLabel?: string;
   seriesLabel?: string;
   /** The project's one-line result. Work pages pass it: it shows under the
-   *  intro, the page starts higher, and the short results strip stays out.
+   *  intro and the short results strip stays out.
    *  Phones also point an arrow at the next case study and end with contact
    *  links. Lab projects omit it. */
   result?: string;
@@ -68,7 +68,7 @@ const {
   nextProject,
   backHref = "/work",
   backLabel = "← All case studies",
-  eyebrowLabel = "Case study",
+  nextLabel = "Next case study",
   seriesLabel,
   result,
 } = Astro.props;
@@ -86,23 +86,21 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
   <div class="progress-bar"></div>
 </div>
 
-<div class:list={["return", { "return--result": result }]}>
+<div class="return">
   <a class="t-mono" href={backHref}>{backLabel}</a>
 </div>
 
 {/* HEADER */}
-<section class:list={["head", { "head--result": result }]}>
-  <div class="head-meta">
-    <span class="t-label">{eyebrowLabel}</span>
-    {status && (
+<section class="head">
+  {status && (
+    <div class="head-meta">
       <StatusChip
         status={status.toLowerCase() === "shipped" || status.toLowerCase() === "complete" ? "shipped" : "in-flight"}
         variant="chip"
         label={status}
       />
-    )}
-  </div>
-
+    </div>
+  )}
   {seriesLabel && <p class="series-line t-mono">{seriesLabel}</p>}
   <h1 class="t-display head-title">{title}</h1>
   {subtitle && <p class="head-subtitle">{subtitle}</p>}
@@ -171,7 +169,7 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
     <div class="rule-soft rule-next"></div>
     {nextProject && (
       <div class="next-row">
-        <span class="t-mono">Next {eyebrowLabel.toLowerCase()}</span>
+        <span class="t-mono">{nextLabel}</span>
         <a class="next-link" href={nextProject.href}>
           {nextProject.title}{result && <span class="next-arrow" aria-hidden="true">&nbsp;→</span>}
         </a>
@@ -272,10 +270,12 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
     }
   }
 
+  /* Flex, so the link's own line height sets where the page starts. */
   .return {
+    display: flex;
     max-width: var(--w-page);
     margin: 0 auto;
-    padding: var(--s-5) var(--s-4) 0;
+    padding-inline: var(--s-4);
   }
   .return .t-mono {
     color: var(--ink-soft);
@@ -289,13 +289,11 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
   .head {
     max-width: var(--w-page);
     margin: 0 auto;
-    padding: var(--s-6) var(--s-4);
+    padding: var(--s-5) var(--s-4) var(--s-6);
   }
 
   .head-meta {
     display: flex;
-    align-items: center;
-    gap: var(--s-3);
     margin-bottom: var(--s-4);
   }
 
@@ -322,15 +320,6 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
     margin: 0;
   }
 
-  /* The top closes up by 48px, so the working model still starts on the first
-     screen with the result above it. */
-  .return--result {
-    margin-top: calc(-1 * var(--s-3));
-    padding-top: 0;
-  }
-  .head--result {
-    padding-top: calc(var(--s-6) - var(--s-3));
-  }
   .head-result {
     max-width: var(--w-prose);
     margin: var(--s-4) 0 0;
@@ -471,9 +460,6 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
     }
     .prose :global(h2) {
       font-size: 24px;
-    }
-    .head-meta {
-      flex-wrap: wrap;
     }
     /* Balancing a narrow title breaks it at a hyphen: "Intent-" "based". */
     .head-title {

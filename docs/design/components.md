@@ -464,8 +464,9 @@ outcome metrics. The full outcome remains after the story.
 | `reflection` | `string` | — | Reflection paragraph |
 | `nextProject` | `{ href, title }` | — | Next-in-category link (must stay in-category) |
 | `backHref` / `backLabel` | `string` | `/work` / `← All case studies` | Return link |
-| `eyebrowLabel` | `string` | `"Case study"` | Also used in "Next {eyebrowLabel}" |
-| `result` | `string` | — | The project's `outcome`. It shows under the intro at every width, tightens the top spacing and replaces the short results strip. On phones the next link also gains an arrow, and the page ends with the contact links. Lab pages omit it |
+| `nextLabel` | `string` | `"Next case study"` | Words above the `nextProject` link |
+| `seriesLabel` | `string` | — | One line above the title, for a name two case studies share |
+| `result` | `string` | — | The project's `outcome`. It shows under the intro at every width and replaces the short results strip. On phones the next link also gains an arrow, and the page ends with the contact links. Lab pages omit it |
 
 **Motion** — a fixed reading-progress meter (motion budget moment #3), CSS
 scroll-driven via `@supports (animation-timeline: scroll())`; a static bar is the
@@ -508,8 +509,7 @@ signal).
 ### ReadingRoom
 
 `components/ReadingRoom/index.astro` — a note in one `--w-prose` column with one left
-edge: a back link, the label, the title, the intro, a line of facts, the hero and the
-body. Consumer: `notes/[slug].astro`. Body via `<slot>`, styled by `.prose.reading`.
+edge: a back link, the title, the intro, a line of facts, the hero and the body. Consumer: `notes/[slug].astro`. Body via `<slot>`, styled by `.prose.reading`.
 
 **Props** — `title`, `date` and `readTime` (required), plus `subtitle`,
 `heroImage` / `heroImageAlt`, `heroVideo` / `heroVideoDescription`.
@@ -792,8 +792,8 @@ route via `?from=<slug>`).
 studies") get a subline "…: not live yet"; any unknown value falls back to
 generic copy.
 
-**Structure** — `No signal` eyebrow, one `.t-title` line, optional
-subline, and a `.btn` back to `/`. `<section aria-labelledby="off-trail-title">`.
+**Structure** — one `.t-title` line, optional subline, and a `.btn` back to `/`.
+`<section aria-labelledby="off-trail-title">`.
 
 ---
 
@@ -967,6 +967,12 @@ compose, but the contract every page renders inside.
 (max-width 1280, or full-bleed), and the default footer. Slots: `head`, `jsonld`.
 At 680 px and below the chrome hides its `ContactDisclosure`, puts the toggle
 at the right page margin beside the name, and gives the nav its own row.
+
+**The page's start** — `.page-main` sets `--page-top`, the space between the header
+and the page's first line (48 px, or 24 px at 680 px and below), and uses it as its
+top padding. A page adds no top padding of its own. A `fullBleed` page has no
+padding from `.page-main`, so it reads `--page-top` itself (`ReadingRoom`, and
+`TreeOpening` on phones).
 
 **The shift script** — a render-blocking `is:inline` head script (first node in
 `<head>`) resolves the shift before any stylesheet applies: `?shift=` query →

@@ -407,17 +407,26 @@ const NAV_LINKS: readonly NavLink[] = [
     gap: var(--s-6);
   }
 
+  /* --page-top is the one gap between the header and a page's first line, so
+     pages add no top padding of their own. A full-bleed page reads it itself. */
   .page-main {
+    --page-top: var(--s-7);
     flex: 1;
     width: 100%;
     max-width: var(--w-page);
     margin-inline: auto;
-    padding: var(--s-6) var(--s-4);
+    padding: var(--page-top) var(--s-4) var(--s-6);
+  }
+
+  @media (max-width: 680px) {
+    .page-main {
+      --page-top: var(--s-5);
+    }
   }
 
   /* Full-bleed mode: page owns its own containers and bleeds to the viewport
-     edge. Used by the home kiosk. Vertical padding drops too so the hero
-     sits flush under the sticky chrome. */
+     edge. Used by the home page and the notes. Vertical padding drops too so
+     the tree sits flush under the sticky chrome. */
   .page-main--full-bleed {
     max-width: none;
     padding: 0;

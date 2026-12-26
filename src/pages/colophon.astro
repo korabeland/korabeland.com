@@ -224,7 +224,6 @@ const tools: {
   <script is:inline type="application/ld+json" slot="jsonld" set:html={serializeJsonLd(jsonLd)} />
   <article class="colophon">
     <header class="colophon-head">
-      <p class="t-label">Colophon</p>
       <h1 class="t-title">Colophon</h1>
       <p class="colophon-lede ink-links">
         A record of how this site was built. For who built it, see
@@ -484,16 +483,12 @@ const tools: {
 
 <style>
   .colophon {
-    padding: var(--s-5) var(--s-4) var(--s-8);
+    padding: 0 var(--s-4) var(--s-8);
     container-type: inline-size;
   }
 
   .colophon-head {
     margin: 0 0 var(--s-7);
-  }
-
-  .colophon-head .t-label {
-    margin: 0 0 var(--s-4);
   }
 
   .colophon-lede {
@@ -737,7 +732,7 @@ const tools: {
 
   @media (max-width: 680px) {
     .colophon {
-      padding: var(--s-3) 0 var(--s-8);
+      padding-inline: 0;
     }
 
     .colophon-head {

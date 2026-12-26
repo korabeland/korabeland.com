@@ -5,8 +5,8 @@
 // src/pages/off-trail.astro (known but unshipped route, signalled by
 // `?from=<slug>`).
 //
-// Minimal empty state: eyebrow, one line at page-title size, an optional
-// subline naming the destination, and a button back to /.
+// Minimal empty state: one line at page-title size, an optional subline naming
+// the destination, and a button back to /.
 
 interface Props {
   /**
@@ -31,7 +31,6 @@ const subline = destinationLabel
 ---
 
 <section class="off-trail" aria-labelledby="off-trail-title">
-  <p class="t-label eyebrow">No signal</p>
   <h1 class="t-title dek" id="off-trail-title">This page does not exist.</h1>
   {hasSubline && <p class="t-mono subline">{subline}</p>}
   <a class="btn return-btn" href="/">Back to home</a>
@@ -39,11 +38,7 @@ const subline = destinationLabel
 
 <style>
   .off-trail {
-    padding: var(--s-7) var(--s-4) var(--s-9);
-  }
-
-  .eyebrow {
-    margin: 0 0 var(--s-4);
+    padding: 0 var(--s-4) var(--s-9);
   }
 
   .subline {
@@ -61,7 +56,7 @@ const subline = destinationLabel
 
   @media (max-width: 680px) {
     .off-trail {
-      padding: var(--s-5) 0 var(--s-8);
+      padding: 0 0 var(--s-8);
     }
   }
 </style>
