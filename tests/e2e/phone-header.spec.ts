@@ -31,6 +31,33 @@ test("approved phone header scrolls away and keeps Colophon in the footer", asyn
   expect((await header.boundingBox())?.y).toBeLessThan(0);
 });
 
+// Intent: the layout audit fix that in short windows (a phone held sideways, a
+// laptop at 200% zoom) "the header scrolls away" and links to a section still
+// land in view. Taller windows keep it.
+for (const [width, height] of [
+  [852, 393],
+  [720, 450],
+]) {
+  test(`the header scrolls away in a ${width}x${height} window`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/about#experience-heading");
+    const target = page.locator("#experience-heading");
+    await expect(page.locator("header.chrome")).not.toBeInViewport();
+    await expect(target).toBeInViewport();
+    expect(
+      await target.evaluate((e) => e.getBoundingClientRect().top),
+    ).toBeGreaterThanOrEqual(0);
+  });
+}
+
+test("the header stays at the top of a 600px tall window", async ({ page }) => {
+  await page.setViewportSize({ width: 852, height: 600 });
+  await page.goto("/about#experience-heading");
+  await expect(page.locator("header.chrome")).toBeInViewport({ ratio: 1 });
+});
+
 test("compact navigation fits a 320px phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto("/");
@@ -148,6 +175,12 @@ test("approved phone touch targets have independent 44px hit areas", async ({
     ["/about", ".about-jump a"],
     ["/about", ".about .contact-links a"],
     ["/work/ai-sms-pilot", ".case-contact a"],
+    // The layout audit's links: tailored pages and the three lab tools.
+    ["/for/demo", ".tailored-cta .contact-links a"],
+    ["/for/demo", ".tailored-home a"],
+    ["/lab/will-it-fit", ".tool-head .back-link"],
+    ["/lab/escalation-break-even", ".tool-head .back-link"],
+    ["/lab/agent-fleet-day", ".tool-head .back-link"],
   ]) {
     await page.goto(route);
     const controls = page.locator(selector);

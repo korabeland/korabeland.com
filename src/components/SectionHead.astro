@@ -11,19 +11,22 @@
 interface Props {
   /** Heading id — target for the owning section's aria-labelledby. */
   id: string;
-  /** Heading copy (t-label). */
+  /** Heading copy. */
   text: string;
+  /** "label" is the small heading. "section" is a part of a write-up's story,
+   *  set as large as the story's own headings. */
+  size?: "label" | "section";
   /** Shows only the line, and keeps the heading for screen readers. */
   hidden?: boolean;
   /** Optional mono more-link on the right. */
   more?: { href: string; label: string; rel?: string };
 }
 
-const { id, text, hidden = false, more } = Astro.props;
+const { id, text, size = "label", hidden = false, more } = Astro.props;
 ---
 
 <div class="section-head">
-  <h2 id={id} class:list={["t-label", hidden && "sr-only"]}>{text}</h2>
+  <h2 id={id} class:list={[size === "label" ? "t-label" : "section-title", hidden && "sr-only"]}>{text}</h2>
   {
     more && (
       <a class="t-mono section-more" href={more.href} rel={more.rel}>
@@ -47,6 +50,20 @@ const { id, text, hidden = false, more } = Astro.props;
   .section-head h2 {
     margin: 0;
     color: var(--ink-soft);
+  }
+
+  .section-head h2.section-title {
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 32px;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+  }
+
+  @media (max-width: 680px) {
+    .section-head h2.section-title {
+      font-size: 24px;
+    }
   }
 
   .section-more {

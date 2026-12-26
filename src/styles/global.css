@@ -41,7 +41,9 @@ html {
   scroll-padding-top: calc(var(--chrome-height) + var(--s-4));
 }
 
-@media (max-width: 680px) {
+/* The header scrolls away on phones and in short windows, so nothing has to
+   stay clear of it there. */
+@media (max-width: 680px), (max-height: 599px) {
   html {
     --chrome-height: 0px;
   }
@@ -468,6 +470,8 @@ body {
 .site-footer a,
 .section-more,
 .return .t-mono,
+.tool-head .back-link,
+.tailored-home a,
 .hero-social-link {
   position: relative;
 }
@@ -477,7 +481,9 @@ body {
 .shift-toggle::after,
 .site-footer a::after,
 .section-more::after,
-.return .t-mono::after {
+.return .t-mono::after,
+.tool-head .back-link::after,
+.tailored-home a::after {
   content: "";
   position: absolute;
   left: 50%;

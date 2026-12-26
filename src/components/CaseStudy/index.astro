@@ -147,7 +147,7 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
 
     {outcomeMetrics.length > 0 && (
       <section class="outcome" aria-labelledby="outcome-heading">
-        <SectionHead id="outcome-heading" text="Outcome" />
+        <SectionHead id="outcome-heading" text="Outcome" size="section" />
         <OutcomeMetrics metrics={outcomeMetrics} />
       </section>
     )}
@@ -161,7 +161,7 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
 
     {reflection && (
       <section class="reflection" aria-labelledby="reflection-heading">
-        <SectionHead id="reflection-heading" text="Reflection" />
+        <SectionHead id="reflection-heading" text="Reflection" size="section" />
         <p class="reflection-body">{reflection}</p>
       </section>
     )}
@@ -400,10 +400,13 @@ const HERO_SIZES = "(max-width: 680px) 100vw, 680px"; // .column's --w-prose
     font-size: var(--prose-code-size);
   }
 
-  .outcome,
   .field-log,
   .reflection {
     --section-head-margin: var(--s-8) 0 var(--s-5);
+  }
+  /* The metric rows carry their own padding and start under the head's line. */
+  .outcome {
+    --section-head-margin: var(--s-8) 0 0;
   }
 
   .rule-next {

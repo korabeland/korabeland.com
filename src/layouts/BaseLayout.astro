@@ -469,6 +469,14 @@ const NAV_LINKS: readonly NavLink[] = [
     border-bottom-color: var(--signal-edge);
   }
 
+  /* A sticky header takes a fifth of a phone held sideways. Relative, not
+     static, so the contact panel still opens above the page. */
+  @media (max-height: 599px) {
+    .chrome {
+      position: relative;
+    }
+  }
+
   @media (max-width: 680px) {
     .site-footer-inner {
       padding-inline: var(--s-4);

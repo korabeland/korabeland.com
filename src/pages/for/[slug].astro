@@ -5,6 +5,7 @@
 // (off-trail). See docs/tailored-pages.md for the generation runbook.
 
 import type { GetStaticPaths } from "astro";
+import ContactLinks from "../../components/ContactLinks/ContactLinks.astro";
 import ExperienceLedger from "../../components/ExperienceLedger/ExperienceLedger.astro";
 import ProjectLedger from "../../components/ProjectLedger/index.astro";
 import SkillsSection from "../../components/SkillsSection/SkillsSection.astro";
@@ -88,10 +89,7 @@ const ledgerItems = page.projects.map((p) => ({
     <section class="reading tailored-cta" aria-labelledby="tailored-cta-heading">
       <h2 id="tailored-cta-heading">Get in touch</h2>
       <p>If this is the shape of what you need, I'd welcome a conversation.</p>
-      <p class="ink-links">
-        <a href="mailto:hello@korabeland.com">hello@korabeland.com</a> ·
-        <a href="https://www.linkedin.com/in/korabeland" rel="me">LinkedIn</a>
-      </p>
+      <p><ContactLinks /></p>
       <p class="tailored-home"><a href="/">← Korab Eland</a></p>
     </section>
   </article>
