@@ -238,7 +238,7 @@ Contrast against paper, night / day: `--ink` 19.29 / 18.88, `--ink-soft` 8.57 / 
 - **Atkinson Hyperlegible Next**, from the Braille Institute (SIL OFL 1.1), self-hosted through `@fontsource/atkinson-hyperlegible-next`. Weights 400, 500, 700, 800 and italic 400. Display and section headings are 800.
 - `--font-code` is the system monospace, for real code only. No monospace web font ships, and labels, numbers and status text use the body face with `font-variant-numeric: tabular-nums` wherever digits align.
 - **Sentence case.** No `text-transform: uppercase` and no added letter spacing on labels. Data from content and git keeps the case it was written in.
-- **No joining dots** in a heading, a label, a caption or a list of skills: use a comma or "and". A short line of facts, such as a date and a reading time, keeps its dot, and so does a browser tab title.
+- **No joining dots or dashes** in a heading, a label, a caption or a list of skills: use a comma or "and". A short line of facts, such as a date and a reading time, keeps its dot, and so does a browser tab title.
 - Nothing below 12px, the labels of a chart the page draws included: a chart that shrinks to fit its column must not shrink its words with it. Words inside a picture file belong to the artwork.
 - **Write-up sizes.** Case studies, lab write-ups, their figures and the colophon use these sizes and no others. Code inside a line of text is smaller than the text around it, because its face is wider: 18px in 20px text, 16px in 18px, 13px in 16px and 12px in 13px.
 
@@ -310,17 +310,27 @@ Props, variants, states and accessibility notes live in `docs/design/components.
 
 ### Fewer words and fewer lines
 
+These rules come from a public post on X by grant (@gwevans6), 22 Dec 2026, which lists 40 rules for interfaces that AI helps build. They are reworded here and checked against every page. The post's own text is not copied.
+
 - **Do** delete a line a visitor can act without, before you try to reword it.
 - **Do** give each fact one place on a page. A case study's result is the exception, and section 4 says where its two places are.
 - **Do** use the visitor's words, plain and literal, and one word for one idea across the site.
-- **Do** give an input one label, and put a control beside what it changes.
+- **Do** give an input one label with no extra line under it, and show a unit once, beside its value. Put a control beside what it changes.
 - **Do** keep a count only when a visitor would use it.
 - **Do** reuse the component that already does the job, and give its siblings the same change.
 - **Don't** put a small label over a title that already says the same thing.
 - **Don't** number a heading or a figure that nothing refers to. Number steps.
 - **Don't** put a box inside a box. Try space first, then a tint, then a hairline.
 - **Don't** run a dark line down the left edge of a panel. The line beside a quote is the one use.
+- **Don't** put a loose callout box on a phone. A note stays in the flow of the text, or it goes.
+- **Don't** add a copy-address box or button. The email link is the way to get in touch.
 - **Do** judge your own page before anyone else does, at phone and laptop width, by day and by night. Write down what is weak and fix it. Then look once more for something to delete.
+
+Three tips from the same post are not followed, and the site keeps its current form:
+
+- **Tooltips for secondary explanations.** Phones have no hover, so a phone visitor would miss the text. Keep the note on the page.
+- **Full-width text.** The reading column stays at 680px. Lines already run 58 to 78 characters, inside the 80 characters the W3C advises.
+- **Badges only for exceptions.** "Shipped" and "In flight" stay, because they tell a visitor what is finished, and the style guide asks for honest status.
 
 ## 9. Motion budget: eight moments, plus the toggle
 
