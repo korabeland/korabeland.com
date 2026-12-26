@@ -2,41 +2,61 @@ import { expect, test } from "@playwright/test";
 import { PROJECTS } from "../../src/components/WorkingSystems/scenes";
 import { contrastWithGround } from "../helpers/contrast";
 
-// Intent (the approved rebrand): "machine pictures in the list and calm
-// single-column reading pages for the case studies". CX Strategy has no machine
-// because the site's owner ruled it out as a visual example.
+// Intent: the site's owner asked for the case studies page as a list, with the
+// visuals on each case study's page. Tailored pages keep the machine panels, so
+// the checks on the pictures run on the demo one. Its Intent (the approved
+// rebrand): "machine pictures in the list".
+
+const CASE_STUDIES = [
+  { route: "/work/call-tiering", parts: 4 },
+  { route: "/work/lead-scoring", parts: 3 },
+  { route: "/work/ai-sms-pilot", parts: 3 },
+  { route: "/work/ai-chatbot", parts: 4 },
+  { route: "/work/cx-strategy", parts: 4 },
+];
 
 const lastStep = (href: string) =>
   PROJECTS.find((project) => project.href === href)?.steps.at(-1)?.alt;
 
+test("the case studies page lists every case study without pictures", async ({
+  page,
+}) => {
+  await page.goto("/work");
+  const list = page.getByRole("region", { name: "All case studies" });
+  for (const { route } of CASE_STUDIES) {
+    const link = list.locator(`a[href="${route}"]`);
+    await expect(link).toBeVisible();
+    // The owner's report that plain rows did not look clickable: phones have no
+    // hover, so the name must be marked as a link at rest.
+    await expect(link.locator(".ledger-name")).toHaveCSS(
+      "text-decoration-line",
+      "underline",
+    );
+  }
+  await expect(list.getByRole("img")).toHaveCount(0);
+});
+
 test.describe("without scripts", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("the work list shows a machine for every project but CX Strategy", async ({
+  test("a tailored page shows a machine for each project that has one", async ({
     page,
   }) => {
-    await page.goto("/work");
-    const list = page.getByRole("region", { name: "All case studies" });
-    for (const [name, href] of [
-      ["Call Tiering", "/work/call-tiering"],
-      ["Lead Scoring", "/work/lead-scoring"],
-      ["AI SMS Pilot", "/work/ai-sms-pilot"],
-      ["AI Chatbot", "/work/ai-chatbot"],
-    ]) {
-      const panel = list.getByRole("listitem").filter({ hasText: name });
-      await expect(panel.getByRole("link")).toHaveAttribute("href", href);
+    await page.goto("/for/demo");
+    const list = page.getByRole("region", { name: "Selected work" });
+    for (const href of ["/work/lead-scoring", "/work/ai-sms-pilot"]) {
+      const panel = list
+        .getByRole("listitem")
+        .filter({ has: page.locator(`a[href="${href}"]`) });
       await expect(panel.getByRole("img")).toHaveAccessibleName(
         lastStep(href) ?? "",
       );
     }
-    const words = list.getByRole("listitem").filter({ hasText: "CX Strategy" });
-    await expect(words.getByRole("link")).toBeVisible();
-    await expect(words.getByRole("img")).toHaveCount(0);
   });
 });
 
 test("a click anywhere on a panel opens its case study", async ({ page }) => {
-  await page.goto("/work");
+  await page.goto("/for/demo");
   const picture = page.getByRole("img", {
     name: lastStep("/work/lead-scoring"),
   });
@@ -50,7 +70,7 @@ test("picture labels stay at least 12px on the smallest phone", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/work");
+  await page.goto("/for/demo");
   const sizes = await page.locator("main svg text").evaluateAll((labels) =>
     labels.map((label) => {
       const svg = (label as SVGTextElement).ownerSVGElement;
@@ -71,7 +91,7 @@ test.describe("in a dark high contrast theme, by day", () => {
   });
 
   test("picture labels stay readable", async ({ page }) => {
-    await page.goto("/work?shift=day");
+    await page.goto("/for/demo?shift=day");
     const ratios = await contrastWithGround(
       page.locator("main svg text"),
       "fill",
@@ -81,13 +101,7 @@ test.describe("in a dark high contrast theme, by day", () => {
   });
 });
 
-for (const { route, parts } of [
-  { route: "/work/call-tiering", parts: 4 },
-  { route: "/work/lead-scoring", parts: 3 },
-  { route: "/work/ai-sms-pilot", parts: 3 },
-  { route: "/work/ai-chatbot", parts: 4 },
-  { route: "/work/cx-strategy", parts: 4 },
-]) {
+for (const { route, parts } of CASE_STUDIES) {
   test(`${route} reads as one centred column`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(route);
