@@ -91,4 +91,12 @@ const jsonLd = {
     max-width: 60ch;
     margin: 0;
   }
+  /* On a phone the page's own gutter already gives 16px, the margin every
+     other page uses; this one would add a second 16px and start its title
+     at 32px. */
+  @media (max-width: 680px) {
+    .work {
+      padding-inline: 0;
+    }
+  }
 </style>
