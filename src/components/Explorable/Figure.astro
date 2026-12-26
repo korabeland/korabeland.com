@@ -1,7 +1,7 @@
 ---
 // Explorable/Figure.astro: the shared frame for every explorable figure.
-// An eyebrow, the question the figure answers, the figure body (slot), and a
-// foot that says what is drawn and what was measured.
+// An optional label, the question the figure answers, the figure body (slot),
+// and a foot that says what is drawn and what was measured.
 //
 // The visual rule this frame sets for the site: solid marks are measured,
 // hatched or dashed marks are illustrative. A figure that draws any shape
@@ -16,8 +16,10 @@
 interface Props {
   /** Unique id; also the anchor target. */
   id: string;
-  /** Optional mono eyebrow, e.g. "figure 01 · tiers". Keep it short enough to
-   *  share a phone-width line with the Illustrative chip. */
+  /** Optional label in sentence case, e.g. "Evidence funnel". Name the subject and
+   *  add no figure number. Leave it out where it would repeat the title, and
+   *  keep it short enough to share a phone-width line with the Illustrative
+   *  chip. */
   label?: string;
   /** The question or instruction the figure answers, in sentence case. */
   title: string;
@@ -35,10 +37,14 @@ const illustrativeNote =
 
 <figure class="xf" id={id} data-explorable>
   <figcaption class="xf-head">
-    <span class="xf-meta">
-      {label && <span class="t-label">{label}</span>}
-      {illustrative && <span class="xf-chip">Illustrative</span>}
-    </span>
+    {
+      (label || illustrative) && (
+        <span class="xf-meta">
+          {label && <span class="t-label">{label}</span>}
+          {illustrative && <span class="xf-chip">Illustrative</span>}
+        </span>
+      )
+    }
     <span class="xf-title" id={`${id}-title`}>{title}</span>
   </figcaption>
 

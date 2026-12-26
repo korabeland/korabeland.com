@@ -238,6 +238,7 @@ Contrast against paper, night / day: `--ink` 19.29 / 18.88, `--ink-soft` 8.57 / 
 - **Atkinson Hyperlegible Next**, from the Braille Institute (SIL OFL 1.1), self-hosted through `@fontsource/atkinson-hyperlegible-next`. Weights 400, 500, 700, 800 and italic 400. Display and section headings are 800.
 - `--font-code` is the system monospace, for real code only. No monospace web font ships, and labels, numbers and status text use the body face with `font-variant-numeric: tabular-nums` wherever digits align.
 - **Sentence case.** No `text-transform: uppercase` and no added letter spacing on labels. Data from content and git keeps the case it was written in.
+- **No joining dots** in a heading, a label, a caption or a list of skills: use a comma or "and". A short line of facts, such as a date and a reading time, keeps its dot, and so does a browser tab title.
 - Nothing below 12px, the labels of a chart the page draws included: a chart that shrinks to fit its column must not shrink its words with it. Words inside a picture file belong to the artwork.
 - **Write-up sizes.** Case studies, lab write-ups, their figures and the colophon use these sizes and no others. Code inside a line of text is smaller than the text around it, because its face is wider: 18px in 20px text, 16px in 18px, 13px in 16px and 12px in 13px.
 
@@ -269,11 +270,14 @@ Contrast against paper, night / day: `--ink` 19.29 / 18.88, `--ink-soft` 8.57 / 
 - **Case study page**: the title and intro start at the page's left edge, up to 80px. The project's working model comes next, as wide as the page: the machine on the page's own ground, then its steps and caption on a `--paper-2` panel. Everything under it sits in one centred reading column, body copy 20px, 18px on phones. Below the model, only a wide diagram may run past the column, and never past the page. Up to 900px wide the column starts at the title's edge, because centring would leave a step of only a few pixels. The project's one-line result stands under the intro at every width, and the space above the title closes up to make room for it. On phones the page ends with the contact links.
 - **Fact strip**: top of each work case study, Role / Team / Span, one hairline row each. Lab projects omit it.
 - **Result, stated twice**: outside its story, a write-up gives its result in at most two places. One short statement comes before the story, and the full metrics block comes after it, with how each number was measured. The short statement is the line under the intro. A write-up with no such line, as on lab projects, shows a strip of its first two metrics instead, never both.
-- **Figure mark**: a figure in a write-up says once whether it is drawn or measured. "Illustrative" is a chip beside the figure's label, and the note saying what is drawn carries no second mark. "Measured" labels the note that names the source of the numbers. When a figure has both notes, the illustrative one comes first, under the drawing it explains.
-- **Section head**: a label heading over a 1px `--ink` underline, optional more-link on the right. One component (`src/components/SectionHead.astro`).
-- **Page title**: the notes list, About, the colophon and the not-found page open with a sentence-case label and one very large title at page width (`.t-title`), then a single reading column. Tailored pages use the same title without the label.
+- **Figure mark**: a figure in a write-up says once whether it is drawn or measured. "Illustrative" is a chip beside the figure's label, or above its title when it has none, and the note saying what is drawn carries no second mark. "Measured" labels the note that names the source of the numbers. When a figure has both notes, the illustrative one comes first, under the drawing it explains.
+- **Figure label**: it names the subject in sentence case, such as "Evidence funnel". It carries no number, because no sentence refers to one, and a figure whose title already names the subject has no label. Steps that happen in order show plain digits.
+- **Inside a figure**: the figure's frame is the only box. Groups in it are `--paper-2` tints with no outline and no dark left edge. An outline marks something a visitor can press, and a dashed one marks something drawn for illustration.
+- **Choices in a figure**: the picked option shows a filled dot, a darker outline and a tint, so it reads without colour. Its words keep their weight, so nothing moves when a visitor picks.
+- **Section head**: a label heading over a 1px `--ink` underline, optional more-link on the right. One component (`src/components/SectionHead.astro`). Where the heading would repeat the page title, as on `/work`, only a screen reader gets it and the line stays.
+- **Page title**: the notes list, About, the colophon and the not-found page open with a sentence-case label and one very large title at page width (`.t-title`), then a single reading column. Tailored pages use the same title without the label. `/work` has no label either, and its title is smaller.
 - **Note page**: everything sits in the reading column on one left edge, so the writing starts soon: the back link, the label, the title at the `display` size (40px, 32px on phones), the intro, then one quiet line with the date and the reading time. A picture or video, when the note has one, comes next, then the text.
-- **About**: one reading column up to 1200px, centred from 1024px. From 1200px each section puts its label on the left and its detail on the right, inside `--w-page`. On phones one row under the title links to its hiring details, experience, skills and contact.
+- **About**: one reading column up to 1200px, centred from 1024px. From 1200px each section puts its label on the left and its detail on the right, inside `--w-page`. On phones one row under the title links to its hiring details, experience, skills and contact. A role's main result is bold inside its sentence and is not repeated beside it.
 - Sharp radii (0 default), 1px hairlines, left-aligned everything.
 - **Three content widths** (`--w-prose` 680px, `--w-shell` 960px, `--w-page` 1280px). Prose, note bodies, About, the colophon and case-study body copy sit on `--w-prose`; index shells on `--w-shell`; outer chrome, page titles and case-study titles on `--w-page`. No other container max-widths; `ch` caps on text blocks are fine.
 - **One mobile stacking breakpoint: 680px.** Custom properties cannot reach `@media`, so it is repeated literally. The case-study column's 900px alignment, and notes, About and the colophon keeping their text on the page's left edge below 1024px and centring it above, are different jobs. About's two label columns appear at 1200px.
@@ -304,6 +308,20 @@ Props, variants, states and accessibility notes live in `docs/design/components.
 - **Do** check both shifts before shipping anything that touches colour.
 - **Do** run the linter after editing tokens, and change values here before `tokens.css`.
 
+### Fewer words and fewer lines
+
+- **Do** delete a line a visitor can act without, before you try to reword it.
+- **Do** give each fact one place on a page. A case study's result is the exception, and section 4 says where its two places are.
+- **Do** use the visitor's words, plain and literal, and one word for one idea across the site.
+- **Do** give an input one label, and put a control beside what it changes.
+- **Do** keep a count only when a visitor would use it.
+- **Do** reuse the component that already does the job, and give its siblings the same change.
+- **Don't** put a small label over a title that already says the same thing.
+- **Don't** number a heading or a figure that nothing refers to. Number steps.
+- **Don't** put a box inside a box. Try space first, then a tint, then a hairline.
+- **Don't** run a dark line down the left edge of a panel. The line beside a quote is the one use.
+- **Do** judge your own page before anyone else does, at phone and laptop width, by day and by night. Write down what is weak and fix it. Then look once more for something to delete.
+
 ## 9. Motion budget: eight moments, plus the toggle
 
 1. Ledger rows stagger in once on page load (about 40ms a row, opacity and 4px rise).
@@ -333,4 +351,4 @@ WCAG AA contrast, skip link, visible focus ring, 44px touch targets, keyboard na
 
 ---
 
-*History: v1 Inter and amber "calm front door" (2026-03), trail-map system (2026-04), The Operator's Console (2026-07-03), Working Systems (2026-12-22): white and black surfaces, one yellow accent, Atkinson Hyperlegible Next, sentence case and a drawn day and night toggle. The notes, About, colophon and not-found layouts followed on 2026-12-23, and so did the home page tree, in place of the machines, which moved to the project pages. Notes moved their title into the reading column on 2026-12-25. Write-ups and the colophon took one set of text sizes, and figures one mark, on 2026-12-25.*
+*History: v1 Inter and amber "calm front door" (2026-03), trail-map system (2026-04), The Operator's Console (2026-07-03), Working Systems (2026-12-22): white and black surfaces, one yellow accent, Atkinson Hyperlegible Next, sentence case and a drawn day and night toggle. The notes, About, colophon and not-found layouts followed on 2026-12-23, and so did the home page tree, in place of the machines, which moved to the project pages. Notes moved their title into the reading column on 2026-12-25. Write-ups and the colophon took one set of text sizes, and figures one mark, on 2026-12-25. Figures then lost their numbers and inner outlines, and About stated each result once.*

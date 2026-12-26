@@ -8,8 +8,7 @@
   "achievements": [
     {
       "text": "Ran all digital campaigns for a major client with about $12M a year in paid media (about $1M a month) within the first year.",
-      "metricValue": "~$12M",
-      "metricLabel": "annual paid media budget"
+      "metricValue": "$12M"
     },
     {
       "text": "Lifted lead-to-application conversion by 10% through continuous testing across paid search, display and paid social."

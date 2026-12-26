@@ -191,12 +191,9 @@ export default config({
               validation: { isRequired: true },
             }),
             metricValue: fields.text({
-              label: "Highlight metric — value",
+              label: "Words to show in bold",
               description:
-                "Optional. Follow the disclosure rules in docs/plans/2026-07-03-console-mvp.md.",
-            }),
-            metricLabel: fields.text({
-              label: "Highlight metric — label",
+                "Optional. The result, copied exactly from the sentence above. Follow the disclosure rules in docs/plans/2026-07-03-console-mvp.md.",
             }),
           }),
           {

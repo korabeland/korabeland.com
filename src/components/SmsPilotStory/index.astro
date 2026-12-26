@@ -36,7 +36,7 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
 
 <section class="story-chapter" id="vendor-call">
   <PostContent document={story.sections[1]} />
-  <Figure id="figure-vendor-call" label="Figure 01" title={VENDOR_ROUTE_FIGURE.title}>
+  <Figure id="figure-vendor-call" title={VENDOR_ROUTE_FIGURE.title}>
     <FigureOne />
   </Figure>
 </section>
@@ -47,7 +47,7 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
 
 <section class="story-chapter" id="measurement">
   <PostContent document={story.sections[3]} />
-  <Figure id="figure-holdout" label="Figure 02" title={HOLDOUT_FIGURE.title}>
+  <Figure id="figure-holdout" title={HOLDOUT_FIGURE.title}>
     <div class="timeline-figure motion-figure" data-motion-figure>
       <div class="split-step" data-step="1">
         <h3>New leads assigned at random</h3>
@@ -105,7 +105,6 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
   <PostContent document={story.sections[4]} />
   <Figure
     id="figure-sample-conversation"
-    label="Figure 03"
     title={SAMPLE_CONVERSATION.title}
     illustrative={SAMPLE_CONVERSATION.illustrative}
   >
@@ -282,14 +281,16 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
   .timeline-stage h4 { margin: 0; color: var(--ink); font-family: var(--font-body); font-size: 12px; font-weight: 600; }
   .timing { margin: 0; color: var(--ink-soft); font-size: 12px; line-height: 1.4; }
   .timeline-stage ul { display: grid; gap: var(--s-2); margin: var(--s-2) 0 0; padding: 0; list-style: none; color: var(--ink-soft); font-size: 12px; line-height: 1.45; }
-  .timeline-stage li { padding: var(--s-2); border: 1px solid var(--rule); background: var(--paper-2); }
+  .timeline-stage li { padding: var(--s-2); background: var(--paper-2); }
+  /* The write-up's own list style rules off every item; the tint already separates these. */
+  .timeline-stages .timeline-stage li { border-bottom: 0; }
   [data-motion-ready="true"] [data-step] { opacity: 0; transform: translateY(10px); }
   [data-motion-started="true"] [data-step] { animation: reveal-step 420ms ease-out forwards; }
   [data-motion-started="true"] [data-step="1"] { animation-delay: 0ms; }
   [data-motion-started="true"] [data-step="2"] { animation-delay: 480ms; }
   @keyframes reveal-step { to { opacity: 1; transform: translateY(0); } }
   @media (max-width: 680px) {
-    .figure-rail { grid-template-columns: 1fr; }
+    .figure-rail { display: none; }
     .timeline-track { display: none; }
     .timeline-stages { grid-template-columns: 1fr; gap: var(--s-5); margin-top: 0; padding-left: var(--s-5); border-left: 2px solid var(--rule); }
     .timeline-stage { justify-items: start; text-align: left; }

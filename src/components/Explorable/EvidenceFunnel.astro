@@ -28,9 +28,7 @@ const finalStep = steps[4];
       earlySteps.map((step, i) => (
         <li class="ef-step" data-stage={i + 1}>
           <div class="ef-step-head">
-            <span class="ef-step-num" aria-hidden="true">
-              {String(i + 1).padStart(2, "0")}
-            </span>
+            <span class="ef-step-num" aria-hidden="true">{i + 1}</span>
             <strong class="ef-step-heading">{step.heading}</strong>
           </div>
           <p class="ef-step-detail">{step.detail}</p>
@@ -45,9 +43,7 @@ const finalStep = steps[4];
       checkedSteps.map((step, i) => (
         <li class="ef-step" data-stage={i + 3}>
           <div class="ef-step-head">
-            <span class="ef-step-num" aria-hidden="true">
-              {String(i + 3).padStart(2, "0")}
-            </span>
+            <span class="ef-step-num" aria-hidden="true">{i + 3}</span>
             <strong class="ef-step-heading">{step.heading}</strong>
           </div>
           <p class="ef-step-detail">{step.detail}</p>
@@ -66,9 +62,9 @@ const finalStep = steps[4];
   </aside>
 
   <ol class="ef-steps ef-steps--final" start="5">
-    <li class="ef-step" data-stage="5" data-final>
+    <li class="ef-step" data-stage="5">
       <div class="ef-step-head">
-        <span class="ef-step-num" aria-hidden="true">05</span>
+        <span class="ef-step-num" aria-hidden="true">5</span>
         <strong class="ef-step-heading">{finalStep.heading}</strong>
       </div>
       <p class="ef-step-detail">{finalStep.detail}</p>
@@ -104,8 +100,6 @@ const finalStep = steps[4];
     grid-row: 2;
     align-self: center;
     padding: var(--s-4);
-    border: 1px solid var(--rule);
-    border-left: 2px solid var(--signal-edge);
     background: var(--paper-2);
     display: flex;
     flex-direction: column;
@@ -138,19 +132,14 @@ const finalStep = steps[4];
     flex-direction: column;
     gap: var(--s-2);
     padding: var(--s-3) var(--s-4);
-    border: 1px solid var(--rule);
     background: var(--paper-2);
   }
 
-  .ef .ef-steps .ef-step[data-final] {
-    border-left: 2px solid var(--signal-edge);
-  }
-
-  .ef .ef-steps .ef-step:not([data-final])::after {
+  .ef .ef-steps .ef-step:not([data-stage="5"])::after {
     content: "";
     position: absolute;
     left: 23px;
-    bottom: calc(-1 * var(--s-3) - 1px);
+    bottom: calc(-1 * var(--s-3));
     width: 1px;
     height: var(--s-3);
     background: var(--ink-mute);
@@ -188,8 +177,6 @@ const finalStep = steps[4];
 
   .ef .ef-step-gate {
     margin: var(--s-1) 0 0;
-    padding-left: var(--s-3);
-    border-left: 2px solid var(--rule);
     font-size: 13px;
     line-height: 1.45;
     color: var(--ink-soft);
@@ -269,7 +256,7 @@ const finalStep = steps[4];
 
     .ef-branch::before {
       left: calc(23px - var(--s-4));
-      top: calc(-1 * var(--s-3) - 1px);
+      top: calc(-1 * var(--s-3));
       width: 0;
       height: var(--s-3);
       border-top: 0;

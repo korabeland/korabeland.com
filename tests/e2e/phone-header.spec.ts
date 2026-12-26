@@ -144,10 +144,10 @@ test("approved phone touch targets have independent 44px hit areas", async ({
     ["/", ".shift-toggle"],
     ["/", ".hero-social-link"],
     ["/", ".hero-contact .chrome-cta"],
-    ["/", ".close-contact .contact-links :is(a, button)"],
+    ["/", ".close-contact .contact-links a"],
     ["/about", ".about-jump a"],
-    ["/about", ".about .contact-links :is(a, button)"],
-    ["/work/ai-sms-pilot", ".case-contact :is(a, button)"],
+    ["/about", ".about .contact-links a"],
+    ["/work/ai-sms-pilot", ".case-contact a"],
   ]) {
     await page.goto(route);
     const controls = page.locator(selector);

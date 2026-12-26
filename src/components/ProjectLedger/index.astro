@@ -29,6 +29,9 @@ interface Props {
   items: LedgerItem[];
   /** Section heading copy (t-label). */
   headingText: string;
+  /** Keeps the heading for screen readers only, where the page title already
+   *  says it. The line under it stays. */
+  hideHeading?: boolean;
   /** id shared by the heading and the section's aria-labelledby. */
   headingId?: string;
   /** Home-only "all case studies →" link in the section head. */
@@ -48,6 +51,7 @@ interface Props {
 const {
   items,
   headingText,
+  hideHeading = false,
   headingId = "ledger-heading",
   moreLink,
   emptyMessage,
@@ -59,7 +63,7 @@ const hasStatus = items.some((item) => Boolean(item.status));
 ---
 
 <section class="ledger-section" aria-labelledby={headingId}>
-  <SectionHead id={headingId} text={headingText} more={moreLink} />
+  <SectionHead id={headingId} text={headingText} hidden={hideHeading} more={moreLink} />
 
   {
     items.length > 0 ? (

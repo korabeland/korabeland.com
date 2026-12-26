@@ -27,7 +27,7 @@ for (const shift of SHIFTS) {
         storageState: shiftState(shift),
       });
 
-      test("renders both static figures and the figure links", async ({
+      test("renders both static figures, and the figure links off phones", async ({
         page,
       }) => {
         await page.goto("/work/ai-sms-pilot");
@@ -36,10 +36,16 @@ for (const shift of SHIFTS) {
         await expect(
           page.locator(".fact-label", { hasText: "status" }),
         ).toHaveCount(0);
-        await expect(page.locator(".figure-rail a")).toHaveText([
-          "80/20 random holdout",
-          "4 contract protections",
-        ]);
+        // The owner asked for these boxes to go on phones, and only there.
+        await expect(
+          page
+            .getByRole("navigation", { name: "Pilot figures" })
+            .getByRole("link"),
+        ).toHaveText(
+          viewport.name === "phone"
+            ? []
+            : ["80/20 random holdout", "4 contract protections"],
+        );
         await expect(page.locator(".figure-rail a").nth(0)).toHaveAttribute(
           "href",
           "#figure-holdout",
@@ -181,17 +187,19 @@ for (const shift of SHIFTS) {
         expect(overflow).toBeLessThanOrEqual(0);
       });
 
-      test("figure links reach their targets", async ({ page }) => {
-        await page.goto("/work/ai-sms-pilot");
-        for (const [index, target] of [
-          [0, "#figure-holdout"],
-          [1, "#figure-vendor-call"],
-        ] as const) {
-          await page.locator(".figure-rail a").nth(index).click();
-          await expect(page).toHaveURL(new RegExp(`${target}$`));
-          await expect(page.locator(target)).toBeInViewport();
-        }
-      });
+      if (viewport.name === "desktop") {
+        test("figure links reach their targets", async ({ page }) => {
+          await page.goto("/work/ai-sms-pilot");
+          for (const [index, target] of [
+            [0, "#figure-holdout"],
+            [1, "#figure-vendor-call"],
+          ] as const) {
+            await page.locator(".figure-rail a").nth(index).click();
+            await expect(page).toHaveURL(new RegExp(`${target}$`));
+            await expect(page.locator(target)).toBeInViewport();
+          }
+        });
+      }
     });
   }
 }

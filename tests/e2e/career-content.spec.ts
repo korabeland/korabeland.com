@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("About experience highlights stay readable on narrow screens", async ({
+test("About states each highlighted result once, readable on narrow screens", async ({
   page,
 }) => {
   for (const width of [320, 375, 768]) {
@@ -10,11 +10,16 @@ test("About experience highlights stay readable on narrow screens", async ({
     const highlights = page.locator(".experience-metric");
     await expect(highlights).toHaveCount(4);
     for (const highlight of await highlights.all()) {
+      // Intent: "state the four repeated results once, bold inside their
+      // sentence".
+      const result = await highlight.innerText();
+      const bullet = highlight.locator("xpath=ancestor::li[1]");
+      expect((await bullet.innerText()).split(result)).toHaveLength(2);
       const bounds = await highlight.boundingBox();
       expect(bounds).not.toBeNull();
       expect(
         (bounds?.x ?? 0) + (bounds?.width ?? 0),
-        `Highlight overflows the ${width}px viewport: ${await highlight.innerText()}`,
+        `Highlight overflows the ${width}px viewport: ${result}`,
       ).toBeLessThanOrEqual(width);
     }
   }

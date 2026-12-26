@@ -368,6 +368,12 @@ const level = (index: number) =>
       color: var(--ink);
     }
   }
+  /* Forced colors drops the fill, so the border fills the dot instead. */
+  @media (forced-colors: active) {
+    .pm-opt:has(input:checked) span::before {
+      border-width: 5px;
+    }
+  }
 
   /* ─── The matrix ────────────────────────────────────────────────────── */
   .pm-grid {
@@ -401,7 +407,9 @@ const level = (index: number) =>
   }
   .pm-table th[data-on] {
     color: var(--ink);
-    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
   }
   .pm-corner {
     width: 20%;

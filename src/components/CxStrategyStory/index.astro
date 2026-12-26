@@ -1,13 +1,11 @@
 ---
-// CX Strategy case study: places Figure 1 (evidence funnel), the illustrative
-// interactive 'trace a finding' figure, and Figure 2 (team support) inside the
-// approved narrative arc.
+// CX Strategy case study: places the evidence funnel and the team support
+// figure inside the approved narrative arc.
 
 import { buildStoryParts } from "../../lib/story-segments";
 import EvidenceFunnel from "../Explorable/EvidenceFunnel.astro";
 import Figure from "../Explorable/Figure.astro";
 import RatioPair from "../Explorable/RatioPair.astro";
-import TraceChain from "../Explorable/TraceChain.astro";
 import { PostContent } from "../PostContent";
 import {
   CHALLENGE_BRANCH,
@@ -16,8 +14,6 @@ import {
   TEAM_SUPPORT_FIGURE,
   TEAM_SUPPORT_PROBLEMS,
   TEAM_SUPPORT_STRENGTHS,
-  TRACE_FINDING_CHAINS,
-  TRACE_FINDING_FIGURE,
   teamSupportValue,
 } from "./data";
 
@@ -42,17 +38,6 @@ const parts = buildStoryParts(document, [6, 2], "CX strategy");
     <EvidenceFunnel steps={FUNNEL_STEPS} branch={CHALLENGE_BRANCH} />
   </Figure>
   <PostContent document={parts.chapters[0].after} />
-  <Figure
-    id={TRACE_FINDING_FIGURE.id}
-    label={TRACE_FINDING_FIGURE.label}
-    title={TRACE_FINDING_FIGURE.title}
-    illustrative={TRACE_FINDING_FIGURE.illustrative}
-  >
-    <TraceChain
-      id={TRACE_FINDING_FIGURE.id}
-      chains={TRACE_FINDING_CHAINS}
-    />
-  </Figure>
 </section>
 
 <section class="story-chapter" id="shared-gaps">

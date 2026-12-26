@@ -449,8 +449,8 @@ test("rendered flagship copy keeps supported numbers and clean punctuation", asy
   `);
   await expect(page.locator(".story-closing article strong")).toHaveCount(0);
   await expect(
-    page.locator(".story-closing #figure-call-effort .xf-meta .t-label"),
-  ).toHaveText("Figure 03 · call effort");
+    page.locator(".story-closing #figure-call-effort"),
+  ).toBeVisible();
   await expect(page.locator("#figure-tier-matrix .xf-chip")).toHaveText(
     "Illustrative",
   );
@@ -552,9 +552,23 @@ test("the illustrative call-volume chart toggles all three strategies and totals
     "1,800",
   );
 
+  // Intent: "keep text weight unchanged when a Call Tiering option is picked",
+  // so the words do not shift under the reader.
+  const wordWidths = () =>
+    figure.locator(".choice-label").evaluateAll((labels) =>
+      labels.map((label) => {
+        const words = document.createRange();
+        words.selectNodeContents(label);
+        return words.getBoundingClientRect().width;
+      }),
+    );
+  const widthsBefore = await wordWidths();
+  expect(widthsBefore).toHaveLength(3);
+
   await flat.focus();
   await page.keyboard.press("ArrowRight");
   await expect(staggered).toBeChecked();
+  expect(await wordWidths()).toEqual(widthsBefore);
   await expect(total).toHaveText("4,500");
   await expect(delta).toHaveText("1,500 fewer (25% less)");
   await expect(
@@ -615,7 +629,7 @@ test("the effort switch keeps the rounded result and conversion context", async 
   await expect(figure.locator(".rp")).toContainText("0.8%");
 });
 
-test("under reduced motion, scrolling Figure 03 past mid-viewport does not auto-flip", async ({
+test("under reduced motion, scrolling the call effort figure past mid-viewport does not auto-flip", async ({
   page,
 }) => {
   await page.goto(CALL);
@@ -665,7 +679,7 @@ test.describe("with motion allowed", () => {
     ).not.toBe("rgba(0, 0, 0, 0)");
   });
 
-  test("scrolling Figure 03 past mid-viewport flips once to After and manual click locks the choice", async ({
+  test("scrolling the call effort figure past mid-viewport flips once to After and manual click locks the choice", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -791,8 +805,8 @@ test("keyboard controls meet the touch target size", async ({ page }) => {
       CALL,
       [
         "#figure-tier-matrix .pm-opt",
-        "#figure-call-volume .cv-option",
-        "#figure-call-effort .ss-state",
+        "#figure-call-volume .choice",
+        "#figure-call-effort .choice",
       ],
     ],
     [LEAD, ["#figure-cutoff .cd-control input"]],
