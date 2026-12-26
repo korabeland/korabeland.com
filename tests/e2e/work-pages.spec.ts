@@ -24,7 +24,14 @@ test("the case studies page lists every case study without pictures", async ({
   await page.goto("/work");
   const list = page.getByRole("region", { name: "All case studies" });
   for (const { route } of CASE_STUDIES) {
-    await expect(list.locator(`a[href="${route}"]`)).toBeVisible();
+    const link = list.locator(`a[href="${route}"]`);
+    await expect(link).toBeVisible();
+    // The owner's report that plain rows did not look clickable: phones have no
+    // hover, so the name must be marked as a link at rest.
+    await expect(link.locator(".ledger-name")).toHaveCSS(
+      "text-decoration-line",
+      "underline",
+    );
   }
   await expect(list.getByRole("img")).toHaveCount(0);
 });

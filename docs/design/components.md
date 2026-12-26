@@ -332,6 +332,7 @@ lab band does; work items omit it.
 | `emptyMessage` | `string` | — (required) | Empty-state copy; differs per surface, kept verbatim |
 | `stagger` | `boolean` | `false` | Home-only per-row stagger-in reveal |
 | `tiles` | `boolean` | `false` | `/for/[slug]`: panels, each with its project's [machine](#workingsystems) as a still picture |
+| `underlineNames` | `boolean` | `false` | `/work`: accent underline on each name, so rows read as links |
 
 **Panels** — a row finds its machine by matching `href` against `PROJECTS` in
 `WorkingSystems/scenes.ts`, so adding a machine there adds its picture here and

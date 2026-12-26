@@ -46,6 +46,8 @@ interface Props {
    *  name, or below the datum on phones. A project with no machine takes a
    *  full-width panel of words. */
   tiles?: boolean;
+  /** Underlines each name, so rows read as links where there is no hover. */
+  underlineNames?: boolean;
 }
 
 const {
@@ -57,6 +59,7 @@ const {
   emptyMessage,
   stagger = false,
   tiles = false,
+  underlineNames = false,
 } = Astro.props;
 
 const hasStatus = items.some((item) => Boolean(item.status));
@@ -67,7 +70,7 @@ const hasStatus = items.some((item) => Boolean(item.status));
 
   {
     items.length > 0 ? (
-      <ol class:list={["ledger", tiles && "ledger--tiles"]}>
+      <ol class:list={["ledger", tiles && "ledger--tiles", underlineNames && "ledger--underlined"]}>
         {items.map((item, i) => {
           const machine = tiles && PROJECTS.find(({ href }) => href === item.href);
           return (
@@ -208,6 +211,7 @@ const hasStatus = items.some((item) => Boolean(item.status));
     letter-spacing: -0.01em;
     text-wrap: balance;
   }
+  .ledger--underlined .ledger-name,
   .ledger--tiles .ledger-link:hover .ledger-name {
     text-decoration: underline;
     text-decoration-color: var(--signal);
