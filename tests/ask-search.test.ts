@@ -46,7 +46,7 @@ describe("search over fixtures", () => {
     passage("c", "Based in Washington, DC.", {
       route: "/about",
       anchor: "close",
-      sectionTitle: "Location and citizenship",
+      sectionTitle: "Location",
       kind: "status",
     }),
   ]);
@@ -130,7 +130,6 @@ describe("search over the live corpus", () => {
     ["What results did the lead scoring project get?", "/work/lead-scoring"],
     ["What is the decile model?", "/work/lead-scoring"],
     ["What is Perian?", "/lab/perian"],
-    ["What citizenship do you hold?", "/about#close"],
     ["Which certifications do you hold?", "/about#skills-heading"],
     ["What did you do at Plattform Education?", "/about#experience-heading"],
   ])("puts a relevant source in the top results for %s", async (q, href) => {

@@ -58,7 +58,8 @@ describe("live site corpus", () => {
       "visitors who used it converted 30% better than those who didn't, at 88% satisfaction",
     );
     expect(text).toContain("Bachelor of Science in Journalism");
-    expect(text).toContain(`Based in ${STATUS.base}. ${STATUS.citizenship}.`);
+    expect(text).toContain(`Based in ${STATUS.base}.`);
+    expect(text).not.toMatch(/citizen|nationality/i);
     expect(text).toContain("Decision-Making with ChatGPT");
   });
 

@@ -21,8 +21,8 @@ describe("llms.txt stays in sync with src/lib/status.ts", () => {
     expect(STATUS.personDescription).toContain("Based in Washington, DC");
   });
 
-  it("states citizenship verbatim", () => {
-    expect(llms).toContain(STATUS.citizenship);
+  it("does not mention citizenship or nationality", () => {
+    expect(llms).not.toMatch(/citizen|nationality/i);
   });
 
   it("states work authorization verbatim", () => {

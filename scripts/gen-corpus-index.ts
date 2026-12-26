@@ -9,7 +9,7 @@
 // What goes in, all read through the site's own readers: published notes, all
 // projects (role, team, span, results with their basis, field log, reflection),
 // the experience records, skills/education/certifications, the About prose, the
-// location and citizenship facts. Tailored pages, drafts, dev and admin routes,
+// location facts. Tailored pages, drafts, dev and admin routes,
 // machine-facing files such as public/llms.txt, and the generated activity
 // feeds are never read.
 

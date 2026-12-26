@@ -290,20 +290,12 @@ test("home JSON-LD graph includes a Person node", async ({ page }) => {
   expect(personNode?.["@id"]).toBe("https://korabeland.com/#person");
 
   // Relocation readout: the address derives from src/lib/status.ts (the single
-  // source for location facts), and nationality signals work-authorization
-  // intent (R5).
+  // source for location facts).
   const address = personNode?.address as Record<string, unknown> | undefined;
   expect(address).toBeTruthy();
   expect(address?.addressLocality).toBe(STATUS.base);
   expect(address?.addressCountry).toBe(STATUS.baseCountryCode);
-  // Dual citizenship: nationality is an array of Country nodes (US + AU).
-  const nationality = personNode?.nationality as
-    | Array<Record<string, unknown>>
-    | undefined;
-  expect(Array.isArray(nationality)).toBe(true);
-  const names = (nationality ?? []).map((n) => n.name);
-  expect(names).toContain("United States");
-  expect(names).toContain("Australia");
+  expect(personNode?.nationality).toBeUndefined();
 });
 
 // A note's article node is its own page, authored by the site's Person.

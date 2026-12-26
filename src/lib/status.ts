@@ -1,9 +1,8 @@
-// SINGLE SOURCE OF TRUTH for Korab's location, citizenship, work
-// authorization, and nationality.
+// SINGLE SOURCE OF TRUTH for Korab's location and work authorization.
 //
 // Every surface that states these facts derives from HERE:
 //   - the JSON-LD Person node          (src/pages/index.astro)
-//   - the about-page authorization line (src/pages/about.astro)
+//   - the about-page closing base line  (src/pages/about.astro)
 //   - public/llms.txt                  (hand-written; guarded by a test)
 //
 // When a fact changes, change it in THIS FILE ONLY. The pages and JSON-LD
@@ -16,17 +15,12 @@
 const base = "Washington, DC";
 const baseCountryCode = "US"; // ISO 3166-1 alpha-2 country of `base`, for JSON-LD
 const baseConsole = base.toLowerCase().replaceAll(",", ""); // lower-case form, pinned by status-sync
-const citizenship = "US and Australian citizen";
 const authorization = "no US visa sponsorship required";
 
 export const STATUS = {
   base,
   /** ISO 3166-1 alpha-2 country of the base, for the JSON-LD PostalAddress. */
   baseCountryCode,
-  /** Nationalities, in JSON-LD / prose casing. Order = primary first. */
-  nationalities: ["United States", "Australia"] as const,
-  /** Citizenship phrase used verbatim in llms.txt and the JSON-LD description. */
-  citizenship,
   /** Work-authorization phrase used verbatim in llms.txt and JSON-LD. */
   authorization,
 
@@ -35,8 +29,8 @@ export const STATUS = {
   heroReadout: `⌖ ${baseConsole}`,
   /** About-page portrait caption: current base. */
   baseReadout: `⌖ ${base}`,
-  /** About page: current base + citizenship. */
-  aboutLine: `${base} · ${citizenship}`,
+  /** About page: current base. */
+  aboutLine: base,
   /** JSON-LD Person description. */
-  personDescription: `Operator with 13 years across marketing, CX and operations. Turns ambiguous problems into systems that ship, now building with AI. Based in ${base}; ${citizenship}, ${authorization}.`,
+  personDescription: `Operator with 13 years across marketing, CX and operations. Turns ambiguous problems into systems that ship, now building with AI. Based in ${base}; ${authorization}.`,
 } as const;

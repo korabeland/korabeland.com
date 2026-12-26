@@ -108,7 +108,7 @@ test("About separates education from certificates and displays the current base"
   await expect(certificates.getByRole("link")).toHaveCount(6);
   await expect(certificates).not.toContainText("Bachelor");
   await expect(page.locator(".about-authorization")).toHaveText(
-    "Washington, DC · US and Australian citizen",
+    "Washington, DC",
   );
   await expect(page.locator(".about-body")).toContainText(
     "I spent over a decade moving through that arc, first at Plattform Education, which became Keypath Education, and then at Keypath: media buyer, digital media specialist, marketing manager, marketing and CX manager, and finally CX manager for the Australian portfolio.",

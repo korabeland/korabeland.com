@@ -272,13 +272,12 @@ describe("aboutDocument and statusDocument", () => {
     );
   });
 
-  it("states location and citizenship without a relocation clause", () => {
+  it("states location without a relocation clause", () => {
     const text = statusDocument({
       base: "Washington, DC",
-      citizenship: "US and Australian citizen",
     }).sections[0].paragraphs[0];
-    expect(text).toBe("Based in Washington, DC. US and Australian citizen.");
-    expect(text).not.toMatch(/relocat|undefined/i);
+    expect(text).toBe("Based in Washington, DC.");
+    expect(text).not.toMatch(/relocat|citizen|undefined/i);
   });
 });
 

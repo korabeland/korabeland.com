@@ -294,10 +294,9 @@ export function aboutDocument(narrative: readonly string[]): CorpusDocument {
 
 interface StatusInput {
   base: string;
-  citizenship: string;
 }
 
-/** Location and citizenship, as the About page's closing line prints them. */
+/** Location, as the About page's closing line prints it. */
 export function statusDocument(status: StatusInput): CorpusDocument {
   return {
     docId: "status",
@@ -306,9 +305,9 @@ export function statusDocument(status: StatusInput): CorpusDocument {
     sections: [
       {
         key: "location",
-        heading: "Location and citizenship",
+        heading: "Location",
         anchor: ANCHORS.close,
-        paragraphs: [`Based in ${status.base}. ${status.citizenship}.`],
+        paragraphs: [`Based in ${status.base}.`],
       },
     ],
   };

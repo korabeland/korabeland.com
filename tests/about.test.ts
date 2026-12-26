@@ -34,7 +34,7 @@ describe("ABOUT_HIRING derived from STATUS", () => {
 
   it("derives the work-authorization value from STATUS", () => {
     expect(hiring("Work authorization")).toBe(
-      `${STATUS.citizenship}. ${STATUS.authorization.charAt(0).toUpperCase()}${STATUS.authorization.slice(1)}.`,
+      `${STATUS.authorization.charAt(0).toUpperCase()}${STATUS.authorization.slice(1)}.`,
     );
   });
 
@@ -42,8 +42,8 @@ describe("ABOUT_HIRING derived from STATUS", () => {
     expect(hiring("Location")).toContain(`Based in ${STATUS.base}.`);
   });
 
-  it("states the citizenship phrase verbatim from STATUS", () => {
-    expect(hiring("Work authorization")).toContain(STATUS.citizenship);
+  it("does not mention citizenship in work authorization", () => {
+    expect(hiring("Work authorization")).not.toMatch(/citizen/i);
   });
 
   it("gives every hiring row a non-empty label and value", () => {
