@@ -5,7 +5,7 @@ import keystaticConfig from "../../../keystatic.config";
 import { PostContent } from "../../components/PostContent";
 import ReadingRoom from "../../components/ReadingRoom/index.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { serializeJsonLd } from "../../lib/json-ld";
+import { PERSON_REFERENCE, serializeJsonLd } from "../../lib/json-ld";
 import {
   estimateReadTime,
   extractDocumentText,
@@ -37,12 +37,7 @@ const jsonLd = {
   headline: post.title,
   description: post.description || `Field note: ${post.title}`,
   datePublished: post.publishedAt,
-  author: {
-    "@type": "Person",
-    name: "Korab Eland",
-    "@id": "https://korabeland.com/#person",
-    url: "https://korabeland.com/about",
-  },
+  author: PERSON_REFERENCE,
   isPartOf: { "@id": "https://korabeland.com/notes" },
   mainEntityOfPage: {
     "@type": "WebPage",
@@ -52,8 +47,8 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  title={`${post.title}: field notes`}
-  description={post.description || `Field note: ${post.title}`}
+  title={`${post.searchTitle || post.title}: field notes`}
+  description={post.searchDescription || post.description || `Field note: ${post.title}`}
   active="notes"
   ogType="article"
   fullBleed

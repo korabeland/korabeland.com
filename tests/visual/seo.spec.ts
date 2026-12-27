@@ -18,7 +18,7 @@ interface SeoRouteCase {
 const curatedRoutes: SeoRouteCase[] = [
   {
     path: "/",
-    title: "korab eland",
+    title: "korab eland · marketing, CX and operations",
     descriptionFragment: "13 years in marketing, CX and operations",
     ogType: "website",
     noindex: false,
@@ -33,7 +33,8 @@ const curatedRoutes: SeoRouteCase[] = [
   {
     path: "/work/call-tiering",
     title: "From Coverage to Intent-based Dialling · case study · korab eland",
-    descriptionFragment: "lead volume outgrew what the team could call",
+    descriptionFragment:
+      "ranked leads by intent from answers they had already given",
     ogType: "article",
     noindex: false,
     hasJsonLd: true,
@@ -114,10 +115,10 @@ const generatedProjectRoutes: SeoRouteCase[] = projects
     return {
       path: p.path,
       title: isLab
-        ? `${p.title} · lab · korab eland`
-        : `${p.title} · case study · korab eland`,
+        ? `${p.searchTitle} · lab · korab eland`
+        : `${p.searchTitle} · case study · korab eland`,
       descriptionFragment: escapeRegExp(
-        p.description || (isLab ? p.title : `Case study: ${p.title}`),
+        p.searchDescription || (isLab ? p.title : `Case study: ${p.title}`),
       ),
       ogType: "article",
       noindex: false,
@@ -126,8 +127,10 @@ const generatedProjectRoutes: SeoRouteCase[] = projects
 
 const generatedPostRoutes: SeoRouteCase[] = posts.map((p) => ({
   path: p.path,
-  title: `${p.title}: field notes`,
-  descriptionFragment: escapeRegExp(p.description || `Field note: ${p.title}`),
+  title: `${p.searchTitle}: field notes`,
+  descriptionFragment: escapeRegExp(
+    p.searchDescription || `Field note: ${p.title}`,
+  ),
   ogType: "article",
   noindex: false,
 }));
@@ -315,7 +318,7 @@ test("note JSON-LD names its own page and links the Person", async ({
   expect(jsonLd.author?.url).toBe("https://korabeland.com/about");
 });
 
-// /about references the Person node via mainEntity rather than duplicating it.
+// /about names the Person and points at the full node on the home page by @id.
 test("/about JSON-LD references the Person node via mainEntity", async ({
   page,
 }) => {
@@ -326,6 +329,9 @@ test("/about JSON-LD references the Person node via mainEntity", async ({
   const jsonLd = JSON.parse(jsonLdText ?? "{}");
   expect(jsonLd["@type"]).toBe("ProfilePage");
   expect(jsonLd.mainEntity?.["@id"]).toBe("https://korabeland.com/#person");
+  // Google's ProfilePage check needs a typed, named entity on this page.
+  expect(jsonLd.mainEntity?.["@type"]).toBe("Person");
+  expect(jsonLd.mainEntity?.name).toBe("Korab Eland");
 });
 
 // Tailored /for/ pages are unlisted: noindex (asserted per-route above) AND

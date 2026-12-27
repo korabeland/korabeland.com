@@ -16,7 +16,18 @@ export default config({
           label: "Title",
           validation: { isRequired: true },
         }),
+        searchTitle: fields.text({
+          label: "Search title",
+          description:
+            "Optional shorter title for the browser tab, search results and link previews. The page heading keeps Title. Aim for 60 characters including the suffix each page adds.",
+        }),
         description: fields.text({ label: "Description", multiline: true }),
+        searchDescription: fields.text({
+          label: "Search description",
+          description:
+            "Optional shorter description for search results and link previews. The page keeps Description. Aim for 160 characters or fewer.",
+          multiline: true,
+        }),
         publishedAt: fields.date({ label: "Published At" }),
         heroImage: fields.image({
           label: "Hero image",
@@ -62,8 +73,19 @@ export default config({
           description:
             "Optional title for the home and /work case-study listings. The /lab index and home Lab band ignore it and use Title.",
         }),
+        searchTitle: fields.text({
+          label: "Search title",
+          description:
+            "Optional shorter title for the browser tab, search results and link previews. The page heading keeps Title. Aim for 60 characters including the suffix each page adds.",
+        }),
         description: fields.text({
           label: "Description",
+          multiline: true,
+        }),
+        searchDescription: fields.text({
+          label: "Search description",
+          description:
+            "Optional shorter description for search results and link previews. The page keeps Description. Aim for 160 characters or fewer.",
           multiline: true,
         }),
         category: fields.select({
