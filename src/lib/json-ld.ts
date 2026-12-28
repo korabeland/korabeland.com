@@ -9,6 +9,18 @@ export const PERSON_REFERENCE = {
   url: "https://korabeland.com/about",
 } as const;
 
+/** The page, author and picture every article's JSON-LD names. Both arguments
+ *  are root-relative paths. */
+export function articleIdentity(path: string, image?: string) {
+  const url = `https://korabeland.com${path}`;
+  return {
+    url,
+    author: PERSON_REFERENCE,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    ...(image ? { image: `https://korabeland.com${image}` } : {}),
+  };
+}
+
 /**
  * Serialize JSON-LD for an inline script safely.
  *

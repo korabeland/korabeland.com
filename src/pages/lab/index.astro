@@ -16,11 +16,6 @@ import { listProjects } from "../../lib/projects";
 const groups = groupLabEntries(await listProjects(), labTools);
 
 const sketch = loadHeroPicture("public/notes", "personal-os-hero.png", "lab");
-const sketchSet = (srcset: string) =>
-  srcset
-    .split(", ")
-    .map((source) => `/notes/${source}`)
-    .join(", ");
 const SKETCH_SIZES = "(max-width: 680px) 100vw, 400px";
 
 const title = "Lab · AI experiments · korab eland";
@@ -88,10 +83,10 @@ const jsonLd = {
               <div class="pick-picture">
                 {group.pick.href === "/lab/personal-os" && (
                   <picture>
-                    <source type="image/avif" srcset={sketchSet(sketch.avifSrcset)} sizes={SKETCH_SIZES} />
-                    <source type="image/webp" srcset={sketchSet(sketch.webpSrcset)} sizes={SKETCH_SIZES} />
+                    <source type="image/avif" srcset={sketch.avifSrcset} sizes={SKETCH_SIZES} />
+                    <source type="image/webp" srcset={sketch.webpSrcset} sizes={SKETCH_SIZES} />
                     <img
-                      src={`/notes/${sketch.fallbackSrc}`}
+                      src={sketch.fallbackSrc}
                       alt=""
                       width={sketch.width}
                       height={sketch.height}

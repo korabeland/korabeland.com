@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { labTools } from "../../src/lib/lab-tools";
 import { STATUS } from "../../src/lib/status";
 import { postRoutesSync, projectRoutesSync } from "../lib/collection-routes";
 
@@ -32,7 +33,7 @@ const curatedRoutes: SeoRouteCase[] = [
   },
   {
     path: "/work/call-tiering",
-    title: "From Coverage to Intent-based Dialling · case study · korab eland",
+    title: "Call Tiering by lead intent · case study · korab eland",
     descriptionFragment:
       "ranked leads by intent from answers they had already given",
     ogType: "article",
@@ -41,8 +42,7 @@ const curatedRoutes: SeoRouteCase[] = [
   },
   {
     path: "/work/lead-scoring",
-    title:
-      "Precision Dialling via Predictive Modelling · case study · korab eland",
+    title: "Predictive Lead Scoring · case study · korab eland",
     descriptionFragment:
       "Predictive lead scoring can help sales teams focus their calls",
     ogType: "article",
@@ -59,14 +59,14 @@ const curatedRoutes: SeoRouteCase[] = [
   },
   {
     path: "/colophon",
-    title: "korabeland.com: colophon",
+    title: "colophon · korab eland",
     descriptionFragment: "How korabeland.com was built",
     ogType: "website",
     noindex: false,
   },
   {
     path: "/notes",
-    title: "field notes: korabeland.com",
+    title: "field notes · korab eland",
     descriptionFragment: "Field notes on building",
     ogType: "website",
     noindex: false,
@@ -93,7 +93,7 @@ const CURATED_PROJECT_SLUGS = new Set(["call-tiering", "lead-scoring"]);
 // Generic cases for every project/post not curated above — the title and
 // description convention mirrors src/pages/work/[slug].astro and
 // src/pages/notes/[slug].astro exactly (` · case study · korab eland` and
-// `: field notes`), so a new case study or post is covered the moment it
+// ` · notes · korab eland`), so a new case study or post is covered the moment it
 // publishes, without a spec edit. Sync (not the async reader-based helper):
 // Playwright transforms spec files to CJS, where a top-level `await` throws
 // at collect time.
@@ -127,7 +127,7 @@ const generatedProjectRoutes: SeoRouteCase[] = projects
 
 const generatedPostRoutes: SeoRouteCase[] = posts.map((p) => ({
   path: p.path,
-  title: `${p.searchTitle}: field notes`,
+  title: `${p.searchTitle} · notes · korab eland`,
   descriptionFragment: escapeRegExp(
     p.searchDescription || `Field note: ${p.title}`,
   ),
@@ -247,6 +247,19 @@ test("canonical and og:url omit presentation query parameters", async ({
   }
 });
 
+// Search audit, December 2026: the sitemap lists the home page with its slash,
+// and a missing page must not name itself as the address to index.
+test("home canonical keeps its slash and the 404 has none", async ({
+  page,
+}) => {
+  await page.goto("/");
+  expect(
+    await page.locator('link[rel="canonical"]').getAttribute("href"),
+  ).toMatch(/[^/]\/$/);
+  await page.goto("/404");
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+});
+
 // Favicon + iOS touch icon are emitted once from BaseLayout, so they appear on
 // every route — asserting on "/" proves the shared shell wiring. GETting each
 // href confirms the portrait-derived PNGs were actually emitted, not just that
@@ -316,6 +329,35 @@ test("note JSON-LD names its own page and links the Person", async ({
   expect(jsonLd.mainEntityOfPage?.["@id"]).toBe(self);
   expect(jsonLd.author?.["@id"]).toBe("https://korabeland.com/#person");
   expect(jsonLd.author?.url).toBe("https://korabeland.com/about");
+});
+
+// Search audit, December 2026: Google reads each article alone, so its author
+// needs a type and a name on that page, not only an @id.
+test("each work and lab article names its author and page", async ({
+  request,
+}) => {
+  const paths = [
+    ...projects.map((project) => project.path),
+    ...labTools
+      .map((tool) => tool.href)
+      .filter((href) => href.startsWith("/lab/")),
+  ];
+  for (const path of paths) {
+    const html = await (await request.get(path)).text();
+    const jsonLd = JSON.parse(
+      html.match(
+        /<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/s,
+      )?.[1] ?? "{}",
+    );
+    expect(jsonLd.author, path).toMatchObject({
+      "@type": "Person",
+      name: "Korab Eland",
+      url: "https://korabeland.com/about",
+    });
+    expect(jsonLd.mainEntityOfPage?.["@id"], path).toBe(
+      `https://korabeland.com${path}`,
+    );
+  }
 });
 
 // /about names the Person and points at the full node on the home page by @id.
