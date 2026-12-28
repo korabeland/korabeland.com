@@ -45,6 +45,10 @@ export interface SyncRouteEntry {
   path: string;
   title: string;
   description: string;
+  /** What the page's <title> and meta description use: the optional search
+   *  fields, falling back to title and description. */
+  searchTitle: string;
+  searchDescription: string;
   /** Present for projects only (posts leave it undefined): "work" → /work,
    *  "side" → /lab. Lets category-sensitive specs (seo.spec) pick the right
    *  title convention without re-parsing frontmatter. */
@@ -109,6 +113,8 @@ export function projectRoutesSync(): SyncRouteEntry[] {
       path: projectHref({ slug, category }),
       title: fm.title ?? "",
       description: fm.description ?? "",
+      searchTitle: fm.searchTitle || (fm.title ?? ""),
+      searchDescription: fm.searchDescription || (fm.description ?? ""),
       category,
     };
   });
@@ -126,6 +132,8 @@ export function postRoutesSync(): SyncRouteEntry[] {
         path: `/notes/${slug}`,
         title: fm.title ?? "",
         description: fm.description ?? "",
+        searchTitle: fm.searchTitle || (fm.title ?? ""),
+        searchDescription: fm.searchDescription || (fm.description ?? ""),
         publishedAt: fm.publishedAt ?? "",
       };
     })

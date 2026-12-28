@@ -71,8 +71,8 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  title={`${project.title} · lab · korab eland`}
-  description={project.description || project.title}
+  title={`${project.searchTitle || project.title} · lab · korab eland`}
+  description={project.searchDescription || project.description || project.title}
   active="lab"
   ogType="article"
 >

@@ -1,4 +1,15 @@
 /**
+ * The site's Person, for pages that point at the full node on the home page.
+ * Google reads each page alone, so a bare @id fails its check for a name.
+ */
+export const PERSON_REFERENCE = {
+  "@type": "Person",
+  "@id": "https://korabeland.com/#person",
+  name: "Korab Eland",
+  url: "https://korabeland.com/about",
+} as const;
+
+/**
  * Serialize JSON-LD for an inline script safely.
  *
  * JSON.stringify escapes JSON syntax but does not escape HTML-sensitive

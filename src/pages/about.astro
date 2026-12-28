@@ -20,7 +20,7 @@ import {
   ABOUT_OPERATE,
 } from "../lib/about";
 import { listExperience } from "../lib/experience";
-import { serializeJsonLd } from "../lib/json-ld";
+import { PERSON_REFERENCE, serializeJsonLd } from "../lib/json-ld";
 import { readSkills } from "../lib/skills";
 import { STATUS } from "../lib/status";
 
@@ -34,7 +34,7 @@ const jsonLd = {
   url: "https://korabeland.com/about",
   name: "About · korab eland",
   description: `Based in ${STATUS.base}. My CX Manager role ended in August 2026. Looking for roles in CX, marketing, product, AI and operations.`,
-  mainEntity: { "@id": "https://korabeland.com/#person" },
+  mainEntity: PERSON_REFERENCE,
 };
 
 const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";

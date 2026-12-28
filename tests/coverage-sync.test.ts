@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { listPosts } from "../src/lib/posts";
-import { listProjects, projectHref } from "../src/lib/projects";
+import { listPosts, readPost } from "../src/lib/posts";
+import { listProjects, projectHref, readProject } from "../src/lib/projects";
 import {
   postRoutes,
   postRoutesSync,
@@ -202,6 +202,24 @@ describe("sync fs enumeration matches the async reader enumeration", () => {
       expect(entry.path).toBe(`/notes/${entry.slug}`);
       expect(entry.title).toBe(reader?.title);
       expect(entry.description).toBe(reader?.description);
+    }
+  });
+
+  it("search titles and descriptions match the reader, with the pages' fallback", async () => {
+    for (const [entries, read] of [
+      [projectRoutesSync(), readProject],
+      [postRoutesSync(), readPost],
+    ] as const) {
+      for (const entry of entries) {
+        const reader = await read(entry.slug);
+        expect(reader, entry.slug).toBeTruthy();
+        expect(entry.searchTitle, entry.slug).toBe(
+          reader?.searchTitle || reader?.title,
+        );
+        expect(entry.searchDescription, entry.slug).toBe(
+          reader?.searchDescription || reader?.description,
+        );
+      }
     }
   });
 });
