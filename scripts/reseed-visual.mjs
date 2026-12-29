@@ -24,7 +24,11 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { comparePictures, picturesIn } from "./picture-diff.ts";
+import {
+  comparePictures,
+  picturesIn,
+  SCREENSHOT_THRESHOLD,
+} from "./picture-diff.ts";
 
 const ROOT = process.cwd();
 const BASELINE_DIR = join(ROOT, "tests/visual/baselines");
@@ -35,7 +39,6 @@ const META_PATH = join(PENDING_DIR, ".reseed-meta.json");
 // Match the harness (tests/visual/screenshot.test.ts) exactly so a promoted
 // baseline immediately passes the real test.
 const DIFF_THRESHOLD = 0.005;
-const PIXELMATCH_THRESHOLD = 0.1;
 const SCREENSHOT_PROJECTS = ["375", "768", "1280", "1920"];
 
 const argv = new Set(process.argv.slice(2));
@@ -140,7 +143,7 @@ if (missing.length > 0) {
 // "unreviewable". `changed` clears the test's regression threshold; `noise` is
 // below it (macOS pixel jitter) but is still shown, not silently accepted.
 const rows = comparePictures(BASELINE_DIR, PENDING_DIR, PENDING_DIFF_DIR, {
-  threshold: PIXELMATCH_THRESHOLD,
+  threshold: SCREENSHOT_THRESHOLD,
 }).map((row) =>
   row.status === "differs"
     ? { ...row, status: row.ratio > DIFF_THRESHOLD ? "changed" : "noise" }
