@@ -98,33 +98,20 @@ for (const route of ROUTES) {
       await page.locator("canvas[data-settled]").waitFor();
     }
 
-    // A diagram loads lazily, so the page counts as loaded without it, and one
-    // far below the window is not even requested. Ask for it, then wait.
-    await page
-      .locator(".shift-diagram img:visible")
-      .evaluateAll((images: HTMLImageElement[]) =>
-        Promise.all(
-          images.map((image) => {
+    // A lazy picture does not hold up the page's load, and one far below the
+    // window is not even requested, so it would be photographed blank. Ask for
+    // every picture the page shows, then wait. A hidden one, such as the other
+    // shift's drawing, is left alone: it is not in the picture.
+    await page.locator("img").evaluateAll((images: HTMLImageElement[]) =>
+      Promise.all(
+        images
+          .filter((image) => image.checkVisibility())
+          .map((image) => {
             image.loading = "eager";
             return image.decode();
           }),
-        ),
-      );
-
-    if (route === "/lab") {
-      // Its drawings are lazy, so the page counts as loaded without them.
-      await page
-        .locator("main img:visible")
-        .evaluateAll((images: HTMLImageElement[]) =>
-          Promise.all(images.map((image) => image.decode())),
-        );
-    }
-
-    if (route === "/work/ai-sms-pilot") {
-      await page
-        .locator("#figure-sample-conversation .sample-still")
-        .evaluate((image: HTMLImageElement) => image.decode());
-    }
+      ),
+    );
 
     if (route === "/notes/pascals-nebula") {
       const video = page.locator("video.hero-video");
