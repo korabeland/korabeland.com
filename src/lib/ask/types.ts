@@ -4,12 +4,7 @@
 
 /** Which part of the site a passage came from; consumers can weight or filter by it. */
 export type PassageKind =
-  | "note"
-  | "project"
-  | "experience"
-  | "skills"
-  | "about"
-  | "status";
+  "note" | "project" | "experience" | "skills" | "about" | "status";
 
 /**
  * One retrievable unit of grounding text. `route` plus `anchor` is the
