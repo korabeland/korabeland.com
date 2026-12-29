@@ -12,6 +12,14 @@ import { join } from "node:path";
 import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
 
+/**
+ * How far apart two colours must be, from 0 to 1, before the local screenshot
+ * check counts a pixel. At Pixelmatch 8's default of 0.1, text or a tint fading
+ * into the background can go uncounted. At 0.03 it counts every step between
+ * two of the site's colours that Pixelmatch 7 counted at 0.1.
+ */
+export const SCREENSHOT_THRESHOLD = 0.03;
+
 export interface PictureRow {
   name: string;
   status: "identical" | "differs" | "resized" | "new" | "removed";

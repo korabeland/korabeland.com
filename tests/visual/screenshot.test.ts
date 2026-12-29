@@ -3,6 +3,7 @@ import { join, resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
+import { SCREENSHOT_THRESHOLD } from "../../scripts/picture-diff";
 import { fitWindowToPage } from "../helpers/page-height";
 import {
   postRoutesSync,
@@ -208,7 +209,7 @@ for (const route of ROUTES) {
       w,
       h,
       {
-        threshold: 0.1,
+        threshold: SCREENSHOT_THRESHOLD,
       },
     );
     const diffRatio = mismatch / (w * h);
