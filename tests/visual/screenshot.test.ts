@@ -109,14 +109,16 @@ for (const route of ROUTES) {
 
     // A diagram loads lazily, so the page counts as loaded without it, and one
     // far below the window is not even requested. Ask for it, then wait.
-    for (const diagram of await page
+    await page
       .locator(".shift-diagram img:visible")
-      .all()) {
-      await diagram.evaluate((image: HTMLImageElement) => {
-        image.loading = "eager";
-        return image.decode();
-      });
-    }
+      .evaluateAll((images: HTMLImageElement[]) =>
+        Promise.all(
+          images.map((image) => {
+            image.loading = "eager";
+            return image.decode();
+          }),
+        ),
+      );
 
     if (route === "/work/ai-sms-pilot") {
       await page
