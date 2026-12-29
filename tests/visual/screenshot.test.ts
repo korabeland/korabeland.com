@@ -98,6 +98,19 @@ for (const route of ROUTES) {
       await page.locator("canvas[data-settled]").waitFor();
     }
 
+    // A diagram loads lazily, so the page counts as loaded without it, and one
+    // far below the window is not even requested. Ask for it, then wait.
+    await page
+      .locator(".shift-diagram img:visible")
+      .evaluateAll((images: HTMLImageElement[]) =>
+        Promise.all(
+          images.map((image) => {
+            image.loading = "eager";
+            return image.decode();
+          }),
+        ),
+      );
+
     if (route === "/lab") {
       // Its drawings are lazy, so the page counts as loaded without them.
       await page
