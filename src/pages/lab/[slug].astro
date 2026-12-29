@@ -12,7 +12,7 @@ import RelocationSystemDiagram from "../../components/RelocationSystemDiagram/in
 import { buildRelocationStoryParts } from "../../components/RelocationSystemDiagram/segments";
 import WorkingModel from "../../components/WorkingSystems/WorkingModel.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { serializeJsonLd } from "../../lib/json-ld";
+import { articleIdentity, serializeJsonLd } from "../../lib/json-ld";
 import {
   listProjects,
   mapMetrics,
@@ -58,15 +58,19 @@ if (project.nextProject) {
   }
 }
 
+const ARTICLE_IMAGES: Record<string, string> = {
+  evals: "/lab/evals/run-flow.svg",
+  "relocation-playbook":
+    "/lab/relocation-playbook/diagrams/system-overview-day.gen.1360.webp",
+};
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
   headline: project.title,
   description: project.description,
-  url: `https://korabeland.com/lab/${slug}`,
-  author: { "@id": "https://korabeland.com/#person" },
+  ...articleIdentity(`/lab/${slug}`, ARTICLE_IMAGES[slug]),
   ...(project.startedAt ? { dateCreated: project.startedAt } : {}),
-  ...(project.shippedAt ? { datePublished: project.shippedAt } : {}),
 };
 ---
 

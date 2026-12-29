@@ -21,12 +21,15 @@ Korab Eland's personal site (https://korabeland.com) holds his case studies, car
 - [Call Tiering](https://korabeland.com/work/call-tiering): From coverage to intent-based dialling, with a measured call order and decision to stop calling the bottom tier.
 - [Lead Scoring](https://korabeland.com/work/lead-scoring): Replacing three intent tiers with individual probability scores and a cost-based stopping rule.
 - [AI Chatbot: answering every after-hours chat](https://korabeland.com/work/ai-chatbot): Answering every after-hours chat with a hybrid AI chatbot, then proving a route for chat leads that never reached the CRM.
-- [AI SMS Pilot: running a pilot from end to end](https://korabeland.com/work/ai-sms-pilot): How I took an AI SMS pilot at Keypath Education from first idea to launch: building on our AI chatbot work, choosing a startup vendor while meeting our data privacy requirements, and designing a randomised holdout to measure the uplift.
-- [CX Strategy: from 21 workshops to one traceable plan](https://korabeland.com/work/cx-strategy): I led discovery and definition for a customer experience strategy across 21 workshops, 57 staff, and 17 functions, with every finding traced back to what staff said. Leadership approved the strategy, with design sprints planned next.
+- [AI SMS Pilot: running a pilot from end to end](https://korabeland.com/work/ai-sms-pilot): How Korab took an AI SMS pilot at Keypath Education from first idea to launch: building on the team’s AI chatbot work, choosing a startup vendor while meeting data privacy requirements, and designing a randomised holdout to measure the uplift.
+- [CX Strategy: from 21 workshops to one traceable plan](https://korabeland.com/work/cx-strategy): Korab led discovery and definition for a customer experience strategy across 21 workshops, 57 staff, and 17 functions, with every finding traced back to what staff said. Leadership approved the strategy, with design sprints planned next.
 - [About](https://korabeland.com/about): Career narrative, career experience and recommendations, skills, education, certifications, and how Korab runs his own work.
 
 ## Optional
 
 - [Notes](https://korabeland.com/notes): Field notes on building.
-- [Lab](https://korabeland.com/lab): Where I experiment with AI, grouped into everyday life, choosing models and running agents.
+- [Lab](https://korabeland.com/lab): Where Korab experiments with AI, grouped into everyday life, choosing models and running agents.
+- [Model and agent evaluation suite](https://korabeland.com/lab/evals): Comparing models and agent setups on coding tasks.
+- [Personal OS](https://korabeland.com/lab/personal-os): Learning to give AI agents lasting context.
+- [Relocation Playbook](https://korabeland.com/lab/relocation-playbook): An AI-assisted system for planning an international move.
 - [Colophon](https://korabeland.com/colophon): How korabeland.com was built.

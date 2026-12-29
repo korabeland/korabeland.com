@@ -4,7 +4,7 @@ import LabToolPage from "../../components/LabToolPage/LabToolPage.astro";
 import ShiftDiagram from "../../components/ShiftDiagram/ShiftDiagram.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { AGENT_FLEET_ALT } from "../../lib/diagram-alts";
-import { serializeJsonLd } from "../../lib/json-ld";
+import { articleIdentity, serializeJsonLd } from "../../lib/json-ld";
 
 // Copy of record: docs/lab/agent-fleet-day.md.
 const title = "A day in my agent fleet";
@@ -15,8 +15,10 @@ const jsonLd = {
   "@type": "Article",
   headline: title,
   description,
-  url: "https://korabeland.com/lab/agent-fleet-day",
-  author: { "@id": "https://korabeland.com/#person" },
+  ...articleIdentity(
+    "/lab/agent-fleet-day",
+    "/lab/agent-fleet-day/fanout-day-1248.webp",
+  ),
 };
 ---
 

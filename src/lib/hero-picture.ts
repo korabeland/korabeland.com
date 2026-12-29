@@ -2,8 +2,7 @@
 // (projects). heroImage arrives as the bare Keystatic filename; variants live
 // next to the source under the collection's fixed public directory and are
 // emitted by scripts/gen-hero-variants.ts via predev/prebuild. Srcset/src
-// values stay relative on purpose — they resolve against the /notes/<slug>
-// or /work/<slug> URL exactly like the original bare <img src> did. The two
+// values start at the site root, so a picture loads from any page. The two
 // components keep their own `sizes` contracts (620px reading column vs
 // 680px case-study column) — only the variant plumbing is shared.
 
@@ -42,18 +41,19 @@ export function loadHeroPicture(
     );
   }
   const meta: HeroMeta = JSON.parse(readFileSync(metaPath, "utf8"));
+  const base = `${publicDir.replace(/^public/, "")}/${basename}`;
   const posterWidth =
     [...meta.widths].sort((a, b) => b - a).find((w) => w <= 960) ??
     Math.min(...meta.widths);
   return {
     avifSrcset: meta.widths
-      .map((w) => `${basename}.gen.${w}.avif ${w}w`)
+      .map((w) => `${base}.gen.${w}.avif ${w}w`)
       .join(", "),
     webpSrcset: meta.widths
-      .map((w) => `${basename}.gen.${w}.webp ${w}w`)
+      .map((w) => `${base}.gen.${w}.webp ${w}w`)
       .join(", "),
-    fallbackSrc: `${basename}.gen.960.png`,
-    posterSrc: `${basename}.gen.${posterWidth}.webp`,
+    fallbackSrc: `${base}.gen.960.png`,
+    posterSrc: `${base}.gen.${posterWidth}.webp`,
     width: meta.width,
     height: meta.height,
   };

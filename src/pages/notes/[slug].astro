@@ -5,7 +5,7 @@ import keystaticConfig from "../../../keystatic.config";
 import { PostContent } from "../../components/PostContent";
 import ReadingRoom from "../../components/ReadingRoom/index.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { PERSON_REFERENCE, serializeJsonLd } from "../../lib/json-ld";
+import { articleIdentity, serializeJsonLd } from "../../lib/json-ld";
 import {
   estimateReadTime,
   extractDocumentText,
@@ -33,21 +33,19 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   "@id": `https://korabeland.com/notes/${slug}`,
-  url: `https://korabeland.com/notes/${slug}`,
+  ...articleIdentity(
+    `/notes/${slug}`,
+    post.heroImage ? `/notes/${post.heroImage}` : undefined,
+  ),
   headline: post.title,
   description: post.description || `Field note: ${post.title}`,
   datePublished: post.publishedAt,
-  author: PERSON_REFERENCE,
   isPartOf: { "@id": "https://korabeland.com/notes" },
-  mainEntityOfPage: {
-    "@type": "WebPage",
-    "@id": `https://korabeland.com/notes/${slug}`,
-  },
 };
 ---
 
 <BaseLayout
-  title={`${post.searchTitle || post.title}: field notes`}
+  title={`${post.searchTitle || post.title} · notes · korab eland`}
   description={post.searchDescription || post.description || `Field note: ${post.title}`}
   active="notes"
   ogType="article"

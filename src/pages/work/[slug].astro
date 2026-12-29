@@ -19,7 +19,7 @@ import { SMS_PILOT_SLUG } from "../../components/SmsPilotStory/data";
 import SmsPilotStory from "../../components/SmsPilotStory/index.astro";
 import WorkingModel from "../../components/WorkingSystems/WorkingModel.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { serializeJsonLd } from "../../lib/json-ld";
+import { articleIdentity, serializeJsonLd } from "../../lib/json-ld";
 import {
   formatMonthSpan,
   formatSpan,
@@ -105,12 +105,13 @@ const jsonLd = {
   "@type": "Article",
   headline: project.title,
   description: project.description,
-  url: `https://korabeland.com/work/${slug}`,
-  author: { "@id": "https://korabeland.com/#person" },
+  ...articleIdentity(
+    `/work/${slug}`,
+    slug === SMS_PILOT_SLUG
+      ? "/figures/ai-sms-pilot/sample-conversation-still.png"
+      : undefined,
+  ),
   ...(jsonLdDateCreated ? { dateCreated: jsonLdDateCreated } : {}),
-  ...(project.shippedAt && slug !== SMS_PILOT_SLUG && slug !== "ai-chatbot"
-    ? { datePublished: project.shippedAt }
-    : {}),
 };
 ---
 

@@ -29,6 +29,7 @@ export default config({
           multiline: true,
         }),
         publishedAt: fields.date({ label: "Published At" }),
+        lastModified: fields.date({ label: "Last significant content change" }),
         heroImage: fields.image({
           label: "Hero image",
           directory: "public/notes",
@@ -109,6 +110,7 @@ export default config({
         }),
         startedAt: fields.date({ label: "Started at" }),
         shippedAt: fields.date({ label: "Shipped at" }),
+        lastModified: fields.date({ label: "Last significant content change" }),
         heroImage: fields.image({
           label: "Hero image",
           directory: "public/work",

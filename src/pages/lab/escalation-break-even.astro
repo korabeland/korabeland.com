@@ -3,7 +3,7 @@ import EscalationCalc from "../../components/EscalationCalc/EscalationCalc.astro
 import LabToolPage from "../../components/LabToolPage/LabToolPage.astro";
 import ShiftDiagram from "../../components/ShiftDiagram/ShiftDiagram.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { serializeJsonLd } from "../../lib/json-ld";
+import { articleIdentity, serializeJsonLd } from "../../lib/json-ld";
 
 const title = "Escalation break-even calculator";
 const description =
@@ -14,8 +14,10 @@ const jsonLd = {
   "@type": "Article",
   headline: title,
   description,
-  url: "https://korabeland.com/lab/escalation-break-even",
-  author: { "@id": "https://korabeland.com/#person" },
+  ...articleIdentity(
+    "/lab/escalation-break-even",
+    "/lab/escalation-break-even/routing-day-1248.webp",
+  ),
 };
 ---
 
