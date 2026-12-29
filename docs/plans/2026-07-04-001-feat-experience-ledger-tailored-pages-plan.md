@@ -319,7 +319,7 @@ R-IDs trace to the origin document (R1–R15). All fifteen are in scope; none na
 
 ## Sources & References
 
-- **Origin document:** [docs/brainstorms/2026-07-04-experience-ledger-and-tailored-pages-requirements.md](docs/brainstorms/2026-07-04-experience-ledger-and-tailored-pages-requirements.md)
+- **Origin document:** [docs/brainstorms/2026-07-04-experience-ledger-and-tailored-pages-requirements.md](../brainstorms/2026-07-04-experience-ledger-and-tailored-pages-requirements.md)
 - Related docs: `docs/plans/2026-07-03-console-mvp.md`, `docs/reviews/2026-07-04-console-mvp-launch.md`, `docs/launch-readiness.md`
 - Related code: `keystatic.config.ts`, `src/lib/projects.ts`, `src/pages/index.astro`, `src/layouts/BaseLayout.astro`, `src/components/CaseStudy/OutcomeMetrics.astro`
 - Inspiration reference: santifer.io/en (reviewed in brainstorm; receipts-first adoption rule applies)
