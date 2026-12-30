@@ -942,10 +942,10 @@ tier application rates in the closing section. Lead Scoring has one
 illustrative cutoff dial. AI SMS Pilot opens with its results, then has a vendor
 comparison, randomised holdout, and an illustrative sample conversation. Two
 outlined links under its results jump to the first two figures, and phones
-(680px and under) leave them out. The pilot page omits its status field and chip. Each story renders its full
-copy and a useful static figure before scripts enhance the controls. The test
-suite checks source-backed figures, keyboard use, phone and desktop width, both
-shifts, and scripts off.
+(680px and under) leave them out. The pilot page omits its status field and
+chip. Each story renders its full copy and a useful static figure before scripts
+enhance the controls. The test suite checks source-backed figures, keyboard use,
+phone and desktop width, both shifts, and scripts off.
 
 ---
 

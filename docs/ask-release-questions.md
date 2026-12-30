@@ -242,7 +242,10 @@ Each case lists: the question, what kind of answer is expected, the expected fac
 - **Expected facts:**
   - The pilot shipped in September 2026. evidence: "The pilot shipped in September 2026."
   - 36% of leads engaged with the AI agent, against 4% for the previous SMS. evidence: "36% of leads engaged with the AI agent and had a conversation by SMS. Our previous SMS had an engagement rate of 4%"
-  - Leads who engaged had double the contacted rate, close to double the application rate and more than double the start rate of the holdout group. evidence: "Leads who engaged with the agent also went further than the holdout group"
+  - The comparison is between leads who engaged with the agent and the holdout group. evidence: "Leads who engaged with the agent also went further than the holdout group"
+  - Leads who engaged had double the contacted rate. evidence: "Double the contacted rate"
+  - Leads who engaged had close to double the application rate. evidence: "Close to double the application rate"
+  - Leads who engaged had more than double the start rate. evidence: "More than double the start rate"
   - The full CRM record stays with the team while only the lead details the agent needs cross to the startup. evidence: "Stays with us: Full CRM record; Crosses to startup: Only the lead details the agent needs."
   - New leads are split 80/20 at random between the AI agent (80%) and existing automated SMS (20%) for comparison. evidence: "AI SMS pilot allocation split: 80/20 random holdout (AI agent 80%, Existing automated SMS 20%)."
 - **Forbidden claims:** vendor names; any pilot result the page does not publish, such as a booking rate or an exact application rate; that the agent alone caused the higher rates; sample size; claims about a later platform decision.

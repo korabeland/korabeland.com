@@ -10,7 +10,7 @@ const body = readFileSync(
 ).replace(/^---\n[\s\S]*?\n---\n/, "");
 
 describe("AI SMS pilot story: figures stay with the approved sections", () => {
-  it("keeps all six approved sections in order", () => {
+  it("splits the approved text into an intro and six headed sections", () => {
     const story = splitStorySections(Markdoc.parse(body), 6, "AI SMS pilot");
     expect(story.intro.children).toHaveLength(1);
     expect(story.sections).toHaveLength(6);
