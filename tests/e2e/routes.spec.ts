@@ -76,7 +76,7 @@ test("/ renders the home page", async ({ page }) => {
     "href",
     "/work/ai-sms-pilot",
   );
-  await expect(homeRows.nth(2).locator(".ledger-metric")).toHaveCount(0);
+  await expect(homeRows.nth(2).locator(".ledger-metric")).toHaveText("36%");
   await expect(homeRows.locator(".statuschip")).toHaveCount(0);
   await expect(page.locator('a.section-more[href="/work"]')).toBeVisible();
   // Lab band: a separate section, one row per side project, its own more-link

@@ -55,12 +55,19 @@ for (const shift of SHIFTS) {
           "#figure-vendor-call",
         );
         await expect(page.locator(".prose h2")).toHaveText([
+          "What the pilot showed",
           "Build or buy",
           "Choosing a vendor",
           "Making it safe",
           "Making it measurable",
           "Making it fit each university",
         ]);
+        await expect(page.locator("#vendor-call h2")).toHaveText(
+          "Choosing a vendor",
+        );
+        await expect(page.locator("#measurement h2")).toHaveText(
+          "Making it measurable",
+        );
         await expect(
           page.locator(".fact-value").filter({ hasText: "January 2026" }),
         ).toHaveCount(1);
