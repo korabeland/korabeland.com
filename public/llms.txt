@@ -12,7 +12,7 @@ Korab Eland's personal site (https://korabeland.com) holds his case studies, car
 - Largest team managed: 5 people. As Marketing Manager, Korab managed an annual budget of $1M to $5M. As Digital Media Buyer at Plattform Education, which became Keypath, he managed about $12M a year in paid media (about $1M a month).
 - Contact by email or LinkedIn.
 - Designed and documented a lead-scoring model to replace three intent tiers with individual probability scores, using a dataset of about 600k leads.
-- Ran an end-to-end AI-driven SMS engagement pilot, measured against a randomised holdout.
+- Ran an end-to-end AI-driven SMS engagement pilot, measured against a randomised holdout. 36% of leads engaged with the AI agent, up from 4% with the previous SMS.
 
 ## Key Pages
 
@@ -21,7 +21,7 @@ Korab Eland's personal site (https://korabeland.com) holds his case studies, car
 - [Call Tiering](https://korabeland.com/work/call-tiering): From coverage to intent-based dialling, with a measured call order and decision to stop calling the bottom tier.
 - [Lead Scoring](https://korabeland.com/work/lead-scoring): Replacing three intent tiers with individual probability scores and a cost-based stopping rule.
 - [AI Chatbot: answering every after-hours chat](https://korabeland.com/work/ai-chatbot): Answering every after-hours chat with a hybrid AI chatbot, then proving a route for chat leads that never reached the CRM.
-- [AI SMS Pilot: running a pilot from end to end](https://korabeland.com/work/ai-sms-pilot): How Korab took an AI SMS pilot at Keypath Education from first idea to launch: building on the team’s AI chatbot work, choosing a startup vendor while meeting data privacy requirements, and designing a randomised holdout to measure the uplift.
+- [AI SMS Pilot: running a pilot from end to end](https://korabeland.com/work/ai-sms-pilot): How Korab took an AI SMS pilot at Keypath Education from first idea to measured results: building on the team’s AI chatbot work, choosing a startup vendor while meeting data privacy requirements, and designing a randomised holdout to compare against.
 - [CX Strategy: from 21 workshops to one traceable plan](https://korabeland.com/work/cx-strategy): Korab led discovery and definition for a customer experience strategy across 21 workshops, 57 staff, and 17 functions, with every finding traced back to what staff said. Leadership approved the strategy, with design sprints planned next.
 - [About](https://korabeland.com/about): Career narrative, career experience and recommendations, skills, education, certifications, and how Korab runs his own work.
 

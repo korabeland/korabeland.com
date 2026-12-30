@@ -16,13 +16,17 @@ interface Props {
 }
 
 const { document } = Astro.props;
-const story = splitStorySections(document, 5, "AI SMS pilot");
+const story = splitStorySections(document, 6, "AI SMS pilot");
 const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
   " ",
 );
 ---
 
 <PostContent document={story.intro} />
+
+<section class="story-section">
+  <PostContent document={story.sections[0]} />
+</section>
 
 <nav class="figure-rail" aria-label="Pilot figures">
   {CHAPTERS.map((entry) => (
@@ -31,22 +35,22 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
 </nav>
 
 <section class="story-section">
-  <PostContent document={story.sections[0]} />
+  <PostContent document={story.sections[1]} />
 </section>
 
 <section class="story-chapter" id="vendor-call">
-  <PostContent document={story.sections[1]} />
+  <PostContent document={story.sections[2]} />
   <Figure id="figure-vendor-call" title={VENDOR_ROUTE_FIGURE.title}>
     <FigureOne />
   </Figure>
 </section>
 
 <section class="story-section">
-  <PostContent document={story.sections[2]} />
+  <PostContent document={story.sections[3]} />
 </section>
 
 <section class="story-chapter" id="measurement">
-  <PostContent document={story.sections[3]} />
+  <PostContent document={story.sections[4]} />
   <Figure id="figure-holdout" title={HOLDOUT_FIGURE.title}>
     <div class="timeline-figure motion-figure" data-motion-figure>
       <div class="split-step" data-step="1">
@@ -102,7 +106,7 @@ const holdoutColumns = HOLDOUT_SPLIT.map(({ percent }) => `${percent}fr`).join(
 </section>
 
 <section class="story-section">
-  <PostContent document={story.sections[4]} />
+  <PostContent document={story.sections[5]} />
   <Figure
     id="figure-sample-conversation"
     title={SAMPLE_CONVERSATION.title}
