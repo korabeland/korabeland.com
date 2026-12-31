@@ -154,6 +154,37 @@ describe("search over the live corpus", () => {
     for (const hit of outcome.hits) expect(ids.has(hit.id)).toBe(true);
   });
 
+  // Intent (KOC-333): a question about results gets the figures. The pilot's
+  // three holdout comparisons and Call Tiering's outcome section were both
+  // crowded out by passages that only repeat the page's name.
+  it.each([
+    [
+      "What were the results of the AI SMS pilot?",
+      "/work/ai-sms-pilot",
+      [
+        "Double the contacted rate",
+        "Close to double the application rate",
+        "More than double the start rate",
+      ],
+    ],
+    [
+      "Call Tiering results",
+      "/work/call-tiering#outcome-heading",
+      [
+        "about 30% → less than 1%",
+        "Tier 1 application rate versus Tier 3: 8x",
+        "8% more leads, 16% fewer calls",
+      ],
+    ],
+  ])("shows the measured results for %s", async (q, href, figures) => {
+    const { passages } = await buildSiteCorpus();
+    const shown = search(buildIndex(passages), q)
+      .hits.filter((h) => h.href === href)
+      .map((h) => h.excerpt.map((part) => part.text).join(""))
+      .join(" ");
+    for (const figure of figures) expect(shown).toContain(figure);
+  });
+
   it("retrieves AI SMS pilot figure facts for the 80/20 split, conversion names, and data boundary", async () => {
     const { passages } = await buildSiteCorpus();
     const index = buildIndex(passages);

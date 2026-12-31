@@ -14,6 +14,12 @@ const EXCERPT_CHARS = 320;
 const MIN_COVERAGE = 0.5;
 const TITLE_BOOST = 1.5;
 const SYNONYM_WEIGHT = 0.5;
+/** Question words that ask what came of the work, as typed (before stemming:
+ *  "show" is also a stopword, so it cannot reach the term list). */
+const RESULTS_WORD =
+  /^(results?|outcomes?|shows?|showed|impact|achievements?)$/;
+/** The headings project pages put their results under. */
+const RESULTS_HEADING = /^(outcome|what .+ showed)$/i;
 const K1 = 1.2;
 const B = 0.75;
 
@@ -290,6 +296,21 @@ function trimAround(text: string, matched: ReadonlySet<string>): string {
   return `${start > 0 ? "…" : ""}${text.slice(start, end).trim()}${end < text.length ? "…" : ""}`;
 }
 
+function isResultsSection(passage: CorpusPassage): boolean {
+  return (
+    passage.kind === "project" && RESULTS_HEADING.test(passage.sectionTitle)
+  );
+}
+
+/** A results section is shown whole: a sentence or two would drop most of its
+ *  figures. The line breaks keep its list items apart. */
+function wholeExcerpt(
+  text: string,
+  matched: ReadonlySet<string>,
+): ExcerptPart[] {
+  return markParts(text.split(/\n\s*\n/).join("\n"), matched);
+}
+
 function buildExcerpt(
   text: string,
   matched: ReadonlySet<string>,
@@ -313,6 +334,57 @@ function buildExcerpt(
     excerpt = `${excerpt} ${next}`;
   }
   return markParts(trimAround(excerpt, matched), matched);
+}
+
+function toHit(
+  passage: CorpusPassage,
+  score: number,
+  excerpt: ExcerptPart[],
+): SearchHit {
+  return {
+    id: passage.id,
+    route: passage.route,
+    anchor: passage.anchor,
+    href: citationHref(passage.route, passage.anchor),
+    sectionTitle: passage.sectionTitle,
+    kind: passage.kind,
+    kindLabel: kindLabel(passage.kind),
+    score,
+    excerpt,
+  };
+}
+
+/**
+ * On a results question, a page showing two passages gives its second place to
+ * its results section if neither is one: the passages that repeat the page's
+ * name outrank the one that holds the figures. The page keeps its places in the
+ * order, so which pages are found does not change.
+ */
+function showResultsSections(
+  index: SearchIndex,
+  groups: readonly TermGroup[],
+  hits: SearchHit[],
+): void {
+  const terms = groups.flatMap((g) => [g.term, ...g.synonyms]);
+  for (const route of new Set(hits.map((h) => h.route))) {
+    const slots = hits.flatMap((h, i) => (h.route === route ? [i] : []));
+    if (slots.length < MAX_HITS_PER_ROUTE) continue;
+    const found = index.docs.filter(
+      (d) => d.passage.route === route && isResultsSection(d.passage),
+    );
+    if (found.length === 0) continue;
+    if (slots.some((i) => found.some((d) => d.passage.id === hits[i].id))) {
+      continue;
+    }
+    const { passage, termFreq } = found[0];
+    const matched = new Set(terms.filter((t) => termFreq.has(t)));
+    const slot = slots[slots.length - 1];
+    hits[slot] = toHit(
+      passage,
+      hits[slot].score,
+      wholeExcerpt(passage.text, matched),
+    );
+  }
 }
 
 /**
@@ -353,6 +425,7 @@ export function search(index: SearchIndex, query: string): SearchOutcome {
     return { status: "fallback", query: trimmed, hits: [] };
   }
 
+  const asksResults = tokenize(trimmed).some((t) => RESULTS_WORD.test(t));
   scored.sort(
     (a, b) =>
       b.score - a.score || (a.doc.passage.id < b.doc.passage.id ? -1 : 1),
@@ -364,18 +437,17 @@ export function search(index: SearchIndex, query: string): SearchOutcome {
     const used = perRoute.get(passage.route) ?? 0;
     if (used >= MAX_HITS_PER_ROUTE) continue;
     perRoute.set(passage.route, used + 1);
-    hits.push({
-      id: passage.id,
-      route: passage.route,
-      anchor: passage.anchor,
-      href: citationHref(passage.route, passage.anchor),
-      sectionTitle: passage.sectionTitle,
-      kind: passage.kind,
-      kindLabel: kindLabel(passage.kind),
-      score,
-      excerpt: buildExcerpt(passage.text, matched),
-    });
+    hits.push(
+      toHit(
+        passage,
+        score,
+        asksResults && isResultsSection(passage)
+          ? wholeExcerpt(passage.text, matched)
+          : buildExcerpt(passage.text, matched),
+      ),
+    );
     if (hits.length === MAX_HITS) break;
   }
+  if (asksResults) showResultsSections(index, groups, hits);
   return { status: "results", query: trimmed, hits };
 }
