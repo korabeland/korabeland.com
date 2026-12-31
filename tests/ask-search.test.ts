@@ -154,7 +154,7 @@ describe("search over the live corpus", () => {
     for (const hit of outcome.hits) expect(ids.has(hit.id)).toBe(true);
   });
 
-  // Intent (KOC-333): a question about results gets the figures. The pilot's
+  // Intent: a question about results gets the figures. The pilot's
   // three holdout comparisons and Call Tiering's outcome section were both
   // crowded out by passages that only repeat the page's name.
   it.each([
