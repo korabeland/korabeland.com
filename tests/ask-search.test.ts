@@ -185,12 +185,17 @@ describe("search over the live corpus", () => {
     for (const figure of figures) expect(shown).toContain(figure);
   });
 
-  // Intent: "show me" asks to see something and "how" asks about the method.
-  // Neither is after the headline figures, so both keep the passage that answers.
+  // Intent: "show me" asks to see something, and "how" or "measure" asks about
+  // the method. None is after the headline figures, so each keeps the passage
+  // that answers.
   it.each([
     ["Show me the AI SMS pilot holdout", "80/20 random holdout"],
     [
       "How did the AI SMS pilot measure results?",
+      "AI SMS pilot metrics to measure",
+    ],
+    [
+      "What did you use to measure AI SMS pilot results?",
       "AI SMS pilot metrics to measure",
     ],
   ])("answers %s with the passage it asks for", async (q, answer) => {

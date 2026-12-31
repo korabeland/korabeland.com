@@ -425,9 +425,11 @@ export function search(index: SearchIndex, query: string): SearchOutcome {
   }
 
   const words = tokenize(trimmed);
-  // "How did you measure the results?" asks about the method, not the figures.
+  // "How did you get the results?" and "what did you measure?" ask about the
+  // method, not the figures.
   const asksResults =
-    !words.includes("how") && words.some((t) => RESULTS_WORD.test(t));
+    !words.some((t) => t === "how" || t.startsWith("measur")) &&
+    words.some((t) => RESULTS_WORD.test(t));
   scored.sort(
     (a, b) =>
       b.score - a.score || (a.doc.passage.id < b.doc.passage.id ? -1 : 1),
