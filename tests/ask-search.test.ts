@@ -185,6 +185,17 @@ describe("search over the live corpus", () => {
     for (const figure of figures) expect(shown).toContain(figure);
   });
 
+  // Intent: "show me" is a request to see something, not a question about
+  // results, so it keeps the passage that answers it.
+  it("answers a show-me question with what it names", async () => {
+    const { passages } = await buildSiteCorpus();
+    const excerpts = search(
+      buildIndex(passages),
+      "Show me the AI SMS pilot holdout",
+    ).hits.map((h) => h.excerpt.map((part) => part.text).join(""));
+    expect(excerpts.join(" ")).toContain("80/20 random holdout");
+  });
+
   it("retrieves AI SMS pilot figure facts for the 80/20 split, conversion names, and data boundary", async () => {
     const { passages } = await buildSiteCorpus();
     const index = buildIndex(passages);

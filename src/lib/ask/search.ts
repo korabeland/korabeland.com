@@ -14,10 +14,9 @@ const EXCERPT_CHARS = 320;
 const MIN_COVERAGE = 0.5;
 const TITLE_BOOST = 1.5;
 const SYNONYM_WEIGHT = 0.5;
-/** Question words that ask what came of the work, as typed (before stemming:
- *  "show" is also a stopword, so it cannot reach the term list). */
-const RESULTS_WORD =
-  /^(results?|outcomes?|shows?|showed|impact|achievements?)$/;
+/** Question words that ask what came of the work. "show" is left out: "show me"
+ *  asks to see something, and would push out the passage that answers it. */
+const RESULTS_WORD = /^(results?|outcomes?|impact|achievements?)$/;
 /** The headings project pages put their results under. */
 const RESULTS_HEADING = /^(outcome|what .+ showed)$/i;
 const K1 = 1.2;
@@ -308,7 +307,7 @@ function wholeExcerpt(
   text: string,
   matched: ReadonlySet<string>,
 ): ExcerptPart[] {
-  return markParts(text.split(/\n\s*\n/).join("\n"), matched);
+  return markParts(text.replace(/\n\s*\n/g, "\n"), matched);
 }
 
 function buildExcerpt(
