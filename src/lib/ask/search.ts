@@ -424,7 +424,10 @@ export function search(index: SearchIndex, query: string): SearchOutcome {
     return { status: "fallback", query: trimmed, hits: [] };
   }
 
-  const asksResults = tokenize(trimmed).some((t) => RESULTS_WORD.test(t));
+  const words = tokenize(trimmed);
+  // "How did you measure the results?" asks about the method, not the figures.
+  const asksResults =
+    !words.includes("how") && words.some((t) => RESULTS_WORD.test(t));
   scored.sort(
     (a, b) =>
       b.score - a.score || (a.doc.passage.id < b.doc.passage.id ? -1 : 1),
