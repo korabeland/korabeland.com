@@ -199,10 +199,9 @@ describe("search over the live corpus", () => {
     const shown = search(buildIndex(passages), q)
       .hits.filter((h) => h.href === href)
       .map((h) => h.excerpt.map((part) => part.text).join(""))
-      .join(" ");
-    for (const figure of figures) {
-      expect(shown.split(figure), figure).toHaveLength(2);
-    }
+      .filter((text) => figures.some((figure) => text.includes(figure)));
+    expect(shown).toHaveLength(1);
+    for (const figure of figures) expect(shown[0]).toContain(figure);
   });
 
   // Intent: "show me" asks to see something, and "how" or "measure" asks about

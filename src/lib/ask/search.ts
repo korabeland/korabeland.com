@@ -447,10 +447,9 @@ export function search(index: SearchIndex, query: string): SearchOutcome {
     const used = perRoute.get(passage.route) ?? 0;
     if (used >= MAX_HITS_PER_ROUTE) continue;
     const whole = asksResults && isResultsSection(passage);
+    const section = sectionId(passage.id);
     // Another passage of this section already brought all of it.
-    if (whole && hits.some((h) => sectionId(h.id) === sectionId(passage.id))) {
-      continue;
-    }
+    if (whole && hits.some((h) => sectionId(h.id) === section)) continue;
     perRoute.set(passage.route, used + 1);
     hits.push(
       toHit(
