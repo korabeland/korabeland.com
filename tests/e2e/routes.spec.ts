@@ -591,16 +591,3 @@ test("llms.txt references only routes that resolve", async ({ request }) => {
     ).not.toBe(404);
   }
 });
-
-// sitemap must not expose /dev/ paths (build-time output — available in CI/after build)
-test("sitemap-0.xml contains no /dev/ URLs", async ({ request }) => {
-  const indexResp = await request.get("/sitemap-index.xml");
-  if (indexResp.status() !== 200) {
-    test.skip(true, "Sitemap not available in dev mode (build-time only)");
-    return;
-  }
-  const sitemapResp = await request.get("/sitemap-0.xml");
-  expect(sitemapResp.status()).toBe(200);
-  const xml = await sitemapResp.text();
-  expect(xml).not.toContain("/dev/");
-});

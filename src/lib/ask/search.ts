@@ -297,13 +297,24 @@ function isResultsSection(passage: CorpusPassage): boolean {
   );
 }
 
+/** The passages of one section share an id up to its part number. */
+function sectionId(passageId: string): string {
+  return passageId.replace(/:\d+$/, "");
+}
+
 /** A results section is shown whole: a sentence or two would drop most of its
- *  figures. The line breaks keep its list items apart. */
+ *  figures, and the size limit splits a long one into several passages. The
+ *  line breaks keep its list items apart. */
 function wholeExcerpt(
-  text: string,
-  matched: ReadonlySet<string>,
+  index: SearchIndex,
+  passage: CorpusPassage,
+  terms: ReadonlySet<string>,
 ): ExcerptPart[] {
-  return markParts(text.replace(/\n\s*\n/g, "\n"), matched);
+  const text = index.docs
+    .filter((d) => sectionId(d.passage.id) === sectionId(passage.id))
+    .map((d) => d.passage.text)
+    .join("\n");
+  return markParts(text.replace(/\n\s*\n/g, "\n"), terms);
 }
 
 function buildExcerpt(
@@ -357,10 +368,9 @@ function toHit(
  */
 function showResultsSections(
   index: SearchIndex,
-  groups: readonly TermGroup[],
+  terms: ReadonlySet<string>,
   hits: SearchHit[],
 ): void {
-  const terms = groups.flatMap((g) => [g.term, ...g.synonyms]);
   for (const route of new Set(hits.map((h) => h.route))) {
     const slots = hits.flatMap((h, i) => (h.route === route ? [i] : []));
     if (slots.length < MAX_HITS_PER_ROUTE) continue;
@@ -371,13 +381,12 @@ function showResultsSections(
     if (slots.some((i) => found.some((d) => d.passage.id === hits[i].id))) {
       continue;
     }
-    const { passage, termFreq } = found[0];
-    const matched = new Set(terms.filter((t) => termFreq.has(t)));
+    const { passage } = found[0];
     const slot = slots[slots.length - 1];
     hits[slot] = toHit(
       passage,
       hits[slot].score,
-      wholeExcerpt(passage.text, matched),
+      wholeExcerpt(index, passage, terms),
     );
   }
 }
@@ -430,24 +439,29 @@ export function search(index: SearchIndex, query: string): SearchOutcome {
     (a, b) =>
       b.score - a.score || (a.doc.passage.id < b.doc.passage.id ? -1 : 1),
   );
+  const terms = new Set(groups.flatMap((g) => [g.term, ...g.synonyms]));
   const perRoute = new Map<string, number>();
   const hits: SearchHit[] = [];
   for (const { doc, score, matched } of scored) {
     const { passage } = doc;
     const used = perRoute.get(passage.route) ?? 0;
     if (used >= MAX_HITS_PER_ROUTE) continue;
+    const whole = asksResults && isResultsSection(passage);
+    const section = sectionId(passage.id);
+    // Another passage of this section already brought all of it.
+    if (whole && hits.some((h) => sectionId(h.id) === section)) continue;
     perRoute.set(passage.route, used + 1);
     hits.push(
       toHit(
         passage,
         score,
-        asksResults && isResultsSection(passage)
-          ? wholeExcerpt(passage.text, matched)
+        whole
+          ? wholeExcerpt(index, passage, terms)
           : buildExcerpt(passage.text, matched),
       ),
     );
     if (hits.length === MAX_HITS) break;
   }
-  if (asksResults) showResultsSections(index, groups, hits);
+  if (asksResults) showResultsSections(index, terms, hits);
   return { status: "results", query: trimmed, hits };
 }

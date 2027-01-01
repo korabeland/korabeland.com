@@ -5,6 +5,7 @@ import vercel from "@astrojs/vercel";
 import keystatic from "@keystatic/astro";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
+import { isInSitemap } from "./scripts/sitemap-filter";
 import { pageLastModified } from "./scripts/sitemap-lastmod.mjs";
 import {
   portraitPreloadScriptHash,
@@ -118,16 +119,7 @@ export default defineConfig({
         const lastmod = pageLastModified(item.url);
         return lastmod ? { ...item, lastmod } : item;
       },
-      // Exclude dev-only previews and the unlisted tailored pages. /for/ pages
-      // are noindex, not robots-disallowed, so crawlers can still see the
-      // noindex directive — the sitemap just never advertises them. /off-trail
-      // is the same case: it sends noindex, so it stays out of the sitemap too.
-      // Notes are hidden the same way: vercel.json sends their noindex.
-      filter: (page) =>
-        !page.includes("/dev/") &&
-        !page.includes("/for/") &&
-        !page.includes("/notes") &&
-        !page.includes("/off-trail"),
+      filter: isInSitemap,
     }),
   ],
   vite: {
