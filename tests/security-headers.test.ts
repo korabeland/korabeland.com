@@ -65,6 +65,8 @@ describe("response headers (vercel.json)", () => {
     expect(robotsTags("/for/demo")).toEqual(["noindex, nofollow"]);
     expect(robotsTags("/notes")).toEqual(["noindex"]);
     expect(robotsTags("/notes/cognitive-debt")).toEqual(["noindex"]);
+    // The Lab shows this picture, so only the note pages are kept out of search.
+    expect(robotsTags("/notes/personal-os-hero.gen.960.png")).toEqual([]);
     expect(robotsTags("/")).toEqual([]);
     expect(robotsTags("/work/call-tiering")).toEqual([]);
     expect(

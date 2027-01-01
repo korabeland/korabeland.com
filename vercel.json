@@ -13,7 +13,7 @@
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     },
     {
-      "source": "/notes/:path*",
+      "source": "/notes/:page([^.]*)?",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     },
     {

@@ -302,7 +302,11 @@ test("no public page links to the hidden notes", async ({ request }) => {
   );
   for (const path of pages) {
     const html = await (await request.get(path)).text();
-    expect.soft(html, path).not.toMatch(/href="\/notes(?:[/?#][^"]*)?"/);
+    expect
+      .soft(html, path)
+      .not.toMatch(
+        /href="(?:https:\/\/korabeland\.com)?\/notes(?:[/?#][^"]*)?"/,
+      );
   }
 });
 

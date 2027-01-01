@@ -42,7 +42,7 @@ These are not test failures. They are places where the published content could b
 
 - The search index deliberately excludes `public/llms.txt` and any other machine-facing file. Work authorization, target roles, work type, relocation, availability, team and budget size, and contact now also appear in the "Hiring details" section of the About page, so cases C03, C04, C05, C07, U01 and U02 cite that section (`about#hiring`).
 - Resolved: the About page narrative now says Korab started at Plattform Education, which became Keypath Education. The experience record names the employer "Plattform Education (now Keypath)". Cases C06 and C11 follow the experience records.
-- Resolved: SQL and Python were dropped from the skills list, and case S04 follows. It once quoted the note "Cognitive Debt"; notes are now hidden and left out of the search index, so it cites the roles on the About page instead.
+- Resolved: SQL and Python were dropped from the skills list, and case S04 follows. It once quoted the note "Cognitive Debt"; notes are now hidden and left out of the search index, so it cites the roles on the About page instead. The About page never says it outright, so search answers that question with project excerpts and does not return the cited passage.
 - Resolved: the Hiring details section identifies Customer Experience Manager at Keypath Education as Korab's most recent role. Case C07 keeps that expectation without relying on a role-end date.
 
 ## Case format
