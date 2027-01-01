@@ -3,7 +3,6 @@ import {
   countWords,
   estimateReadTime,
   extractDocumentText,
-  formatNoteMonth,
   type PostSummary,
   selectPublished,
 } from "@/lib/posts";
@@ -131,12 +130,5 @@ describe("Markdoc text helpers", () => {
     const text = extractDocumentText(document);
     expect(text).toBe("Hello world read more");
     expect(countWords(text)).toBe(4);
-  });
-});
-
-describe("formatNoteMonth", () => {
-  it("formats date-only values in UTC, independent of build timezone", () => {
-    expect(formatNoteMonth("2026-01-01")).toBe("Jan 2026");
-    expect(formatNoteMonth("not-a-date")).toBe("");
   });
 });

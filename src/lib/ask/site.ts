@@ -16,7 +16,6 @@ import { ABOUT_NARRATIVE } from "../about";
 import { evalsEvidenceBlocks } from "../evals-evidence";
 import { listExperience } from "../experience";
 import { projectsWithResultOnLab } from "../lab-groups";
-import { formatNoteDate, listPosts, readPost } from "../posts";
 import {
   formatMonthSpan,
   listProjects,
@@ -38,7 +37,6 @@ import {
   ANCHORS,
   aboutDocument,
   experienceDocument,
-  noteDocument,
   projectDocument,
   projectLedgerDocument,
   skillsDocument,
@@ -66,21 +64,6 @@ export async function buildSiteCorpus(): Promise<CorpusArtifact> {
       ]),
     ],
   ]);
-
-  for (const post of await listPosts()) {
-    const entry = await readPost(post.slug);
-    if (!entry)
-      throw new Error(`ask corpus: published note "${post.slug}" has no entry`);
-    const doc = noteDocument({
-      slug: post.slug,
-      title: post.title,
-      description: post.description,
-      dateLabel: formatNoteDate(post.publishedAt),
-      body: blocksFromMarkdoc(await entry.content()),
-    });
-    routes.add(doc.route);
-    documents.push(doc);
-  }
 
   const projects = await listProjects();
   routes.add("/work");

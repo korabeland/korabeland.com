@@ -83,7 +83,7 @@ function doc(overrides: Partial<CorpusDocument> = {}): CorpusDocument {
   return {
     docId: "note:a",
     route: "/notes/a",
-    kind: "note",
+    kind: "project",
     sections: [
       { key: "head", heading: "A", anchor: "", paragraphs: ["Fact one."] },
     ],
@@ -159,7 +159,7 @@ const good: CorpusPassage = {
   route: "/notes/a",
   anchor: "",
   sectionTitle: "A",
-  kind: "note",
+  kind: "project",
   text: "Fine.",
 };
 

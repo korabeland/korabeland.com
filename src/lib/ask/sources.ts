@@ -3,7 +3,7 @@
 // reading through the site's readers. Each document mirrors what its page
 // prints, and cites only routes and element ids that page emits.
 
-import { ABOUT_ANCHORS, ABOUT_HIRING, aboutOperateText } from "../about";
+import { ABOUT_ANCHORS, ABOUT_HIRING, ABOUT_OPERATE } from "../about";
 import type { ExperienceSummary } from "../experience";
 import { formatExperiencePeriod } from "../experience";
 import type { ProjectSummary } from "../projects";
@@ -56,34 +56,6 @@ export function sectionsFromBlocks(
       anchor: "",
       paragraphs: s.paragraphs,
     }));
-}
-
-interface NoteInput {
-  slug: string;
-  title: string;
-  description: string;
-  /** Date as the note page prints it, e.g. "2026.07.11". */
-  dateLabel: string;
-  body: readonly TextBlock[];
-}
-
-export function noteDocument(note: NoteInput): CorpusDocument {
-  const header = [
-    clean(note.title),
-    present(note.description) ? clean(note.description) : "",
-    note.dateLabel && note.dateLabel !== "—"
-      ? `Published ${note.dateLabel}.`
-      : "",
-  ].filter(Boolean);
-  return {
-    docId: `note:${note.slug}`,
-    route: `/notes/${note.slug}`,
-    kind: "note",
-    sections: [
-      { key: "head", heading: note.title, anchor: "", paragraphs: header },
-      ...sectionsFromBlocks(note.body, note.title),
-    ],
-  };
 }
 
 interface ProjectInput {
@@ -278,7 +250,7 @@ export function aboutDocument(narrative: readonly string[]): CorpusDocument {
         key: "operate",
         heading: "How I operate",
         anchor: ANCHORS.operate,
-        paragraphs: [clean(aboutOperateText())],
+        paragraphs: [clean(ABOUT_OPERATE)],
       },
       {
         key: "hiring",

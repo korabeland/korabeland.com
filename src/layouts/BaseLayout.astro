@@ -18,14 +18,7 @@ interface Props {
   title: string;
   description?: string;
   /** Which nav item, if any, is "active" — controls the accent dot. */
-  active?:
-    | "home"
-    | "notes"
-    | "projects"
-    | "work"
-    | "lab"
-    | "about"
-    | "colophon";
+  active?: "home" | "projects" | "work" | "lab" | "about" | "colophon";
   /** Absolute path to the OG image (e.g. "/og.png"). Defaults to the site-wide
    *  share image so every page unfurls with a large card. */
   ogImage?: string;
@@ -74,18 +67,11 @@ interface NavLink {
   key: NonNullable<Props["active"]>;
   href: string;
   label: string;
-  ariaLabel?: string;
 }
 
 const NAV_LINKS: readonly NavLink[] = [
   { key: "work", href: "/work", label: "Work" },
   { key: "lab", href: "/lab", label: "Lab" },
-  {
-    key: "notes",
-    href: "/notes",
-    label: "Notes",
-    ariaLabel: "field notes",
-  },
   { key: "about", href: "/about", label: "About" },
 ] as const;
 ---
@@ -234,7 +220,6 @@ const NAV_LINKS: readonly NavLink[] = [
                 <li>
                   <a
                     href={link.href}
-                    aria-label={link.ariaLabel}
                     aria-current={active === link.key ? "page" : undefined}
                     class={active === link.key ? "is-active" : undefined}
                   >

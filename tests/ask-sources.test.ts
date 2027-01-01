@@ -7,7 +7,6 @@ import { blocksFromMarkdoc } from "@/lib/ask/markdoc";
 import {
   aboutDocument,
   experienceDocument,
-  noteDocument,
   projectDocument,
   projectLedgerDocument,
   sectionsFromBlocks,
@@ -182,24 +181,6 @@ describe("projectLedgerDocument", () => {
   });
 });
 
-describe("noteDocument", () => {
-  it("leads with title, description and the printed date", () => {
-    const doc = noteDocument({
-      slug: "n",
-      title: "A note",
-      description: "About things.",
-      dateLabel: "2026.07.11",
-      body: [{ kind: "paragraph", text: "Body." }],
-    });
-    expect(doc.route).toBe("/notes/n");
-    expect(doc.sections[0].paragraphs).toEqual([
-      "A note",
-      "About things.",
-      "Published 2026.07.11.",
-    ]);
-  });
-});
-
 const role = (
   overrides: Partial<ExperienceSummary> = {},
 ): ExperienceSummary => ({
@@ -294,7 +275,7 @@ describe("findBrokenCitations", () => {
     {
       docId: "b",
       route: "/gone",
-      kind: "note",
+      kind: "project",
       sections: [{ key: "s", heading: "H", anchor: "", paragraphs: ["y"] }],
     },
   ]);

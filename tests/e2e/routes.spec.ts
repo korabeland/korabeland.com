@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { labTools } from "../../src/lib/lab-tools";
-import { postRoutesSync, projectRoutesSync } from "../lib/collection-routes";
+import {
+  postRoutesSync,
+  projectRoutesSync,
+  staticRoutes,
+} from "../lib/collection-routes";
 
 // Every published project/post route, derived from the same content the site
 // reads — so a new case study or post gets at least generic coverage below
@@ -37,7 +41,7 @@ test("/nonexistent route returns 404 with OffTrail component", async ({
   );
 });
 
-// / renders the opening, then the outcome ledger, lab, recent notes and close.
+// / renders the opening, then the outcome ledger, lab and close.
 test("/ renders the home page", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
@@ -290,6 +294,22 @@ test("/about renders the about page", async ({ page }) => {
   );
 });
 
+// Notes are hidden: they open only from a direct link, so no other page may
+// point a visitor at them.
+test("no public page links to the hidden notes", async ({ request }) => {
+  const pages = [...staticRoutes, ...allProjectRoutes].filter(
+    (path) => path !== "/notes",
+  );
+  for (const path of pages) {
+    const html = await (await request.get(path)).text();
+    expect
+      .soft(html, path)
+      .not.toMatch(
+        /href="(?:https:\/\/korabeland\.com)?\/notes(?:[/?#][^"]*)?"/,
+      );
+  }
+});
+
 // /notes — field notes index renders the title and at least the cognitive-debt
 // row.
 test("/notes renders the field notes index", async ({ page }) => {
@@ -430,7 +450,7 @@ test("header shows the contact CTA and shift toggle", async ({ page }) => {
 const NAV_ACTIVE_CASES = [
   { path: "/work", href: "/work" },
   { path: "/lab", href: "/lab" },
-  { path: "/notes", href: "/notes" },
+  { path: "/notes", href: null },
   { path: "/about", href: "/about" },
   { path: "/colophon", href: null },
 ] as const;

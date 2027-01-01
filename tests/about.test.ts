@@ -1,29 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  ABOUT_ANCHORS,
-  ABOUT_HIRING,
-  ABOUT_NARRATIVE,
-  ABOUT_OPERATE,
-  aboutOperateText,
-} from "@/lib/about";
+import { ABOUT_ANCHORS, ABOUT_HIRING, ABOUT_NARRATIVE } from "@/lib/about";
 import { STATUS } from "@/lib/status";
-
-describe("aboutOperateText", () => {
-  it("joins the before, link text and after with single spaces", () => {
-    const expected = `${ABOUT_OPERATE.before} ${ABOUT_OPERATE.link.text} ${ABOUT_OPERATE.after}`;
-    expect(aboutOperateText()).toBe(expected);
-  });
-
-  it("reads as one sentence ending in a full stop", () => {
-    const text = aboutOperateText();
-    expect(text.endsWith(".")).toBe(true);
-    expect(text).toContain(ABOUT_OPERATE.link.text);
-  });
-
-  it("links the inline text to the field note", () => {
-    expect(ABOUT_OPERATE.link.href).toBe("/notes/system-designer-personal-os");
-  });
-});
 
 describe("ABOUT_HIRING derived from STATUS", () => {
   const hiring = (label: string) => {

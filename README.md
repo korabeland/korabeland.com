@@ -12,15 +12,14 @@ The site's own thesis appears in the home-page headline. This repo is one of tho
 
 The home page leads with who he is, then a set of ledgers that fill in as the work does.
 
-- **Home (`/`)** — the positioning line, a tree that changes shape for five projects you can step through, and the outcome ledger of recent case studies. Below that: personal AI systems and experiments (the *lab*), and recent notes.
+- **Home (`/`)** — the positioning line, a tree that changes shape for five projects you can step through, and the outcome ledger of recent case studies. Below that: personal AI systems and experiments (the *lab*).
 - **Work (`/work`)** — case studies. Three priority studies appear on the home ledger; the full set lives here. Five project pages, one of them in the lab, open with a small working model you can step through.
 - **Lab (`/lab`)** — personal AI systems and experiments, kept in a separate band so they never mix with the client work.
-- **Notes (`/notes`)** — field notes and longer-form writing.
 - **About (`/about`)** — the career narrative across thirteen years in marketing, CX and operations, hiring details, career experience with achievement highlights and linked recommendations, skills, education and linked certifications.
 - **Ask about my work** — an optional search section on About that finds excerpts from the site's published pages and links to their sources. Search runs in the browser; it does not generate answers.
 - **Colophon (`/colophon`)** — how the site was built, its git build log, and live repository counts for shipped changes, changes sent back, and model attribution.
 
-A few routes are deliberately quiet: `/for/<slug>` renders unlisted, tailored landing pages (noindex, excluded from the sitemap); `/off-trail` is the SSR companion to the 404. Both `/off-trail` and the 404 page carry `noindex`, and `/off-trail` is excluded from the sitemap. `/og.png` generates the social-share card at build time; page sharing and image overrides follow the [BaseLayout contract](docs/design/components.md#shell--baselayout).
+A few routes are deliberately quiet: `/for/<slug>` renders unlisted, tailored landing pages (noindex, excluded from the sitemap); `/notes` and its field notes still open from a direct link, but nothing on the site links to them, search engines are asked not to index them, and Ask does not search them; `/off-trail` is the SSR companion to the 404. Both `/off-trail` and the 404 page carry `noindex`, and `/off-trail` is excluded from the sitemap. `/og.png` generates the social-share card at build time; page sharing and image overrides follow the [BaseLayout contract](docs/design/components.md#shell--baselayout).
 
 ---
 

@@ -19,7 +19,7 @@ Statuses used after triage: `backlog` -> `next` | `parked` | `dropped`.
 | Item | Source | Next step | Status |
 |---|---|---|---|
 | First real tailored `/for/[slug]` page. Infrastructure works; only the CI-anchor `demo` entry exists | `docs/tailored-pages.md` | Create one when the first real application goes out; then capture learnings in `docs/solutions/` | backlog |
-| Blog: three QA-passed outlines awaiting dictation (agent-org, model-selection, solo-builder); five notes are already published on /notes | personal-brand repo `content/drafts/2026-04-10-*-outline.md`, `2026-04-11-solo-builder-outline.md` | Korab dictates against the agent-org outline ("I Built a Tiny Company to Run My Personal Brand"); Draft Writer takes it from there | backlog |
+| Blog: three QA-passed outlines awaiting dictation (agent-org, model-selection, solo-builder); five notes are already published on /notes, which is hidden from the menu and from search engines | personal-brand repo `content/drafts/2026-04-10-*-outline.md`, `2026-04-11-solo-builder-outline.md` | Korab dictates against the agent-org outline ("I Built a Tiny Company to Run My Personal Brand"); Draft Writer takes it from there | backlog |
 | LinkedIn tune-up draft (headline, About, first post, Featured) | personal-brand repo `content/drafts/linkedin-tuneup.md` | Korab reviews and applies | backlog |
 | Remaining case-study write-ups from the shortlist (6 candidates incl. Keypath enterprise AI, Relocation OS, Life-Project OS) | personal-brand repo `docs/plans/2026-07-03-business-ideas-shortlist.md` | Triage against the four already live on /work; Keypath one needs confidentiality clearance first | backlog |
 

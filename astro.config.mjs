@@ -122,9 +122,11 @@ export default defineConfig({
       // are noindex, not robots-disallowed, so crawlers can still see the
       // noindex directive — the sitemap just never advertises them. /off-trail
       // is the same case: it sends noindex, so it stays out of the sitemap too.
+      // Notes are hidden the same way: vercel.json sends their noindex.
       filter: (page) =>
         !page.includes("/dev/") &&
         !page.includes("/for/") &&
+        !page.includes("/notes") &&
         !page.includes("/off-trail"),
     }),
   ],

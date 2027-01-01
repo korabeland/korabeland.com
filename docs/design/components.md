@@ -281,7 +281,7 @@ the foot of the 44 px box away from the words, so the mobile breakpoint uses
 
 `components/SectionHead.astro` — the section-head grammar (`DESIGN.md` §4): a
 `<h2>` (`t-label` by default) over a 1px `--ink` underline, with an optional more-link
-on the right. Consumers: `index.astro` (recent notes, close),
+on the right. Consumers: `index.astro` (close),
 `ProjectLedger`, `ExperienceLedger`, `CaseStudy`
 (outcome / field log / reflection), `about.astro` (hiring details, how I
 operate), `SkillsSection`, `AskSection`. Previously re-implemented near-verbatim
@@ -298,7 +298,7 @@ pattern, not a variant of this one.
 | `id` | `string` | — (required) | Heading id — target for the owning section's `aria-labelledby` |
 | `text` | `string` | — (required) | Heading copy |
 | `size` | `"label" \| "section"` | `"label"` | `"label"` is the small `t-label` heading. `"section"` sets it as large as a write-up's own headings, for Outcome and Reflection |
-| `more` | `{ href, label, rel? }` | — | Optional more-link, right-aligned (`All notes →`) |
+| `more` | `{ href, label, rel? }` | — | Optional more-link, right-aligned (`Explore the lab →`) |
 | `hidden` | `boolean` | `false` | Keeps the heading for screen readers only; the line stays. For a heading that would repeat the page title |
 
 **Spacing contract** — the component ships margin `0`. Callers tune it via an
@@ -960,7 +960,7 @@ compose, but the contract every page renders inside.
 |---|---|---|---|
 | `title` | `string` | — (required) | `<title>` + `og:title` |
 | `description` | `string` | site default | Meta + OG description |
-| `active` | `"home" \| "notes" \| "projects" \| "work" \| "lab" \| "about" \| "colophon"` | — | Matching primary nav items get an accent dot + `aria-current="page"`; other values leave the nav unmarked |
+| `active` | `"home" \| "projects" \| "work" \| "lab" \| "about" \| "colophon"` | — | Matching primary nav items get an accent dot + `aria-current="page"`; other values leave the nav unmarked |
 | `ogImage` / `ogType` | `string` | `"/og.png"` / `"website"` | Default share image for every page, with a `summary_large_image` Twitter card; pages may override the image |
 | `noindex` | `boolean` | — | Utility/preview routes |
 | `fullBleed` | `boolean` | `false` | `<main>` edge-to-edge (home kiosk owns its containers) |
@@ -985,7 +985,7 @@ padding from `.page-main`, so it reads `--page-top` itself (`ReadingRoom`, and
 `src/lib/shift.ts` `resolveShift` exactly; the copies are kept in lockstep by
 `tests/shift-parity.test.ts` (do not edit one without the other).
 
-**Nav** — the `NAV_LINKS` array (`Work · Lab · Notes · About`) is the
+**Nav** — the `NAV_LINKS` array (`Work · Lab · About`) is the
 single source; Colophon is linked in the footer.
 
 ---
