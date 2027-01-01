@@ -176,13 +176,33 @@ describe("search over the live corpus", () => {
         "8% more leads, 16% fewer calls",
       ],
     ],
-  ])("shows the measured results for %s", async (q, href, figures) => {
+    // The index holds this long section as two passages. The first question
+    // ranks only the first one, the second question ranks both.
+    [
+      "AI chatbot results",
+      "/work/ai-chatbot#outcome-heading",
+      [
+        "After-hours chats missed: 0",
+        "lifetime value per student: $336,000 to $1,344,000",
+      ],
+    ],
+    [
+      "What was the modelled outcome of registrations?",
+      "/work/ai-chatbot#outcome-heading",
+      [
+        "After-hours chats missed: 0",
+        "lifetime value per student: $336,000 to $1,344,000",
+      ],
+    ],
+  ])("shows the measured results once for %s", async (q, href, figures) => {
     const { passages } = await buildSiteCorpus();
     const shown = search(buildIndex(passages), q)
       .hits.filter((h) => h.href === href)
       .map((h) => h.excerpt.map((part) => part.text).join(""))
       .join(" ");
-    for (const figure of figures) expect(shown).toContain(figure);
+    for (const figure of figures) {
+      expect(shown.split(figure), figure).toHaveLength(2);
+    }
   });
 
   // Intent: "show me" asks to see something, and "how" or "measure" asks about
