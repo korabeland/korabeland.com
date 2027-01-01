@@ -231,6 +231,8 @@ Night is the default. `[data-time="day"]` is the day shift. There is no warm or 
 - Text on a yellow fill uses `--on-signal`.
 - The day focus ring is ink (`0 0 0 2px var(--paper), 0 0 0 4px var(--ink)`); at night it is the accent.
 
+**Data colours.** A chart that compares several AI makers may give each maker one hue, and each of its models one shade of that hue. The colours stay inside that chart and its list, never colour text or a control, and are defined in the component for both shifts. A list or table beside the chart names every part, so colour is never the only key. `/ai-usage` is the one chart that has them. A chart of one series needs no data colours.
+
 Contrast against paper, night / day: `--ink` 19.29 / 18.88, `--ink-soft` 8.57 / 7.41, `--ink-mute` 6.45 / 5.30, `--moss` 10.88 / 5.04. `--on-signal` on `--signal` is 13.03 / 11.82.
 
 ## 3. Typography
@@ -304,7 +306,7 @@ Props, variants, states and accessibility notes live in `docs/design/components.
 
 - **Do** use the accent for one thing per view: the action, the current page, or the datum that matters.
 - **Don't** set text in the accent, or draw a meaningful yellow line on white without an ink edge.
-- **Don't** introduce a second accent. Green is semantic and never decorative.
+- **Don't** introduce a second accent. Green is semantic and never decorative, and data colours stay inside their chart (§2).
 - **Don't** add uppercase transforms, letter-spaced labels or a monospace face for labels.
 - **Don't** add a container max-width or reach for a shadow.
 - **Do** check both shifts before shipping anything that touches colour.

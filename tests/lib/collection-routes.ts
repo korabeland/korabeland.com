@@ -155,6 +155,7 @@ export const staticRoutes = [
   "/lab/will-it-fit",
   "/lab/agent-fleet-day",
   "/lab/escalation-break-even",
+  "/ai-usage",
   // The permanent tailored-page fixture, a real shipping (noindex) page.
   "/for/demo",
 ] as const;

@@ -18,6 +18,12 @@ export const labTools: LabTool[] = [
     href: "/lab/agent-fleet-day",
   },
   {
+    title: "AI Usage Dashboard",
+    description:
+      "How much I use AI, month by month: tokens by model, and the pull requests I merged.",
+    href: "/ai-usage",
+  },
+  {
     title: "Will it fit on my device?",
     description:
       "Running AI locally feels free until a model freezes your machine or crashes on a long chat.",

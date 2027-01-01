@@ -1,0 +1,357 @@
+---
+import "../LabToolPage/lab-controls.css";
+import "./month-chart.css";
+import {
+  FAMILIES,
+  figures,
+  formatTokens,
+  type Measure,
+  PARTS,
+  sumTokens,
+  tokenPeriod,
+} from "./figures";
+
+const { months } = figures;
+
+const MEASURES: { id: Measure; name: string }[] = [
+  { id: "all", name: "All tokens" },
+  { id: "written", name: "Written only" },
+];
+
+const charts = MEASURES.map(({ id }) => {
+  const totals = months.map((m) => sumTokens([m], FAMILIES, id));
+  const highest = Math.max(...totals);
+  return {
+    id,
+    columns: months.map((m, i) => {
+      const share = totals[i] / highest;
+      return {
+        month: m.month,
+        label: tokenPeriod(m.month).label,
+        total: totals[i],
+        share,
+        recordsMissing: m.recordsMissing,
+        // On a phone the numbers over neighbouring short bars run together.
+        short: share < 0.06,
+        // A part under one pixel would show as nothing but its gap.
+        parts: PARTS.map(({ key, families }) => ({
+          key,
+          tokens: sumTokens([m], families, id),
+        })).filter(({ tokens }) => tokens / highest > 0.0035),
+      };
+    }),
+    lists: [undefined, ...months].map((m) => {
+      const chosen = m ? [m] : months;
+      return {
+        month: m?.month,
+        name: m ? tokenPeriod(m.month).name : "All months",
+        total: formatTokens(sumTokens(chosen, FAMILIES, id)),
+        rows: PARTS.map(({ key, name, families }) => ({
+          key,
+          name,
+          total: formatTokens(sumTokens(chosen, families, id), true),
+        })),
+      };
+    }),
+  };
+});
+
+// Months that follow each other share one striped band.
+const firstMissing = months.findIndex((m) => m.recordsMissing);
+const lastMissing = months.findLastIndex((m) => m.recordsMissing);
+---
+
+<div class="tokens-by-month" style={`--months: ${months.length}`} data-tokens-by-month>
+  <div class="lab-choices" role="group" aria-label="Tokens to show">
+    {
+      MEASURES.map(({ id, name }) => (
+        <button type="button" class="lab-choice" data-measure={id} aria-pressed={id === "all" ? "true" : "false"} disabled>
+          {name}
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    charts.map(({ id, columns, lists }) => (
+      <div class="month-chart" data-chart={id} hidden={id !== "all"}>
+        <div class="month-plot" role="group" aria-label="Pick a month to see its models">
+          {firstMissing >= 0 && (
+            <div class="missing" style={`grid-column: ${firstMissing + 1} / ${lastMissing + 2}`} aria-hidden="true">
+              <span>Most records missing</span>
+            </div>
+          )}
+          {columns.map((column, i) => (
+            <button
+              type="button"
+              class="month-column"
+              style={`grid-column: ${i + 1}`}
+              data-month={column.month}
+              data-short={column.short}
+              aria-pressed="false"
+              disabled
+            >
+              <span class="month-total">{formatTokens(column.total, true)}<span class="sr-only"> tokens, </span></span>
+              <span class="month-bar" style={`--share: ${column.share.toFixed(4)}`}>
+                {column.parts.map((part) => (
+                  <i data-part={part.key} style={`--tokens: ${part.tokens}`} />
+                ))}
+              </span>
+              <span class="month-label">{column.label}{column.recordsMissing && <span class="sr-only">(most records missing)</span>}</span>
+            </button>
+          ))}
+        </div>
+
+        <div class="month-side" aria-live="polite">
+          {lists.map((list) => (
+            <div data-list={list.month ?? ""} hidden={list.month !== undefined}>
+              <h3>{list.name}</h3>
+              <p class="month-headline">{list.total}</p>
+              <ul>
+                {list.rows.map((row) => (
+                  <li data-none={row.total === "0"}>
+                    <i class="swatch" data-part={row.key} aria-hidden="true" />
+                    {row.name}
+                    <span>{row.total}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <button type="button" class="show-all" data-show-all hidden>Show all months</button>
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  /* A family of colours for each company, and one shade for each of its
+     models. These are the site's only data colours beyond the accent. */
+  .tokens-by-month {
+    --bar-height: 270px;
+    --part-opus: #f0724a;
+    --part-sonnet: #fbc3a6;
+    --part-haiku: #b34a25;
+    --part-luna: #5fd3c0;
+    --part-sol: #1c8f80;
+    --part-gemini: #7b93ff;
+    --part-others: #77777d;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-4);
+  }
+  :global(html[data-time="day"]) .tokens-by-month {
+    --part-opus: #dd5a30;
+    --part-sonnet: #f0a27c;
+    --part-haiku: #8f3413;
+    --part-luna: #2fa896;
+    --part-sol: #0a5f54;
+    --part-gemini: #5a72e6;
+    --part-others: #8b8b91;
+  }
+  [data-part="opus"] { --part: var(--part-opus); }
+  [data-part="sonnet"] { --part: var(--part-sonnet); }
+  [data-part="haiku"] { --part: var(--part-haiku); }
+  [data-part="luna"] { --part: var(--part-luna); }
+  [data-part="sol"] { --part: var(--part-sol); }
+  [data-part="gemini"] { --part: var(--part-gemini); }
+  [data-part="others"] { --part: var(--part-others); }
+
+  .month-chart[hidden] {
+    display: none;
+  }
+  /* The shared choice marks are drawn for a tinted panel. */
+  .lab-choices {
+    --paper-2: var(--paper);
+  }
+
+  button.month-column {
+    position: relative;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  button.month-column:disabled {
+    cursor: default;
+  }
+  button.month-column:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+  .month-bar {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 2px;
+    /* Keeps the stripes of a month with missing records out of the gaps. */
+    background: var(--paper);
+  }
+  .month-bar:not(:has(i)) {
+    background: var(--part-others);
+  }
+  /* Whole counts, because flex shares that add up to less than 1 leave the
+     rest of the bar empty. */
+  .month-bar i {
+    flex: var(--tokens) 1 0;
+    background: var(--part);
+  }
+  button.month-column:hover:enabled .month-label {
+    color: var(--ink);
+  }
+  button.month-column[aria-pressed="true"] .month-label {
+    padding-top: 6px;
+    border-top: 3px solid var(--signal-edge);
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .missing {
+    grid-row: 1;
+    margin-bottom: 48px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--ink-soft);
+  }
+  .missing::after {
+    content: "";
+    flex: 1;
+    background: repeating-linear-gradient(
+      135deg,
+      transparent 0 6px,
+      var(--rule) 6px 7px
+    );
+  }
+
+  .month-side ul {
+    margin: var(--s-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .month-side li {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 30px;
+    font-size: 16px;
+  }
+  .month-side li span {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .month-side li[data-none="true"] {
+    color: var(--ink-mute);
+  }
+  .swatch {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    background: var(--part);
+  }
+  .show-all {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 16px;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .show-all:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  @media (forced-colors: active) {
+    .month-bar:has(i) {
+      background: Canvas;
+    }
+    .missing::after {
+      forced-color-adjust: none;
+      background: repeating-linear-gradient(
+        135deg,
+        transparent 0 6px,
+        GrayText 6px 7px
+      );
+    }
+  }
+
+  @media (max-width: 680px) {
+    .tokens-by-month {
+      --bar-height: 232px;
+    }
+    .missing {
+      font-size: 12px;
+    }
+    /* Out of sight only, so the button's name keeps its number. */
+    .month-column[data-short="true"] .month-total {
+      clip-path: inset(50%);
+    }
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>(
+    "[data-tokens-by-month]",
+  )) {
+    const all = <T extends HTMLElement>(selector: string) =>
+      root.querySelectorAll<T>(selector);
+    const measures = all<HTMLButtonElement>("[data-measure]");
+    const months = all<HTMLButtonElement>("[data-month]");
+    let picked = "";
+
+    const list = (month: string) => {
+      for (const item of all("[data-list]")) {
+        item.hidden = item.dataset.list !== month;
+      }
+    };
+    const pick = (month: string) => {
+      picked = month;
+      for (const button of months) {
+        button.ariaPressed = String(button.dataset.month === month);
+      }
+      for (const button of all("[data-show-all]")) button.hidden = !month;
+      list(month);
+    };
+
+    for (const button of measures) {
+      button.disabled = false;
+      button.addEventListener("click", () => {
+        for (const other of measures) {
+          other.ariaPressed = String(other === button);
+        }
+        for (const chart of all("[data-chart]")) {
+          chart.hidden = chart.dataset.chart !== button.dataset.measure;
+        }
+      });
+    }
+    for (const button of months) {
+      const month = button.dataset.month ?? "";
+      button.disabled = false;
+      button.addEventListener("click", () => {
+        pick(picked === month ? "" : month);
+      });
+      button.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "mouse") list(month);
+      });
+      button.addEventListener("pointerleave", () => list(picked));
+    }
+    for (const button of all("[data-show-all]")) {
+      button.addEventListener("click", () => {
+        pick("");
+        root
+          .querySelector<HTMLElement>("[data-chart]:not([hidden]) [data-month]")
+          ?.focus();
+      });
+    }
+  }
+</script>

@@ -1,0 +1,353 @@
+{
+  "months": [
+    {
+      "month": "2026-03",
+      "recordsMissing": false,
+      "tokens": {
+        "Claude Opus": {
+          "readAgain": 2327418193,
+          "otherRead": 107864349,
+          "written": 7518879
+        },
+        "Claude Sonnet": {
+          "readAgain": 6497365,
+          "otherRead": 1055617,
+          "written": 61341
+        },
+        "Claude Haiku": {
+          "readAgain": 374829483,
+          "otherRead": 43667007,
+          "written": 814005
+        }
+      },
+      "pullRequests": 3
+    },
+    {
+      "month": "2026-04",
+      "recordsMissing": true,
+      "tokens": {
+        "Other GPT": {
+          "readAgain": 619392,
+          "otherRead": 81300,
+          "written": 2988
+        },
+        "Small and open models": {
+          "readAgain": 0,
+          "otherRead": 2813904,
+          "written": 35152
+        }
+      },
+      "pullRequests": 15
+    },
+    {
+      "month": "2026-05",
+      "recordsMissing": true,
+      "tokens": {
+        "Other GPT": {
+          "readAgain": 90540800,
+          "otherRead": 5089988,
+          "written": 362465
+        },
+        "Small and open models": {
+          "readAgain": 0,
+          "otherRead": 5626231,
+          "written": 54776
+        }
+      },
+      "pullRequests": 0
+    },
+    {
+      "month": "2026-06",
+      "recordsMissing": true,
+      "tokens": {
+        "Claude Opus": {
+          "readAgain": 45728456,
+          "otherRead": 2352940,
+          "written": 415616
+        },
+        "Other GPT": {
+          "readAgain": 74568832,
+          "otherRead": 17857782,
+          "written": 1203070
+        },
+        "Gemini": {
+          "readAgain": 0,
+          "otherRead": 211506,
+          "written": 7176
+        },
+        "Small and open models": {
+          "readAgain": 0,
+          "otherRead": 54302330,
+          "written": 888289
+        }
+      },
+      "pullRequests": 0
+    },
+    {
+      "month": "2026-07",
+      "recordsMissing": true,
+      "tokens": {
+        "Claude Opus": {
+          "readAgain": 115923495,
+          "otherRead": 4962855,
+          "written": 584416
+        },
+        "Claude Fable": {
+          "readAgain": 49192690,
+          "otherRead": 1071201,
+          "written": 184688
+        },
+        "GPT Luna": {
+          "readAgain": 3730944,
+          "otherRead": 839188,
+          "written": 48361
+        },
+        "Other GPT": {
+          "readAgain": 34313600,
+          "otherRead": 4459481,
+          "written": 209322
+        },
+        "Small and open models": {
+          "readAgain": 0,
+          "otherRead": 2811992,
+          "written": 71734
+        }
+      },
+      "pullRequests": 60
+    },
+    {
+      "month": "2026-08",
+      "recordsMissing": false,
+      "tokens": {
+        "Claude Opus": {
+          "readAgain": 2230364859,
+          "otherRead": 11908723,
+          "written": 1917216
+        },
+        "Claude Sonnet": {
+          "readAgain": 20671365,
+          "otherRead": 917882,
+          "written": 148255
+        },
+        "Claude Haiku": {
+          "readAgain": 9943,
+          "otherRead": 25968,
+          "written": 408
+        },
+        "Claude Fable": {
+          "readAgain": 58617272,
+          "otherRead": 2376558,
+          "written": 328377
+        },
+        "GPT Luna": {
+          "readAgain": 67996672,
+          "otherRead": 3485373,
+          "written": 557013
+        },
+        "Other GPT": {
+          "readAgain": 43152384,
+          "otherRead": 3400949,
+          "written": 442371
+        },
+        "Small and open models": {
+          "readAgain": 0,
+          "otherRead": 27612468,
+          "written": 430741
+        }
+      },
+      "pullRequests": 3
+    },
+    {
+      "month": "2026-09",
+      "recordsMissing": false,
+      "tokens": {
+        "Claude Opus": {
+          "readAgain": 204463619,
+          "otherRead": 5417076,
+          "written": 834315
+        },
+        "Claude Sonnet": {
+          "readAgain": 323543381,
+          "otherRead": 6323234,
+          "written": 972158
+        },
+        "GPT Sol": {
+          "readAgain": 84184704,
+          "otherRead": 4533869,
+          "written": 361628
+        },
+        "Other GPT": {
+          "readAgain": 28823424,
+          "otherRead": 2148295,
+          "written": 134175
+        },
+        "Gemini": {
+          "readAgain": 0,
+          "otherRead": 265776,
+          "written": 5319
+        },
+        "Small and open models": {
+          "readAgain": 9700038,
+          "otherRead": 3659953,
+          "written": 236922
+        }
+      },
+      "pullRequests": 0
+    },
+    {
+      "month": "2026-10",
+      "recordsMissing": false,
+      "tokens": {
+        "Claude Opus": {
+          "readAgain": 2338274201,
+          "otherRead": 38533939,
+          "written": 4954340
+        },
+        "Claude Sonnet": {
+          "readAgain": 317032928,
+          "otherRead": 12512446,
+          "written": 1380175
+        },
+        "Claude Haiku": {
+          "readAgain": 3576416,
+          "otherRead": 546090,
+          "written": 49450
+        },
+        "GPT Luna": {
+          "readAgain": 1122256384,
+          "otherRead": 47910817,
+          "written": 5939445
+        },
+        "GPT Sol": {
+          "readAgain": 1283453312,
+          "otherRead": 75105592,
+          "written": 6229747
+        },
+        "Other GPT": {
+          "readAgain": 45746816,
+          "otherRead": 1328409,
+          "written": 38973
+        },
+        "Gemini": {
+          "readAgain": 189502421,
+          "otherRead": 11626991,
+          "written": 1484742
+        },
+        "Small and open models": {
+          "readAgain": 10342836,
+          "otherRead": 4136315,
+          "written": 968966
+        }
+      },
+      "pullRequests": 110
+    },
+    {
+      "month": "2026-11",
+      "recordsMissing": false,
+      "tokens": {
+        "Claude Opus": {
+          "readAgain": 2779157942,
+          "otherRead": 84371378,
+          "written": 5380956
+        },
+        "Claude Sonnet": {
+          "readAgain": 543271907,
+          "otherRead": 18004164,
+          "written": 2066254
+        },
+        "Claude Haiku": {
+          "readAgain": 23976407,
+          "otherRead": 600943,
+          "written": 123443
+        },
+        "Claude Fable": {
+          "readAgain": 91196243,
+          "otherRead": 2240269,
+          "written": 360281
+        },
+        "GPT Luna": {
+          "readAgain": 1940636288,
+          "otherRead": 46083115,
+          "written": 7144718
+        },
+        "GPT Sol": {
+          "readAgain": 798771328,
+          "otherRead": 44005999,
+          "written": 3587862
+        },
+        "Other GPT": {
+          "readAgain": 9362816,
+          "otherRead": 595288,
+          "written": 45392
+        },
+        "Gemini": {
+          "readAgain": 295841242,
+          "otherRead": 18136133,
+          "written": 1879115
+        },
+        "Small and open models": {
+          "readAgain": 7389457,
+          "otherRead": 1897329,
+          "written": 743117
+        }
+      },
+      "pullRequests": 71
+    },
+    {
+      "month": "2026-12",
+      "recordsMissing": false,
+      "tokens": {
+        "Claude Opus": {
+          "readAgain": 5338663604,
+          "otherRead": 240712029,
+          "written": 39605947
+        },
+        "Claude Sonnet": {
+          "readAgain": 1430583692,
+          "otherRead": 51543682,
+          "written": 7744918
+        },
+        "Claude Haiku": {
+          "readAgain": 1273679014,
+          "otherRead": 54678034,
+          "written": 8884949
+        },
+        "Claude Fable": {
+          "readAgain": 27968978,
+          "otherRead": 1327670,
+          "written": 278973
+        },
+        "GPT Luna": {
+          "readAgain": 1834694628,
+          "otherRead": 48241647,
+          "written": 6928906
+        },
+        "GPT Sol": {
+          "readAgain": 507343805,
+          "otherRead": 44547081,
+          "written": 3007007
+        },
+        "Other GPT": {
+          "readAgain": 436262214,
+          "otherRead": 10945110,
+          "written": 641261
+        },
+        "Gemini": {
+          "readAgain": 1275034694,
+          "otherRead": 85581746,
+          "written": 8962612
+        },
+        "Small and open models": {
+          "readAgain": 138646342,
+          "otherRead": 14815667,
+          "written": 1402598
+        }
+      },
+      "pullRequests": 341
+    }
+  ],
+  "pullRequests": {
+    "public": 426,
+    "private": 177
+  }
+}

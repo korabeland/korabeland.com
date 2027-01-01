@@ -1,0 +1,100 @@
+/* The layout the token chart and the pull request chart share: one column for
+   each month, with the numbers beside it. */
+
+.month-chart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  gap: var(--s-6);
+}
+
+.month-plot {
+  position: relative;
+  display: grid;
+  /* The first token month has the longest label. */
+  grid-template-columns: 1.6fr repeat(calc(var(--months) - 1), minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.month-column {
+  grid-row: 1;
+  min-width: 0;
+  height: calc(var(--bar-height) + 72px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  font-size: 13px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.month-total {
+  margin-bottom: var(--s-1);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.month-bar {
+  flex: none;
+  width: min(24px, 68%);
+  height: calc(var(--bar-height) * var(--share));
+  min-height: 2px;
+}
+
+.month-label {
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: 48px;
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--rule);
+  color: var(--ink-soft);
+  text-align: center;
+  white-space: pre-line;
+}
+
+.month-side h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.month-side .month-headline {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+@media (max-width: 680px) {
+  .month-chart {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-5);
+  }
+  /* The end labels are narrower than their columns, so the plot can run into
+     the page's side margin without its words doing so. */
+  .month-plot {
+    margin-inline: -10px;
+    grid-template-columns: 1.75fr repeat(
+        calc(var(--months) - 1),
+        minmax(0, 1fr)
+      );
+  }
+  .month-column {
+    font-size: 12px;
+  }
+}
+
+/* System colors would paint every bar the page's own ground. */
+@media (forced-colors: active) {
+  .month-bar,
+  .month-bar i,
+  .swatch {
+    forced-color-adjust: none;
+  }
+}

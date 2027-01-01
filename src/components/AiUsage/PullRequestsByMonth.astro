@@ -1,0 +1,60 @@
+---
+import "./month-chart.css";
+import { calendarPeriod, figures } from "./figures";
+
+const { months, pullRequests } = figures;
+const highest = Math.max(...months.map((m) => m.pullRequests));
+const total = pullRequests.public + pullRequests.private;
+---
+
+<div class="month-chart" style={`--months: ${months.length}`}>
+  <ol class="month-plot">
+    {
+      months.map((m) => {
+        const { name, label } = calendarPeriod(m.month);
+        return (
+          <li class="month-column">
+            <span class="sr-only">{name}: </span>
+            <span class="month-total">{m.pullRequests}</span>
+            <span class="month-bar" data-none={m.pullRequests === 0} style={`--share: ${(m.pullRequests / highest).toFixed(4)}`} />
+            <span class="month-label" aria-hidden="true">{label}</span>
+          </li>
+        );
+      })
+    }
+  </ol>
+
+  <div class="month-side">
+    <h3>All months</h3>
+    <p class="month-headline">{total}</p>
+    <dl>
+      <div><dt>In public projects</dt><dd>{pullRequests.public}</dd></div>
+      <div><dt>In private projects</dt><dd>{pullRequests.private}</dd></div>
+    </dl>
+  </div>
+</div>
+
+<style>
+  .month-chart {
+    --bar-height: 160px;
+  }
+  .month-bar {
+    background: var(--ink-soft);
+  }
+  .month-bar[data-none="true"] {
+    visibility: hidden;
+  }
+  dl {
+    margin: var(--s-2) 0 0;
+    font-size: 16px;
+  }
+  dl div {
+    display: flex;
+    align-items: center;
+    min-height: 30px;
+  }
+  dd {
+    margin: 0 0 0 auto;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
