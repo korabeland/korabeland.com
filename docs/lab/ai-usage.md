@@ -85,3 +85,9 @@ name, a note, a cost, a daily date, a skipped month or an unlisted model stops
 3. Leave every earlier month as it is.
 4. Look at the chart 320px wide, the narrowest phone. Each month narrows the columns,
    and `tests/e2e/ai-usage.spec.ts` fails when words collide.
+5. In the first update that ends in 2027, add the start year to `src/pages/ai-usage.astro`:
+   "March 19, 2026" in the description and in the opening sentence.
+
+The stripes run from the first month with `recordsMissing` to the last. If a later
+month ever loses its records, give it a band of its own first, or the complete
+months between will look incomplete too.

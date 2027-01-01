@@ -21,22 +21,25 @@ const MEASURES: { id: Measure; name: string }[] = [
 const charts = MEASURES.map(({ id }) => {
   const totals = months.map((m) => sumTokens([m], FAMILIES, id));
   const highest = Math.max(...totals);
-  const share = (n: number) => n / highest;
   return {
     id,
-    columns: months.map((m, i) => ({
-      ...tokenPeriod(m.month),
-      total: totals[i],
-      share: share(totals[i]),
-      recordsMissing: m.recordsMissing,
-      // On a phone the numbers over neighbouring short bars run together.
-      short: share(totals[i]) < 0.06,
-      // A part under one pixel would show as nothing but its gap.
-      parts: PARTS.map(({ key, families }) => ({
-        key,
-        tokens: sumTokens([m], families, id),
-      })).filter(({ tokens }) => share(tokens) > 0.0035),
-    })),
+    columns: months.map((m, i) => {
+      const share = totals[i] / highest;
+      return {
+        month: m.month,
+        label: tokenPeriod(m.month).label,
+        total: totals[i],
+        share,
+        recordsMissing: m.recordsMissing,
+        // On a phone the numbers over neighbouring short bars run together.
+        short: share < 0.06,
+        // A part under one pixel would show as nothing but its gap.
+        parts: PARTS.map(({ key, families }) => ({
+          key,
+          tokens: sumTokens([m], families, id),
+        })).filter(({ tokens }) => tokens / highest > 0.0035),
+      };
+    }),
     lists: [undefined, ...months].map((m) => {
       const chosen = m ? [m] : months;
       return {
@@ -83,7 +86,7 @@ const lastMissing = months.findLastIndex((m) => m.recordsMissing);
               type="button"
               class="month-column"
               style={`grid-column: ${i + 1}`}
-              data-month={months[i].month}
+              data-month={column.month}
               data-short={column.short}
               aria-pressed="false"
               disabled
@@ -289,8 +292,9 @@ const lastMissing = months.findLastIndex((m) => m.recordsMissing);
     .missing {
       font-size: 12px;
     }
+    /* Out of sight only, so the button's name keeps its number. */
     .month-column[data-short="true"] .month-total {
-      display: none;
+      clip-path: inset(50%);
     }
   }
 </style>
@@ -299,9 +303,8 @@ const lastMissing = months.findLastIndex((m) => m.recordsMissing);
   for (const root of document.querySelectorAll<HTMLElement>(
     "[data-tokens-by-month]",
   )) {
-    const all = <T extends HTMLElement>(selector: string) => [
-      ...root.querySelectorAll<T>(selector),
-    ];
+    const all = <T extends HTMLElement>(selector: string) =>
+      root.querySelectorAll<T>(selector);
     const measures = all<HTMLButtonElement>("[data-measure]");
     const months = all<HTMLButtonElement>("[data-month]");
     let picked = "";

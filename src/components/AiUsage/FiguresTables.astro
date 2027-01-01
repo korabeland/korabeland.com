@@ -20,12 +20,13 @@ const rows = [
   })),
   { name: "All months", recordsMissing: false, months },
 ];
+type Row = (typeof rows)[number];
 
 const tables = [
   {
     title: "Tokens read and written",
     columns: ["Read again", "Other text read", "Written", "Total"],
-    cells: rows.map((row) => {
+    cells: (row: Row) => {
       const kinds = sumKinds(row.months);
       return [
         kinds.readAgain,
@@ -33,15 +34,14 @@ const tables = [
         kinds.written,
         allTokens(kinds),
       ].map(short);
-    }),
+    },
   },
   ...(["all", "written"] as const).map((measure) => ({
     title:
       measure === "all" ? "All tokens by model" : "Written tokens by model",
     columns: [...FAMILIES],
-    cells: rows.map((row) =>
+    cells: (row: Row) =>
       FAMILIES.map((family) => short(sumTokens(row.months, [family], measure))),
-    ),
   })),
 ];
 ---
@@ -61,13 +61,13 @@ const tables = [
             </tr>
           </thead>
           <tbody>
-            {rows.map((row, i) => (
+            {rows.map((row) => (
               <tr>
                 <th scope="row">
                   {row.name}
                   {row.recordsMissing && <small>Most records missing</small>}
                 </th>
-                {cells[i].map((cell) => <td>{cell}</td>)}
+                {cells(row).map((cell) => <td>{cell}</td>)}
               </tr>
             ))}
           </tbody>

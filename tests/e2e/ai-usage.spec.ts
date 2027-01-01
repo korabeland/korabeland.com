@@ -80,15 +80,20 @@ test("names the first bar's dates and the months with missing records", async ({
 }) => {
   await page.goto("/ai-usage");
   const months = page.locator("[data-chart]:visible [data-month]");
-  for (const [i, name] of [
-    "2.9B tokens, Mar 19 to Apr 10",
-    "3.6M tokens, Apr (most records missing)",
-    "102M tokens, May (most records missing)",
-    "198M tokens, Jun (most records missing)",
-    "218M tokens, Jul (most records missing)",
-    "2.5B tokens, Aug",
-  ].entries()) {
-    await expect(months.nth(i)).toHaveAccessibleName(name);
+  // A phone hides the numbers over short bars, and a screen reader there still
+  // needs them.
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 812 });
+    for (const [i, name] of [
+      "2.9B tokens, Mar 19 to Apr 10",
+      "3.6M tokens, Apr (most records missing)",
+      "102M tokens, May (most records missing)",
+      "198M tokens, Jun (most records missing)",
+      "218M tokens, Jul (most records missing)",
+      "2.5B tokens, Aug",
+    ].entries()) {
+      await expect(months.nth(i)).toHaveAccessibleName(name);
+    }
   }
   await months.nth(1).click();
   await expect(
@@ -123,6 +128,7 @@ test("keeps the chart's words apart on the narrowest phone", async ({
       const words = [
         ...document.querySelectorAll(".month-total, .month-label"),
       ].flatMap((element) => {
+        if (getComputedStyle(element).clipPath !== "none") return [];
         const range = document.createRange();
         // The first node holds the words on screen, before any hidden ones.
         range.selectNode(element.firstChild as Node);
