@@ -1,0 +1,180 @@
+---
+import FiguresTables from "../components/AiUsage/FiguresTables.astro";
+import {
+  allTokens,
+  figures,
+  formatTokens,
+  lastDay,
+  sumKinds,
+} from "../components/AiUsage/figures";
+import PullRequestsByMonth from "../components/AiUsage/PullRequestsByMonth.astro";
+import TokensByMonth from "../components/AiUsage/TokensByMonth.astro";
+import LabToolPage from "../components/LabToolPage/LabToolPage.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { articleIdentity, serializeJsonLd } from "../lib/json-ld";
+
+// The counting rules behind every figure: docs/lab/ai-usage.md.
+const title = "AI Usage Dashboard";
+const until = lastDay(figures);
+const description = `Tokens by AI model and pull requests merged, month by month, from March 19 to ${until.name}.`;
+const kinds = sumKinds(figures.months);
+const total = formatTokens(allTokens(kinds));
+const publicPullRequests = `https://github.com/search?${new URLSearchParams({
+  q: `author:korabeland is:pr is:merged is:public merged:2026-03-19..${until.iso}`,
+  type: "pullrequests",
+})}`;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: title,
+  description,
+  ...articleIdentity("/ai-usage"),
+};
+---
+
+<BaseLayout
+  title={`${title} · lab · korab eland`}
+  description={description}
+  active="lab"
+  ogType="article"
+>
+  <script is:inline type="application/ld+json" slot="jsonld" set:html={serializeJsonLd(jsonLd)} />
+
+  <LabToolPage title={title} wide>
+    <Fragment slot="lead">
+      This is how much I use AI: the tokens my tools recorded and the pull
+      requests I merged, from March 19 to {until.name}. A token is a small piece
+      of text, often part of a word. I update the page once a month.
+    </Fragment>
+
+    <section class="usage" aria-labelledby="tokens-heading">
+      <h2 id="tokens-heading">Tokens by month</h2>
+      <TokensByMonth />
+      <p>
+        The striped months have lost most of their records, so their bars are
+        too short. The real total is probably higher.
+      </p>
+    </section>
+
+    <section class="tool-prose" aria-labelledby="kinds-heading">
+      <h2 id="kinds-heading">Most of it is text read again</h2>
+      <p>
+        AI models read far more than they write. With each new message, the
+        model reads the whole conversation again, so the same text counts many
+        times. The {total} tokens split into three:
+      </p>
+      <dl class="kinds">
+        <div>
+          <dt>Read again</dt>
+          <dd class="number">{formatTokens(kinds.readAgain)}</dd>
+          <dd>Text the model had already read, such as earlier messages.</dd>
+        </div>
+        <div>
+          <dt>Other text read</dt>
+          <dd class="number">{formatTokens(kinds.otherRead)}</dd>
+          <dd>Everything else it was given: my requests, files and web pages.</dd>
+        </div>
+        <div>
+          <dt>Written</dt>
+          <dd class="number">{formatTokens(kinds.written)}</dd>
+          <dd>Its replies, its code and its working notes.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="usage" aria-labelledby="pull-requests-heading">
+      <h2 id="pull-requests-heading">Pull requests merged by month</h2>
+      <PullRequestsByMonth />
+      <p>
+        A pull request is a set of changes to a project, and merging it makes
+        them part of that project. GitHub does not mark which ones used AI, so
+        this counts all of mine.
+      </p>
+    </section>
+
+    <section class="tool-prose" aria-labelledby="missing-heading">
+      <h2 id="missing-heading">What is missing</h2>
+      <ul>
+        <li>
+          Everything before March 19. I started with Claude Code in August 2025,
+          and those records are gone.
+        </li>
+        <li>
+          Most of April 11 to July. Claude Code deletes its records after 30
+          days unless you change that setting.
+        </li>
+        <li>
+          Chats on AI websites and phone apps. They leave no token record on my
+          computer.
+        </li>
+      </ul>
+      <p>
+        December has the fullest records, so part of its jump is better record
+        keeping.
+      </p>
+    </section>
+
+    <section class="tool-prose" aria-labelledby="check-heading">
+      <h2 id="check-heading">What you can check</h2>
+      <p>
+        GitHub lists <a href={publicPullRequests}>my public pull requests</a>,
+        so you can count those yourself. Nobody else can confirm the other
+        figures: my private projects appear here only as a total, and the token
+        counts come from records on my own computer. My
+        <a href="https://github.com/korabeland/korabeland.com/blob/main/docs/lab/ai-usage.md">counting rules</a>
+        are public.
+      </p>
+    </section>
+
+    <FiguresTables />
+  </LabToolPage>
+</BaseLayout>
+
+<style>
+  .usage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-4);
+  }
+  .usage h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  .usage > p {
+    max-width: var(--w-prose);
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+  .kinds {
+    margin: var(--s-2) 0 0;
+  }
+  .kinds div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 var(--s-4);
+    padding: var(--s-3) 0;
+    border-top: 1px solid var(--rule);
+  }
+  .kinds :is(dt, .number) {
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .kinds dd {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+  .kinds .number {
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .kinds dd:last-child {
+    grid-column: 1 / -1;
+  }
+</style>

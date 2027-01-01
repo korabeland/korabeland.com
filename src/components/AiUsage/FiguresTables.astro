@@ -1,0 +1,186 @@
+---
+import {
+  allTokens,
+  calendarPeriod,
+  FAMILIES,
+  figures,
+  formatTokens,
+  sumKinds,
+  sumTokens,
+  tokenPeriod,
+} from "./figures";
+
+const { months, pullRequests } = figures;
+const short = (n: number) => formatTokens(n, true);
+const rows = [
+  ...months.map((m) => ({
+    name: tokenPeriod(m.month).name,
+    recordsMissing: m.recordsMissing,
+    months: [m],
+  })),
+  { name: "All months", recordsMissing: false, months },
+];
+
+const tables = [
+  {
+    title: "Tokens read and written",
+    columns: ["Read again", "Other text read", "Written", "Total"],
+    cells: rows.map((row) => {
+      const kinds = sumKinds(row.months);
+      return [
+        kinds.readAgain,
+        kinds.otherRead,
+        kinds.written,
+        allTokens(kinds),
+      ].map(short);
+    }),
+  },
+  ...(["all", "written"] as const).map((measure) => ({
+    title:
+      measure === "all" ? "All tokens by model" : "Written tokens by model",
+    columns: [...FAMILIES],
+    cells: rows.map((row) =>
+      FAMILIES.map((family) => short(sumTokens(row.months, [family], measure))),
+    ),
+  })),
+];
+---
+
+<details class="figures">
+  <summary>Show every figure as a table</summary>
+
+  {
+    tables.map(({ title, columns, cells }) => (
+      <div class="scroll" role="region" aria-label={title} tabindex="0">
+        <table>
+          <caption>{title}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Month</th>
+              {columns.map((column) => <th scope="col">{column}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, i) => (
+              <tr>
+                <th scope="row">
+                  {row.name}
+                  {row.recordsMissing && <small>Most records missing</small>}
+                </th>
+                {cells[i].map((cell) => <td>{cell}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))
+  }
+
+  <div class="scroll" role="region" aria-label="Pull requests merged" tabindex="0">
+    <table>
+      <caption>Pull requests merged</caption>
+      <thead>
+        <tr><th scope="col">Month</th><th scope="col">Merged</th></tr>
+      </thead>
+      <tbody>
+        {
+          months.map((m) => (
+            <tr>
+              <th scope="row">{calendarPeriod(m.month).name}</th>
+              <td>{m.pullRequests}</td>
+            </tr>
+          ))
+        }
+        <tr>
+          <th scope="row">All months</th>
+          <td>{pullRequests.public + pullRequests.private}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</details>
+
+<style>
+  summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    width: fit-content;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::before {
+    content: "+";
+    width: 1ch;
+  }
+  details[open] summary::before {
+    content: "\2212";
+  }
+  summary:focus-visible,
+  .scroll:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+  .scroll {
+    margin-top: var(--s-6);
+    overflow-x: auto;
+  }
+  table {
+    border-collapse: collapse;
+    font-size: 13px;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+  }
+  caption {
+    padding-bottom: var(--s-2);
+    font-size: 16px;
+    font-weight: 700;
+    text-align: left;
+  }
+  :is(th, td) {
+    padding: var(--s-2) 0 var(--s-2) var(--s-4);
+    border-bottom: 1px solid var(--rule);
+    text-align: right;
+    vertical-align: top;
+  }
+  :is(th, td):first-child {
+    position: sticky;
+    left: 0;
+    padding-left: 0;
+    background: var(--paper);
+    text-align: left;
+  }
+  thead th {
+    min-width: 64px;
+    border-bottom-color: var(--ink);
+    vertical-align: bottom;
+  }
+  tbody th {
+    min-width: 112px;
+    font-weight: 400;
+    color: var(--ink-soft);
+  }
+  tbody tr:last-child :is(th, td) {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  small {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-mute);
+  }
+  /* Tight enough for a phone to show the read, written and total columns together. */
+  @media (max-width: 680px) {
+    :is(th, td):not(:first-child) {
+      padding-left: var(--s-3);
+    }
+    thead th {
+      min-width: 0;
+    }
+  }
+</style>

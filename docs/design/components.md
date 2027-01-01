@@ -718,14 +718,14 @@ readout as the slider moves.
 ### LabToolPage
 
 `components/LabToolPage/`: the frame and the control styles shared by the
-interactive `/lab` tools. Consumers: `/lab/escalation-break-even`,
-`/lab/agent-fleet-day` and `/lab/will-it-fit`.
+interactive tools listed on `/lab`. Consumers: `/lab/escalation-break-even`,
+`/lab/agent-fleet-day`, `/lab/will-it-fit` and `/ai-usage`.
 
 **Files**
 
 | File | Role |
 |---|---|
-| `LabToolPage.astro` | Back link, title, lead (`lead` slot) and the `.tool-prose` text sections. Props: `title`. The tool inside does not repeat the title |
+| `LabToolPage.astro` | Back link, title, lead (`lead` slot) and the `.tool-prose` text sections. Props: `title`, and `wide` for a tool whose charts need the 960px shell; its text keeps the reading width. The tool inside does not repeat the title |
 | `lab-controls.css` | `.lab-panel` and the controls inside it. Each tool component imports it itself, so it also applies on the dev previews, which render a tool without the page frame |
 
 **Classes in `lab-controls.css`**
@@ -744,6 +744,38 @@ system colors.
 
 ---
 
+### AiUsage
+
+`components/AiUsage/`: the charts, tables and saved figures behind `/ai-usage`.
+`docs/lab/ai-usage.md` holds the counting rules and the monthly update.
+
+**Files**
+
+| File | Role |
+|---|---|
+| `figures.json` | The saved months. The only file a monthly update edits |
+| `figures.ts` | Reads that file, refuses anything but months, listed model families and whole numbers, and adds up and formats the totals |
+| `TokensByMonth.astro` | Stacked bars, a switch for written tokens only, and a list of models that follows the picked month |
+| `PullRequestsByMonth.astro` | One grey bar a month, with its count above it |
+| `FiguresTables.astro` | The same figures as four tables, behind one closed `details` |
+| `month-chart.css` | Column, bar and label layout shared by the two charts |
+
+**States**
+
+| State | Behaviour |
+|---|---|
+| No JS | All months and all tokens are shown. The switch and the month buttons stay disabled |
+| JS ready | A month is picked with a click, a tap or the keyboard, and a mouse also previews it on hover. "Show all months" goes back |
+| Records missing | Months with `recordsMissing` share one striped band labelled "Most records missing", and each month's button says so to a screen reader |
+
+**Accessibility:** every month is a `button` with `aria-pressed`, named by the
+words on it, so voice control can pick it. The list is a polite live region.
+Forced-colors mode keeps the bars' own colours, because system colours cannot
+tell seven parts apart, and redraws the stripes and gaps with system colours.
+Nothing moves by itself.
+
+---
+
 ### Lab component selection
 
 Policy (approved 2026-12-20): native HTML controls and site tokens come first;
@@ -753,8 +785,8 @@ packages. When a new UI component is needed, shortlist public options after
 checking accessibility, licence, dependencies, and design fit so the right
 component is chosen deliberately.
 
-Saved component picks for the four planned `/lab` tools (seven native/site
-patterns, one shadcn/ui boxed Alert layout):
+Saved component picks for the `/lab` tools and the AI Usage Dashboard (eight
+native/site patterns, one shadcn/ui boxed Alert layout):
 
 | Lab tool | Control or visual | Approved pick | Basis |
 |---|---|---|---|
@@ -766,6 +798,7 @@ patterns, one shadcn/ui boxed Alert layout):
 | Why agents loop | Tripwire meter | Native meter and segmented marks (`native-meter`) | Site pattern |
 | Will it fit on my device? | Device type, memory and model pickers | Native select and number input, quick-pick buttons, tabbed radio rows (`site-pickers`) | Site pattern |
 | Will it fit on my device? | Memory budget bar and breakdown | Site stacked bar (`site-stack`) | Site pattern |
+| AI Usage Dashboard | Month bars with a list of models | Side list, built by hand (`side-list`) | Site pattern |
 
 ---
 
@@ -1033,8 +1066,8 @@ the source, not the call site.
 
 ## Coverage & gaps
 
-`src/components` holds 55 component files: 2 loose files and 53 in 29 folders (`.astro` and `.tsx`). This page covers the shared components and these families:
-the `Explorable` set, `LabTemplate`, `LabToolPage` and the approved lab
+`src/components` holds 58 component files: 2 loose files and 56 in 30 folders (`.astro` and `.tsx`). This page covers the shared components and these families:
+the `Explorable` set, `LabTemplate`, `LabToolPage`, `AiUsage` and the approved lab
 component selections (2026-12-20), `LeadScoringStory` (added 2026-11-18), and `CallTieringStory` and
 `CxStrategyStory`. It does not yet document AgentFleetDay, AiChatbotStory, EscalationCalc, EvalsEvidence, EvalsRunFlow, MacMemoryFit or RelocationSystemDiagram.
 

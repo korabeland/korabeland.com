@@ -64,11 +64,25 @@ describe("labTools", () => {
     expect(tool?.title).toBe("Will it fit on my device?");
   });
 
+  // Source: docs/lab/ai-usage.md, the page's approved title, address and place
+  // on /lab.
+  it("lists the AI Usage Dashboard under Running AI agents", () => {
+    const agents = groupLabEntries([], labTools).find(
+      (group) => group.name === "Running AI agents",
+    );
+    expect(agents?.rest).toContainEqual(
+      expect.objectContaining({
+        title: "AI Usage Dashboard",
+        href: "/ai-usage",
+      }),
+    );
+  });
+
   // Source: docs/lab-template.md, an index link opens a real page.
   it("has a page file under src/pages for every on-site href", () => {
     const onSite = labTools.filter((tool) => !tool.href.startsWith("https://"));
     for (const tool of onSite) {
-      expect(tool.href.startsWith("/lab/")).toBe(true);
+      expect(tool.href.startsWith("/")).toBe(true);
       const pagePath = path.join(pagesDir, `${tool.href}.astro`);
       expect(existsSync(pagePath)).toBe(true);
     }

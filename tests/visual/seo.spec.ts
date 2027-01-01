@@ -338,9 +338,7 @@ test("each work and lab article names its author and page", async ({
 }) => {
   const paths = [
     ...projects.map((project) => project.path),
-    ...labTools
-      .map((tool) => tool.href)
-      .filter((href) => href.startsWith("/lab/")),
+    ...labTools.map((tool) => tool.href).filter((href) => href.startsWith("/")),
   ];
   for (const path of paths) {
     const html = await (await request.get(path)).text();

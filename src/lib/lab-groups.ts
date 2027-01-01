@@ -60,6 +60,7 @@ export const labTopics: readonly LabTopic[] = [
     line: "How I direct agents and check what they make.",
     hrefs: [
       "/lab/agent-fleet-day",
+      "/ai-usage",
       "https://github.com/korabeland/deploy-shield",
     ],
   },
