@@ -20,7 +20,7 @@ Stack-specific rules for the korabeland.com codebase.
 ## 2. Build & verify
 
 - `pnpm dev` — local dev server
-- `pnpm build` — production build (prebuild hooks: `gen-trail-register.ts` + `gen-hero-variants.ts` + `gen-eye-rig.ts` + `gen-relocation-diagrams.ts` + `gen-ai-crew-diagram.ts` + `gen-corpus-index.ts`; `gen-trail-register.ts`, `gen-hero-variants.ts`, `gen-eye-rig.ts`, `gen-relocation-diagrams.ts`, `gen-ai-crew-diagram.ts` and `gen-corpus-index.ts` also run on `predev`; postbuild: `patch-vercel-config.ts` CSP checks + `check-built-site.ts` for Ask citations and `/ask-index.json` + `smoke-production-build.ts` for emitted Vercel handler behavior)
+- `pnpm build` — production build (prebuild hooks: `gen-trail-register.ts` + `gen-hero-variants.ts` + `gen-eye-rig.ts` + `gen-relocation-diagrams.ts` + `gen-ai-crew-diagram.ts` + `gen-corpus-index.ts`; `gen-trail-register.ts`, `gen-hero-variants.ts`, `gen-eye-rig.ts`, `gen-relocation-diagrams.ts`, `gen-ai-crew-diagram.ts` and `gen-corpus-index.ts` also run on `predev`; postbuild: `patch-vercel-config.ts` CSP checks + `check-built-site.ts` for Ask citations, `/ask-index.json` and the sitemap + `smoke-production-build.ts` for emitted Vercel handler behavior)
 - `pnpm verify` — Biome + `tsc --noEmit` + `astro check` (`.astro` frontmatter)
 - `pnpm test` — Vitest (non-visual, non-E2E)
 - One test file: `pnpm exec vitest run tests/<name>.test.ts` (Vitest), or `DEV_PORT=4399 pnpm exec playwright test tests/e2e/<name>.spec.ts --project=e2e` (one browser spec, needs `pnpm dev` on that port)
