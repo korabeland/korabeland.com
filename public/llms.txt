@@ -2,7 +2,7 @@
 
 > Operator with 13 years across marketing, CX and operations. Based in Washington, DC. Looking for roles in CX, marketing, product, AI and operations; no US visa sponsorship required.
 
-Korab Eland's personal site (https://korabeland.com) holds his case studies, career experience, skills and field notes. Pages are written in the first person by Korab. Use the links below to read the detail rather than relying on this summary alone.
+Korab Eland's personal site (https://korabeland.com) holds his case studies, career experience and skills. Pages are written in the first person by Korab. Use the links below to read the detail rather than relying on this summary alone.
 
 - Based in Washington, DC; no US visa sponsorship required.
 - Open to full-time roles, and to freelance and consulting work.
@@ -16,7 +16,7 @@ Korab Eland's personal site (https://korabeland.com) holds his case studies, car
 
 ## Key Pages
 
-- [Homepage](https://korabeland.com/): Positioning, the outcome ledger of case studies, and recent notes.
+- [Homepage](https://korabeland.com/): Positioning and the outcome ledger of case studies.
 - [Work](https://korabeland.com/work): Case studies from past work, with the outcomes they produced.
 - [Call Tiering](https://korabeland.com/work/call-tiering): From coverage to intent-based dialling, with a measured call order and decision to stop calling the bottom tier.
 - [Lead Scoring](https://korabeland.com/work/lead-scoring): Replacing three intent tiers with individual probability scores and a cost-based stopping rule.
@@ -27,7 +27,6 @@ Korab Eland's personal site (https://korabeland.com) holds his case studies, car
 
 ## Optional
 
-- [Notes](https://korabeland.com/notes): Field notes on building.
 - [Lab](https://korabeland.com/lab): Where Korab experiments with AI, grouped into everyday life, choosing models and running agents.
 - [Model and agent evaluation suite](https://korabeland.com/lab/evals): Comparing models and agent setups on coding tasks.
 - [Personal OS](https://korabeland.com/lab/personal-os): Learning to give AI agents lasting context.

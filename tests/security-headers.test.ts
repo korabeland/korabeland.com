@@ -39,7 +39,7 @@ describe("response headers (vercel.json)", () => {
   const value = (key: string): string =>
     rule.headers.find((h: { key: string }) => h.key === key)?.value;
 
-  it("keeps tailored pages crawlable while asking crawlers not to index them", () => {
+  it("keeps tailored pages and notes crawlable while asking crawlers not to index them", () => {
     const { getTransformedRoutes } = createRequire(
       import.meta.resolve("@astrojs/vercel"),
     )("@vercel/routing-utils");
@@ -57,17 +57,19 @@ describe("response headers (vercel.json)", () => {
       src: string;
       headers: Record<string, string>;
     }[];
-    const matching = routes.filter((route) =>
-      new RegExp(route.src).test("/for/demo"),
-    );
-    expect(
-      matching.some(
-        (route) => route.headers["X-Robots-Tag"] === "noindex, nofollow",
-      ),
-    ).toBe(true);
+    const robotsTags = (path: string) =>
+      routes
+        .filter((route) => new RegExp(route.src).test(path))
+        .map((route) => route.headers["X-Robots-Tag"])
+        .filter(Boolean);
+    expect(robotsTags("/for/demo")).toEqual(["noindex, nofollow"]);
+    expect(robotsTags("/notes")).toEqual(["noindex"]);
+    expect(robotsTags("/notes/cognitive-debt")).toEqual(["noindex"]);
+    expect(robotsTags("/")).toEqual([]);
+    expect(robotsTags("/work/call-tiering")).toEqual([]);
     expect(
       readFileSync(resolve(ROOT, "public/robots.txt"), "utf8"),
-    ).not.toMatch(/^Disallow:\s*\/for(?:\/|\s|$)/m);
+    ).not.toMatch(/^Disallow:\s*\/(?:for|notes)(?:\/|\s|$)/m);
   });
 
   it("applies to every path", () => {

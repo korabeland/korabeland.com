@@ -88,16 +88,12 @@ const SYNONYMS: Record<string, string[]> = {
   contact: ["email", "linkedin"],
   reach: ["email", "linkedin"],
   email: ["contact"],
-  blog: ["notes", "note"],
-  writing: ["notes", "note"],
-  posts: ["notes", "note"],
   manager: ["managed", "led"],
   team: ["led", "team"],
   leadership: ["led", "team", "stakeholder"],
 };
 
 const ALIAS_KIND_LABEL: Record<PassageKind, string> = {
-  note: "Note",
   project: "Project",
   experience: "Career",
   skills: "Skills",

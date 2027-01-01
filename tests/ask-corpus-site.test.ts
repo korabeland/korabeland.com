@@ -153,20 +153,15 @@ describe("live site corpus", () => {
     expect(narrative[0].text).toContain("\n\n");
   });
 
-  it("excludes tailored, development, admin and generated-feed routes", async () => {
+  it("excludes notes, tailored, development, admin and generated-feed routes", async () => {
     const { passages } = await buildSiteCorpus();
     for (const p of passages) {
       expect(p.route, p.id).not.toMatch(
-        /^\/(for|dev|keystatic|api|off-trail)(\/|$)|^\/llms[^/]*\.txt$/,
+        /^\/(notes|for|dev|keystatic|api|off-trail)(\/|$)|^\/llms[^/]*\.txt$/,
       );
-      expect([
-        "note",
-        "project",
-        "experience",
-        "skills",
-        "about",
-        "status",
-      ]).toContain(p.kind);
+      expect(["project", "experience", "skills", "about", "status"]).toContain(
+        p.kind,
+      );
     }
   });
 

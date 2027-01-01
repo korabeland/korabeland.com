@@ -94,11 +94,7 @@ const PORTRAIT_SIZES = "(max-width: 680px) 280px, 440px";
 
     <section class="about-operate" aria-labelledby={ABOUT_ANCHORS.operate}>
       <SectionHead id={ABOUT_ANCHORS.operate} text="How I operate" />
-      <p class="ink-links">
-        {ABOUT_OPERATE.before}{" "}
-        <a href={ABOUT_OPERATE.link.href}>{ABOUT_OPERATE.link.text}</a>{" "}
-        {ABOUT_OPERATE.after}
-      </p>
+      <p>{ABOUT_OPERATE}</p>
     </section>
 
     {experience.length > 0 && <ExperienceLedger roles={experience} />}

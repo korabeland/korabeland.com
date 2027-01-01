@@ -21,7 +21,6 @@ export const EXAMPLE_QUESTIONS = [
 export const READING_LINKS = [
   { label: "Work", href: "/work" },
   { label: "Lab", href: "/lab" },
-  { label: "Notes", href: "/notes" },
   { label: "About", href: "/about" },
 ] as const;
 

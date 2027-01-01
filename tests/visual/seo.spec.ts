@@ -377,9 +377,10 @@ test("/about JSON-LD references the Person node via mainEntity", async ({
 });
 
 // Tailored /for/ pages are unlisted: noindex (asserted per-route above) AND
-// absent from the sitemap (AE5). Build-time output, so this is meaningful
-// post-build / in CI; it skips under the dev server.
-test("sitemap excludes /for/ tailored pages and /off-trail", async ({
+// absent from the sitemap (AE5). Notes are unlisted too; their noindex is a
+// Vercel header, asserted in tests/security-headers.test.ts. Build-time output,
+// so this is meaningful post-build / in CI; it skips under the dev server.
+test("sitemap excludes /for/ tailored pages, notes and /off-trail", async ({
   request,
 }) => {
   const indexResp = await request.get("/sitemap-index.xml");
@@ -391,6 +392,7 @@ test("sitemap excludes /for/ tailored pages and /off-trail", async ({
   expect(sitemapResp.status()).toBe(200);
   const xml = await sitemapResp.text();
   expect(xml).not.toContain("/for/");
+  expect(xml).not.toContain("/notes");
   expect(xml).not.toContain("/off-trail");
   // Guard against the filter over-matching: real pages stay listed.
   expect(xml).toContain("/about");

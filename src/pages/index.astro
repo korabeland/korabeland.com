@@ -1,7 +1,7 @@
 ---
 // Home. Positioning and the project tree first, then the outcome ledger (real
-// case studies from the projects collection), recent notes, and a quiet
-// contact line. See docs/plans/2026-07-03-console-mvp.md.
+// case studies from the projects collection), the lab, and a quiet contact
+// line. See docs/plans/2026-07-03-console-mvp.md.
 
 import ContactDisclosure from "../components/ContactDisclosure/ContactDisclosure.astro";
 import ContactLinks from "../components/ContactLinks/ContactLinks.astro";
@@ -10,7 +10,6 @@ import TreeOpening from "../components/ProjectTree/TreeOpening.astro";
 import SectionHead from "../components/SectionHead.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { serializeJsonLd } from "../lib/json-ld";
-import { formatNoteMonth, listPosts } from "../lib/posts";
 import { listProjects, projectHref, projectStatus } from "../lib/projects";
 import { STATUS } from "../lib/status";
 
@@ -43,7 +42,6 @@ const labItems = labProjects.map((p) => ({
   status: projectStatus(p),
   href: projectHref(p),
 }));
-const posts = (await listPosts()).slice(0, 3);
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -167,31 +165,6 @@ const INTRODUCTION =
       )
     }
 
-    <!-- ─── Recent notes ──────────────────────────────────────────────── -->
-    {
-      posts.length > 0 && (
-        <section class="notes-section" aria-labelledby="notes-heading">
-          <SectionHead
-            id="notes-heading"
-            text="Recent notes"
-            more={{ href: "/notes", label: "All notes →" }}
-          />
-          <ul class="notes-list">
-            {posts.map((post) => (
-              <li class="notes-row">
-                <a class="notes-link" href={`/notes/${post.slug}`}>
-                  <span class="notes-title">{post.title}</span>
-                  <span class="t-mono notes-meta">
-                    {formatNoteMonth(post.publishedAt)} · {post.readTime}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
-    }
-
     <!-- ─── About teaser + contact ────────────────────────────────────── -->
     <section class="close-section" aria-labelledby="close-heading">
       <SectionHead id="close-heading" text="The short version" />
@@ -263,46 +236,6 @@ const INTRODUCTION =
       display: block;
       margin-top: var(--s-4);
     }
-  }
-
-  /* ─── Recent notes ─────────────────────────────────────────────────── */
-
-  .notes-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .notes-row {
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .notes-link {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--s-5);
-    padding: var(--s-3) var(--s-2);
-    text-decoration: none;
-    transition: background 150ms ease;
-  }
-
-  @media (hover: hover) {
-    .notes-link:hover {
-      background: var(--paper-2);
-    }
-  }
-
-  .notes-title {
-    font-size: 15.5px;
-    color: var(--ink);
-    line-height: 1.4;
-  }
-
-  .notes-meta {
-    text-transform: none;
-    color: var(--ink-soft);
-    white-space: nowrap;
   }
 
   /* ─── Close ────────────────────────────────────────────────────────── */

@@ -22,18 +22,9 @@ export const ABOUT_NARRATIVE: readonly string[] = [
   "None of that is a pivot away from what came before. It's the same operating system, aimed at harder problems: frame it properly and find the evidence, so what I build holds up once I'm not the one holding it together.",
 ];
 
-/** "How I operate": one paragraph with an inline link to the field note. */
-export const ABOUT_OPERATE = {
-  before:
-    "I run my own work the same way I'd want a good system run: a backlog tied to actual goals, AI doing the first pass of triage, everything written down as plain markdown instead of trapped in someone's head. I wrote up",
-  link: { text: "the full system", href: "/notes/system-designer-personal-os" },
-  after: "as a field note.",
-} as const;
-
-/** The operate paragraph as the reader sees it, link text inline. */
-export function aboutOperateText(): string {
-  return `${ABOUT_OPERATE.before} ${ABOUT_OPERATE.link.text} ${ABOUT_OPERATE.after}`;
-}
+/** "How I operate": one paragraph. */
+export const ABOUT_OPERATE =
+  "I run my own work the same way I'd want a good system run: a backlog tied to actual goals, AI doing the first pass of triage, everything written down as plain markdown instead of trapped in someone's head.";
 
 /** Hiring details: the practical answers a recruiter or hiring manager asks
  *  first. Kept as data for the same reason as the narrative: the page and the

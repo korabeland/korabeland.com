@@ -72,22 +72,10 @@ export function estimateReadTime(text: string): string {
   return `${minutes} min`;
 }
 
-/** Month-level label for the homepage, stable across build-machine timezones. */
-export function formatNoteMonth(iso: string | null): string {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return new Intl.DateTimeFormat("en-AU", {
-    timeZone: "UTC",
-    year: "numeric",
-    month: "short",
-  }).format(d);
-}
-
 /**
  * Draft gate + ordering. A post without `publishedAt` is unpublished, so it's
- * dropped here — keeping drafts off the homepage, `/notes`, and the sitemap
- * (and avoiding the dangling " · " separator a null date would render).
+ * dropped here, which keeps drafts from being built or listed on `/notes` (and
+ * avoids the dangling " · " separator a null date would render).
  * Published posts sort newest-first. Pure so Vitest can cover it with fixtures.
  */
 export function selectPublished(entries: PostSummary[]): PostSummary[] {

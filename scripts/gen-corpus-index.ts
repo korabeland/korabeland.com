@@ -6,12 +6,12 @@
 // unknown citation fails the build instead of shipping a stale or partial
 // index. The file is written only after every check passes.
 //
-// What goes in, all read through the site's own readers: published notes, all
-// projects (role, team, span, results with their basis, field log, reflection),
-// the experience records, skills/education/certifications, the About prose, the
-// location facts. Tailored pages, drafts, dev and admin routes,
-// machine-facing files such as public/llms.txt, and the generated activity
-// feeds are never read.
+// What goes in, all read through the site's own readers: all projects
+// (role, team, span, results with their basis, field log, reflection), the
+// experience records, skills/education/certifications, the About prose, the
+// location facts. Notes, which are unlisted, tailored pages, drafts, dev and
+// admin routes, machine-facing files such as public/llms.txt, and the generated
+// activity feeds are never read.
 
 import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
